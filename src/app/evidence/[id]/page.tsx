@@ -42,7 +42,7 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
           <p className="mt-pad-md text-fluid-xs text-ink-muted">
             {creator && <>Creator: <strong>{creator.displayName}</strong> · </>}
             {project && <>Projekt: <strong>{project.name}</strong> · </>}
-            Alle Werte sind fiktive Fixture-Daten und keine realen Nachweise.
+            Alle Werte sind fiktive Demo-Daten und keine realen Nachweise.
           </p>
         )}
       </Card>

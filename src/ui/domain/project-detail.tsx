@@ -94,8 +94,8 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
             </div>
             <div className="mt-row-lg grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <StatBlock label="Downloads" value={p.downloads.toLocaleString("de-DE")} />
-              <StatBlock label="Reviews" value={p.reviewCount} hint={pct === null ? "Cold Start" : `${pct} % positiv`} tone={pct === null ? "warning" : "success"} />
-              <StatBlock label="Beliebtheit" value={p.popularity} hint="50/50 Read-Model" />
+              <StatBlock label="Reviews" value={p.reviewCount} hint={pct === null ? "Noch nicht bewertet" : `${pct} % positiv`} tone={pct === null ? "warning" : "success"} />
+              <StatBlock label="Beliebtheit" value={p.popularity} hint="50 % Zustimmung · 50 % Reichweite" />
               <StatBlock label="Aktualisiert" value={p.updatedAt} />
             </div>
             <div className="mt-row-lg">
@@ -221,9 +221,9 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
           {activeTab === "reviews" && (
             <div>
               <div className="mb-gap-card grid gap-2.5 sm:grid-cols-3">
-                <StatBlock label="Ø Zustimmung" value={pct === null ? "—" : `${pct} %`} hint={pct === null ? "Cold Start — noch wenige Bewertungen" : `${p.reviewCount} Reviews`} tone={pct === null ? "warning" : "success"} />
-                <StatBlock label="Confidence" value={p.reviewCount >= 8 ? "hoch" : p.reviewCount >= 3 ? "mittel" : "niedrig"} />
-                <StatBlock label="Sortierung" value="neueste" hint="keine Ranking-Autorität" />
+                <StatBlock label="Ø Zustimmung" value={pct === null ? "—" : `${pct} %`} hint={pct === null ? "Noch nicht bewertet" : `${p.reviewCount} Bewertungen`} tone={pct === null ? "warning" : "success"} />
+                <StatBlock label="Bewertungsumfang" value={p.reviewCount >= 8 ? "hoch" : p.reviewCount >= 3 ? "mittel" : "niedrig"} />
+                <StatBlock label="Sortierung" value="neueste" hint="Neueste Stimmen zuerst" />
               </div>
               <ReviewThread project={p} />
             </div>
@@ -233,7 +233,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
             <Card className="p-pad-md">
               <h2 className="mb-row-md text-fluid-lg font-semibold">Abhängigkeiten</h2>
               {p.dependencies.length === 0 ? (
-                <EmptyState title="Keine Abhängigkeiten deklariert" hint="Eigenständig lauffähig (Demo-Fixture)." />
+                <EmptyState title="Keine Abhängigkeiten deklariert" hint="Für dieses Projekt sind keine Abhängigkeiten angegeben." />
               ) : (
                 <ul className="space-y-row-md">
                   {p.dependencies.map((d) => (
@@ -267,7 +267,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
                 <ul className="mt-row-md space-y-1 text-fluid-sm text-ink-secondary">
                   {p.intelligence.notes.map((n, i) => <li key={i}>· {n}</li>)}
                 </ul>
-                <p className="mt-row-md text-fluid-2xs text-ink-muted">Illustrative Mock-Read-Models — keine realen Security-Behauptungen.</p>
+                <p className="mt-row-md text-fluid-2xs text-ink-muted">Beispielwerte zur geplanten Anzeige; dies ist keine geprüfte Sicherheitsbewertung.</p>
               </Card>
               <Card className="p-pad-md">
                 <h2 className="mb-row-md text-fluid-lg font-semibold">Öffentliche Evidence</h2>

@@ -15,9 +15,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <PublicShell>
-      <SectionHeading title={q ? `Suche: „${q}“` : "Globale Suche"} sub="Projekte, Personen und Teams in den Demo-Fixtures." />
+      <SectionHeading title={q ? `Suche: „${q}“` : "Globale Suche"} sub="Projekte, Personen und Teams in den Demo-Daten." />
       {nothing && q ? (
-        <EmptyState title={`Keine Ergebnisse für „${q}“.`} hint="Demo-Datensatz: probiere z. B. „Lampe“, „Acker“ oder „Mara“." action={<Link href="/mods" className={buttonClass("secondary", "sm")}>Zum Katalog</Link>} />
+        <EmptyState title={`Keine Ergebnisse für „${q}“.`} hint="Probiere zum Beispiel „Lampe“, „Acker“ oder „Mara“." action={<Link href="/mods" className={buttonClass("secondary", "sm")}>Zum Katalog</Link>} />
       ) : (
         <div className="space-y-gap-page">
           {res.projects.length > 0 && (

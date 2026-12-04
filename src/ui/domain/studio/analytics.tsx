@@ -20,7 +20,7 @@ export function AnalyticsView() {
       />
 
       {models.length === 0 ? (
-        <EmptyState title="Keine Analytics-Daten." hint="Demo-Fixture umfasst m1 und m9 (30-Tage-Fenster)." />
+        <EmptyState title="Keine Analytics-Daten." hint="Für diese Demo gibt es Beispielwerte für ausgewählte Projekte." />
       ) : (
         <div className="grid gap-gap-card lg:grid-cols-2">
           {models.map((a) => {
@@ -72,7 +72,7 @@ export function AnalyticsView() {
       )}
 
       <p className="text-fluid-2xs text-ink-muted">
-        Diese Sicht ist creators-privat: Besucherinnen sehen keine Analytics. Zahlen sind Fixture-basiert, ohne reale Bedeutung.
+        Diese Ansicht ist nur für Creator:innen sichtbar. Die angezeigten Zahlen sind Beispiele und keine Live-Analytics.
       </p>
     </div>
   );

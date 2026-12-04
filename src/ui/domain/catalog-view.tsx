@@ -228,7 +228,7 @@ export function CatalogView({
           {items.length === 0 ? (
             <EmptyState
               title="Keine Treffer"
-              hint="Filter lösen oder Suche anpassen — die Kombination ist in den Fixtures nicht vorhanden."
+              hint="Passe die Suche oder deine Filter an; diese Kombination liefert keine Treffer."
               action={<Link href={basePath} className={buttonClass("secondary", "sm")}>Filter zurücksetzen</Link>}
             />
           ) : view === "grid" ? (
