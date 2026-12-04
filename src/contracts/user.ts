@@ -35,7 +35,7 @@ export type LinkedServiceKind =
 export interface LinkedService {
   kind: LinkedServiceKind;
   label: string;
-  state: "linked" | "unverified" | "missing" | "pending";
+  state: "linked" | "unverified" | "missing" | "pending" | "verified";
   note?: string;
 }
 

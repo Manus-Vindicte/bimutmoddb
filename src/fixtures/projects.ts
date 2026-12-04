@@ -418,8 +418,14 @@ const COLLECTION_SEEDS = [
 /* ------------------------------------------------------------------ */
 /* Build                                                               */
 
+interface KindSeed {
+  id: string; slug: string; name: string; summary: string; ownerId: string;
+  curatorId?: string; downloads: number; reviewCount: number; positiveRate: number | null;
+  createdAt: string; updatedAt: string; projectIds?: string[];
+}
+
 function buildKindProject(
-  kind: ProjectKind, seed: { id; slug; name; summary; ownerId; downloads; reviewCount; positiveRate; createdAt; updatedAt; projectIds?; curatorId? }, description: string[],
+  kind: ProjectKind, seed: KindSeed, description: string[],
 ): ProjectDetail {
   const pop = computePopularity({ downloads: seed.downloads, reviewCount: seed.reviewCount, positiveRate: seed.positiveRate, minReviews: MIN_REVIEWS, maxDownloads: MAX_DOWNLOADS });
   const owner = kind === "collection" ? seed.curatorId ?? seed.ownerId : seed.ownerId;

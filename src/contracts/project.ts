@@ -1,6 +1,8 @@
 /** Projekt-Domain (Mods, Modpacks, Collections). PROVISIONAL (D-001). */
-import type { Capability, Revision } from "./common";
+import type { Capability, CapabilityState, Revision } from "./common";
 import type { Review, CommunityNote } from "./review";
+
+export type { Capability, CapabilityState } from "./common";
 
 export const PROJECT_KINDS = ["mod", "modpack", "collection"] as const;
 export type ProjectKind = (typeof PROJECT_KINDS)[number];

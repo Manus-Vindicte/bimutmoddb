@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
-import { useDemoState, unreadCount } from "@/services/store";
+import { useDemoState } from "@/services/store";
 import { logout } from "@/services/account";
 import { Badge, Button, cx } from "@/ui/primitives";
 import { DemoBanner, SearchBox, ThemeControls } from "@/ui/interactive";

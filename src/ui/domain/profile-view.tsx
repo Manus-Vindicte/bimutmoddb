@@ -10,7 +10,7 @@ import { Avatar } from "@/ui/media";
 import { Badge, Card, EmptyState, StatBlock } from "@/ui/primitives";
 import { ProjectCard } from "@/ui/domain/project-card";
 import { FollowButton } from "@/ui/domain/community";
-import { Github, ShieldCheck } from "lucide-react";
+import { Link2, ShieldCheck } from "lucide-react";
 import { getDemoState } from "@/services/store";
 
 export function UserProfileView({ handle, asCreator }: { handle: string; asCreator: boolean }) {
@@ -75,7 +75,7 @@ export function UserProfileView({ handle, asCreator }: { handle: string; asCreat
             <ul className="space-y-2">
               {c.linkedServices.map((s) => (
                 <li key={s.kind} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-fluid-sm">
-                  <span className="inline-flex items-center gap-2"><Github className="size-4" aria-hidden /> {s.label}</span>
+                  <span className="inline-flex items-center gap-2"><Link2 className="size-4" aria-hidden /> {s.label}</span>
                   <span className="flex items-center gap-2">
                     {s.note && <span className="text-fluid-2xs text-ink-muted">{s.note}</span>}
                     <Badge tone={s.state === "linked" || s.state === "verified" ? "success" : s.state === "pending" ? "warning" : "neutral"}>

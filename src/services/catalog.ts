@@ -1,6 +1,7 @@
 /** Katalog- und Such-Lesezugriffe. Rein funktional über Fixtures (SSR-tauglich). */
+import type { Paginated } from "@/contracts/common";
 import type {
-  CatalogFilters, Facets, Paginated, ProjectDetail, ProjectKind, ProjectSummary, SortKey,
+  CatalogFilters, Facets, ProjectDetail, ProjectKind, ProjectSummary, SortKey,
 } from "@/contracts/project";
 import { FIXTURE_LOADERS, FIXTURE_PROJECTS } from "@/fixtures/registry";
 import { err, ok, type Result } from "@/contracts/common";

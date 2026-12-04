@@ -1,18 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { homeReadModels } from "@/services/catalog";
+import { homeReadModels, playerChoice } from "@/services/catalog";
 import { categoryLabel, FIXTURE_CATEGORIES, FIXTURE_LOADERS } from "@/fixtures/registry";
 import { PublicShell } from "@/ui/shell/shells";
 import { ProjectCard } from "@/ui/domain/project-card";
-import { Badge, Button, buttonClass, Card, SectionHeading, StatBlock } from "@/ui/primitives";
+import { Badge, buttonClass, Card, SectionHeading, StatBlock } from "@/ui/primitives";
 import { ArrowRight, Boxes, Download, Flame, ShieldCheck, Sparkles, Star } from "lucide-react";
-import { getDemoState } from "@/services/store";
 
 export const metadata: Metadata = { title: "Home" };
 
 export default function HomePage() {
-  const { featured, fresh, popular, playerChoice } = homeReadModels();
-  const id = getDemoState().identity;
+  const { featured, fresh, popular } = homeReadModels();
+  const groups = playerChoice();
 
   return (
     <PublicShell>
@@ -31,7 +30,7 @@ export default function HomePage() {
             <div className="mt-pad-md flex flex-wrap gap-2">
               <Link href="/mods" className={buttonClass("primary", "lg", "!bg-white !text-[#22312b]")}>Katalog ansehen <ArrowRight className="size-4" /></Link>
               <Link href="/player-choice" className={buttonClass("secondary", "lg", "!border-white/40 !bg-white/10 !text-white")}>Player Choice</Link>
-              {!id.signedIn && <Link href="/login" className={buttonClass("ghost", "lg", "!text-white/90")}>Demo-Anmeldung</Link>}
+              <Link href="/login" className={buttonClass("ghost", "lg", "!text-white/90")}>Demo-Anmeldung</Link>
             </div>
             <p className="mt-3 text-fluid-2xs opacity-70">Alles hier ist fiktiv: keine echten Downloads, keine echten Accounts.</p>
           </div>
@@ -101,7 +100,7 @@ export default function HomePage() {
           action={<Link href="/player-choice" className={buttonClass("primary", "sm")}>Zur Player Choice</Link>}
         />
         <ul className="grid gap-gap-card sm:grid-cols-2 lg:grid-cols-3">
-          {playerChoice.slice(0, 3).map((group) => (
+          {groups.slice(0, 3).map((group) => (
             <Card as="li" key={group.rationale} className="p-pad-sm">
               <p className="mb-row-md text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">{group.rationale}</p>
               <ul className="space-y-1">
