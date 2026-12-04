@@ -1,25 +1,24 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { homeReadModels, playerChoiceReadModels } from "@/services/catalog";
-import { FIXTURE_CATEGORIES, FIXTURE_LOADERS } from "@/fixtures/registry";
+import { FIXTURE_CATEGORIES } from "@/fixtures/registry";
 import { PublicShell } from "@/ui/shell/shells";
 import { ProjectCard } from "@/ui/domain/project-card";
 import { WeightedDiscovery } from "@/ui/domain/weighted-discovery";
-import { Badge, buttonClass, SectionHeading, StatBlock } from "@/ui/primitives";
-import { AnimatedNumber, FluidAurora, FluidReveal, SpotlightBox } from "@/ui/motion";
-import { ArrowRight, Boxes, Compass, Download, Flame, Layers, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { Badge, buttonClass, SectionHeading } from "@/ui/primitives";
+import { FluidAurora, FluidReveal, SpotlightBox } from "@/ui/motion";
+import { ArrowRight, Boxes, Download, Heart, Layers, Scale, ShieldCheck, Sparkles, Star, UsersRound } from "lucide-react";
 
 export const metadata: Metadata = { title: "Home" };
 
 export default function HomePage() {
-  const { projectCount, allProjects, featured, fresh, popular, communityFavorites, hiddenGems, risingStars } = homeReadModels();
+  const { allProjects, featured, communityFavorites, hiddenGems, risingStars } = homeReadModels();
   const discovery = playerChoiceReadModels();
   const groups = discovery.recommendations;
-  const activeCategoryCount = FIXTURE_CATEGORIES.filter((c) => c.state === "active").length;
 
   return (
     <PublicShell>
-      {/* Hero Showcase (Motion-Fluid Portfolio) */}
+      {/* Hero: Player Choice + sichtbare Gewichtung */}
       <section
         className="hero-scope animate-reveal relative mb-gap-page overflow-hidden rounded-xl border border-white/15 shadow-[var(--shadow-elevated)]"
         style={{ background: "var(--hero-grad)", color: "#f4f1ea" }}
@@ -27,53 +26,44 @@ export default function HomePage() {
         <FluidAurora tone="hero" />
         <div aria-hidden className="mineral-grid-bg pointer-events-none absolute inset-0 opacity-75" />
 
-        <div className="relative grid gap-pad-lg p-pad-lg lg:grid-cols-[1.45fr_1fr] lg:items-center">
+        <div className="relative grid gap-pad-lg p-pad-lg lg:grid-cols-[1.15fr_.85fr] lg:items-center">
           <div>
-            <div className="glass-surface inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-fluid-2xs font-semibold tracking-wide text-[#f6d9b3] backdrop-blur-md">
-              <Sparkles className="size-3.5" aria-hidden />
-              <span>Vintage Story Modding · Konzept-Demo</span>
+            <div className="glass-surface inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-fluid-2xs font-semibold tracking-wide text-accent backdrop-blur-md">
+              <UsersRound className="size-3.5" aria-hidden />
+              <span>Community · Empfehlungen · gewichtetes Ranking</span>
             </div>
 
             <h1 className="display-title mt-4 text-fluid-4xl font-bold leading-[var(--lh-tight)] text-white">
-              Finde die Mods, die zu deiner Welt passen —{" "}
-              <span className="bg-gradient-to-r from-[#8ae6ca] via-[#f4d6a8] to-[#cbb5f7] bg-clip-text text-transparent">
-                entdeckt von Spieler:innen.
-              </span>
+              Entdecke, was Spieler:innen{" "}
+              <span className="text-accent">wirklich empfehlen.</span>
             </h1>
 
             <p className="mt-4 max-w-prose text-fluid-lg leading-relaxed text-white/85">
-              Echte Spielerfahrungen treffen auf transparente Rankings. Entdecke Community-Favoriten,
-              verborgene Perlen oder stelle selbst ein, was dir bei Empfehlungen wichtig ist.
+              Bismut ModDB verbindet einen umfassenden Katalog, echtes Community-Feedback und eine
+              transparente Gewichtung. Finde Mods, Modpacks und Kollektionen — nicht nur die meistgeladenen.
             </p>
 
             <div className="mt-pad-md flex flex-wrap gap-2.5">
               <Link
-                href="/mods"
-                className={buttonClass("primary", "lg", "!bg-white !text-[#182923] shadow-md hover:!bg-[#eef7f3]")}
+                href="/player-choice"
+                className={buttonClass("primary", "lg", "shadow-md")}
               >
-                Katalog ansehen <ArrowRight className="size-4" />
+                <Scale className="size-4" /> Player Choice entdecken <ArrowRight className="size-4" />
               </Link>
               <Link
-                href="/player-choice"
+                href="/mods"
                 className={buttonClass("secondary", "lg", "glass-surface !border-white/30 !bg-white/10 !text-white backdrop-blur-md hover:!bg-white/20")}
               >
-                Player Choice
-              </Link>
-              <Link
-                href="#weighted-discovery"
-                className={buttonClass("ghost", "lg", "!text-white/90 hover:!bg-white/10 hover:!text-white")}
-              >
-                Ranking anpassen
-              </Link>
-              <Link
-                href="/login"
-                className={buttonClass("ghost", "lg", "!text-white/90 hover:!bg-white/10 hover:!text-white")}
-              >
-                Demo-Anmeldung
+                Mods durchsuchen
               </Link>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-fluid-2xs text-white/70">
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-fluid-2xs text-white/75">
+              <span className="inline-flex items-center gap-1.5"><UsersRound className="size-3.5 text-accent" aria-hidden /> Community-Empfehlungen</span>
+              <span className="inline-flex items-center gap-1.5"><Scale className="size-3.5 text-accent" aria-hidden /> Transparente Gewichtung</span>
+              <span className="inline-flex items-center gap-1.5"><Layers className="size-3.5 text-accent" aria-hidden /> Mods, Modpacks & Kollektionen</span>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-fluid-2xs text-white/55">
               <span>Alles hier ist fiktiv: keine echten Downloads, keine echten Accounts.</span>
               <span aria-hidden>·</span>
               <Link href="/studio" className="underline underline-offset-2 hover:text-white">Creator Hub</Link>
@@ -81,15 +71,72 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 2x2 Glassmorphic Bento Metrics (variant="glass" fixes light-mode contrast!) */}
-          <div className="grid grid-cols-2 gap-3 self-center">
-            <StatBlock variant="glass" label="Projekte (Demo)" value={<AnimatedNumber value={projectCount} />} hint="Kuratiert & prüfbar" />
-            <StatBlock variant="glass" label="Loader-Unterstützung" value={<AnimatedNumber value={FIXTURE_LOADERS.length} />} hint="Kompatibel" />
-            <StatBlock variant="glass" label="Kategorien" value={<AnimatedNumber value={activeCategoryCount} />} hint="Aktive Taxonomie" />
-            <StatBlock variant="glass" label="Creator-Transparenz" value="Offen" hint="Hinweise & Nachweise" />
+          <div className="grid content-center gap-3 self-center">
+            <section className="glass-surface flex items-start gap-3 rounded-xl border border-white/15 bg-white/10 p-pad-md text-white shadow-[var(--shadow-card)] backdrop-blur-md" aria-label="Öffentliches Standard-Ranking">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent"><Scale className="size-5" aria-hidden /></span>
+              <div>
+                <p className="text-fluid-xs font-semibold">Öffentliches Standard-Ranking</p>
+                <p className="mt-0.5 text-fluid-lg font-bold">50/50 Downloads + Bewertungen</p>
+                <p className="mt-1 text-fluid-2xs leading-relaxed text-white/70">Community-Stimmen und Reichweite zählen gleich stark. Fehlende Bewertungen bleiben neutral.</p>
+              </div>
+            </section>
+            <WeightedDiscovery projects={allProjects} compact />
           </div>
         </div>
       </section>
+
+      {/* Player Choice is the first discovery path after the hero. */}
+      <FluidReveal immediate delay={40}>
+        <section
+          className="relative mb-gap-page overflow-hidden rounded-xl border border-border bg-surface p-pad-lg shadow-[var(--shadow-card)]"
+          aria-label="Player Choice: aktuelle Community-Empfehlungen"
+        >
+          <FluidAurora tone="area" />
+          <div className="relative">
+            <SectionHeading
+              eyebrow="Player Choice · Community-Empfehlungen"
+              title="Was Spieler:innen aktuell empfehlen"
+              sub="Entdecke Projekte nach echten Erfahrungen. Positive Seiten und Trade-offs bleiben sichtbar; redaktionelle Tipps sind gekennzeichnet."
+              action={<Link href="/player-choice" className={buttonClass("primary", "sm")}>Alle Empfehlungen <ArrowRight className="size-3.5" /></Link>}
+            />
+            <ul className="grid gap-gap-card sm:grid-cols-2 lg:grid-cols-3">
+              {groups.slice(0, 3).map((group) => (
+                <SpotlightBox as="li" key={group.id} className="glass-surface rounded-xl border border-border bg-surface-raised/85 p-pad-sm backdrop-blur-sm">
+                  <p className="mb-row-md flex items-center gap-1.5 text-fluid-2xs font-semibold uppercase tracking-wider text-accent">
+                    <Layers className="size-3.5 shrink-0" aria-hidden />
+                    <span>{group.title}</span>
+                    <Badge tone={group.perspective === "editorial" ? "ore" : "accent"}>{group.perspective === "editorial" ? "Redaktion" : "Community"}</Badge>
+                  </p>
+                  <p className="mb-row-sm text-fluid-xs leading-relaxed text-ink-secondary">{group.rationale}</p>
+                  <ul className="space-y-1">
+                    {group.items.map((p) => <ProjectCard key={p.id} p={p} variant="compact" />)}
+                  </ul>
+                </SpotlightBox>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </FluidReveal>
+
+      {/* Compact explanation complements the interactive personal weighting above. */}
+      <FluidReveal delay={60}>
+        <section className="mb-gap-page grid gap-row-md rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)] md:grid-cols-[minmax(12rem,.85fr)_2fr] md:items-center" aria-labelledby="ranking-method-title">
+          <div>
+            <p className="mb-1 text-fluid-2xs font-semibold uppercase tracking-wide text-accent">So funktioniert es</p>
+            <h2 id="ranking-method-title" className="display-title text-fluid-xl font-bold">Weighted Discovery</h2>
+            <p className="mt-1 text-fluid-xs text-ink-secondary">Ein nachvollziehbares Ranking, das Reichweite und Erfahrungen zusammenführt.</p>
+          </div>
+          <div className="grid items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1.2fr]">
+            <div className="rounded-lg border border-border bg-surface-raised p-3"><Download className="mb-1 size-4 text-accent" aria-hidden /><strong className="block text-fluid-xs">Beliebtheit</strong><span className="text-fluid-2xs text-ink-muted">Downloads zeigen allgemeine Nachfrage.</span></div>
+            <span className="hidden self-center text-ink-muted sm:block" aria-hidden>+</span>
+            <div className="rounded-lg border border-border bg-surface-raised p-3"><Heart className="mb-1 size-4 text-trust" aria-hidden /><strong className="block text-fluid-xs">Empfehlungen</strong><span className="text-fluid-2xs text-ink-muted">Hinweise aus der Community.</span></div>
+            <span className="hidden self-center text-ink-muted sm:block" aria-hidden>+</span>
+            <div className="rounded-lg border border-border bg-surface-raised p-3"><Star className="mb-1 size-4 text-ore" aria-hidden /><strong className="block text-fluid-xs">Bewertungen</strong><span className="text-fluid-2xs text-ink-muted">Qualitative Rückmeldungen mit Gründen.</span></div>
+            <span className="hidden self-center text-ink-muted sm:block" aria-hidden>=</span>
+            <div className="rounded-lg border border-accent bg-accent-soft p-3"><Scale className="mb-1 size-4 text-accent" aria-hidden /><strong className="block text-fluid-xs">Gewichtetes Ranking</strong><span className="text-fluid-2xs text-ink-secondary">Öffentlicher Standard: 50/50.</span></div>
+          </div>
+        </section>
+      </FluidReveal>
 
       {/* Featured Portfolio Bento */}
       <FluidReveal immediate delay={60}>
@@ -104,60 +151,6 @@ export default function HomePage() {
             {featured.map((p) => <ProjectCard key={p.id} p={p} variant="featured" />)}
           </ul>
         </section>
-      </FluidReveal>
-
-      {/* Kategorien Ribbon */}
-      <FluidReveal delay={80}>
-        <section className="mb-gap-page" aria-labelledby="cats">
-          <SectionHeading
-            eyebrow="Entdecke nach Thema"
-            title="Kategorien"
-            sub="Finde Erweiterungen nach Spielstil und Thema."
-          />
-          <ul className="flex flex-wrap gap-2">
-            {FIXTURE_CATEGORIES.filter((c) => c.state === "active").map((c) => (
-              <li key={c.id}>
-                <Link
-                  href={`/mods?category=${c.slug}`}
-                  className={buttonClass("secondary", "sm", "rounded-full px-3.5 py-1.5")}
-                >
-                  <Boxes className="size-3.5 text-accent" aria-hidden /> {c.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </FluidReveal>
-
-      {/* Frisch & Beliebt Split Showcase */}
-      <FluidReveal delay={100}>
-        <div className="mb-gap-page grid gap-gap-page lg:grid-cols-2">
-          <SpotlightBox as="section" className="rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
-            <SectionHeading
-              eyebrow="Neuheiten"
-              title="Frisch eingetroffen"
-              action={<Link href="/mods?sort=recent" className={buttonClass("quiet")}>mehr →</Link>}
-            />
-            <ul className="space-y-1.5">
-              {fresh.slice(0, 4).map((p) => <ProjectCard key={p.id} p={p} variant="compact" />)}
-            </ul>
-          </SpotlightBox>
-
-          <SpotlightBox as="section" className="rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
-            <SectionHeading
-              eyebrow="Öffentliches Ranking"
-              title="Community & Reichweite"
-              action={<Link href="/mods?sort=popularity" className={buttonClass("quiet")}>mehr →</Link>}
-            />
-            <ul className="space-y-1.5">
-              {popular.slice(0, 4).map((p) => <ProjectCard key={p.id} p={p} variant="compact" />)}
-            </ul>
-            <p className="mt-row-md flex items-center gap-1.5 border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
-              <Flame className="size-3.5 shrink-0 text-ore" aria-hidden />
-              <span>Je 50 % Community-Bewertungen und Reichweite. Keine Bewertung heißt nicht negativ.</span>
-            </p>
-          </SpotlightBox>
-        </div>
       </FluidReveal>
 
       <FluidReveal delay={115}>
@@ -178,40 +171,19 @@ export default function HomePage() {
         </section>
       </FluidReveal>
 
+      {/* Kategorien als Themen-Einstieg nach den drei Community-Signalen */}
       <FluidReveal delay={125}>
-        <div id="weighted-discovery" className="mb-gap-page scroll-mt-24"><WeightedDiscovery projects={allProjects} compact /></div>
-      </FluidReveal>
-
-      {/* Player Choice Editorial Band */}
-      <FluidReveal delay={120}>
-        <section
-          className="relative mb-gap-page overflow-hidden rounded-xl border border-border bg-surface p-pad-lg shadow-[var(--shadow-card)]"
-          aria-labelledby="pc"
-        >
-          <FluidAurora tone="area" />
-          <div className="relative">
-            <SectionHeading
-              eyebrow="Empfehlungen aus Spielerfahrungen"
-              title="Player Choice"
-              sub="Entdecke, was Spieler:innen schätzen und welche Kompromisse sie erlebt haben. Redaktionelle Tipps sind klar gekennzeichnet."
-              action={<Link href="/player-choice" className={buttonClass("primary", "sm")}>Zur Player Choice <Compass className="size-3.5" /></Link>}
-            />
-            <ul className="grid gap-gap-card sm:grid-cols-2 lg:grid-cols-3">
-              {groups.slice(0, 3).map((group) => (
-                <SpotlightBox as="li" key={group.id} className="glass-surface rounded-xl border border-border bg-surface-raised/85 p-pad-sm backdrop-blur-sm">
-                  <p className="mb-row-md flex items-center gap-1.5 text-fluid-2xs font-semibold uppercase tracking-wider text-accent">
-                    <Layers className="size-3.5 shrink-0" aria-hidden />
-                    <span>{group.title}</span>
-                    <Badge tone={group.perspective === "editorial" ? "ore" : "accent"}>{group.perspective === "editorial" ? "Redaktion" : "Community"}</Badge>
-                  </p>
-                  <p className="mb-row-sm text-fluid-xs leading-relaxed text-ink-secondary">{group.rationale}</p>
-                  <ul className="space-y-1">
-                    {group.items.map((p) => <ProjectCard key={p.id} p={p} variant="compact" />)}
-                  </ul>
-                </SpotlightBox>
-              ))}
-            </ul>
-          </div>
+        <section className="mb-gap-page" aria-labelledby="cats">
+          <SectionHeading eyebrow="Schnell zu deinem Thema" title="Kategorien & Tags" sub="Entdecke Projekte nach Thema, Spielstil oder Fokus." />
+          <ul className="flex flex-wrap gap-2">
+            {FIXTURE_CATEGORIES.filter((c) => c.state === "active").map((c) => (
+              <li key={c.id}>
+                <Link href={`/mods?category=${c.slug}`} className={buttonClass("secondary", "sm", "rounded-full px-3.5 py-1.5")}>
+                  <Boxes className="size-3.5 text-accent" aria-hidden /> {c.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       </FluidReveal>
 
