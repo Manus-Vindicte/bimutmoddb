@@ -197,3 +197,42 @@ Nach Fix: Interaktions-Checks 17/17 PASS.
 - **Accessibility & Grenzen:** Strikt lokal (keine externen Fonts/CDNs), alle
   Animationen und Spotlights werden unter `prefers-reduced-motion: reduce`
   deaktiviert.
+
+## D-016 · 2026-12-04 · Glas-Fallbacks & informative Dichte (Web-Research)
+
+**Anforderung:** Modern-Portfolio-Optik mit Blur/Glasmorphismus **und**
+informationsdichter Darstellung; Inspiration aus dem Web (read-only, kostenlos).
+
+**Quellen (abgerufen 2026-12-04):**
+- [Glassmorphism Dashboard – Superdesign](https://superdesign.dev/styles/glassmorphism/dashboard):
+  Glas nur auf Chrome/Karten, Datentabellen auf nahezu deckender Fläche,
+  12–16 px Blur, `@supports`-Fallback mit höherem Fill.
+- [Glassmorphism, done accessibly – Farvist](https://farvist.com/blog/glassmorphism-accessibility/):
+  Kontrast gegen den hellsten/dunkelsten Hintergrund messen, getrennte
+  Text-/Fill-Töne, solide Fallback-Fläche (`--surface-solid`).
+- [Accessible Glassmorphism Checklist – AuraGlass](https://auraglass.auraone.ai/docs/guides/accessible-glassmorphism-checklist):
+  `prefers-reduced-transparency`, `prefers-contrast: more`, `forced-colors`,
+  zweitoniger Fokusring, Fokus-Trap im Dialog.
+- [Bento grid layout explained – Setproduct](https://www.setproduct.com/blog/bento-grid-layout-design-guide):
+  ungleiche Zellgrößen, ein Gap/Radius-System, gemeinsame Reihenhöhe, DOM-Reihenfolge
+  = Mobile-Reihenfolge, keine `grid-auto-flow: dense`.
+- [Best developer portfolio templates 2026 – Myseera](https://myseera.com/blog/best-developer-portfolio-templates-2026):
+  „minimal" heißt informationsdicht ohne visuelles Rauschen, nicht spärlich.
+
+**Umsetzung:**
+- Explizite `.glass-surface`-Kennzeichnung statt pauschalem `[class*="backdrop-blur"]`
+  im Fallback; `@supports not (backdrop-filter)`, `prefers-reduced-transparency`,
+  `prefers-contrast: more`, `forced-colors: active` mit deckenden Flächen.
+  Hero-Klisten bekommen einen **dunklen** Ersatz (`--hero-solid`), damit helle
+  Textfarbe auch ohne Transparenz lesbar bleibt.
+- Zweitoniger Fokusring (`--focus-halo`) und Glaskante (`--glass-edge`: 1 px
+  Lichtkante + Inset-Highlight) für NavBar/Karten.
+- Informative Dichte: `.dense-table` mit tabellarischen Zahlen, haftendem
+  Tabellenkopf und dichtestufenabhängigem Zeilenabstand (Kompakt/Balanciert/Lufig);
+  auf Versions-, Lockfile- und Analyseplan-Tabellen angewendet. Datenflächen
+  bleiben nahezu deckend, Glas nur umliegendes Chrome.
+- Dichte-Chip im Kontextstreifen zeigt aktiv „Kompakt/Balanciert/Lufig".
+- **Screenshot-Befund:** Headless-Chromium meldet `prefers-reduced-transparency:
+  reduce`; der vorherige pauschale Fallback machte Hero-Karten/Button weiß auf
+  weißem Text. Nach Scope-Korrektur im Light-Hero mit 196 Screenshots/0 Findings
+  und 17/17 Interaktionen requalifiziert.

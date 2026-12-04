@@ -184,7 +184,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
           {activeTab === "versions" && (
             <Card className="overflow-x-auto p-pad-md">
               <h2 className="mb-row-md text-fluid-lg font-semibold">Versionen ({p.versions.length})</h2>
-              <table className="w-full text-left text-fluid-sm">
+              <table className="dense-table text-left text-fluid-sm">
                 <thead>
                   <tr className="border-b border-border text-fluid-2xs uppercase tracking-wider text-ink-muted">
                     <th className="py-2 pr-3">Version</th><th className="pr-3">Kanal</th><th className="pr-3">Changelog</th><th className="pr-3">Spielversionen</th><th className="pr-3">Größe</th><th>Datum</th>

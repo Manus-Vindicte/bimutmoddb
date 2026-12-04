@@ -57,7 +57,7 @@ export default function AdminIntelligencePage() {
         {/* Analyseplan */}
         <Card className="overflow-x-auto p-pad-md">
           <h2 className="mb-row-lg text-fluid-lg font-semibold">{t("admin.intelligence.plan")}</h2>
-          <table className="w-full min-w-[640px] border-collapse text-left text-fluid-sm">
+          <table className="dense-table min-w-[640px] text-left text-fluid-sm">
             <thead>
               <tr className="border-b border-border text-fluid-2xs uppercase tracking-wide text-ink-muted">
                 <th scope="col" className="py-2 pr-4">Stufe</th>

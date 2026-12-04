@@ -7,6 +7,41 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Informationsdichte: Tabellen bleiben auf deckender Fläche, Zahlen
+     tabellarisch, Köpfe haftend — Glass nur am umgebenden Chrome (D-016). */
+  .dense-table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    border-collapse: collapse;
+  }
+  .dense-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+  [data-density="compact"] .dense-table th,
+  [data-density="compact"] .dense-table td {
+    padding-top: 3px;
+    padding-bottom: 3px;
+    font-size: var(--text-xs);
+  }
+  [data-density="comfortable"] .dense-table th,
+  [data-density="comfortable"] .dense-table td {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .glass-edge {
+    box-shadow: var(--glass-edge), var(--shadow-card);
+  }
+
+  /* Marker für Glasflächen mit definiertem deckendem Fallback (D-016).
+     Nicht auf Overlays oder beliebige backdrop-blur-Elemente anwenden. */
+  .glass-surface {
+    --glass-mark: 1;
+  }
+
   /* Portfolio display typography */
   .display-title {
     letter-spacing: -0.028em;

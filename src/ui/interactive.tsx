@@ -137,7 +137,7 @@ export function SearchBox({ compact }: { compact?: boolean }) {
         />
       </form>
       {open && hasHits && (
-        <div className="animate-modal-pop absolute z-40 mt-2 w-[min(28rem,90vw)] rounded-xl border border-border-strong bg-surface/95 p-2 shadow-[var(--shadow-elevated)] backdrop-blur-xl">
+        <div className="glass-surface animate-modal-pop absolute z-40 mt-2 w-[min(28rem,90vw)] rounded-xl border border-border-strong bg-surface/95 p-2 shadow-[var(--shadow-elevated)] backdrop-blur-xl">
           {res.projects.length > 0 && (
             <Group label={t("search.results.projects")}>
               {res.projects.slice(0, 5).map((p) => (

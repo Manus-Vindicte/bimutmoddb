@@ -148,7 +148,7 @@ export function StatBlock({
       className={cx(
         "rounded-md border px-pad-sm py-row-md transition-colors",
         isGlass
-          ? "border-white/15 bg-white/10 text-[#f6f3ec] backdrop-blur-md hover:bg-white/[0.14]"
+          ? "glass-surface border-white/15 bg-white/10 text-[#f6f3ec] backdrop-blur-md hover:bg-white/[0.14]"
           : "border-border bg-surface text-ink shadow-[var(--shadow-card)]",
       )}
     >

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useUi } from "@/ui/UiProvider";
 import { useDemoState } from "@/services/store";
 import { logout } from "@/services/account";
 import { Badge, Button, cx } from "@/ui/primitives";
@@ -42,7 +43,7 @@ export function NavBar() {
   const id = state.identity;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface-glass backdrop-blur-xl transition-colors">
+    <header className="glass-edge sticky top-0 z-40 border-b border-border bg-surface-glass backdrop-blur-xl transition-colors">
       <div className="mx-auto flex max-w-7xl items-center gap-2 px-pad-md py-2.5 xl:gap-2.5">
         <Link href="/" className="fluid-press flex shrink-0 items-center gap-2 font-bold text-fluid-base tracking-tight whitespace-nowrap">
           <span aria-hidden className="grid size-8 place-items-center rounded-md bg-gradient-to-br from-accent to-accent/80 text-accent-ink shadow-sm">
@@ -262,6 +263,7 @@ function SideNav({ title, items }: { title: string; items: SideItem[] }) {
 
 export function SectionShell({ children, area, title }: { children: ReactNode; area: "workspace" | "studio" | "admin"; title: string }) {
   const { t } = useI18n();
+  const { density } = useUi();
   const state = useDemoState();
   useAreaAttribute(area);
   const unread = state.notifications.filter((n) => !n.read).length;
@@ -322,7 +324,7 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
       <NavBar />
       <div className="mx-auto w-full max-w-7xl flex-1 px-pad-md py-gap-page">
         {/* Kontextstreifen: macht die Ansichtsfamilie sofort erkennbar (D-014/D-015) */}
-        <div className="animate-reveal relative mb-gap-card flex flex-wrap items-center gap-row-lg overflow-hidden rounded-xl border border-border bg-surface/90 px-pad-md py-pad-sm shadow-[var(--shadow-card)] backdrop-blur-md">
+        <div className="glass-surface animate-reveal relative mb-gap-card flex flex-wrap items-center gap-row-lg overflow-hidden rounded-xl border border-border bg-surface/90 px-pad-md py-pad-sm shadow-[var(--shadow-card)] backdrop-blur-md">
           <FluidAurora tone="area" />
           <span className="relative grid size-11 shrink-0 place-items-center rounded-lg bg-accent text-accent-ink shadow-sm">
             {meta[area].icon}
@@ -331,8 +333,13 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
             <h1 className="display-title text-fluid-xl font-bold leading-[var(--lh-tight)]">{title}</h1>
             <p className="mt-0.5 text-fluid-xs text-ink-secondary">{meta[area].tagline}</p>
           </div>
-          <span className="relative ml-auto rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-fluid-2xs font-semibold uppercase tracking-wider text-accent">
-            {meta[area].chip}
+          <span className="relative ml-auto flex flex-wrap items-center gap-1.5">
+            <span className="rounded-full border border-border px-2.5 py-1 text-fluid-2xs text-ink-muted">
+              Dichte: {density === "compact" ? "Kompakt" : density === "comfortable" ? "Lufig" : "Balanciert"}
+            </span>
+            <span className="rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-fluid-2xs font-semibold uppercase tracking-wider text-accent">
+              {meta[area].chip}
+            </span>
           </span>
         </div>
         <div className="grid gap-gap-page lg:grid-cols-[228px_minmax(0,1fr)]">

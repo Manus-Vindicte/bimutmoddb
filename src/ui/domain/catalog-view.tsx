@@ -203,7 +203,7 @@ export function CatalogView({
 
         {/* Ergebnisbereich */}
         <div>
-          <div className="mb-gap-card flex flex-wrap items-center justify-between gap-row-md rounded-xl border border-border bg-surface/85 px-pad-sm py-row-md backdrop-blur-sm">
+          <div className="glass-surface mb-gap-card flex flex-wrap items-center justify-between gap-row-md rounded-xl border border-border bg-surface/85 px-pad-sm py-row-md backdrop-blur-sm">
             <p className="tabular-nums text-fluid-sm text-ink-secondary">{total} Treffer{query.q ? <> für „<strong>{query.q}</strong>“</> : ""} · Seite {page}/{pages}</p>
             <div className="flex flex-wrap items-center gap-1.5">
               {SORTS.map((s) => (

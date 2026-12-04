@@ -164,7 +164,7 @@ export function BuilderDetailView({ slug }: { slug: string }) {
           </p>
         ) : (
           <Card className="overflow-x-auto p-pad-sm">
-            <table className="w-full text-left text-fluid-sm">
+            <table className="dense-table text-left text-fluid-sm">
               <caption className="sr-only">Lockfile-Einträge mit Projekt, Version und Pin-Status</caption>
               <thead>
                 <tr className="border-b border-border text-fluid-2xs uppercase tracking-wide text-ink-muted">

@@ -20,7 +20,7 @@ export default function HomePage() {
     <PublicShell>
       {/* Hero Showcase (Motion-Fluid Portfolio) */}
       <section
-        className="animate-reveal relative mb-gap-page overflow-hidden rounded-xl border border-white/15 shadow-[var(--shadow-elevated)]"
+        className="hero-scope animate-reveal relative mb-gap-page overflow-hidden rounded-xl border border-white/15 shadow-[var(--shadow-elevated)]"
         style={{ background: "var(--hero-grad)", color: "#f4f1ea" }}
       >
         <FluidAurora tone="hero" />
@@ -28,7 +28,7 @@ export default function HomePage() {
 
         <div className="relative grid gap-pad-lg p-pad-lg lg:grid-cols-[1.45fr_1fr] lg:items-center">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-fluid-2xs font-semibold tracking-wide text-[#f6d9b3] backdrop-blur-md">
+            <div className="glass-surface inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-fluid-2xs font-semibold tracking-wide text-[#f6d9b3] backdrop-blur-md">
               <Sparkles className="size-3.5" aria-hidden />
               <span>Vintage Story Modding · Konzept-Demo</span>
             </div>
@@ -54,7 +54,7 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/player-choice"
-                className={buttonClass("secondary", "lg", "!border-white/30 !bg-white/10 !text-white backdrop-blur-md hover:!bg-white/20")}
+                className={buttonClass("secondary", "lg", "glass-surface !border-white/30 !bg-white/10 !text-white backdrop-blur-md hover:!bg-white/20")}
               >
                 Player Choice
               </Link>
@@ -170,7 +170,7 @@ export default function HomePage() {
             />
             <ul className="grid gap-gap-card sm:grid-cols-2 lg:grid-cols-3">
               {groups.slice(0, 3).map((group) => (
-                <SpotlightBox as="li" key={group.rationale} className="rounded-xl border border-border bg-surface-raised/85 p-pad-sm backdrop-blur-sm">
+                <SpotlightBox as="li" key={group.rationale} className="glass-surface rounded-xl border border-border bg-surface-raised/85 p-pad-sm backdrop-blur-sm">
                   <p className="mb-row-md flex items-center gap-1.5 text-fluid-2xs font-semibold uppercase tracking-wider text-accent">
                     <Layers className="size-3.5 shrink-0" aria-hidden />
                     <span>{group.rationale}</span>
