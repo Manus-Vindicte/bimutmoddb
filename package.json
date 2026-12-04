@@ -4,9 +4,9 @@
   "private": true,
   "description": "Bismut ModDB - conceptual frontend (V0.1, mock environment, local only, no public release)",
   "scripts": {
-    "dev": "next dev -p 3111",
+    "dev": "next dev -p 20019",
     "build": "next build",
-    "start": "next start -p 3111",
+    "start": "next start -p 20019",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

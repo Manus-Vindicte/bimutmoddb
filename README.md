@@ -22,7 +22,7 @@ auf Basis des PT-Dokuments und der Read-only-Referenz-Repositories
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:3111
+pnpm dev        # http://localhost:20019 (registrierter Workspace-Port)
 pnpm build      # Produktions-Build (lokal)
 pnpm start      # Build starten
 pnpm test       # Vitest-Suite

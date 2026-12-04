@@ -101,7 +101,7 @@ Q7).
 
 ## GOAL-BMD-002 — Player Choice & Weighted Discovery
 
-**STATUS: PARTIAL** · Branch `main` · 2026-12-04.
+**STATUS: PASS** · Branch `main` · 2026-12-04.
 
 ### Delivered
 
@@ -119,15 +119,22 @@ Q7).
 - Semantisch markierte Kartenvarianten und gruppierte Katalogfilter.
 - Produktentscheidung [BMD-ADR-021](./BMD-ADR-021.md).
 
-### Evidence and open gate
+### Evidence and qualification
 
-- `pnpm typecheck`: PASS.
-- `pnpm build`: PASS, 37 Routen generiert; 7 bestehende ungenutzte-Import-
-  Warnungen außerhalb der geänderten Dateien.
-- Vorher-Aufnahmen sind lokal unter `evidence/goal-bmd-002/before/` gesichert.
-  Nachher-Aufnahmen und die visuelle Responsive-/Interaktionsabnahme bleiben
-  offen, weil der bestehende Preview-Port `3111` nicht in der Shared Port
-  Registry eingetragen ist und der laufende Preview noch den alten Build
-  liefert. Die Registry gehört zur Workspace-Governance außerhalb der allein
-  beauftragten `bismut-moddb-web` Repository-Grenze; sie wurde nicht verändert.
-  Siehe `docs/QUALIFICATION_REPORT.md`.
+- `pnpm typecheck`: PASS; `pnpm test`: 45/45 PASS.
+- `pnpm build`: PASS, 37 Routen generiert; sieben bestehende Lint-Warnungen
+  in unveränderten Dateien.
+- Workspace-Portscope `bismut-moddb-web`: CDP 20018, Dev 20019, Localhost
+  20020; der Launcher-Registry-Preflight meldet `PORT-REGISTRY-READ-CONFIRMED`.
+- `node tools/qualify-player-choice.mjs http://localhost:20019`: 16/16
+  Nachher-Screenshots, alle vier Viewports × beide Themes über Home und
+  Player Choice, 0 Overflow und 0 Browser-/Asset-Fehler.
+- Player Choice Interaktionen: 6/6 PASS (Einstieg, 50/50, Preset,
+  Erfahrungsfilter, Ranking-Tastatur und Merken); allgemeine Browser-Abläufe
+  17/17 PASS; Keyboard/Fokus PASS.
+- Vorher-Bilder: `evidence/goal-bmd-002/before/`; Nachher-Bilder:
+  `evidence/goal-bmd-002/after/`.
+- Der Bismut-Launcher wurde read-only geprüft. Launcher-eigene Module hängen
+  an Electron-/Mock-ReadModel-Kontexten; ModDB verwendet die vorhandenen
+  Mineral-Primitives und Projektkarten. Kein Neuaufbau und keine Launcher-
+  Quelldateien verändert.

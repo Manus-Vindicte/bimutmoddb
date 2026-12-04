@@ -45,9 +45,9 @@ reproduzierbare Gate-Matrix Q1–Q12 (D-010).
 
 ## GOAL-BMD-002 — Player Choice & Weighted Discovery
 
-Status: **PARTIAL** · 2026-12-04 · Die Konzeptoberfläche ist implementiert und
-produziert; Browser- und Responsive-Qualifikation wartet auf einen autorisierten
-Preview-Start mit aktuellem Build.
+Status: **PASS** · 2026-12-04 · Die Konzeptoberfläche ist implementiert,
+gebaut und auf dem registrierten lokalen Preview responsiv sowie interaktiv
+qualifiziert.
 
 | Gate | Prüfung | Ergebnis |
 |---|---|---|
@@ -55,24 +55,24 @@ Preview-Start mit aktuellem Build.
 | Q2 Typecheck | `pnpm typecheck` nach Änderungen | **PASS** |
 | Q3 Ranking-/Contract-Review | Typisierte Discovery-Contracts und Laufzeitvalidierung; gewichtete Rangfolge, Presets, neutrale fehlende Bewertungen und Cold-Start-Text durch Unit-Tests abgesichert. `pnpm test` → 45/45. | **PASS** |
 | Q4 UI-Terminologie | Sichtbare Routen- und Komponenten-Texte auf Architekturbegriffe geprüft; „Fixtures“, „Read-Model“, „Cold Start“ und „Ranking-Autorität“ entfernt. Verbleibende Treffer im Source sind Imports und Kommentare. | **PASS** |
-| Q6 Responsive & visuell | Vorher-Stände für Home und Player Choice in Desktop-/Mobile-Größe gesichert. Nachher-Qualifikation: 16 Versuche über Home/Player Choice, 4 Breiten und 2 Themes; HTML liefert 200, aber `/_next/static/css/64567e53d5658d39.css` liefert 400. Keine gültigen Nachher-Bilder abgelegt. | **BLOCKED** |
-| Q7 Interaktionen | Qualifier deckt Gewichtungs-Preset, Erfahrungsfilter, Ranking-Tastatur und Merken ab. 6/6 Browser-Checks scheiterten am veralteten Preview-Build, der CSS-/App-Assets nicht bereitstellt. Interaktionen bleiben live unabgenommen. | **BLOCKED** |
+| Q6 Responsive & visuell | `node tools/qualify-player-choice.mjs http://localhost:20019` → 16/16 Screenshots über Home und Player Choice, 390×844, 768×1024, 1280×720, 1920×1080 sowie Light/Dark; alle Antworten 200, 0 horizontaler Overflow, 0 Asset-/Console-Fehler. | **PASS** |
+| Q7 Interaktionen | Player Choice Qualifier: 6/6 PASS (prominenter Einstieg, 50/50-Standard, Popular-First-Preset, Erfahrungsfilter, Ranking-Pfeiltasten, Merken). Gesamtabläufe: `node tools/qualify-interactions.mjs http://localhost:20019` → 17/17 PASS. | **PASS** |
+| Q8 Keyboard/Fokus | `node tools/qualify-keyboard.mjs http://localhost:20019` → Skip-Link zuerst, mindestens 10 unterschiedliche Fokusstopps, Fokusindikator sichtbar. | **PASS** |
 
-### Offene Qualifikation
+### Port und Launcher-Wiederverwendung
 
-- Der vorhandene `next start -p 3111`-Prozess serviert HTML mit HTTP 200, aber
-  CSS-Assets mit HTTP 400; der erzeugte Screenshot-Versuch ist deshalb nicht
-  als visuelle Evidence geeignet. Details stehen in
-  `evidence/goal-bmd-002/after/summary.json`.
-- Für einen Neustart oder einen neuen Preview-Port ist ein autorisierter
-  Registry-Eintrag/Scope für Bismut ModDB nötig. Die Workspace-Registry liegt
-  außerhalb des allein beauftragten `bismut-moddb-web` Repositorys und wurde
-  deshalb nicht verändert.
-- Bis zur frischen Browser-Qualifikation keine PASS-Aussage zu Nachher-Screenshots,
-  responsive Layouts oder abgeschlossenen Nutzerabläufen.
+- Die Registry unter `C:\Project Development\37 Leitung\config\ports\workspace-port-registry.v1.json`
+  weist `bismut-moddb-web` die Ports CDP 20018, Dev 20019 und Localhost 20020
+  zu. `PORT-001-READ-CONFIRMED`; Registry-CLI-Preflight bestätigte den Block mit
+  `PORT-REGISTRY-READ-CONFIRMED`; `pnpm dev` und `pnpm start` verwenden 20019.
+- Der Launcher-Review blieb read-only. Seine `MockUiPrimitives` sind an
+  `MockReadModelProvider` und Launcher-Layout gekoppelt; für ModDB werden die
+  vorhandenen Mineral-Primitives und semantischen Projektkarten weiterverwendet.
+  Es wurde kein zweites Designsystem eingeführt.
 - Vorher-Bilder: `evidence/goal-bmd-002/before/`.
-- Nachher-Qualifier: `node tools/qualify-player-choice.mjs [baseUrl]`; er legt
-  Bilder nur ab, wenn Route, Viewport und Next-Assets erfolgreich geprüft sind.
+- Nachher-Bilder und Messwerte: `evidence/goal-bmd-002/after/`.
+- Der frühere 3111-Fehlversuch bleibt in der vorherigen Historie dokumentiert;
+  der neue Preview lief auf 20019 und lieferte gültige Assets.
 - Der Produktions-Build meldet weiterhin 7 `no-unused-vars`-Warnungen in
   unveränderten Dateien außerhalb dieses Slices; keine davon liegt in den hier
   geänderten Dateien.

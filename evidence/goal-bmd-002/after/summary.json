@@ -1,7 +1,7 @@
 {
-  "base": "http://localhost:3111",
-  "capturedAt": "2026-12-04T17:25:12.881Z",
-  "screenshotCount": 0,
+  "base": "http://localhost:20019",
+  "capturedAt": "2026-12-04T18:29:21.400Z",
+  "screenshotCount": 16,
   "captureAttemptCount": 16,
   "screenshots": [
     {
@@ -10,18 +10,8 @@
       "theme": "light",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/page-e7f511684c3c19a4.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "page: Loading chunk 2549 failed.\n(error: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-390x844-light.png"
     },
     {
       "route": "/player-choice",
@@ -29,17 +19,8 @@
       "theme": "light",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/player-choice/page-a0f0bf99a7cc559f.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\player-choice-390x844-light.png"
     },
     {
       "route": "/",
@@ -47,18 +28,8 @@
       "theme": "light",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/page-e7f511684c3c19a4.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "page: Loading chunk 7043 failed.\n(error: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-768x1024-light.png"
     },
     {
       "route": "/player-choice",
@@ -66,17 +37,8 @@
       "theme": "light",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/player-choice/page-a0f0bf99a7cc559f.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\player-choice-768x1024-light.png"
     },
     {
       "route": "/",
@@ -84,18 +46,8 @@
       "theme": "light",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/page-e7f511684c3c19a4.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "page: Loading chunk 2549 failed.\n(error: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-1280x720-light.png"
     },
     {
       "route": "/player-choice",
@@ -103,17 +55,8 @@
       "theme": "light",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/player-choice/page-a0f0bf99a7cc559f.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\player-choice-1280x720-light.png"
     },
     {
       "route": "/",
@@ -121,18 +64,8 @@
       "theme": "light",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/page-e7f511684c3c19a4.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "page: Loading chunk 2549 failed.\n(error: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-1920x1080-light.png"
     },
     {
       "route": "/player-choice",
@@ -140,17 +73,8 @@
       "theme": "light",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/player-choice/page-a0f0bf99a7cc559f.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\player-choice-1920x1080-light.png"
     },
     {
       "route": "/",
@@ -158,18 +82,8 @@
       "theme": "dark",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/page-e7f511684c3c19a4.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "page: Loading chunk 2549 failed.\n(error: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-390x844-dark.png"
     },
     {
       "route": "/player-choice",
@@ -177,17 +91,8 @@
       "theme": "dark",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/player-choice/page-a0f0bf99a7cc559f.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\player-choice-390x844-dark.png"
     },
     {
       "route": "/",
@@ -195,18 +100,8 @@
       "theme": "dark",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/page-e7f511684c3c19a4.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "page: Loading chunk 2549 failed.\n(error: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-768x1024-dark.png"
     },
     {
       "route": "/player-choice",
@@ -214,17 +109,8 @@
       "theme": "dark",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/player-choice/page-a0f0bf99a7cc559f.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\player-choice-768x1024-dark.png"
     },
     {
       "route": "/",
@@ -232,18 +118,8 @@
       "theme": "dark",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/page-e7f511684c3c19a4.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "page: Loading chunk 2549 failed.\n(error: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-1280x720-dark.png"
     },
     {
       "route": "/player-choice",
@@ -251,17 +127,8 @@
       "theme": "dark",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/player-choice/page-a0f0bf99a7cc559f.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\player-choice-1280x720-dark.png"
     },
     {
       "route": "/",
@@ -269,18 +136,8 @@
       "theme": "dark",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/page-e7f511684c3c19a4.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "page: Loading chunk 7043 failed.\n(error: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-1920x1080-dark.png"
     },
     {
       "route": "/player-choice",
@@ -288,50 +145,41 @@
       "theme": "dark",
       "status": 200,
       "overflow": 0,
-      "errors": [
-        "asset 400: http://localhost:3111/_next/static/css/64567e53d5658d39.css",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/2549-443ce18b5fed49c5.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/7043-4039e7b33dd59338.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)",
-        "asset 400: http://localhost:3111/_next/static/chunks/app/player-choice/page-a0f0bf99a7cc559f.js",
-        "console: Failed to load resource: the server responded with a status of 400 (Bad Request)"
-      ],
-      "file": null
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\player-choice-1920x1080-dark.png"
     }
   ],
   "interactionCount": 6,
   "interactions": [
     {
       "name": "Homepage prominently links to Player Choice",
-      "pass": false,
-      "detail": "Error: Player Choice link is not visible"
+      "pass": true,
+      "detail": "/player-choice"
     },
     {
       "name": "Weighted Discovery starts at 50/50",
-      "pass": false,
-      "detail": "Error: Balanced 50/50 value is missing"
+      "pass": true,
+      "detail": ""
     },
     {
       "name": "Popular First preset updates personal weights",
-      "pass": false,
-      "detail": "TimeoutError: locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Popular First/ }).first()\u001b[22m\n"
+      "pass": true,
+      "detail": "20 % Community · 80 % Reichweite"
     },
     {
       "name": "Player Choice separates experience filters",
-      "pass": false,
-      "detail": "TimeoutError: locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Trade-offs/ })\u001b[22m\n"
+      "pass": true,
+      "detail": "Alle Aspekte · 2 von 6 Erfahrungen"
     },
     {
       "name": "Community ranking tabs support arrow keys",
-      "pass": false,
-      "detail": "TimeoutError: locator.focus: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('tab').first()\u001b[22m\n"
+      "pass": true,
+      "detail": ""
     },
     {
       "name": "Community ranking save toggle is reversible",
-      "pass": false,
-      "detail": "TimeoutError: locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Merken' }).first()\u001b[22m\n"
+      "pass": true,
+      "detail": ""
     }
   ]
 }

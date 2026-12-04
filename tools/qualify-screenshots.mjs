@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const BASE = process.argv[2] ?? "http://localhost:3111";
+const BASE = process.argv[2] ?? "http://localhost:20019";
 const OUT = path.resolve("evidence/screenshots");
 mkdirSync(OUT, { recursive: true });
 

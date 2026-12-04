@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const BASE = process.argv[2] ?? "http://localhost:3111";
+const BASE = process.argv[2] ?? "http://localhost:20019";
 const OUT = path.resolve("evidence/goal-bmd-002/after");
 const VIEWPORTS = [
   { name: "390x844", width: 390, height: 844 },
