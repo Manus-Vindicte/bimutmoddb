@@ -18,7 +18,7 @@ export default function HomePage() {
 
   return (
     <PublicShell>
-      {/* Hero: Player Choice + sichtbare Gewichtung */}
+      {/* Landing: Produktnutzen und Einstieg */}
       <section
         className="hero-scope animate-reveal relative mb-gap-page overflow-hidden rounded-xl border border-white/15 shadow-[var(--shadow-elevated)]"
         style={{ background: "var(--hero-grad)", color: "#f4f1ea" }}
@@ -26,7 +26,7 @@ export default function HomePage() {
         <FluidAurora tone="hero" />
         <div aria-hidden className="mineral-grid-bg pointer-events-none absolute inset-0 opacity-75" />
 
-        <div className="relative grid gap-pad-lg p-pad-lg lg:grid-cols-[1.15fr_.85fr] lg:items-center">
+        <div className="relative mx-auto max-w-5xl p-pad-lg text-center">
           <div>
             <div className="glass-surface inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-fluid-2xs font-semibold tracking-wide text-accent backdrop-blur-md">
               <UsersRound className="size-3.5" aria-hidden />
@@ -38,12 +38,12 @@ export default function HomePage() {
               <span className="text-accent">wirklich empfehlen.</span>
             </h1>
 
-            <p className="mt-4 max-w-prose text-fluid-lg leading-relaxed text-white/85">
+            <p className="mx-auto mt-4 max-w-prose text-fluid-lg leading-relaxed text-white/85">
               Bismut ModDB verbindet einen umfassenden Katalog, echtes Community-Feedback und eine
               transparente Gewichtung. Finde Mods, Modpacks und Kollektionen — nicht nur die meistgeladenen.
             </p>
 
-            <div className="mt-pad-md flex flex-wrap gap-2.5">
+            <div className="mt-pad-md flex flex-wrap justify-center gap-2.5">
               <Link
                 href="/player-choice"
                 className={buttonClass("primary", "lg", "shadow-md")}
@@ -58,32 +58,50 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-fluid-2xs text-white/75">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-fluid-2xs text-white/75">
               <span className="inline-flex items-center gap-1.5"><UsersRound className="size-3.5 text-accent" aria-hidden /> Community-Empfehlungen</span>
               <span className="inline-flex items-center gap-1.5"><Scale className="size-3.5 text-accent" aria-hidden /> Transparente Gewichtung</span>
               <span className="inline-flex items-center gap-1.5"><Layers className="size-3.5 text-accent" aria-hidden /> Mods, Modpacks & Kollektionen</span>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-fluid-2xs text-white/55">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-fluid-2xs text-white/55">
               <span>Alles hier ist fiktiv: keine echten Downloads, keine echten Accounts.</span>
               <span aria-hidden>·</span>
               <Link href="/studio" className="underline underline-offset-2 hover:text-white">Creator Hub</Link>
               <Link href="/workspace" className="underline underline-offset-2 hover:text-white">Mein Bereich</Link>
             </div>
           </div>
-
-          <div className="grid content-center gap-3 self-center">
-            <section className="glass-surface flex items-start gap-3 rounded-xl border border-white/15 bg-white/10 p-pad-md text-white shadow-[var(--shadow-card)] backdrop-blur-md" aria-label="Öffentliches Standard-Ranking">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent"><Scale className="size-5" aria-hidden /></span>
-              <div>
-                <p className="text-fluid-xs font-semibold">Öffentliches Standard-Ranking</p>
-                <p className="mt-0.5 text-fluid-lg font-bold">50/50 Downloads + Bewertungen</p>
-                <p className="mt-1 text-fluid-2xs leading-relaxed text-white/70">Community-Stimmen und Reichweite zählen gleich stark. Fehlende Bewertungen bleiben neutral.</p>
-              </div>
-            </section>
-            <WeightedDiscovery projects={allProjects} compact />
-          </div>
         </div>
       </section>
+
+      {/* How it works: eigenständiger Bereich mit Ranking-Erklärung und Regler. */}
+      <FluidReveal delay={30}>
+        <section className="mb-gap-page" aria-label="How it works: Weighted Discovery">
+          <SectionHeading
+            eyebrow="How it works · So funktioniert es"
+            title="Weighted Discovery"
+            sub="Ein nachvollziehbares Ranking, das Reichweite und Erfahrungen zusammenführt. Passe die Gewichtung für deine persönliche Entdeckung an."
+          />
+          <div className="grid gap-gap-card xl:grid-cols-[minmax(0,1.25fr)_minmax(18rem,.75fr)] xl:items-start">
+            <div className="grid gap-row-md">
+              <section className="flex items-start gap-3 rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]" aria-label="Öffentliches Standard-Ranking">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent"><Scale className="size-5" aria-hidden /></span>
+                <div>
+                  <p className="text-fluid-xs font-semibold">Öffentliches Standard-Ranking</p>
+                  <p className="mt-0.5 text-fluid-lg font-bold">50/50 Downloads + Bewertungen</p>
+                  <p className="mt-1 text-fluid-2xs leading-relaxed text-ink-secondary">Community-Stimmen und Reichweite zählen gleich stark. Fehlende Bewertungen bleiben neutral.</p>
+                </div>
+              </section>
+              <WeightedDiscovery projects={allProjects} />
+            </div>
+            <div className="grid gap-2 rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
+              <div className="rounded-lg border border-border bg-surface-raised p-3"><Download className="mb-1 size-4 text-accent" aria-hidden /><strong className="block text-fluid-xs">Beliebtheit</strong><span className="text-fluid-2xs text-ink-muted">Downloads zeigen allgemeine Nachfrage.</span></div>
+              <div className="rounded-lg border border-border bg-surface-raised p-3"><Heart className="mb-1 size-4 text-trust" aria-hidden /><strong className="block text-fluid-xs">Empfehlungen</strong><span className="text-fluid-2xs text-ink-muted">Hinweise aus der Community, etwa bei Player Choice.</span></div>
+              <div className="rounded-lg border border-border bg-surface-raised p-3"><Star className="mb-1 size-4 text-ore" aria-hidden /><strong className="block text-fluid-xs">Bewertungen</strong><span className="text-fluid-2xs text-ink-muted">Qualitative Rückmeldungen mit Gründen.</span></div>
+              <div className="rounded-lg border border-accent bg-accent-soft p-3"><Scale className="mb-1 size-4 text-accent" aria-hidden /><strong className="block text-fluid-xs">Gewichtetes Ranking</strong><span className="text-fluid-2xs text-ink-secondary">Öffentlicher Standard: 50/50.</span></div>
+            </div>
+          </div>
+        </section>
+      </FluidReveal>
 
       {/* Player Choice is the first discovery path after the hero. */}
       <FluidReveal immediate delay={40}>
@@ -114,26 +132,6 @@ export default function HomePage() {
                 </SpotlightBox>
               ))}
             </ul>
-          </div>
-        </section>
-      </FluidReveal>
-
-      {/* Compact explanation complements the interactive personal weighting above. */}
-      <FluidReveal delay={60}>
-        <section className="mb-gap-page grid gap-row-md rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)] md:grid-cols-[minmax(12rem,.85fr)_2fr] md:items-center" aria-labelledby="ranking-method-title">
-          <div>
-            <p className="mb-1 text-fluid-2xs font-semibold uppercase tracking-wide text-accent">So funktioniert es</p>
-            <h2 id="ranking-method-title" className="display-title text-fluid-xl font-bold">Weighted Discovery</h2>
-            <p className="mt-1 text-fluid-xs text-ink-secondary">Ein nachvollziehbares Ranking, das Reichweite und Erfahrungen zusammenführt.</p>
-          </div>
-          <div className="grid items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1.2fr]">
-            <div className="rounded-lg border border-border bg-surface-raised p-3"><Download className="mb-1 size-4 text-accent" aria-hidden /><strong className="block text-fluid-xs">Beliebtheit</strong><span className="text-fluid-2xs text-ink-muted">Downloads zeigen allgemeine Nachfrage.</span></div>
-            <span className="hidden self-center text-ink-muted sm:block" aria-hidden>+</span>
-            <div className="rounded-lg border border-border bg-surface-raised p-3"><Heart className="mb-1 size-4 text-trust" aria-hidden /><strong className="block text-fluid-xs">Empfehlungen</strong><span className="text-fluid-2xs text-ink-muted">Hinweise aus der Community.</span></div>
-            <span className="hidden self-center text-ink-muted sm:block" aria-hidden>+</span>
-            <div className="rounded-lg border border-border bg-surface-raised p-3"><Star className="mb-1 size-4 text-ore" aria-hidden /><strong className="block text-fluid-xs">Bewertungen</strong><span className="text-fluid-2xs text-ink-muted">Qualitative Rückmeldungen mit Gründen.</span></div>
-            <span className="hidden self-center text-ink-muted sm:block" aria-hidden>=</span>
-            <div className="rounded-lg border border-accent bg-accent-soft p-3"><Scale className="mb-1 size-4 text-accent" aria-hidden /><strong className="block text-fluid-xs">Gewichtetes Ranking</strong><span className="text-fluid-2xs text-ink-secondary">Öffentlicher Standard: 50/50.</span></div>
           </div>
         </section>
       </FluidReveal>
