@@ -116,7 +116,7 @@ export function ExperienceFeed({
               />
             ))}
           </div>
-          <p className="text-fluid-2xs text-ink-muted">
+          <p className="text-fluid-2xs text-ink-muted" aria-live="polite">
             {aspect ? `Gefiltert nach „${aspectLabel}“` : "Alle Aspekte"} · {visible.length} von{" "}
             {counts.all} Erfahrungen
           </p>
