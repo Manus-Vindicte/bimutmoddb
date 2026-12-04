@@ -23,6 +23,7 @@ const NAV_MAIN: { href: string; key: StringKey }[] = [
   { href: "/modpacks", key: "nav.modpacks" },
   { href: "/collections", key: "nav.collections" },
   { href: "/player-choice", key: "nav.playerChoice" },
+  { href: "/how-it-works", key: "nav.howItWorks" },
 ];
 
 const NAV_PERSONAL: { href: string; key: StringKey }[] = [
@@ -188,6 +189,7 @@ export function Footer() {
             <div className="mb-2 text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Konzept & Info</div>
             <nav aria-label="Fußzeile" className="grid gap-1.5">
               <Link href="/demo" className="hover:text-accent transition-colors">{t("nav.demo")}</Link>
+              <Link href="/how-it-works" className="hover:text-accent transition-colors">{t("nav.howItWorks")}</Link>
               <Link href="/about" className="hover:text-accent transition-colors">{t("nav.about")}</Link>
               <Link href="/terms" className="hover:text-accent transition-colors">AGB (Demo)</Link>
               <a href="https://github.com/Manus-Vindicte" className="hover:text-accent transition-colors" rel="noreferrer noopener">GitHub (Referenz)</a>

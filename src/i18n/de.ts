@@ -5,6 +5,7 @@ export const de = {
   "nav.modpacks": "Modpacks",
   "nav.collections": "Kollektionen",
   "nav.playerChoice": "Player Choice",
+  "nav.howItWorks": "How it works",
   "nav.search": "Suche",
   "nav.workspace": "Mein Bereich",
   "nav.studio": "Creator Hub",

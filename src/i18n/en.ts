@@ -6,6 +6,7 @@ export const en: Dictionary = {
   "nav.modpacks": "Modpacks",
   "nav.collections": "Collections",
   "nav.playerChoice": "Player Choice",
+  "nav.howItWorks": "How it works",
   "nav.search": "Search",
   "nav.workspace": "My Area",
   "nav.studio": "Creator Hub",
