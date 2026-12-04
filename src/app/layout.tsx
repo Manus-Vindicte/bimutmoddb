@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import "@/app/globals.css";
 import "@/ui/tokens.css";
 import { UiProvider } from "@/ui/UiProvider";
 import { I18nProvider } from "@/i18n/I18nProvider";

@@ -129,13 +129,24 @@ export function Skeleton({ className }: { className?: string }) {
 
 /* ---------------- Formulare ---------------- */
 
-export function Field({ label, hint, children, required }: { label: string; hint?: string; children: ReactNode; required?: boolean }) {
+export function Field({ label, hint, children, required, group }: { label: string; hint?: string; children: ReactNode; required?: boolean; /** group: für Button-Gruppen — kein <label>-Wrapper, sonst falsche accessible names */ group?: boolean }) {
+  const head = (
+    <span className="mb-1 flex items-baseline gap-row-sm text-fluid-sm font-medium">
+      {label}
+      {required ? <span className="text-fluid-2xs text-danger">{`(${label ? "Pflicht" : ""})`}</span> : hint ? <span className="text-fluid-2xs text-ink-muted">{hint}</span> : null}
+    </span>
+  );
+  if (group) {
+    return (
+      <div>
+        {head}
+        {children}
+      </div>
+    );
+  }
   return (
     <label className="block">
-      <span className="mb-1 flex items-baseline gap-row-sm text-fluid-sm font-medium">
-        {label}
-        {required ? <span className="text-fluid-2xs text-danger">{`(${label ? "Pflicht" : ""})`}</span> : hint ? <span className="text-fluid-2xs text-ink-muted">{hint}</span> : null}
-      </span>
+      {head}
       {children}
     </label>
   );

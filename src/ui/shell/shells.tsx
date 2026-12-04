@@ -59,7 +59,7 @@ export function NavBar() {
 
         <div className="ml-auto hidden items-center gap-row-md lg:flex">
           <SearchBox />
-          <ThemeControls dense />
+          <span className="hidden xl:inline-flex"><ThemeControls dense /></span>
         </div>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
@@ -213,8 +213,8 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
       <NavBar />
       <div className="mx-auto w-full max-w-7xl flex-1 px-pad-md py-gap-page">
         <h1 className="mb-gap-card text-fluid-2xl font-semibold">{title}</h1>
-        <div className="grid gap-gap-page lg:grid-cols-[220px_1fr]">
-          <aside className="lg:border-r lg:border-border lg:pr-pad-md">
+        <div className="grid gap-gap-page lg:grid-cols-[220px_minmax(0,1fr)]">
+          <aside className="min-w-0 lg:border-r lg:border-border lg:pr-pad-md">
             <SideNav title={title} items={items[area]} />
           </aside>
           <div className="min-w-0">{children}</div>

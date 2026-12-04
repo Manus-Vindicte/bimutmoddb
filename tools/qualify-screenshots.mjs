@@ -44,7 +44,7 @@ const ROUTES = [
   { path: "/demo", key: "demo" },
 ];
 
-const THEMES = ["light", "dark"] as const;
+const THEMES = ["light", "dark"];
 
 const findings = [];
 

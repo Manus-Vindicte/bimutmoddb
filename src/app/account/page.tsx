@@ -82,8 +82,8 @@ export default function AccountPage() {
             {stateBadge(id.moddbAuthorId?.state ?? "missing")}
           </div>
           {id.moddbAuthorId?.proofNote && <p className="mt-1 text-fluid-2xs text-ink-muted">{id.moddbAuthorId.proofNote}</p>}
-          <div className="mt-row-lg space-y-2">
-            <div className="flex gap-2">
+          <div className="mt-row-lg flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               <Input value={authorInput} onChange={(e) => setAuthorInput(e.target.value)} aria-label={t("account.moddb.claim")} className="w-40 font-mono" />
               <Button size="sm" variant="secondary" onClick={() => { const r = claimModdbAuthor(authorInput); setMsg(r.ok ? { ok: true, text: "Autor-ID beansprucht — Ownership-Nachweis offen." } : { ok: false, text: r.error.message }); }}>
                 {t("account.moddb.claim")}
@@ -115,7 +115,7 @@ export default function AccountPage() {
               })}
             </ul>
           )}
-          <div className="mt-row-lg flex gap-2">
+          <div className="mt-row-lg flex flex-wrap gap-2">
             <select value={grantProject} onChange={(e) => setGrantProject(e.target.value)} aria-label="Projekt" className="rounded-md border border-border-strong bg-surface px-2 py-1.5 text-fluid-sm">
               {FIXTURE_PROJECTS.slice(0, 8).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>

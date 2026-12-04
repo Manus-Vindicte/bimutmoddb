@@ -125,3 +125,30 @@ Keine Trust-Policy erfindbar → Trust-Panel zeigt **illustrative** Faktoren
 Statt nicht verfügbarer BMD-Gates G01–G15 definiert das Projekt eine eigene
 Repro-Gate-Matrix (`docs/QUALIFICATION_REPORT.md`). G14/G15-Äquivalente
 (Backend-Freigabe, Public Release) bleiben **bewusst offen**.
+
+## D-011 · 2026-12-04 · DE-first-Strings in Arbeitsbereich-Vertiefungen
+
+**Kontext:** Subagenten durften i18n-Dateien nicht parallel editieren
+(Konfliktgefahr auf geteilten Dateien).
+
+**Entscheidung:** Shell, Katalog, Community und Konto/Einstellungen sind
+vollständig über i18n-Keys; die Vertiefungen (Workspace, Studio, Admin) nutzen
+inline Deutsch und vorhandene Keys. EN-Umschaltung wirkt trotzdem auf die
+gesamte Chrome-Navigation. Vollständige EN-Übersetzung ist mechanisch
+nachziehbar (Keys nachziehen).
+
+## D-012 · 2026-12-04 · Tailwind-Direktiven korrigiert
+
+**Befund (Q6-Loop):** `globals.css` fehlte — es wurde nur `tokens.css`
+geliefert; sämtliche Utility-Klassen waren in den Vorab-Builds wirkungslos.
+**Fix:** `src/app/globals.css` mit `@tailwind base/components/utilities`,
+Import-Reihenfolge: utilities zuerst, Tokens danach (Vorrang der Token-Styles).
+Nach Fix: 196 Screenshots ohne Layout-Verstöße; alle Interaktions-Checks grün.
+
+## D-013 · 2026-12-04 · Field-`group`-Modus (A11y)
+
+**Befund (Q7):** Button-Gruppen innerhalb von `<label>` (Review-Modal: Bewertung,
+Gründe) bekamen als erstes form control den gesamten Label-Text als Accessible
+Name — Buttons per Screenreader/AT nicht korrekt adressierbar.
+**Fix:** `Field` erhält `group`-Prop (div statt label); Review-Modal nutzt es.
+Nach Fix: Interaktions-Checks 17/17 PASS.

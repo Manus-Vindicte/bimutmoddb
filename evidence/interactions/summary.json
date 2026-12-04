@@ -1,0 +1,91 @@
+{
+  "base": "http://localhost:3111",
+  "at": "2026-12-04T11:32:42.317Z",
+  "results": [
+    {
+      "name": "demo: Reset erreichbar & Banner sichtbar",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "catalog: Filter setzt URL-Parameter (teilbar)",
+      "pass": true,
+      "detail": "http://localhost:3111/mods?category=licht"
+    },
+    {
+      "name": "catalog: Deep-Link direkt adressierbar",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "review: Pflicht-Gründe erzwingen Validierung",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "review: valide Review wird angenommen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "review: +1 umschaltbar",
+      "pass": true,
+      "detail": "+1 · 0 → +1 · 1"
+    },
+    {
+      "name": "workspace: Hinzufügen wirkt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "workspace: Entfernen wirkt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "builder: Konflikte & Lockfile dargestellt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "studio: Fehler + Publish-Block sichtbar",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "admin: Rollen-Guard sichtbar ohne Moderator",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "admin: Aktion als Moderatorin wirkt",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "theme: Dark persistiert nach Reload",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "density: Compact setzt data-density",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n: EN-Umschaltung wirkt",
+      "pass": true,
+      "detail": "Mods"
+    },
+    {
+      "name": "demo: Reset setzt State zurück",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "boundary: keine externen Netzwerkaufrufe",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

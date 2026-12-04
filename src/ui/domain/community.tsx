@@ -144,7 +144,7 @@ export function ReviewModal({ open, onClose, projectId }: { open: boolean; onClo
   return (
     <Modal open={open} onClose={onClose} title={t("review.write")}>
       <div className="space-y-row-lg">
-        <Field label={t("review.rating")} required>
+        <Field label={t("review.rating")} required group>
           <div className="flex gap-1" role="group" aria-label={t("review.rating")}>
             {([1, 2, 3, 4, 5] as const).map((n) => (
               <button
@@ -159,7 +159,7 @@ export function ReviewModal({ open, onClose, projectId }: { open: boolean; onClo
           </div>
         </Field>
 
-        <Field label={t("review.reasons")} hint={t("review.reasons.hint")} required>
+        <Field label={t("review.reasons")} hint={t("review.reasons.hint")} required group>
           <div className="flex flex-wrap gap-1.5">
             {REVIEW_REASONS.map((r) => (
               <ToggleChip key={r} label={t(REASON_LABELS[r])} active={reasons.includes(r)} onClick={() => setReasons((prev) => prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r])} />
