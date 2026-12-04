@@ -1,0 +1,83 @@
+# Route Registry — Bismut ModDB (PROVISIONAL, D-003)
+
+Der kanonische Q20-Route-Registry war nicht verfügbar (D-001). Diese Registry
+ist eine vorläufige Ableitung aus PT-BMD-001 (Waves 2–3) und der
+Read-only-Referenz. Spätere Owner-Entscheidungen haben Vorrang.
+
+Status: ✅ implementiert · Alle Routen demo-funktional (Mock-Interaktion).
+
+## Public Website (Wave 2)
+
+| Route | Layout-Familie | Zweck | Interaktionen |
+|---|---|---|---|
+| `/` | PublicShell | Home: Hero, Featured, Kategorien, Frisch, Beliebt, Player-Choice-Teaser | Navigation, Suche, Theme/Dichte/Sprache |
+| `/mods` | PublicShell | Mod-Katalog: Filter (Kategorien, Tags, Loader, GV, Include/Exclude), Sortierung, Grid/List, Pagination | URL-Filter, teilbar |
+| `/mods/[slug]` | PublicShell | Mod-Detail: Overview/Versions/Gallery/Reviews/Deps/Intelligence/Sources | Library-Toggle, Download-Sim, Review (+1, Gründe-Pflicht, Antwort), Notes, Meldung |
+| `/modpacks` | PublicShell | Modpack-Katalog | wie `/mods` |
+| `/modpacks/[slug]` | PublicShell | Modpack-Detail + Enthält-Liste | wie Mod-Detail |
+| `/collections` | PublicShell | Öffentliche Kollektionen | wie `/mods` |
+| `/collections/[slug]` | PublicShell | Kollektions-Detail | wie Mod-Detail |
+| `/player-choice` | PublicShell | Unabhängige Empfehlungen mit Begründung | Navigation |
+| `/search` | PublicShell | Globale Suche (Projekte/Personen/Teams) | Header-Suche mit Vorschlägen |
+| `/u/[handle]` | PublicShell | Öffentliches Nutzerprofil | Follow |
+| `/creators/[handle]` | PublicShell | Creator-Profil: Stats, Trust, verknüpfte Dienste, öffentliche Evidence | Follow, Evidence-Deep-Links |
+| `/teams/[slug]` | PublicShell | Öffentliches Teamprofil (Mitglieder, Projekte) | Navigation |
+| `/evidence/[id]` | PublicShell | Öffentliche Evidence-Detailseite (illustrativ) | Navigation |
+| `/about`, `/terms`, `/demo` | PublicShell | Statische Demo-/Infoseiten | Reset-Demo |
+| `not-found`, `error` | PublicShell | Fehlerzustände | Retry/Reset |
+
+## Identität & Einstellungen (Wave 3)
+
+| Route | Zweck | Interaktionen |
+|---|---|---|
+| `/login` | Demo-Persona-Anmeldung (Spielerin/Creatorin/Moderatorin/VS-Ticket) | Rolle wechseln |
+| `/account` | Bismut-Identität, VS-Lizenz-Verifikation, ModDB-Autor-ID (claim→verify), Grants, Community-Eligibility (alternative Fixtures) | Alle Zustände simuliert |
+| `/settings` | Dark/Light/System, Dichte (Compact/Balanced/Comfortable), DE/EN | persistiert lokal |
+
+## Persönlicher Workspace (Wave 3)
+
+| Route | Zweck | Interaktionen |
+|---|---|---|
+| `/workspace` | Bibliothek (anpinnen, entfernen) | Store-Aktionen |
+| `/workspace/collections` | Eigene Kollektionen (anlegen) | CRUD (Demo) |
+| `/workspace/collections/[slug]` | Kollektions-Mitglieder | Projekte hinzufügen/entfernen |
+| `/workspace/following` | Gefolgte Personen | Entfolgen |
+| `/workspace/notifications` | Benachrichtigungen | Lesen, alle lesen |
+| `/workspace/modpacks` | Modpack Builder (Entwürfe) | Neu anlegen |
+| `/workspace/modpacks/[slug]` | Builder-Detail: Reihenfolge, Pins, Konflikte, Manifest/Lockfile, Launcher-Handoff | Alle Builder-Aktionen, Handoff-Simulation |
+
+## Creator Hub (Wave 3)
+
+| Route | Zweck | Interaktionen |
+|---|---|---|
+| `/studio` | Dashboard (Drafts, Releases, Integrationen, Team) | Navigation |
+| `/studio/drafts` | Entwurfsliste (Nativ vs. Import getrennt) | Anlegen |
+| `/studio/drafts/[id]` | Editor: 5 Abschnitte, Fehlende Punkte, Text | Abschnitte togglen, Validieren → Release |
+| `/studio/media` | Medien-Übersicht (SVG-Demo, Fehlende-Medien-Zustand) | Darstellung |
+| `/studio/releases` | Release-Liste mit Zuständen | Navigation |
+| `/studio/releases/[id]` | Validierungsreport (Teile ok/failed/unknown), Publishing-Quittungen je Ziel (ok/partial/error/unknown), HTML-Export-Preview | Publish (Demo), Export |
+| `/studio/analytics` | Private, illustrative Analytics (Balkenreihen, Quellen) | Fensteransicht |
+| `/studio/feedback` | Reviews auf eigene Projekte, Creator-Antwort | Antwort mit Grant-Prüfung |
+| `/studio/teams` | Team & Grants | Rollen-Darstellung |
+| `/studio/integrations` | GitHub/Patronite/Crowdin-Zustände | Verbinden/Lösen/Sync |
+
+## Intelligence & Moderation (Wave 3)
+
+| Route | Zweck | Interaktionen |
+|---|---|---|
+| `/admin` | Übersicht, Budget, Rollen-Hinweis | Navigation |
+| `/admin/reports` | Meldungen (Queue low/normal/high) | Abschließen/Eskalieren |
+| `/admin/moderation` | Moderations-Queue | Aktionen mit Rollenprüfung |
+| `/admin/notes` | Community-Notes-Moderation | Flag/Withdraw/Restore |
+| `/admin/appeals` | Appeals | Stattgeben/Ablehnen |
+| `/admin/security` | Security Cases (Schweregrade, Evidence-Links) | Zustandswechsel |
+| `/admin/intelligence` | Analyseplan L0–L5, Jobs, Budget, Cache, blocked/not-assessed | Jobs einreihen/abschließen |
+| `/admin/sources` | Quellen-Verwaltung (verified/unverified/quarantined) | Trust-Wechsel |
+| `/admin/taxonomy` | Kategorien/Tags (aktiv/deprecated) | Anlegen/Denvention |
+
+## Offene Policies (als Fixtures, nicht erfunden)
+
+- Community-Eligibility: 3 alternative Fixtures (`/account`)
+- Trust: illustrative Faktoren ohne Schwellenwerte (D-009)
+- Publishing an Modrinth: Ergebnis „unbekannt" statt erfundener Quittung
+- Analyse L4: „blocked" (Budget/Sandbox im Konzept simuliert)
