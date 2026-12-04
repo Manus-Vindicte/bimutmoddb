@@ -22,14 +22,14 @@ function ownerHandle(id: string) {
   return FIXTURE_USERS.find((u) => u.id === id)?.handle ?? id;
 }
 
-export function ProjectCard({ p, variant = "standard" }: { p: ProjectSummary; variant?: "featured" | "standard" | "compact" | "list" }) {
+export function ProjectCard({ p, variant = "standard", rank }: { p: ProjectSummary; variant?: "featured" | "standard" | "compact" | "list"; rank?: number }) {
   const href = `/${kindHref(p.kind)}/${p.slug}`;
   const owner = FIXTURE_USERS.find((u) => u.id === p.ownerId);
   const pct = p.positiveRate === null ? null : Math.round(p.positiveRate * 100);
 
   if (variant === "list") {
     return (
-      <SpotlightBox as="li" className="group flex flex-wrap items-center gap-row-md rounded-xl border border-border bg-surface px-pad-sm py-row-md shadow-[var(--shadow-card)]">
+      <SpotlightBox as="li" data-project-kind={p.kind} className={cx("group flex flex-wrap items-center gap-row-md rounded-xl border border-border border-l-4 bg-surface px-pad-sm py-row-md shadow-[var(--shadow-card)]", kindStripe(p.kind))}>
         <Link href={href} className="w-24 shrink-0 overflow-hidden rounded-md">
           <ProjectCover hue={p.coverHue} label={p.name} variant="compact" />
         </Link>
@@ -52,7 +52,8 @@ export function ProjectCard({ p, variant = "standard" }: { p: ProjectSummary; va
     return (
       <Link
         href={href}
-        className="fluid-press group flex items-center gap-row-md rounded-xl border border-transparent p-2 transition-colors hover:border-border hover:bg-surface-raised"
+        data-project-kind={p.kind}
+        className={cx("fluid-press group flex items-center gap-row-md rounded-xl border border-transparent border-l-4 p-2 transition-colors hover:border-border hover:bg-surface-raised", kindStripe(p.kind))}
       >
         <div className="w-16 shrink-0 overflow-hidden rounded-md">
           <ProjectCover hue={p.coverHue} label={p.name} variant="compact" />
@@ -61,8 +62,11 @@ export function ProjectCard({ p, variant = "standard" }: { p: ProjectSummary; va
           <div className="flex items-center gap-1 truncate text-fluid-sm font-semibold transition-colors group-hover:text-accent">
             <span className="truncate">{p.name}</span>
           </div>
-          <div className="tabular-nums text-fluid-2xs text-ink-muted">
-            {p.downloads.toLocaleString("de-DE")} DL · {pct === null ? "Cold Start" : `${pct} % +`} · {p.kind}
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 tabular-nums text-fluid-2xs text-ink-muted">
+            <span>{p.downloads.toLocaleString("de-DE")} Downloads</span>
+            <span aria-hidden>·</span>
+            <span>{pct === null ? "Noch nicht bewertet" : `${pct} % positiv`}</span>
+            <KindBadge kind={p.kind} />
           </div>
         </div>
         <ArrowUpRight className="size-4 shrink-0 text-ink-muted opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-accent" aria-hidden />
@@ -73,10 +77,8 @@ export function ProjectCard({ p, variant = "standard" }: { p: ProjectSummary; va
   return (
     <SpotlightBox
       as="li"
-      className={cx(
-        "group flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]",
-        variant === "featured" && "sm:col-span-2",
-      )}
+      data-project-kind={p.kind}
+      className={cx("group flex flex-col overflow-hidden rounded-xl border border-border border-t-4 bg-surface shadow-[var(--shadow-card)]", kindTop(p.kind))}
     >
       <div className="relative overflow-hidden p-2 pb-0">
         <Link href={href} aria-label={p.name} className="block overflow-hidden rounded-lg">
@@ -85,9 +87,10 @@ export function ProjectCard({ p, variant = "standard" }: { p: ProjectSummary; va
         <div className="pointer-events-none absolute right-4 top-4 flex items-center gap-1.5">
           {variant === "featured" && (
             <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
-              Featured
+              Redaktionell
             </span>
           )}
+          {rank !== undefined && <span className="rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-md">#{rank} im Ranking</span>}
           <span className="rounded-full bg-surface/85 backdrop-blur-md shadow-sm">
             <KindBadge kind={p.kind} />
           </span>
@@ -124,7 +127,7 @@ export function ProjectCard({ p, variant = "standard" }: { p: ProjectSummary; va
           <div className="flex flex-wrap items-center gap-row-md tabular-nums text-fluid-2xs text-ink-muted">
             <span className="inline-flex items-center gap-1"><Download className="size-3.5" aria-hidden />{p.downloads.toLocaleString("de-DE")}</span>
             <span className="inline-flex items-center gap-1"><Star className="size-3.5" aria-hidden />{p.reviewCount}</span>
-            {pct === null ? <Badge tone="warning">Cold Start</Badge> : <Badge tone="success">{pct} % positiv</Badge>}
+            {pct === null ? <Badge tone="warning">Noch nicht bewertet</Badge> : <Badge tone="success">{pct} % positiv</Badge>}
             <span className="ml-auto">· {p.updatedAt}</span>
           </div>
           <PopularityMeter p={p} />
@@ -132,6 +135,14 @@ export function ProjectCard({ p, variant = "standard" }: { p: ProjectSummary; va
       </div>
     </SpotlightBox>
   );
+}
+
+function kindStripe(kind: ProjectSummary["kind"]) {
+  return kind === "mod" ? "border-l-accent" : kind === "modpack" ? "border-l-ore" : "border-l-trust";
+}
+
+function kindTop(kind: ProjectSummary["kind"]) {
+  return kind === "mod" ? "border-t-accent" : kind === "modpack" ? "border-t-ore" : "border-t-trust";
 }
 
 export function KindBadge({ kind }: { kind: ProjectSummary["kind"] }) {

@@ -10,14 +10,14 @@ Status: ✅ implementiert · Alle Routen demo-funktional (Mock-Interaktion).
 
 | Route | Layout-Familie | Zweck | Interaktionen |
 |---|---|---|---|
-| `/` | PublicShell | Home: Hero, Featured, Kategorien, Frisch, Beliebt, Player-Choice-Teaser | Navigation, Suche, Theme/Dichte/Sprache |
+| `/` | PublicShell | Nutzenorientierter Einstieg, redaktionelle Auswahl, Community Favorites, Hidden Gems, Rising Stars, Player Choice und persönliche Gewichtung | Navigation, Suche, Ranking-Gewichte, Theme/Dichte/Sprache |
 | `/mods` | PublicShell | Mod-Katalog: Filter (Kategorien, Tags, Loader, GV, Include/Exclude), Sortierung, Grid/List, Pagination | URL-Filter, teilbar |
 | `/mods/[slug]` | PublicShell | Mod-Detail: Overview/Versions/Gallery/Reviews/Deps/Intelligence/Sources | Library-Toggle, Download-Sim, Review (+1, Gründe-Pflicht, Antwort), Notes, Meldung |
 | `/modpacks` | PublicShell | Modpack-Katalog | wie `/mods` |
 | `/modpacks/[slug]` | PublicShell | Modpack-Detail + Enthält-Liste | wie Mod-Detail |
 | `/collections` | PublicShell | Öffentliche Kollektionen | wie `/mods` |
 | `/collections/[slug]` | PublicShell | Kollektions-Detail | wie Mod-Detail |
-| `/player-choice` | PublicShell | Unabhängige Empfehlungen mit Begründung | Navigation |
+| `/player-choice` | PublicShell | Community-Discovery mit strukturierten Spielerfahrungen, Trade-offs, getrennten redaktionellen Empfehlungen und Community-Rankings | Perspektive/Ranking wählen, Gewichtungen setzen, Projekte öffnen |
 | `/search` | PublicShell | Globale Suche (Projekte/Personen/Teams) | Header-Suche mit Vorschlägen |
 | `/u/[handle]` | PublicShell | Öffentliches Nutzerprofil | Follow |
 | `/creators/[handle]` | PublicShell | Creator-Profil: Stats, Trust, verknüpfte Dienste, öffentliche Evidence | Follow, Evidence-Deep-Links |

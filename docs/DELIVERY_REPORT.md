@@ -98,3 +98,36 @@ Q7).
 - Kanonische Q20-Contracts/ADR-Nummern konnten nicht referenziert werden; bei
   späterer Verfügbarkeit ist die Contracts-Schicht als dünne, typisierte Ebene
   gegen die kanonischen Verträge austauschbar.
+
+## GOAL-BMD-002 — Player Choice & Weighted Discovery
+
+**STATUS: PARTIAL** · Branch `main` · 2026-12-04.
+
+### Delivered
+
+- Startseite mit nutzenorientiertem Hero, separat ausgewiesener redaktioneller
+  Auswahl, Community Favorites, Hidden Gems, Rising Stars und gewichteter
+  Entdeckung.
+- Eigenständige `/player-choice`-Seite mit strukturierten Aspekten, positiven
+  Erfahrungen und Trade-offs, auswählbaren Community-Rankings sowie klar
+  getrennter Community- und Redaktionsauswahl.
+- Lokale Community-First-, Balanced- und Popular-First-Presets plus
+  5%-Schritt-Regler, auf Startseite und Player Choice.
+- Typisierte Discovery-Contracts, Mock-Fixtures, Services und Zod-Schemas;
+  öffentliche Standardgewichtung bleibt 50/50 und nicht bewertete Projekte
+  erhalten ein neutrales Community-Signal.
+- Semantisch markierte Kartenvarianten und gruppierte Katalogfilter.
+- Produktentscheidung [BMD-ADR-021](./BMD-ADR-021.md).
+
+### Evidence and open gate
+
+- `pnpm typecheck`: PASS.
+- `pnpm build`: PASS, 37 Routen generiert; 7 bestehende ungenutzte-Import-
+  Warnungen außerhalb der geänderten Dateien.
+- Vorher-Aufnahmen sind lokal unter `evidence/goal-bmd-002/before/` gesichert.
+  Nachher-Aufnahmen und die visuelle Responsive-/Interaktionsabnahme bleiben
+  offen, weil der bestehende Preview-Port `3111` nicht in der Shared Port
+  Registry eingetragen ist und der laufende Preview noch den alten Build
+  liefert. Die Registry gehört zur Workspace-Governance außerhalb der allein
+  beauftragten `bismut-moddb-web` Repository-Grenze; sie wurde nicht verändert.
+  Siehe `docs/QUALIFICATION_REPORT.md`.

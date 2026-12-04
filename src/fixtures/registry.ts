@@ -2,7 +2,7 @@
  * Fixture Registry — zentrale, maschinenlesbare Übersicht (PT Wave 0.3).
  * Alle Fixtures sind deterministisch, eindeutig fiktiv und mit DEMO-Kennzeichnung.
  */
-export const FIXTURE_REVISION = "fr-2026-12-04-a1";
+export const FIXTURE_REVISION = "fr-2026-12-04-a2";
 export const DEMO_LABEL = "Konzept-Demo · alle Daten fiktiv";
 
 export {
@@ -29,3 +29,4 @@ export {
   FIXTURE_ANALYSIS_PLAN, FIXTURE_SOURCES, FIXTURE_TAXONOMY_ADMIN,
 } from "./admin";
 export { FIXTURE_EVIDENCE, COMMUNITY_ELIGIBILITY_VARIANTS } from "./evidence";
+export { PLAYER_ASPECTS, PLAYER_EXPERIENCES, PLAYER_RECOMMENDATION_FIXTURES, COMMUNITY_RANKING_FIXTURES } from "./discovery";

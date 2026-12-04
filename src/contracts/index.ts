@@ -6,3 +6,4 @@ export * from "./workspace";
 export * from "./studio";
 export * from "./admin";
 export * from "./account";
+export * from "./discovery";

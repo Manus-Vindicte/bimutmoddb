@@ -1,19 +1,20 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { homeReadModels, playerChoice } from "@/services/catalog";
+import { homeReadModels, playerChoiceReadModels } from "@/services/catalog";
 import { FIXTURE_CATEGORIES, FIXTURE_LOADERS } from "@/fixtures/registry";
 import { PublicShell } from "@/ui/shell/shells";
 import { ProjectCard } from "@/ui/domain/project-card";
-import { buttonClass, SectionHeading, StatBlock } from "@/ui/primitives";
+import { WeightedDiscovery } from "@/ui/domain/weighted-discovery";
+import { Badge, buttonClass, SectionHeading, StatBlock } from "@/ui/primitives";
 import { AnimatedNumber, FluidAurora, FluidReveal, SpotlightBox } from "@/ui/motion";
 import { ArrowRight, Boxes, Compass, Download, Flame, Layers, ShieldCheck, Sparkles, Star } from "lucide-react";
 
 export const metadata: Metadata = { title: "Home" };
 
 export default function HomePage() {
-  const { featured, fresh, popular } = homeReadModels();
-  const groups = playerChoice();
-  const projectCount = popular.length + fresh.length;
+  const { projectCount, allProjects, featured, fresh, popular, communityFavorites, hiddenGems, risingStars } = homeReadModels();
+  const discovery = playerChoiceReadModels();
+  const groups = discovery.recommendations;
   const activeCategoryCount = FIXTURE_CATEGORIES.filter((c) => c.state === "active").length;
 
   return (
@@ -34,15 +35,15 @@ export default function HomePage() {
             </div>
 
             <h1 className="display-title mt-4 text-fluid-4xl font-bold leading-[var(--lh-tight)] text-white">
-              Mods, Modpacks und Kollektionen —{" "}
+              Finde die Mods, die zu deiner Welt passen —{" "}
               <span className="bg-gradient-to-r from-[#8ae6ca] via-[#f4d6a8] to-[#cbb5f7] bg-clip-text text-transparent">
-                kuratiert, prüfbar, gemeinsam.
+                entdeckt von Spieler:innen.
               </span>
             </h1>
 
             <p className="mt-4 max-w-prose text-fluid-lg leading-relaxed text-white/85">
-              Bismut ModDB verbindet Katalog, Community und Creator-Werkzeuge.
-              Beliebtheit ist ein transparenter Read-Model-Wert — nie eine Autorität.
+              Echte Spielerfahrungen treffen auf transparente Rankings. Entdecke Community-Favoriten,
+              verborgene Perlen oder stelle selbst ein, was dir bei Empfehlungen wichtig ist.
             </p>
 
             <div className="mt-pad-md flex flex-wrap gap-2.5">
@@ -57,6 +58,12 @@ export default function HomePage() {
                 className={buttonClass("secondary", "lg", "glass-surface !border-white/30 !bg-white/10 !text-white backdrop-blur-md hover:!bg-white/20")}
               >
                 Player Choice
+              </Link>
+              <Link
+                href="#weighted-discovery"
+                className={buttonClass("ghost", "lg", "!text-white/90 hover:!bg-white/10 hover:!text-white")}
+              >
+                Ranking anpassen
               </Link>
               <Link
                 href="/login"
@@ -79,7 +86,7 @@ export default function HomePage() {
             <StatBlock variant="glass" label="Projekte (Demo)" value={<AnimatedNumber value={projectCount} />} hint="Kuratiert & prüfbar" />
             <StatBlock variant="glass" label="Loader-Unterstützung" value={<AnimatedNumber value={FIXTURE_LOADERS.length} />} hint="Kompatibel" />
             <StatBlock variant="glass" label="Kategorien" value={<AnimatedNumber value={activeCategoryCount} />} hint="Aktive Taxonomie" />
-            <StatBlock variant="glass" label="Trust-Modell" value="illustrativ" hint="4-Faktor-Anzeige" />
+            <StatBlock variant="glass" label="Creator-Transparenz" value="Offen" hint="Hinweise & Nachweise" />
           </div>
         </div>
       </section>
@@ -89,13 +96,12 @@ export default function HomePage() {
         <section className="mb-gap-page" aria-labelledby="featured">
           <SectionHeading
             eyebrow="Auswahl"
-            title="Featured"
+            title="Redaktionelle Auswahl"
             sub="Redaktionell gepflegte Auswahl — ohne Ranking-Automatik."
             action={<Link href="/mods" className={buttonClass("secondary", "sm")}>Alle Mods <ArrowRight className="size-3.5" /></Link>}
           />
           <ul className="grid gap-gap-card sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((p) => <ProjectCard key={p.id} p={p} variant="featured" />)}
-            {popular.slice(0, 1).map((p) => <ProjectCard key={p.id} p={p} />)}
           </ul>
         </section>
       </FluidReveal>
@@ -104,9 +110,9 @@ export default function HomePage() {
       <FluidReveal delay={80}>
         <section className="mb-gap-page" aria-labelledby="cats">
           <SectionHeading
-            eyebrow="Taxonomie"
+            eyebrow="Entdecke nach Thema"
             title="Kategorien"
-            sub="Taxonomie-Demo: aktive Einträge, Altbestand gekennzeichnet."
+            sub="Finde Erweiterungen nach Spielstil und Thema."
           />
           <ul className="flex flex-wrap gap-2">
             {FIXTURE_CATEGORIES.filter((c) => c.state === "active").map((c) => (
@@ -139,8 +145,8 @@ export default function HomePage() {
 
           <SpotlightBox as="section" className="rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
             <SectionHeading
-              eyebrow="Read-Model"
-              title="Beliebt (50/50)"
+              eyebrow="Öffentliches Ranking"
+              title="Community & Reichweite"
               action={<Link href="/mods?sort=popularity" className={buttonClass("quiet")}>mehr →</Link>}
             />
             <ul className="space-y-1.5">
@@ -148,10 +154,32 @@ export default function HomePage() {
             </ul>
             <p className="mt-row-md flex items-center gap-1.5 border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
               <Flame className="size-3.5 shrink-0 text-ore" aria-hidden />
-              <span>50 % Downloads + 50 % Bewertungen, Confidence-sichtbar auf jeder Kachel.</span>
+              <span>Je 50 % Community-Bewertungen und Reichweite. Keine Bewertung heißt nicht negativ.</span>
             </p>
           </SpotlightBox>
         </div>
+      </FluidReveal>
+
+      <FluidReveal delay={115}>
+        <section className="mb-gap-page" aria-label="Community-Entdeckungen">
+          <div className="grid gap-gap-page lg:grid-cols-3">
+            {[
+              { title: "Community Favorites", eyebrow: "Am meisten bewertet", items: communityFavorites, hint: "Viele Spieler:innen haben ihre Erfahrung geteilt." },
+              { title: "Hidden Gems", eyebrow: "Klein, aber beliebt", items: hiddenGems, hint: "Weniger Reichweite, starke Rückmeldungen." },
+              { title: "Rising Stars", eyebrow: "Gerade im Kommen", items: risingStars, hint: "Neue Projekte, die Aufmerksamkeit verdienen." },
+            ].map((group) => (
+              <SpotlightBox key={group.title} as="section" className="rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
+                <SectionHeading eyebrow={group.eyebrow} title={group.title} />
+                <p className="mb-row-sm text-fluid-xs text-ink-secondary">{group.hint}</p>
+                <ul className="space-y-1">{group.items.map((p) => <ProjectCard key={p.id} p={p} variant="compact" />)}</ul>
+              </SpotlightBox>
+            ))}
+          </div>
+        </section>
+      </FluidReveal>
+
+      <FluidReveal delay={125}>
+        <div id="weighted-discovery" className="mb-gap-page scroll-mt-24"><WeightedDiscovery projects={allProjects} compact /></div>
       </FluidReveal>
 
       {/* Player Choice Editorial Band */}
@@ -163,18 +191,20 @@ export default function HomePage() {
           <FluidAurora tone="area" />
           <div className="relative">
             <SectionHeading
-              eyebrow="Kuratierte Empfehlungen"
+              eyebrow="Empfehlungen aus Spielerfahrungen"
               title="Player Choice"
-              sub="Unabhängige Empfehlungen mit begründeter Auswahl — Popularität ist keine Autorität."
+              sub="Entdecke, was Spieler:innen schätzen und welche Kompromisse sie erlebt haben. Redaktionelle Tipps sind klar gekennzeichnet."
               action={<Link href="/player-choice" className={buttonClass("primary", "sm")}>Zur Player Choice <Compass className="size-3.5" /></Link>}
             />
             <ul className="grid gap-gap-card sm:grid-cols-2 lg:grid-cols-3">
               {groups.slice(0, 3).map((group) => (
-                <SpotlightBox as="li" key={group.rationale} className="glass-surface rounded-xl border border-border bg-surface-raised/85 p-pad-sm backdrop-blur-sm">
+                <SpotlightBox as="li" key={group.id} className="glass-surface rounded-xl border border-border bg-surface-raised/85 p-pad-sm backdrop-blur-sm">
                   <p className="mb-row-md flex items-center gap-1.5 text-fluid-2xs font-semibold uppercase tracking-wider text-accent">
                     <Layers className="size-3.5 shrink-0" aria-hidden />
-                    <span>{group.rationale}</span>
+                    <span>{group.title}</span>
+                    <Badge tone={group.perspective === "editorial" ? "ore" : "accent"}>{group.perspective === "editorial" ? "Redaktion" : "Community"}</Badge>
                   </p>
+                  <p className="mb-row-sm text-fluid-xs leading-relaxed text-ink-secondary">{group.rationale}</p>
                   <ul className="space-y-1">
                     {group.items.map((p) => <ProjectCard key={p.id} p={p} variant="compact" />)}
                   </ul>

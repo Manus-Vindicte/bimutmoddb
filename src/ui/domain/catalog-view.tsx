@@ -186,7 +186,10 @@ export function CatalogView({
             </div>
           </FilterGroup>
 
-          <FilterGroup label="Include / Exclude (Taxonomie)">
+          <details className="mt-row-md rounded-lg border border-border bg-surface-raised/60 px-3 py-2">
+            <summary className="cursor-pointer text-fluid-xs font-semibold text-ink-secondary">Weitere Einschränkungen</summary>
+            <div className="pt-row-md">
+          <FilterGroup label="Nur einschließen oder ausblenden">
             {FIXTURE_TAGS.map((t) => (
               <div key={t.id} className="flex items-center justify-between gap-1 py-0.5 text-fluid-sm">
                 <span className="text-ink-secondary">{t.label}</span>
@@ -199,6 +202,8 @@ export function CatalogView({
               </div>
             ))}
           </FilterGroup>
+            </div>
+          </details>
         </aside>
 
         {/* Ergebnisbereich */}

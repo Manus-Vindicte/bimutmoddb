@@ -42,3 +42,30 @@ reproduzierbare Gate-Matrix Q1–Q12 (D-010).
 - `evidence/interactions/summary.json` (17 Checks)
 - Tests: `pnpm test` (Vitest, 42 Tests in 4 Dateien)
 - Commits: siehe Delivery Report
+
+## GOAL-BMD-002 — Player Choice & Weighted Discovery
+
+Status: **PARTIAL** · 2026-12-04 · Die Konzeptoberfläche ist implementiert und
+produziert; Browser- und Responsive-Qualifikation wartet auf einen autorisierten
+Preview-Start mit aktuellem Build.
+
+| Gate | Prüfung | Ergebnis |
+|---|---|---|
+| Q1 Build | `pnpm build` · exit 0 · 37 statische Routen generiert, inklusive `/player-choice` | **PASS** |
+| Q2 Typecheck | `pnpm typecheck` nach Änderungen | **PASS** |
+| Q3 Ranking-/Contract-Review | Typisierte Discovery-Contracts, Mock-Fixtures, Gewichtungs-Service; ausführbare Browser-Probe noch offen | **PARTIAL** |
+| Q6 Responsive & visuell | Vorher-Stände für Home und Player Choice in Desktop-/Mobile-Größe gesichert. Nachher-Aufnahmen noch nicht möglich: Der laufende Preview liefert den alten Build; Port `3111` hat keinen Owner-Eintrag in der Shared Port Registry. Kein Neustart oder Portwechsel ohne registrierte Ownership. | **BLOCKED** |
+| Q7 Interaktionen | Gewichte, Presets, Erfahrungsfilter, Community-Ranking-Tabs und lokale Merken-Aktion sind implementiert; live im Browser noch nicht abgenommen | **PARTIAL** |
+
+### Offene Qualifikation
+
+- Ein autorisierter Port-Eintrag/Scope für den Bismut-ModDB-Preview ist nötig,
+  damit der aktualisierte Build ohne fremde Portbelegung gestartet und visuell
+  geprüft werden kann. Die Workspace-Registry liegt außerhalb des allein
+  beauftragten `bismut-moddb-web` Repositorys und wurde deshalb nicht verändert.
+- Bis zur frischen Browser-Qualifikation keine PASS-Aussage zu Nachher-Screenshots,
+  responsive Layouts oder abgeschlossenen Nutzerabläufen.
+- Vorher-Bilder: `evidence/goal-bmd-002/before/`.
+- Der Produktions-Build meldet weiterhin 7 `no-unused-vars`-Warnungen in
+  unveränderten Dateien außerhalb dieses Slices; keine davon liegt in den hier
+  geänderten Dateien.

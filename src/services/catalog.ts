@@ -5,6 +5,7 @@ import type {
 } from "@/contracts/project";
 import { FIXTURE_LOADERS, FIXTURE_PROJECTS } from "@/fixtures/registry";
 import { err, ok, type Result } from "@/contracts/common";
+import { COMMUNITY_RANKING_FIXTURES, PLAYER_ASPECTS, PLAYER_EXPERIENCES, PLAYER_RECOMMENDATION_FIXTURES } from "@/fixtures/discovery";
 
 const DEFAULT_PAGE_SIZE = 12;
 
@@ -107,26 +108,51 @@ export function relatedProjects(projectId: string, limit = 3): ProjectSummary[] 
 /** Home-Read-Models: Featured (kuratiert), Frisch, Beliebt, Player Choice. */
 export function homeReadModels() {
   const all = summaries().filter((p) => p.status === "published");
-  const featuredIds = ["m1", "m6", "m9", "p1"];
+  const featuredIds = ["m1", "m6", "m9"];
+  const communityRated = all.filter((p) => p.reviewCount > 0 && p.positiveRate !== null);
+  const featured = all.filter((p) => featuredIds.includes(p.id));
+  const rest = all.filter((p) => !featuredIds.includes(p.id));
   return {
-    featured: all.filter((p) => featuredIds.includes(p.id)),
+    projectCount: all.length,
+    allProjects: [...all],
+    featured,
+    communityFavorites: [...communityRated].sort((a, b) => (b.positiveRate ?? 0) - (a.positiveRate ?? 0) || b.reviewCount - a.reviewCount).slice(0, 3),
+    hiddenGems: [...communityRated].filter((p) => p.downloads < 50000 && (p.positiveRate ?? 0) >= 0.8).sort((a, b) => (b.positiveRate ?? 0) - (a.positiveRate ?? 0)).slice(0, 3),
+    risingStars: [...rest].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.popularity - a.popularity).slice(0, 3),
     fresh: [...all].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6),
     popular: [...all].sort((a, b) => b.popularity - a.popularity).slice(0, 8),
-    playerChoice: all.filter((p) => ["m1", "m2", "m4", "m9", "m6", "m16"].includes(p.id)),
     loaderOptions: [...FIXTURE_LOADERS],
   };
 }
 
-/** Player Choice: unabhängige Empfehlungen (kein Ranking als Autorität). */
+/** Compatibility projection for existing consumers of the original demo read model. */
 export function playerChoice() {
+  return playerChoiceReadModels().recommendations.map(({ rationale, items }) => ({ rationale, items }));
+}
+
+/** Typed community and editorial discovery read-models for the local demo. */
+export function playerChoiceReadModels() {
   const all = summaries().filter((p) => p.status === "published");
-  const pick = (ids: string[], rationale: string) => ({
-    rationale, items: listProjectsByIds(ids),
+  const byIds = (ids: string[]) => ids.map((id) => all.find((project) => project.id === id)).filter((project): project is ProjectSummary => Boolean(project));
+  const rated = all.filter((p) => p.reviewCount > 0 && p.positiveRate !== null);
+  const recommendations = PLAYER_RECOMMENDATION_FIXTURES.map((entry) => ({
+    ...entry,
+    items: byIds(entry.id === "rec-starter" ? ["m1", "m16"] : entry.id === "rec-coop" ? ["m2", "m6", "m8"] : ["m4", "m9", "m13"]),
+  }));
+  const rankings = COMMUNITY_RANKING_FIXTURES.map((entry) => {
+    const items = entry.signal === "favorite"
+      ? [...rated].sort((a, b) => (b.positiveRate ?? 0) - (a.positiveRate ?? 0) || b.reviewCount - a.reviewCount)
+      : entry.signal === "hidden_gem"
+        ? rated.filter((p) => p.downloads < 50000 && (p.positiveRate ?? 0) >= 0.8).sort((a, b) => (b.positiveRate ?? 0) - (a.positiveRate ?? 0))
+        : [...all].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.popularity - a.popularity);
+    return { ...entry, items: items.slice(0, 4) };
   });
-  return [
-    pick(["m1", "m6"], "Stabile Basis: Licht und Wetter, breit getestet."),
-    pick(["m4", "m9"], "Erkundung: Adern und handgebaute Ruinen."),
-    pick(["m2", "m8"], "Landwirtschafts-Duo mit gutem Support."),
-    pick(["m16", "m3"], "Bauen ohne Maschinenlast."),
-  ];
+  return {
+    aspects: PLAYER_ASPECTS,
+    experiences: PLAYER_EXPERIENCES,
+    recommendations,
+    rankings,
+    editorial: recommendations.filter((entry) => entry.perspective === "editorial"),
+    community: recommendations.filter((entry) => entry.perspective === "community"),
+  };
 }

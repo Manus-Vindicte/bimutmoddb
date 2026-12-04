@@ -236,3 +236,13 @@ informationsdichter Darstellung; Inspiration aus dem Web (read-only, kostenlos).
   reduce`; der vorherige pauschale Fallback machte Hero-Karten/Button weiß auf
   weißem Text. Nach Scope-Korrektur im Light-Hero mit 196 Screenshots/0 Findings
   und 17/17 Interaktionen requalifiziert.
+
+## D-017 · 2026-12-04 · Player Choice und Weighted Discovery
+
+**Produktentscheidung:** BMD-ADR-021 positioniert Player Choice als
+eigenständige Community-Entdeckung und Weighted Discovery als personalisierbare
+Ansicht. Das öffentliche Ranking bleibt 50/50; persönliche Presets und Regler
+ändern nur die lokal gespeicherte Demo-Sortierung. Fehlende Bewertungen sind
+neutral, niedrige Stichproben nähern sich neutral an. Redaktionelle Auswahl,
+Community-Rangfolge, Bewertung und Empfehlung erhalten getrennte Beschriftung.
+Details: [`BMD-ADR-021.md`](./BMD-ADR-021.md).

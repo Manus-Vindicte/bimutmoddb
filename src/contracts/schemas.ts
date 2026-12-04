@@ -53,6 +53,50 @@ export const CommunityNoteSchema = z.object({
   helpful: z.number().int().nonnegative(),
 });
 
+export const PlayerAspectSchema = z.object({
+  key: z.enum(["reliability", "performance", "support", "fit"]),
+  label: z.string().min(2),
+  positive: z.number().int().nonnegative(),
+  total: z.number().int().positive(),
+}).refine((value) => value.positive <= value.total, "Positive count cannot exceed total");
+
+export const PlayerExperienceSchema = z.object({
+  id: z.string().min(2),
+  projectId: z.string().min(2),
+  sentiment: z.enum(["positive", "tradeoff"]),
+  aspect: z.enum(["reliability", "performance", "support", "fit"]),
+  summary: z.string().min(8),
+  count: z.number().int().positive(),
+});
+
+export const CommunityRankingFixtureSchema = z.object({
+  id: z.string().min(2),
+  title: z.string().min(2),
+  description: z.string().min(8),
+  order: z.number().int().positive(),
+  signal: z.enum(["favorite", "hidden_gem", "rising"]),
+  perspective: z.literal("community"),
+});
+
+export const PlayerRecommendationSchema = z.object({
+  id: z.string().min(2),
+  title: z.string().min(2),
+  rationale: z.string().min(8),
+  perspective: z.enum(["community", "editorial"]),
+  items: z.array(ProjectSummarySchema),
+});
+
+export const CommunityRankingSchema = CommunityRankingFixtureSchema.extend({
+  items: z.array(ProjectSummarySchema),
+});
+
+export const DiscoveryFixtureSchema = z.object({
+  aspects: z.array(PlayerAspectSchema).min(1),
+  experiences: z.array(PlayerExperienceSchema),
+  communityRankings: z.array(CommunityRankingFixtureSchema).min(1),
+});
+
+
 export const UserProfileSchema = z.object({
   id: z.string().min(2),
   handle: z.string().regex(/^[a-z0-9-]+$/),
