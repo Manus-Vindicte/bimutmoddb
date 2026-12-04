@@ -2,10 +2,11 @@
 /**
  * Application Shells (PT Wave 1.4): PublicShell (NavBar+Footer),
  * WorkspaceShell, StudioShell, AdminShell — responsive mit Mobile-Faltung.
+ * Areale-Theming (D-014): data-area auf <html> für Token-Überschreibungen.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useDemoState } from "@/services/store";
 import { logout } from "@/services/account";
@@ -132,7 +133,16 @@ export function Footer() {
   );
 }
 
+/** Setzt das Areale-Attribut global (D-014) — synchronisiert mit dem Theme-Script. */
+function useAreaAttribute(area: "public" | "workspace" | "studio" | "admin") {
+  useLayoutEffect(() => {
+    document.documentElement.dataset.area = area;
+    return () => { document.documentElement.dataset.area = "public"; };
+  }, [area]);
+}
+
 export function PublicShell({ children, wide }: { children: ReactNode; wide?: boolean }) {
+  useAreaAttribute("public");
   return (
     <div className="flex min-h-dvh flex-col">
       <DemoBanner />
@@ -174,6 +184,7 @@ function SideNav({ title, items }: { title: string; items: SideItem[] }) {
 export function SectionShell({ children, area, title }: { children: ReactNode; area: "workspace" | "studio" | "admin"; title: string }) {
   const { t } = useI18n();
   const state = useDemoState();
+  useAreaAttribute(area);
   const unread = state.notifications.filter((n) => !n.read).length;
 
   const items: Record<typeof area, SideItem[]> = {
@@ -207,12 +218,39 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
     ],
   };
 
+  const meta: Record<typeof area, { icon: ReactNode; tagline: string }> = {
+    workspace: {
+      icon: <PackageOpen className="size-5" aria-hidden />,
+      tagline: "Dein persönlicher Bereich: Bibliothek, Kollektionen, Modpacks.",
+    },
+    studio: {
+      icon: <Sparkles className="size-5" aria-hidden />,
+      tagline: "Creator Hub: Entwürfe, Releases, Publishing, Analytics.",
+    },
+    admin: {
+      icon: <Shield className="size-5" aria-hidden />,
+      tagline: "Moderation, Security und Intelligence — Rollengebunden.",
+    },
+  };
+
   return (
     <div className="flex min-h-dvh flex-col">
       <DemoBanner />
       <NavBar />
       <div className="mx-auto w-full max-w-7xl flex-1 px-pad-md py-gap-page">
-        <h1 className="mb-gap-card text-fluid-2xl font-semibold">{title}</h1>
+        {/* Kontextstreifen: macht die Ansichtsfamilie sofort erkennbar (D-014) */}
+        <div className="mb-gap-card flex flex-wrap items-center gap-row-lg rounded-lg border border-border bg-accent-soft px-pad-md py-row-lg">
+          <span className="grid size-11 shrink-0 place-items-center rounded-md bg-accent text-accent-ink">
+            {meta[area].icon}
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-fluid-xl font-bold leading-[var(--lh-tight)]">{title}</h1>
+            <p className="mt-0.5 text-fluid-xs text-ink-secondary">{meta[area].tagline}</p>
+          </div>
+          <span className="ml-auto rounded-full border border-accent/30 px-2.5 py-1 text-fluid-2xs font-semibold uppercase tracking-wide text-accent">
+            {area === "workspace" ? "Mein Bereich" : area === "studio" ? "Creator" : "Verwaltung"}
+          </span>
+        </div>
         <div className="grid gap-gap-page lg:grid-cols-[220px_minmax(0,1fr)]">
           <aside className="min-w-0 lg:border-r lg:border-border lg:pr-pad-md">
             <SideNav title={title} items={items[area]} />

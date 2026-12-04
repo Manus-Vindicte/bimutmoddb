@@ -152,3 +152,21 @@ Gründe) bekamen als erstes form control den gesamten Label-Text als Accessible
 Name — Buttons per Screenreader/AT nicht korrekt adressierbar.
 **Fix:** `Field` erhält `group`-Prop (div statt label); Review-Modal nutzt es.
 Nach Fix: Interaktions-Checks 17/17 PASS.
+
+## D-014 · 2026-12-04 · Areale-Theming zur Ansichtstrennung
+
+**Anforderung:** Die Ansichtsfamilien sollen visuell besser getrennt sein.
+
+**Umsetzung (nur Token-Ebenen, keine Komponenten-Duplikate):**
+- `data-area` (`public`/`workspace`/`studio`/`admin`) auf `document.documentElement`:
+  synchron vor Paint via Inline-Script (Pfadableitung, kein Flackern) und via
+  Layout-Effect in den Shells bei Client-Navigation.
+- Per Areal: eigene Hintergrund-/Oberflächentöne je Theme (Workspace = Moos,
+  Studio = Kupfer-Werkbank, Admin = Achat-Violett, Public = neutral) und eigene
+  Akzentfarbe (`--accent`/`--accent-soft`/`--accent-ink`) — Fokus, aktive
+  Sidebar-Elemente und Primärbuttons färben sich mit.
+- Kontextstreifen unter der Hauptnavigation mit Bereichs-Icon, Titel, Tagline
+  und Bereichs-Chip.
+- **Fallback:** `data-area` zusätzlich auf dem Shell-Div wurde entfernt — ein
+  element-eigenes Custom-Property überstimmt geerbte Theme-Werte und hätte die
+  Dark-Varianten der Areale blockiert (durch Dark-Screenshot-Stichprobe gefunden).

@@ -153,6 +153,84 @@
   border-color: var(--border);
 }
 
+/* ---------- Ansichtsfamilien (Areale, D-014) ----------
+ * Jede Arbeitsumgebung erhält eine eigene Grundstimmung:
+ * workspace = Moos (pflanzlich), studio = Kupfer (Werkstatt),
+ * admin = Achat/Violett (Behörde). Öffentlich bleibt Neutral.
+ * Nur Token-Überschreibungen — Komponenten bleiben identisch. */
+
+[data-theme="light"][data-area="workspace"] {
+  --bg: #edf3ee;
+  --surface: #fbfcfa;
+  --surface-raised: #f2f6f2;
+  --border: #dde6de;
+  --border-strong: #c2cfc4;
+  --skeleton: #e4ebe4;
+}
+
+[data-theme="dark"][data-area="workspace"] {
+  --bg: #121814;
+  --surface: #1a221d;
+  --surface-raised: #212b25;
+  --border: #33403a;
+  --border-strong: #47554d;
+  --skeleton: #252f29;
+}
+
+[data-area="studio"] {
+  --accent: #b06a28;          /* Kupfer-Werkbank */
+  --accent-soft: #f6e8d6;
+  --accent-ink: #ffffff;
+}
+[data-theme="dark"][data-area="studio"] {
+  --accent: #d99a55;
+  --accent-soft: #42301d;
+  --accent-ink: #231608;
+}
+[data-theme="light"][data-area="studio"] {
+  --bg: #f6f2ec;
+  --surface: #fdfbf7;
+  --surface-raised: #f7f1e7;
+  --border: #e6dfd3;
+  --border-strong: #cdc2b1;
+  --skeleton: #efe8dd;
+}
+[data-theme="dark"][data-area="studio"] {
+  --bg: #1a1612;
+  --surface: #221e19;
+  --surface-raised: #2b2620;
+  --border: #3b352c;
+  --border-strong: #524a3d;
+  --skeleton: #2d2822;
+}
+
+[data-area="admin"] {
+  --accent: #6d4fa1;          /* Achat-Verwaltung */
+  --accent-soft: #ebe4f7;
+  --accent-ink: #ffffff;
+}
+[data-theme="dark"][data-area="admin"] {
+  --accent: #a88fd8;
+  --accent-soft: #2e2545;
+  --accent-ink: #17101f;
+}
+[data-theme="light"][data-area="admin"] {
+  --bg: #f2f0f6;
+  --surface: #fcfbfe;
+  --surface-raised: #f4f2f8;
+  --border: #e3e0ec;
+  --border-strong: #c9c4d8;
+  --skeleton: #eae7f0;
+}
+[data-theme="dark"][data-area="admin"] {
+  --bg: #141217;
+  --surface: #1c1a21;
+  --surface-raised: #24212b;
+  --border: #34303e;
+  --border-strong: #4a4458;
+  --skeleton: #262230;
+}
+
 html {
   scroll-behavior: smooth;
 }
