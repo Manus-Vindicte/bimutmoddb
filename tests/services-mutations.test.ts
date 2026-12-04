@@ -49,7 +49,7 @@ describe("Community", () => {
   it("Review mit Gründen landet im Store und in der gemergten Liste", () => {
     const r = community.submitReview({ projectId: "m1", rating: 4, reasons: ["works"], body: "Test" });
     expect(r.ok).toBe(true);
-    const base = [{ id: "x", projectId: "m1", authorId: "u2", createdAt: "", rating: 5, reasons: ["works" as const], revision: 1, edits: 0, plusOnes: 0 }];
+    const base = [{ id: "x", projectId: "m1", authorId: "u2", createdAt: "", rating: 5 as const, reasons: ["works" as const], revision: 1, edits: 0, plusOnes: 0 }];
     const merged = community.mergedReviewThread(base);
     if (!r.ok) throw new Error("submit failed");
     expect(merged.some((x) => x.id === r.data.id)).toBe(true);

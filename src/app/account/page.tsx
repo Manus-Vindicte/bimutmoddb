@@ -1,5 +1,4 @@
 "use client";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { useState } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -14,8 +13,6 @@ import { COMMUNITY_ELIGIBILITY_VARIANTS, FIXTURE_PROJECTS } from "@/fixtures/reg
 import { ToggleChip } from "@/ui/interactive";
 import { BadgeCheck, CircleHelp, IdCard, KeyRound, ShieldQuestion } from "lucide-react";
 import { getProjectDetail } from "@/services/catalog";
-
-export const metadata: Metadata = { title: "Konto & Identität" };
 
 export default function AccountPage() {
   const { t } = useI18n();

@@ -1,13 +1,10 @@
 "use client";
-import type { Metadata } from "next";
 import { login } from "@/services/account";
 import { useI18n } from "@/i18n/I18nProvider";
 import { PublicShell } from "@/ui/shell/shells";
 import { Badge, Button, Card, SectionHeading } from "@/ui/primitives";
 import { KeyRound, ShieldCheck, User, Wrench } from "lucide-react";
 import { useRouter } from "next/navigation";
-
-export const metadata: Metadata = { title: "Anmelden" };
 
 export default function LoginPage() {
   const { t } = useI18n();

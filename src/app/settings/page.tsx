@@ -1,5 +1,4 @@
 "use client";
-import type { Metadata } from "next";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useUi } from "@/ui/UiProvider";
 import { PublicShell } from "@/ui/shell/shells";
@@ -8,8 +7,6 @@ import { ThemeControls } from "@/ui/interactive";
 import { Contrast, Ruler, Languages } from "lucide-react";
 import type { Density, ThemeChoice } from "@/contracts/common";
 import type { StringKey } from "@/i18n/de";
-
-export const metadata: Metadata = { title: "Einstellungen" };
 
 export default function SettingsPage() {
   const { t, locale, setLocale } = useI18n();
