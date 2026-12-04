@@ -1,52 +1,123 @@
 /**
  * Deterministische SVG-Medien (D-006): Cover, Avatare, Galerie — ohne externe
  * Assets. "missing"-Zustand wird explizit dargestellt.
+ * Motion-Fluid Portfolio Layer (D-015): geschichtete Mineral-Kristalle & Hover-Zoom.
  */
 
-export function ProjectCover({ hue, label, variant = "standard", missing }: { hue: number; label: string; variant?: "standard" | "featured" | "compact"; missing?: boolean }) {
-  const h = hue % 360;
-  const id = `cov-${h}-${variant}-${label.length}`;
+function uidHash(input: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+export function ProjectCover({
+  hue,
+  label,
+  variant = "standard",
+  missing,
+}: {
+  hue: number;
+  label: string;
+  variant?: "standard" | "featured" | "compact";
+  missing?: boolean;
+}) {
+  const h = ((hue % 360) + 360) % 360;
+  const id = `cov-${h}-${variant}-${uidHash(label)}`;
+  const heightCls = variant === "compact" ? "h-16" : variant === "featured" ? "h-48" : "h-40";
+
   if (missing) {
     return (
-      <div className={`flex items-center justify-center rounded-md border border-dashed border-border-strong bg-surface-raised text-fluid-2xs text-ink-muted ${variant === "compact" ? "h-16" : "h-36"}`}>
+      <div className={`flex items-center justify-center rounded-md border border-dashed border-border-strong bg-surface-raised text-fluid-2xs text-ink-muted ${heightCls}`}>
         Bildmaterial fehlt (Zustand)
       </div>
     );
   }
+
   return (
-    <svg
-      viewBox="0 0 160 90"
-      role="img"
-      aria-label={label}
-      className={`w-full rounded-md ${variant === "compact" ? "h-16" : variant === "featured" ? "h-44" : "h-36"}`}
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <defs>
-        <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={`hsl(${h} 28% 30%)`} />
-          <stop offset="100%" stopColor={`hsl(${(h + 40) % 360} 34% 18%)`} />
-        </linearGradient>
-      </defs>
-      <rect width="160" height="90" fill={`url(#${id}-bg)`} />
-      {/* Kristall-Facetten (Mineral-Motiv) */}
-      <polygon points="80,12 108,34 96,66 64,66 52,34" fill={`hsl(${(h + 180) % 360} 42% 52%)`} opacity="0.9" />
-      <polygon points="80,12 96,66 80,74" fill={`hsl(${(h + 200) % 360} 48% 62%)`} opacity="0.75" />
-      <polygon points="80,12 64,66 80,74" fill={`hsl(${(h + 160) % 360} 40% 40%)`} opacity="0.7" />
-      <polygon points="52,34 64,66 40,58" fill={`hsl(${h} 30% 55%)`} opacity="0.5" />
-      <polygon points="108,34 96,66 124,58" fill={`hsl(${h} 30% 55%)`} opacity="0.35" />
-      <rect width="160" height="90" fill="black" opacity="0.08" />
-    </svg>
+    <div className={`relative overflow-hidden rounded-md ${heightCls}`}>
+      <svg
+        viewBox="0 0 320 180"
+        role="img"
+        aria-label={label}
+        className="fluid-media-zoom block size-full"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <defs>
+          <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={`hsl(${h} 34% 22%)`} />
+            <stop offset="55%" stopColor={`hsl(${(h + 28) % 360} 36% 16%)`} />
+            <stop offset="100%" stopColor={`hsl(${(h + 64) % 360} 40% 11%)`} />
+          </linearGradient>
+          <radialGradient id={`${id}-glow`} cx="52%" cy="46%" r="48%">
+            <stop offset="0%" stopColor={`hsl(${(h + 170) % 360} 70% 62%)`} stopOpacity="0.45" />
+            <stop offset="100%" stopColor={`hsl(${h} 40% 20%)`} stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id={`${id}-prism`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={`hsl(${(h + 175) % 360} 62% 68%)`} />
+            <stop offset="100%" stopColor={`hsl(${(h + 215) % 360} 50% 42%)`} />
+          </linearGradient>
+        </defs>
+
+        <rect width="320" height="180" fill={`url(#${id}-bg)`} />
+        <rect width="320" height="180" fill={`url(#${id}-glow)`} />
+
+        {/* Subtile Blueprint-Linien */}
+        <g stroke="white" strokeOpacity="0.06" strokeWidth="1">
+          <line x1="0" y1="45" x2="320" y2="45" />
+          <line x1="0" y1="90" x2="320" y2="90" />
+          <line x1="0" y1="135" x2="320" y2="135" />
+          <line x1="80" y1="0" x2="80" y2="180" />
+          <line x1="160" y1="0" x2="160" y2="180" />
+          <line x1="240" y1="0" x2="240" y2="180" />
+        </g>
+
+        {/* Äußerer Halo-Ring */}
+        <circle cx="160" cy="90" r="64" fill="none" stroke={`hsl(${(h + 180) % 360} 65% 75%)`} strokeOpacity="0.16" strokeWidth="1" />
+        <circle cx="160" cy="90" r="46" fill="none" stroke="white" strokeOpacity="0.12" strokeWidth="1" strokeDasharray="4 4" />
+
+        {/* Sekundäre Kristall-Flügel */}
+        <polygon points="104,70 128,128 84,114" fill={`hsl(${h} 38% 58%)`} opacity="0.48" />
+        <polygon points="216,70 192,128 236,114" fill={`hsl(${(h + 45) % 360} 42% 52%)`} opacity="0.38" />
+
+        {/* Haupt-Bismut-Kristall */}
+        <polygon
+          points="160,24 214,68 192,132 128,132 106,68"
+          fill={`url(#${id}-prism)`}
+          opacity="0.92"
+        />
+        <polygon points="160,24 192,132 160,150" fill={`hsl(${(h + 200) % 360} 60% 72%)`} opacity="0.72" />
+        <polygon points="160,24 128,132 160,150" fill={`hsl(${(h + 155) % 360} 48% 40%)`} opacity="0.68" />
+        <polygon points="160,24 214,68 160,82" fill="white" opacity="0.18" />
+
+        {/* Facetten-Kontur */}
+        <polyline
+          points="160,24 214,68 192,132 160,150 128,132 106,68 160,24"
+          fill="none"
+          stroke="white"
+          strokeOpacity="0.28"
+          strokeWidth="1.2"
+        />
+      </svg>
+    </div>
   );
 }
 
 export function Avatar({ hue, name, size = 36 }: { hue: number; name: string; size?: number }) {
-  const h = hue % 360;
+  const h = ((hue % 360) + 360) % 360;
   const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white"
-      style={{ width: size, height: size, background: `linear-gradient(135deg, hsl(${h} 45% 45%), hsl(${(h + 40) % 360} 50% 32%))`, fontSize: size * 0.36 }}
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white ring-2 ring-white/15 shadow-sm"
+      style={{
+        width: size,
+        height: size,
+        background: `linear-gradient(135deg, hsl(${h} 52% 48%), hsl(${(h + 44) % 360} 54% 30%))`,
+        fontSize: Math.max(10, size * 0.36),
+      }}
     >
       {initials}
     </span>
@@ -56,22 +127,31 @@ export function Avatar({ hue, name, size = 36 }: { hue: number; name: string; si
 export function GalleryFrame({ hue, caption, missing, seed }: { hue: number; caption: string; missing?: boolean; seed: number }) {
   if (missing) {
     return (
-      <figure className="rounded-md border border-dashed border-border-strong bg-surface-raised p-pad-md text-center text-fluid-xs text-ink-muted">
+      <figure className="rounded-lg border border-dashed border-border-strong bg-surface-raised p-pad-md text-center text-fluid-xs text-ink-muted">
         Medium fehlt — Zustand wird dargestellt.
         <figcaption className="mt-1">{caption}</figcaption>
       </figure>
     );
   }
-  const h = (hue + seed * 47) % 360;
+  const h = (((hue + seed * 47) % 360) + 360) % 360;
+  const gid = `gal-${h}-${seed}-${uidHash(caption)}`;
   return (
-    <figure className="overflow-hidden rounded-md border border-border">
-      <svg viewBox="0 0 320 180" role="img" aria-label={caption} className="block h-40 w-full" preserveAspectRatio="xMidYMid slice">
-        <rect width="320" height="180" fill={`hsl(${h} 25% 22%)`} />
-        <circle cx={80 + seed * 30} cy={90} r={40} fill={`hsl(${(h + 60) % 360} 50% 55%)`} opacity="0.8" />
-        <rect x={180} y={40} width={110} height={100} rx={8} fill={`hsl(${(h + 120) % 360} 35% 42%)`} opacity="0.85" />
-        <path d={`M0 ${140 + seed * 4} Q 160 ${90 + seed * 8} 320 ${130 + seed * 4}`} stroke={`hsl(${(h + 200) % 360} 60% 70%)`} strokeWidth="3" fill="none" opacity="0.7" />
-      </svg>
-      <figcaption className="px-3 py-2 text-fluid-2xs text-ink-muted">{caption}</figcaption>
+    <figure className="group overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-card)]">
+      <div className="overflow-hidden">
+        <svg viewBox="0 0 320 180" role="img" aria-label={caption} className="fluid-media-zoom block h-44 w-full" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={`hsl(${h} 30% 20%)`} />
+              <stop offset="100%" stopColor={`hsl(${(h + 50) % 360} 34% 12%)`} />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="180" fill={`url(#${gid})`} />
+          <circle cx={88 + seed * 24} cy={84} r={44} fill={`hsl(${(h + 65) % 360} 55% 58%)`} opacity="0.72" />
+          <rect x={174} y={36} width={116} height={106} rx={12} fill={`hsl(${(h + 130) % 360} 38% 42%)`} opacity="0.82" />
+          <path d={`M0 ${142 + seed * 4} Q 160 ${84 + seed * 8} 320 ${126 + seed * 4}`} stroke={`hsl(${(h + 205) % 360} 68% 74%)`} strokeWidth="2.5" fill="none" opacity="0.78" />
+        </svg>
+      </div>
+      <figcaption className="px-3.5 py-2.5 text-fluid-2xs text-ink-secondary">{caption}</figcaption>
     </figure>
   );
 }
@@ -80,9 +160,13 @@ export function GalleryFrame({ hue, caption, missing, seed }: { hue: number; cap
 export function BarChart({ series, label }: { series: number[]; label: string }) {
   const max = Math.max(...series, 1);
   return (
-    <div role="img" aria-label={`${label}: ${series.join(", ")}`} className="flex h-28 items-end gap-1 rounded-md border border-border bg-surface p-2">
+    <div role="img" aria-label={`${label}: ${series.join(", ")}`} className="flex h-32 items-end gap-1.5 rounded-lg border border-border bg-surface-raised/60 p-3">
       {series.map((v, i) => (
-        <div key={i} className="flex-1 rounded-t-sm bg-accent" style={{ height: `${Math.max(4, (v / max) * 100)}%`, opacity: 0.4 + 0.6 * (i / series.length) }} />
+        <div
+          key={i}
+          className="flex-1 rounded-t-md bg-gradient-to-t from-accent/70 to-accent transition-all duration-300 hover:brightness-115"
+          style={{ height: `${Math.max(6, (v / max) * 100)}%`, opacity: 0.55 + 0.45 * ((i + 1) / series.length) }}
+        />
       ))}
     </div>
   );

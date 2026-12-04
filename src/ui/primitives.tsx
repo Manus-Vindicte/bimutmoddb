@@ -1,6 +1,7 @@
 /**
  * Mineral Primitives — server- und clienttaugliche Basiskomponenten.
  * Nur Token-Variablen, keine harten Farben (PT „Nicht tun").
+ * Motion-Fluid Portfolio Update (D-015).
  */
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import clsx from "clsx";
@@ -14,15 +15,15 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 export function buttonClass(variant: ButtonVariant = "secondary", size: ButtonSize = "md", className?: string) {
   return cx(
-    "inline-flex items-center justify-center gap-row-sm rounded-md font-medium transition-colors",
+    "fluid-press inline-flex items-center justify-center gap-row-sm rounded-md font-medium whitespace-nowrap",
     "disabled:opacity-50 disabled:pointer-events-none",
-    size === "sm" && "text-fluid-xs px-2.5 py-1",
-    size === "md" && "text-fluid-sm px-3.5 py-2",
+    size === "sm" && "text-fluid-xs px-3 py-1.5",
+    size === "md" && "text-fluid-sm px-4 py-2",
     size === "lg" && "text-fluid-base px-5 py-2.5",
-    variant === "primary" && "bg-accent text-accent-ink hover:brightness-110",
-    variant === "secondary" && "border border-border-strong bg-surface text-ink hover:bg-surface-raised",
+    variant === "primary" && "bg-accent text-accent-ink shadow-sm hover:brightness-110 hover:shadow-md",
+    variant === "secondary" && "border border-border-strong bg-surface text-ink hover:bg-surface-raised hover:border-border-glow",
     variant === "ghost" && "text-ink-secondary hover:bg-surface-raised hover:text-ink",
-    variant === "quiet" && "text-fluid-xs text-ink-muted hover:text-ink",
+    variant === "quiet" && "text-fluid-xs text-ink-muted hover:text-accent",
     variant === "danger" && "border border-danger bg-danger-soft text-danger hover:brightness-105",
     className,
   );
@@ -49,7 +50,7 @@ const badgeTone: Record<BadgeTone, string> = {
 
 export function Badge({ tone = "neutral", className, children, title }: { tone?: BadgeTone; className?: string; children: ReactNode; title?: string }) {
   return (
-    <span title={title} className={cx("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-fluid-2xs font-semibold", badgeTone[tone], className)}>
+    <span title={title} className={cx("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-fluid-2xs font-semibold whitespace-nowrap", badgeTone[tone], className)}>
       {children}
     </span>
   );
@@ -76,46 +77,122 @@ export function StatusDot({ state }: { state: "ok" | "warn" | "error" | "idle" }
 
 /* ---------------- Surfaces ---------------- */
 
-export function Card({ className, children, as: Tag = "div" }: { className?: string; children: ReactNode; as?: "div" | "section" | "article" | "li" }) {
-  return <Tag className={cx("rounded-lg border border-border bg-surface shadow-[var(--shadow-card)]", className)}>{children}</Tag>;
+export function Card({
+  className,
+  children,
+  as: Tag = "div",
+  interactive,
+}: {
+  className?: string;
+  children: ReactNode;
+  as?: "div" | "section" | "article" | "li";
+  interactive?: boolean;
+}) {
+  return (
+    <Tag
+      className={cx(
+        "rounded-lg border border-border bg-surface shadow-[var(--shadow-card)]",
+        interactive && "fluid-card",
+        className,
+      )}
+    >
+      {children}
+    </Tag>
+  );
 }
 
-export function SectionHeading({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
+export function SectionHeading({
+  title,
+  sub,
+  action,
+  eyebrow,
+}: {
+  title: string;
+  sub?: string;
+  action?: ReactNode;
+  eyebrow?: string;
+}) {
   return (
     <div className="mb-gap-card flex flex-wrap items-end justify-between gap-row-md">
       <div>
-        <h2 className="text-fluid-xl font-semibold leading-[var(--lh-tight)]">{title}</h2>
-        {sub && <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">{sub}</p>}
+        {eyebrow && (
+          <div className="mb-1.5 inline-flex items-center gap-2 text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">
+            <span aria-hidden className="inline-block h-px w-5 bg-accent" />
+            {eyebrow}
+          </div>
+        )}
+        <h2 className="display-title text-fluid-2xl font-bold leading-[var(--lh-tight)]">{title}</h2>
+        {sub && <p className="mt-1.5 max-w-prose text-fluid-sm text-ink-secondary">{sub}</p>}
       </div>
       {action}
     </div>
   );
 }
 
-export function StatBlock({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: string; tone?: BadgeTone }) {
+export function StatBlock({
+  label,
+  value,
+  hint,
+  tone,
+  variant = "default",
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: string;
+  tone?: BadgeTone;
+  variant?: "default" | "glass";
+}) {
+  const isGlass = variant === "glass";
   return (
-    <div className="rounded-md border border-border bg-surface px-pad-sm py-row-md">
-      <div className="text-fluid-2xs uppercase tracking-wide text-ink-muted">{label}</div>
-      <div className="mt-1 flex items-baseline gap-row-sm">
-        <span className="text-fluid-lg font-semibold">{value}</span>
+    <div
+      className={cx(
+        "rounded-md border px-pad-sm py-row-md transition-colors",
+        isGlass
+          ? "border-white/15 bg-white/10 text-[#f6f3ec] backdrop-blur-md hover:bg-white/[0.14]"
+          : "border-border bg-surface text-ink shadow-[var(--shadow-card)]",
+      )}
+    >
+      <div className={cx("text-fluid-2xs font-medium uppercase tracking-wider", isGlass ? "text-white/70" : "text-ink-muted")}>
+        {label}
+      </div>
+      <div className="mt-1 flex flex-wrap items-baseline gap-row-sm">
+        <span className="tabular-nums text-fluid-lg font-bold">{value}</span>
         {tone && <Badge tone={tone}>{hint}</Badge>}
       </div>
-      {hint && !tone && <div className="text-fluid-2xs text-ink-muted">{hint}</div>}
+      {hint && !tone && (
+        <div className={cx("text-fluid-2xs", isGlass ? "text-white/65" : "text-ink-muted")}>{hint}</div>
+      )}
     </div>
   );
 }
 
 export function ProgressBar({ value, label }: { value: number; label?: string }) {
+  const clamped = Math.min(100, Math.max(0, value));
   return (
-    <div role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} aria-label={label} className="h-2 w-full overflow-hidden rounded-full bg-surface-raised border border-border">
-      <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    <div
+      role="progressbar"
+      aria-valuenow={Math.round(value)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={label}
+      className="relative h-2 w-full overflow-hidden rounded-full border border-border bg-surface-raised"
+    >
+      <div
+        className="relative h-full overflow-hidden rounded-full bg-accent transition-[width] duration-500 ease-out"
+        style={{ width: `${clamped}%` }}
+      >
+        <span
+          aria-hidden
+          className="animate-sheen absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+        />
+      </div>
     </div>
   );
 }
 
 export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-border-strong bg-surface-raised px-pad-md py-pad-lg text-center">
+    <div className="rounded-lg border border-dashed border-border-strong bg-surface-raised/80 px-pad-md py-pad-lg text-center">
       <p className="text-fluid-base font-medium text-ink-secondary">{title}</p>
       {hint && <p className="mx-auto mt-1 max-w-md text-fluid-sm text-ink-muted">{hint}</p>}
       {action && <div className="mt-row-lg">{action}</div>}
@@ -156,8 +233,8 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
   return (
     <input
       className={cx(
-        "w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-fluid-sm",
-        "placeholder:text-ink-muted focus-visible:outline-none",
+        "w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-fluid-sm transition-colors",
+        "placeholder:text-ink-muted hover:border-border-glow focus-visible:outline-none",
         className,
       )}
       {...rest}
@@ -169,8 +246,8 @@ export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
   return (
     <textarea
       className={cx(
-        "w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-fluid-sm",
-        "min-h-24 placeholder:text-ink-muted focus-visible:outline-none",
+        "w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-fluid-sm transition-colors",
+        "min-h-24 placeholder:text-ink-muted hover:border-border-glow focus-visible:outline-none",
         className,
       )}
       {...rest}
@@ -180,7 +257,7 @@ export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cx("w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-fluid-sm", className)} {...rest}>
+    <select className={cx("w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-fluid-sm transition-colors hover:border-border-glow", className)} {...rest}>
       {children}
     </select>
   );
@@ -200,11 +277,11 @@ export function Checkbox({ label, checked, onChange }: { label: ReactNode; check
 export function Breadcrumbs({ items }: { items: { href?: string; label: string }[] }) {
   return (
     <nav aria-label="Brotkrumen" className="text-fluid-xs text-ink-muted">
-      <ol className="flex flex-wrap items-center gap-1">
+      <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((it, i) => (
-          <li key={i} className="flex items-center gap-1">
-            {i > 0 && <span aria-hidden>·</span>}
-            {it.href ? <a className="hover:text-ink underline-offset-2 hover:underline" href={it.href}>{it.label}</a> : <span className="text-ink-secondary">{it.label}</span>}
+          <li key={i} className="flex items-center gap-1.5">
+            {i > 0 && <span aria-hidden className="text-border-strong">/</span>}
+            {it.href ? <a className="transition-colors hover:text-accent underline-offset-2 hover:underline" href={it.href}>{it.label}</a> : <span className="font-medium text-ink-secondary">{it.label}</span>}
           </li>
         ))}
       </ol>
@@ -217,7 +294,7 @@ export function Pagination({ page, pages, makeHref }: { page: number; pages: num
   return (
     <nav aria-label="Seitennavigation" className="mt-gap-card flex items-center justify-center gap-2 text-fluid-sm">
       {page > 1 && <a className={buttonClass("secondary", "sm")} href={makeHref(page - 1)}>‹</a>}
-      <span className="text-ink-secondary">{page} / {pages}</span>
+      <span className="rounded-full border border-border bg-surface px-3 py-1 tabular-nums text-fluid-xs text-ink-secondary">{page} / {pages}</span>
       {page < pages && <a className={buttonClass("secondary", "sm")} href={makeHref(page + 1)}>›</a>}
     </nav>
   );

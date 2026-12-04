@@ -2,7 +2,8 @@
 import { login } from "@/services/account";
 import { useI18n } from "@/i18n/I18nProvider";
 import { PublicShell } from "@/ui/shell/shells";
-import { Badge, Button, Card, SectionHeading } from "@/ui/primitives";
+import { Badge, Button, SectionHeading } from "@/ui/primitives";
+import { FluidReveal, SpotlightBox } from "@/ui/motion";
 import { KeyRound, ShieldCheck, User, Wrench } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -19,24 +20,26 @@ export default function LoginPage() {
 
   return (
     <PublicShell>
-      <SectionHeading title={t("login.title")} sub={t("login.note")} />
-      <div className="grid gap-gap-card sm:grid-cols-2">
-        {personas.map((p) => (
-          <Card key={p.method} className="flex flex-col p-pad-md">
-            <div className="mb-row-md flex items-center gap-2">
-              <span className="grid size-10 place-items-center rounded-md bg-accent-soft text-accent">{p.icon}</span>
-              <Badge tone={p.role === "creator" ? "ore" : p.role === "moderator" ? "trust" : "accent"}>{p.role}</Badge>
-            </div>
-            <h2 className="text-fluid-base font-semibold">{p.label}</h2>
-            <p className="mt-1 flex-1 text-fluid-sm text-ink-secondary">{p.note}</p>
-            <div className="mt-row-lg">
-              <Button variant="primary" onClick={() => { login(p.method); router.push("/account"); }}>
-                {t("account.loginDemo")}
-              </Button>
-            </div>
-          </Card>
-        ))}
-      </div>
+      <SectionHeading eyebrow="Lokale Personas" title={t("login.title")} sub={t("login.note")} />
+      <FluidReveal immediate>
+        <div className="grid gap-gap-card sm:grid-cols-2">
+          {personas.map((p) => (
+            <SpotlightBox key={p.method} className="flex flex-col rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
+              <div className="mb-row-md flex items-center gap-2.5">
+                <span className="grid size-10 place-items-center rounded-lg bg-accent-soft text-accent">{p.icon}</span>
+                <Badge tone={p.role === "creator" ? "ore" : p.role === "moderator" ? "trust" : "accent"}>{p.role}</Badge>
+              </div>
+              <h2 className="text-fluid-base font-bold">{p.label}</h2>
+              <p className="mt-1.5 flex-1 text-fluid-sm leading-relaxed text-ink-secondary">{p.note}</p>
+              <div className="mt-row-lg">
+                <Button variant="primary" onClick={() => { login(p.method); router.push("/account"); }}>
+                  {t("account.loginDemo")}
+                </Button>
+              </div>
+            </SpotlightBox>
+          ))}
+        </div>
+      </FluidReveal>
       <p className="mt-gap-card text-fluid-2xs text-ink-muted">
         Keine reale Authentifizierung: Die Personas setzen nur den lokalen Demo-State. Abmelden im Kopfbereich.
       </p>

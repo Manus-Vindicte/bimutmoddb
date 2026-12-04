@@ -3,8 +3,7 @@ import type { Config } from "tailwindcss";
 /**
  * Bismut "Mineral" Design System.
  * Colors, radii, spacing and type scale are semantic CSS variables defined in
- * src/ui/tokens.css (light/dark) and consumed here. Density is applied via the
- * [data-density] attribute on <html> adjusting spacing/typography variables.
+ * src/ui/tokens.css (light/dark/area) and consumed here.
  */
 const config: Config = {
   darkMode: "class",
@@ -15,9 +14,11 @@ const config: Config = {
         bg: "var(--bg)",
         surface: "var(--surface)",
         "surface-raised": "var(--surface-raised)",
+        "surface-glass": "var(--surface-glass)",
         overlay: "var(--overlay)",
         border: "var(--border)",
         "border-strong": "var(--border-strong)",
+        "border-glow": "var(--border-glow)",
         ink: "var(--ink)",
         "ink-secondary": "var(--ink-secondary)",
         "ink-muted": "var(--ink-muted)",
@@ -42,6 +43,7 @@ const config: Config = {
         sm: "var(--radius-sm)",
         md: "var(--radius-md)",
         lg: "var(--radius-lg)",
+        xl: "var(--radius-xl)",
       },
       spacing: {
         "row-sm": "var(--row-sm)",

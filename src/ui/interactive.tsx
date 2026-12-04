@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useUi } from "@/ui/UiProvider";
-import { Badge, Button, buttonClass, Input, cx, type ButtonVariant } from "@/ui/primitives";
+import { Button, Input, cx } from "@/ui/primitives";
 import { resetDemoState } from "@/services/store";
 import { globalSearch } from "@/services/search";
 import { DEMO_LABEL } from "@/fixtures/registry";
@@ -26,17 +26,20 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation">
-      <div className="absolute inset-0 bg-overlay" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-overlay backdrop-blur-sm transition-opacity" onClick={onClose} aria-hidden />
       <div
         ref={ref}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={cx("relative z-10 max-h-[85vh] w-full overflow-auto rounded-lg border border-border bg-surface p-pad-md shadow-2xl", wide ? "max-w-2xl" : "max-w-lg")}
+        className={cx(
+          "animate-modal-pop relative z-10 max-h-[85vh] w-full overflow-auto rounded-xl border border-border-strong bg-surface p-pad-md shadow-[var(--shadow-elevated)]",
+          wide ? "max-w-2xl" : "max-w-lg",
+        )}
       >
-        <div className="mb-row-lg flex items-center justify-between gap-4">
-          <h2 className="text-fluid-lg font-semibold">{title}</h2>
+        <div className="mb-row-lg flex items-center justify-between gap-4 border-b border-border pb-row-md">
+          <h2 className="display-title text-fluid-lg font-bold">{title}</h2>
           <Button variant="ghost" size="sm" onClick={onClose} aria-label="Schließen"><X className="size-4" /></Button>
         </div>
         {children}
@@ -49,7 +52,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
 
 export function Tabs({ tabs, current, baseHref }: { tabs: { key: string; label: string }[]; current: string; baseHref: string }) {
   return (
-    <div role="tablist" aria-label="Abschnitte" className="flex flex-wrap gap-1 border-b border-border">
+    <div role="tablist" aria-label="Abschnitte" className="flex flex-wrap gap-1.5 border-b border-border pb-2">
       {tabs.map((t) => {
         const active = t.key === current;
         return (
@@ -59,8 +62,10 @@ export function Tabs({ tabs, current, baseHref }: { tabs: { key: string; label: 
             aria-selected={active}
             href={`${baseHref}${baseHref.includes("?") ? "&" : "?"}tab=${t.key}`}
             className={cx(
-              "-mb-px border-b-2 px-3 py-2 text-fluid-sm transition-colors",
-              active ? "border-accent font-semibold text-ink" : "border-transparent text-ink-muted hover:text-ink",
+              "fluid-press relative rounded-full px-3.5 py-1.5 text-fluid-sm whitespace-nowrap transition-all",
+              active
+                ? "bg-accent text-accent-ink font-semibold shadow-sm"
+                : "text-ink-secondary hover:bg-surface-raised hover:text-ink",
             )}
           >
             {t.label}
@@ -80,14 +85,14 @@ export function DemoBanner() {
     <div className="border-b border-border bg-[var(--warning-soft)] text-[var(--warning)]">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-row-sm px-pad-md py-1.5 text-fluid-2xs">
         <span className="flex items-center gap-2 font-semibold">
-          <AlertTriangle className="size-3.5" aria-hidden />
+          <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
           {DEMO_LABEL}
         </span>
-        <span className="flex items-center gap-2">
+        <span className="flex items-center gap-3">
           <Link href="/demo" className="underline underline-offset-2 hover:no-underline">{t("nav.demo")}</Link>
           {confirming ? (
             <>
-              <button className="underline underline-offset-2" onClick={() => { resetDemoState(); setConfirming(false); }}>{t("common.confirm")}</button>
+              <button className="font-semibold underline underline-offset-2" onClick={() => { resetDemoState(); setConfirming(false); }}>{t("common.confirm")}</button>
               <button className="underline underline-offset-2" onClick={() => setConfirming(false)}>{t("common.cancel")}</button>
             </>
           ) : (
@@ -119,7 +124,7 @@ export function SearchBox({ compact }: { compact?: boolean }) {
   const hasHits = res.projects.length || res.people.length || res.teams.length;
 
   return (
-    <div ref={box} className={cx("relative", compact ? "w-full" : "w-72")}>
+    <div ref={box} className={cx("relative", compact ? "w-full" : "w-44 2xl:w-60")}>
       <form action="/search" role="search" onSubmit={() => setOpen(false)}>
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
         <Input
@@ -127,16 +132,16 @@ export function SearchBox({ compact }: { compact?: boolean }) {
           onChange={(e) => { setQ(e.target.value); setOpen(e.target.value.length > 1); }}
           onFocus={() => setOpen(q.length > 1)}
           placeholder={t("search.placeholder")}
-          className="pl-9"
+          className="rounded-full bg-surface-raised/80 pl-9 py-1.5"
           aria-label={t("search.title")}
         />
       </form>
       {open && hasHits && (
-        <div className="absolute z-40 mt-1 w-[min(28rem,90vw)] rounded-lg border border-border bg-surface p-2 shadow-xl">
+        <div className="animate-modal-pop absolute z-40 mt-2 w-[min(28rem,90vw)] rounded-xl border border-border-strong bg-surface/95 p-2 shadow-[var(--shadow-elevated)] backdrop-blur-xl">
           {res.projects.length > 0 && (
             <Group label={t("search.results.projects")}>
               {res.projects.slice(0, 5).map((p) => (
-                <Link key={p.id} href={`/${p.kind === "mod" ? "mods" : p.kind === "modpack" ? "modpacks" : "collections"}/${p.slug}`} className="block rounded-md px-2 py-1.5 text-fluid-sm hover:bg-surface-raised" onClick={() => setOpen(false)}>
+                <Link key={p.id} href={`/${p.kind === "mod" ? "mods" : p.kind === "modpack" ? "modpacks" : "collections"}/${p.slug}`} className="block rounded-md px-2.5 py-1.5 text-fluid-sm transition-colors hover:bg-surface-raised hover:text-accent" onClick={() => setOpen(false)}>
                   {p.name} <span className="text-fluid-2xs text-ink-muted">· {p.kind}</span>
                 </Link>
               ))}
@@ -145,7 +150,7 @@ export function SearchBox({ compact }: { compact?: boolean }) {
           {res.people.length > 0 && (
             <Group label={t("search.results.people")}>
               {res.people.map((u) => (
-                <Link key={u.handle} href={`/u/${u.handle}`} className="block rounded-md px-2 py-1.5 text-fluid-sm hover:bg-surface-raised" onClick={() => setOpen(false)}>
+                <Link key={u.handle} href={`/u/${u.handle}`} className="block rounded-md px-2.5 py-1.5 text-fluid-sm transition-colors hover:bg-surface-raised hover:text-accent" onClick={() => setOpen(false)}>
                   {u.displayName} <span className="text-fluid-2xs text-ink-muted">· {u.kind}</span>
                 </Link>
               ))}
@@ -154,7 +159,7 @@ export function SearchBox({ compact }: { compact?: boolean }) {
           {res.teams.length > 0 && (
             <Group label={t("search.results.teams")}>
               {res.teams.map((tm) => (
-                <Link key={tm.slug} href={`/teams/${tm.slug}`} className="block rounded-md px-2 py-1.5 text-fluid-sm hover:bg-surface-raised" onClick={() => setOpen(false)}>
+                <Link key={tm.slug} href={`/teams/${tm.slug}`} className="block rounded-md px-2.5 py-1.5 text-fluid-sm transition-colors hover:bg-surface-raised hover:text-accent" onClick={() => setOpen(false)}>
                   {tm.name}
                 </Link>
               ))}
@@ -169,7 +174,7 @@ export function SearchBox({ compact }: { compact?: boolean }) {
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="mb-1">
-      <div className="px-2 py-1 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">{label}</div>
+      <div className="px-2.5 py-1 text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">{label}</div>
       {children}
     </div>
   );
@@ -193,41 +198,41 @@ export function ThemeControls({ dense }: { dense?: boolean }) {
   ];
 
   return (
-    <div className={cx("flex flex-wrap items-center gap-row-md", dense ? "text-fluid-xs" : "text-fluid-sm")}>
-      <div role="group" aria-label={t("settings.theme")} className="flex items-center gap-1">
+    <div className={cx("flex items-center gap-1.5", dense ? "flex-nowrap text-fluid-xs" : "flex-wrap text-fluid-sm")}>
+      <div role="group" aria-label={t("settings.theme")} className="flex items-center gap-0.5 rounded-full border border-border bg-surface-raised/80 p-0.5">
         {themeOpts.map(({ key, icon: Icon, label }) => (
           <button
             key={key}
             onClick={() => setTheme(key)}
             aria-pressed={theme === key}
             title={t(label)}
-            className={cx("rounded-md p-1.5", theme === key ? "bg-accent-soft text-accent" : "text-ink-muted hover:text-ink")}
+            className={cx("fluid-press rounded-full p-1.5", theme === key ? "bg-accent-soft text-accent shadow-sm" : "text-ink-muted hover:text-ink")}
           >
-            <Icon className="size-4" />
+            <Icon className="size-3.5" />
           </button>
         ))}
         <span className="sr-only">Aktiv: {resolvedTheme}</span>
       </div>
-      <div role="group" aria-label={t("settings.density")} className="flex items-center gap-1">
+      <div role="group" aria-label={t("settings.density")} className="flex items-center gap-0.5 rounded-full border border-border bg-surface-raised/80 p-0.5">
         {densityOpts.map(({ key, icon: Icon, label }) => (
           <button
             key={key}
             onClick={() => setDensity(key)}
             aria-pressed={density === key}
             title={t(label)}
-            className={cx("rounded-md p-1.5", density === key ? "bg-accent-soft text-accent" : "text-ink-muted hover:text-ink")}
+            className={cx("fluid-press rounded-full p-1.5", density === key ? "bg-accent-soft text-accent shadow-sm" : "text-ink-muted hover:text-ink")}
           >
-            <Icon className="size-4" />
+            <Icon className="size-3.5" />
           </button>
         ))}
       </div>
       <button
         onClick={() => setLocale(locale === "de" ? "en" : "de")}
         title={t("settings.language")}
-        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-ink-muted hover:text-ink"
+        className="fluid-press inline-flex items-center gap-1 rounded-full border border-border bg-surface-raised/80 px-2.5 py-1 text-fluid-xs font-medium text-ink-secondary hover:text-ink whitespace-nowrap"
         aria-label={`${t("settings.language")}: ${locale === "de" ? "Deutsch" : "English"}`}
       >
-        <Languages className="size-4" aria-hidden />
+        <Languages className="size-3.5" aria-hidden />
         <span className="uppercase">{locale}</span>
       </button>
     </div>
@@ -241,21 +246,11 @@ export function ToggleChip({ label, active, onClick, title }: { label: string; a
       aria-pressed={active}
       title={title}
       className={cx(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-fluid-xs transition-colors",
-        active ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised",
+        "fluid-press inline-flex items-center gap-1 rounded-full border px-3 py-1 text-fluid-xs whitespace-nowrap",
+        active ? "border-transparent bg-accent text-accent-ink shadow-sm" : "border-border-strong bg-surface text-ink-secondary hover:bg-surface-raised hover:border-border-glow",
       )}
     >
       {label}
     </button>
   );
 }
-
-export function ActionButton({ label, onClick, variant = "secondary", size = "sm", disabled, title }: { label: string; onClick: () => void; variant?: ButtonVariant; size?: "sm" | "md"; disabled?: boolean; title?: string }) {
-  return <Button variant={variant} size={size} onClick={onClick} disabled={disabled} title={title}>{label}</Button>;
-}
-
-export function EmptyHint({ text }: { text: string }) {
-  return <Badge tone="neutral">{text}</Badge>;
-}
-
-export { buttonClass };

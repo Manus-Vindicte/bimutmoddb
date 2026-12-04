@@ -1,3 +1,180 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Portfolio display typography */
+  .display-title {
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  /* Subtle blueprint/mineral dot-grid texture for hero & portfolio bands */
+  .mineral-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .mineral-dot-surface {
+    background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* Fluid interactive card with pointer spotlight & lift */
+  .fluid-card {
+    position: relative;
+    transition:
+      transform var(--dur-base) var(--ease-spring),
+      box-shadow var(--dur-base) var(--ease-spring),
+      border-color var(--dur-base) var(--ease-fluid);
+  }
+
+  .fluid-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      var(--spotlight),
+      transparent 60%
+    );
+    transition: opacity var(--dur-base) var(--ease-fluid);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fluid-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-elevated);
+      border-color: var(--border-glow);
+    }
+    .fluid-card:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* Tactile pill / button spring */
+  .fluid-press {
+    transition:
+      transform var(--dur-fast) var(--ease-spring),
+      background-color var(--dur-fast) var(--ease-fluid),
+      border-color var(--dur-fast) var(--ease-fluid),
+      box-shadow var(--dur-fast) var(--ease-fluid),
+      color var(--dur-fast) var(--ease-fluid);
+  }
+  .fluid-press:active {
+    transform: scale(0.975);
+  }
+
+  /* Cover zoom inside overflow-hidden frame */
+  .fluid-media-zoom {
+    transition: transform 520ms var(--ease-fluid);
+  }
+  .group:hover .fluid-media-zoom {
+    transform: scale(1.045);
+  }
+}
+
+/* ---------- Keyframes (disabled cleanly under prefers-reduced-motion) ---------- */
+
+@keyframes aurora-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+  }
+}
+
+@keyframes aurora-drift-alt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.03);
+  }
+  50% {
+    transform: translate3d(-20px, 12px, 0) scale(0.96);
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 12px, 0) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes bar-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(220%);
+  }
+}
+
+.aurora-orb {
+  animation: aurora-drift 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.aurora-orb-alt {
+  animation: aurora-drift-alt 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-reveal {
+  animation: reveal-up 400ms var(--ease-spring) both;
+}
+
+.animate-modal-pop {
+  animation: modal-pop 240ms var(--ease-spring) both;
+}
+
+.animate-sheen {
+  animation: bar-sheen 2.8s var(--ease-fluid) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fluid-card:hover {
+    transform: none;
+  }
+  .fluid-card::after {
+    display: none;
+  }
+  .fluid-press:active {
+    transform: none;
+  }
+  .group:hover .fluid-media-zoom {
+    transform: none;
+  }
+  .aurora-orb,
+  .aurora-orb-alt,
+  .animate-reveal,
+  .animate-modal-pop,
+  .animate-sheen {
+    animation: none !important;
+    transform: none !important;
+  }
+}

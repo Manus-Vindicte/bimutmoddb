@@ -170,3 +170,30 @@ Nach Fix: Interaktions-Checks 17/17 PASS.
 - **Fallback:** `data-area` zusätzlich auf dem Shell-Div wurde entfernt — ein
   element-eigenes Custom-Property überstimmt geerbte Theme-Werte und hätte die
   Dark-Varianten der Areale blockiert (durch Dark-Screenshot-Stichprobe gefunden).
+
+## D-015 · 2026-12-04 · Motion-Fluid Portfolio Design Layer
+
+**Anforderung:** Moderneres Design im Stil eines „motion fluide portfolio“.
+
+**Umsetzung (auf dem bestehenden Mineral-System & D-014 aufbauend):**
+- **Tokens & Glassmorphism (`src/ui/tokens.css`, `src/app/globals.css`):**
+  Fluid-Type-Scale (`clamp`), Spring-Kurven (`--ease-spring`, `--ease-fluid`),
+  transluzente Glass-Oberflächen (`--surface-glass`), Ambient-Mesh-Gradienten
+  je Areal/Theme und GPU-kompositierte Spotlight-/Lift-Klassen (`.fluid-card`,
+  `.fluid-press`, `.fluid-media-zoom`).
+- **Motion-Primitives (`src/ui/motion.tsx`):** `ScrollProgressBar`,
+  `FluidReveal` (IntersectionObserver mit sofortigem Viewport-Check),
+  `SpotlightBox` (Pointer-Spotlight per CSS-Vars ohne Re-Renders),
+  `FluidAurora` (eingegrenzte Ambient-Orbs) und `AnimatedNumber` (SSR-sicher).
+- **Geschichtete SVG-Medien (`src/ui/media.tsx`):** Erweiterte Kristall-Facetten-
+  Cover mit Blueprint-Raster, Halo-Ringen und Hover-Zoom.
+- **Kontrast-Fix im Hero (`src/app/page.tsx`, `StatBlock variant="glass"`):**
+  Die 4 Hero-Kennzahlen erhielten im Light-Theme durch vererbte weiße Textfarbe
+  auf hellem `bg-surface` zu wenig Kontrast; `variant="glass"` rendert
+  transluzente Bento-Kacheln mit garantiertem Kontrast in beiden Themes.
+- **NavBar & Skip-Link (`src/ui/shell/shells.tsx`):** `whitespace-nowrap` auf
+  Brand/Links/User-Pill, kompakte Segment-Toggles und `<main id="main">` auch
+  in `SectionShell`.
+- **Accessibility & Grenzen:** Strikt lokal (keine externen Fonts/CDNs), alle
+  Animationen und Spotlights werden unter `prefers-reduced-motion: reduce`
+  deaktiviert.

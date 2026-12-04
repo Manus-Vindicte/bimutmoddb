@@ -5,7 +5,8 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useDemoState } from "@/services/store";
 import { FIXTURE_STUDIO_TEAM } from "@/fixtures/registry";
 import type { ReleaseState } from "@/contracts/studio";
-import { Card, ProgressBar, StatBlock, cx } from "@/ui/primitives";
+import { ProgressBar, StatBlock, cx } from "@/ui/primitives";
+import { FluidReveal, SpotlightBox } from "@/ui/motion";
 import { Avatar } from "@/ui/media";
 import { DraftStateBadge, ImportKindBadge, IntegrationStateBadge, ReleaseStateBadge, RoleBadge, userHue, userName } from "./badges";
 
@@ -21,7 +22,7 @@ export function StudioOverview() {
   const readyDrafts = state.drafts.filter((d) => d.state === "ready").length;
 
   return (
-    <div className="space-y-gap-card">
+    <FluidReveal immediate className="space-y-gap-card">
       <p className="max-w-prose text-fluid-sm text-ink-secondary">
         Demo-Creator-Perspektive: Adelheid Steinmetzin (u1). Alle Zahlen und Quittungen sind illustrativ.
       </p>
@@ -35,19 +36,19 @@ export function StudioOverview() {
 
       <div className="grid gap-gap-card lg:grid-cols-2">
         {/* Drafts */}
-        <Card className="p-pad-md">
+        <SpotlightBox className="rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
           <div className="mb-row-lg flex items-center justify-between gap-row-md">
             <h2 className="text-fluid-lg font-semibold">{t("studio.drafts")}</h2>
-            <Link href="/studio/drafts" className="text-fluid-xs text-accent underline-offset-2 hover:underline">alle ansehen</Link>
+            <Link href="/studio/drafts" className="text-fluid-xs font-medium text-accent underline-offset-2 hover:underline">alle ansehen</Link>
           </div>
           <ul className="space-y-row-md">
             {state.drafts.map((d) => (
-              <li key={d.id} className="rounded-md border border-border bg-surface-raised px-pad-sm py-row-md">
+              <li key={d.id} className="rounded-lg border border-border bg-surface-raised/80 px-pad-sm py-row-md transition-colors hover:border-border-glow">
                 <div className="flex flex-wrap items-center gap-row-md">
-                  <Link href={`/studio/drafts/${d.id}`} className="text-fluid-sm font-medium hover:text-accent">{d.name}</Link>
+                  <Link href={`/studio/drafts/${d.id}`} className="text-fluid-sm font-semibold hover:text-accent">{d.name}</Link>
                   <DraftStateBadge state={d.state} />
                   <ImportKindBadge importKind={d.importKind} />
-                  <span className="ml-auto text-fluid-2xs text-ink-muted">{t("studio.draft.completion")}: {d.completion}%</span>
+                  <span className="ml-auto tabular-nums text-fluid-2xs text-ink-muted">{t("studio.draft.completion")}: {d.completion}%</span>
                 </div>
                 <div className="mt-row-sm">
                   <ProgressBar value={d.completion} label={`${t("studio.draft.completion")} ${d.name}`} />
@@ -55,38 +56,38 @@ export function StudioOverview() {
               </li>
             ))}
           </ul>
-        </Card>
+        </SpotlightBox>
 
         {/* Releases */}
-        <Card className="p-pad-md">
+        <SpotlightBox className="rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
           <div className="mb-row-lg flex items-center justify-between gap-row-md">
             <h2 className="text-fluid-lg font-semibold">{t("studio.releases")}</h2>
-            <Link href="/studio/releases" className="text-fluid-xs text-accent underline-offset-2 hover:underline">alle ansehen</Link>
+            <Link href="/studio/releases" className="text-fluid-xs font-medium text-accent underline-offset-2 hover:underline">alle ansehen</Link>
           </div>
           <div className="mb-row-md flex flex-wrap gap-row-md">
             {releaseCounts.map(({ state: s, count }) => (
               <span key={s} className="inline-flex items-center gap-1">
                 <ReleaseStateBadge state={s} />
-                <span className="text-fluid-xs text-ink-secondary">× {count}</span>
+                <span className="tabular-nums text-fluid-xs text-ink-secondary">× {count}</span>
               </span>
             ))}
           </div>
-          <ul className="space-y-1">
+          <ul className="space-y-1.5">
             {latestReleases.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-row-md text-fluid-sm">
-                <Link href={`/studio/releases/${r.id}`} className="font-mono text-ink hover:text-accent">v{r.version}</Link>
+              <li key={r.id} className="flex flex-wrap items-center gap-row-md rounded-md px-2 py-1 text-fluid-sm transition-colors hover:bg-surface-raised">
+                <Link href={`/studio/releases/${r.id}`} className="font-mono font-medium text-ink hover:text-accent">v{r.version}</Link>
                 <ReleaseStateBadge state={r.state} />
-                <span className="ml-auto text-fluid-2xs text-ink-muted">{r.updatedAt}</span>
+                <span className="ml-auto tabular-nums text-fluid-2xs text-ink-muted">{r.updatedAt}</span>
               </li>
             ))}
           </ul>
-        </Card>
+        </SpotlightBox>
 
         {/* Integrationen */}
-        <Card className="p-pad-md">
+        <SpotlightBox className="rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
           <div className="mb-row-lg flex items-center justify-between gap-row-md">
             <h2 className="text-fluid-lg font-semibold">{t("studio.integrations")}</h2>
-            <Link href="/studio/integrations" className="text-fluid-xs text-accent underline-offset-2 hover:underline">verwalten</Link>
+            <Link href="/studio/integrations" className="text-fluid-xs font-medium text-accent underline-offset-2 hover:underline">verwalten</Link>
           </div>
           <ul className="space-y-row-sm">
             {state.integrations.map((i) => (
@@ -97,13 +98,13 @@ export function StudioOverview() {
               </li>
             ))}
           </ul>
-        </Card>
+        </SpotlightBox>
 
         {/* Team */}
-        <Card className="p-pad-md">
+        <SpotlightBox className="rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
           <div className="mb-row-lg flex items-center justify-between gap-row-md">
             <h2 className="text-fluid-lg font-semibold">{team.name}</h2>
-            <Link href="/studio/teams" className="text-fluid-xs text-accent underline-offset-2 hover:underline">verwalten</Link>
+            <Link href="/studio/teams" className="text-fluid-xs font-medium text-accent underline-offset-2 hover:underline">verwalten</Link>
           </div>
           <ul className="space-y-row-sm">
             {team.members.map((m) => (
@@ -114,8 +115,8 @@ export function StudioOverview() {
               </li>
             ))}
           </ul>
-        </Card>
+        </SpotlightBox>
       </div>
-    </div>
+    </FluidReveal>
   );
 }

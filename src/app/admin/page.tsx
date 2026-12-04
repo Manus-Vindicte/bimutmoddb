@@ -6,7 +6,9 @@ import type { StringKey } from "@/i18n/de";
 import { useDemoState } from "@/services/store";
 import { SectionShell } from "@/ui/shell/shells";
 import { Badge, Card, ProgressBar, StatBlock, cx } from "@/ui/primitives";
+import { FluidReveal, SpotlightBox } from "@/ui/motion";
 import { RoleHint } from "@/ui/domain/admin";
+import { ArrowUpRight } from "lucide-react";
 
 const LINKS: { href: string; key: StringKey; hint: string }[] = [
   { href: "/admin/reports", key: "admin.reports", hint: "Alle Meldungen mit Abschließen/Eskalieren." },
@@ -35,7 +37,7 @@ export default function AdminOverviewPage() {
 
   return (
     <SectionShell area="admin" title={t("admin.title")}>
-      <div className="space-y-gap-card">
+      <FluidReveal immediate className="space-y-gap-card">
         <RoleHint />
 
         <div className="grid gap-gap-card sm:grid-cols-2 lg:grid-cols-4">
@@ -50,7 +52,7 @@ export default function AdminOverviewPage() {
             <h2 className="text-fluid-lg font-semibold">{t("admin.intelligence.budget")}</h2>
             {budgetBlocked && <Badge tone="danger">{t("admin.intelligence.budget.blocked")}</Badge>}
           </div>
-          <p className="mt-row-sm text-fluid-sm text-ink-secondary">
+          <p className="mt-row-sm tabular-nums text-fluid-sm text-ink-secondary">
             {budget.remaining} / {budget.total} Punkte übrig (Quartal, Demo).
           </p>
           <div className="mt-row-md">
@@ -62,12 +64,15 @@ export default function AdminOverviewPage() {
           <h2 className="mb-row-lg text-fluid-lg font-semibold">Bereiche</h2>
           <ul className="grid gap-gap-card sm:grid-cols-2">
             {LINKS.map((l) => (
-              <Card as="li" key={l.href}>
-                <Link href={l.href} className={cx("block h-full p-pad-md hover:bg-surface-raised")}>
-                  <span className="text-fluid-base font-semibold text-ink">{t(l.key)}</span>
+              <SpotlightBox as="li" key={l.href} className="group rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]">
+                <Link href={l.href} className={cx("flex h-full flex-col justify-between p-pad-md")}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-fluid-base font-bold text-ink transition-colors group-hover:text-accent">{t(l.key)}</span>
+                    <ArrowUpRight className="size-4 text-ink-muted opacity-0 transition-all group-hover:opacity-100 group-hover:text-accent" aria-hidden />
+                  </div>
                   <span className="mt-1 block text-fluid-sm text-ink-secondary">{l.hint}</span>
                 </Link>
-              </Card>
+              </SpotlightBox>
             ))}
           </ul>
         </div>
@@ -75,7 +80,7 @@ export default function AdminOverviewPage() {
         <p className="text-fluid-2xs text-ink-muted">
           Aktuelle Rolle: {isModerator ? "Moderatorin/Moderator — Aktionen freigeschaltet." : `${state.identity.role} — Aktionen zeigen den Capability-Fehler inline.`}
         </p>
-      </div>
+      </FluidReveal>
     </SectionShell>
   );
 }

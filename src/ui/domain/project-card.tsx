@@ -1,13 +1,15 @@
 /**
  * Projekt-Karten in Featured / Standard / Compact / List (PT Wave 2.1).
  * Server-safe; Popularität transparent mit Herleitungshinweis (D-008).
+ * Motion-Fluid Portfolio Layer (D-015): Spotlight, Hover-Lift & Media-Zoom.
  */
 import Link from "next/link";
 import type { ProjectSummary } from "@/contracts/project";
 import { categoryLabel, FIXTURE_USERS } from "@/fixtures/registry";
 import { Avatar, ProjectCover } from "@/ui/media";
-import { Badge, Card, ProgressBar, cx } from "@/ui/primitives";
-import { Download, Star, Flame } from "lucide-react";
+import { Badge, ProgressBar, cx } from "@/ui/primitives";
+import { SpotlightBox } from "@/ui/motion";
+import { ArrowUpRight, Download, Star, Flame } from "lucide-react";
 
 function kindHref(kind: ProjectSummary["kind"]) {
   return kind === "mod" ? "mods" : kind === "modpack" ? "modpacks" : "collections";
@@ -27,72 +29,108 @@ export function ProjectCard({ p, variant = "standard" }: { p: ProjectSummary; va
 
   if (variant === "list") {
     return (
-      <Card as="li" className="flex flex-wrap items-center gap-row-md px-pad-sm py-row-md">
-        <Link href={href} className="w-24 shrink-0"><ProjectCover hue={p.coverHue} label={p.name} variant="compact" /></Link>
+      <SpotlightBox as="li" className="group flex flex-wrap items-center gap-row-md rounded-xl border border-border bg-surface px-pad-sm py-row-md shadow-[var(--shadow-card)]">
+        <Link href={href} className="w-24 shrink-0 overflow-hidden rounded-md">
+          <ProjectCover hue={p.coverHue} label={p.name} variant="compact" />
+        </Link>
         <div className="min-w-48 flex-1">
-          <Link href={href} className="font-semibold text-fluid-base hover:text-accent">{p.name}</Link>
+          <Link href={href} className="inline-flex items-center gap-1 font-semibold text-fluid-base transition-colors group-hover:text-accent">
+            <span>{p.name}</span>
+            <ArrowUpRight className="size-3.5 opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0" aria-hidden />
+          </Link>
           <p className="mt-0.5 line-clamp-1 text-fluid-xs text-ink-secondary">{p.summary}</p>
         </div>
         <KindBadge kind={p.kind} />
         <Stat value={p.downloads.toLocaleString("de-DE")} icon={<Download className="size-3.5" />} label="Downloads" />
         <Stat value={p.reviewCount.toLocaleString("de-DE")} icon={<Star className="size-3.5" />} label="Reviews" />
-        <div className="w-32 shrink-0"><PopularityMeter p={p} /></div>
-      </Card>
+        <div className="w-36 shrink-0"><PopularityMeter p={p} /></div>
+      </SpotlightBox>
     );
   }
 
   if (variant === "compact") {
     return (
-      <Link href={href} className="flex items-center gap-row-md rounded-md p-1.5 hover:bg-surface-raised">
-        <div className="w-16 shrink-0"><ProjectCover hue={p.coverHue} label={p.name} variant="compact" /></div>
-        <div className="min-w-0">
-          <div className="truncate text-fluid-sm font-medium">{p.name}</div>
-          <div className="text-fluid-2xs text-ink-muted">{p.downloads.toLocaleString("de-DE")} DL · {pct === null ? "Cold Start" : `${pct} % +`} · {p.kind}</div>
+      <Link
+        href={href}
+        className="fluid-press group flex items-center gap-row-md rounded-xl border border-transparent p-2 transition-colors hover:border-border hover:bg-surface-raised"
+      >
+        <div className="w-16 shrink-0 overflow-hidden rounded-md">
+          <ProjectCover hue={p.coverHue} label={p.name} variant="compact" />
         </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1 truncate text-fluid-sm font-semibold transition-colors group-hover:text-accent">
+            <span className="truncate">{p.name}</span>
+          </div>
+          <div className="tabular-nums text-fluid-2xs text-ink-muted">
+            {p.downloads.toLocaleString("de-DE")} DL · {pct === null ? "Cold Start" : `${pct} % +`} · {p.kind}
+          </div>
+        </div>
+        <ArrowUpRight className="size-4 shrink-0 text-ink-muted opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-accent" aria-hidden />
       </Link>
     );
   }
 
   return (
-    <Card as="li" className={cx("group flex flex-col overflow-hidden", variant === "featured" && "sm:col-span-2")}>
-      <Link href={href} aria-label={p.name}>
-        <ProjectCover hue={p.coverHue} label={p.name} variant={variant === "featured" ? "featured" : "standard"} />
-      </Link>
-      <div className="flex flex-1 flex-col gap-row-md p-pad-sm">
+    <SpotlightBox
+      as="li"
+      className={cx(
+        "group flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]",
+        variant === "featured" && "sm:col-span-2",
+      )}
+    >
+      <div className="relative overflow-hidden p-2 pb-0">
+        <Link href={href} aria-label={p.name} className="block overflow-hidden rounded-lg">
+          <ProjectCover hue={p.coverHue} label={p.name} variant={variant === "featured" ? "featured" : "standard"} />
+        </Link>
+        <div className="pointer-events-none absolute right-4 top-4 flex items-center gap-1.5">
+          {variant === "featured" && (
+            <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
+              Featured
+            </span>
+          )}
+          <span className="rounded-full bg-surface/85 backdrop-blur-md shadow-sm">
+            <KindBadge kind={p.kind} />
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-row-md p-pad-md pt-row-lg">
         <div className="flex items-start justify-between gap-row-sm">
           <div className="min-w-0">
-            <Link href={href} className="block truncate text-fluid-base font-semibold group-hover:text-accent">{p.name}</Link>
-            <div className="mt-0.5 flex items-center gap-1.5 text-fluid-2xs text-ink-muted">
+            <Link href={href} className="inline-flex max-w-full items-center gap-1 text-fluid-lg font-bold tracking-tight transition-colors group-hover:text-accent">
+              <span className="truncate">{p.name}</span>
+              <ArrowUpRight className="size-4 shrink-0 opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0" aria-hidden />
+            </Link>
+            <div className="mt-1 flex items-center gap-1.5 text-fluid-2xs text-ink-muted">
               {owner && (
                 <>
-                  <Avatar hue={owner.avatarHue} name={owner.displayName} size={16} />
-                  <Link href={`/u/${ownerHandle(p.ownerId)}`} className="hover:text-ink">{ownerName(p.ownerId)}</Link>
+                  <Avatar hue={owner.avatarHue} name={owner.displayName} size={18} />
+                  <Link href={`/u/${ownerHandle(p.ownerId)}`} className="font-medium hover:text-ink transition-colors">{ownerName(p.ownerId)}</Link>
                 </>
               )}
               {p.teamId && <span>· Team</span>}
             </div>
           </div>
-          <KindBadge kind={p.kind} />
         </div>
 
-        <p className={cx("text-fluid-sm text-ink-secondary", variant === "featured" ? "line-clamp-3" : "line-clamp-2")}>{p.summary}</p>
+        <p className={cx("text-fluid-sm text-ink-secondary leading-relaxed", variant === "featured" ? "line-clamp-3" : "line-clamp-2")}>{p.summary}</p>
 
-        <div className="mt-auto space-y-row-md">
-          <div className="flex flex-wrap gap-1">
+        <div className="mt-auto space-y-row-md pt-1">
+          <div className="flex flex-wrap gap-1.5">
             {p.categories.slice(0, 2).map((c) => (
               <Badge key={c} tone="neutral">{categoryLabel(c)}</Badge>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-row-lg text-fluid-2xs text-ink-muted">
+          <div className="flex flex-wrap items-center gap-row-md tabular-nums text-fluid-2xs text-ink-muted">
             <span className="inline-flex items-center gap-1"><Download className="size-3.5" aria-hidden />{p.downloads.toLocaleString("de-DE")}</span>
             <span className="inline-flex items-center gap-1"><Star className="size-3.5" aria-hidden />{p.reviewCount}</span>
             {pct === null ? <Badge tone="warning">Cold Start</Badge> : <Badge tone="success">{pct} % positiv</Badge>}
-            <span>· {p.updatedAt}</span>
+            <span className="ml-auto">· {p.updatedAt}</span>
           </div>
           <PopularityMeter p={p} />
         </div>
       </div>
-    </Card>
+    </SpotlightBox>
   );
 }
 
@@ -103,7 +141,7 @@ export function KindBadge({ kind }: { kind: ProjectSummary["kind"] }) {
 
 function Stat({ value, icon, label }: { value: string; icon: React.ReactNode; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1 text-fluid-2xs text-ink-muted" title={label}>
+    <span className="inline-flex items-center gap-1 tabular-nums text-fluid-2xs text-ink-muted" title={label}>
       {icon}{value}
     </span>
   );
@@ -112,9 +150,9 @@ function Stat({ value, icon, label }: { value: string; icon: React.ReactNode; la
 export function PopularityMeter({ p }: { p: ProjectSummary }) {
   return (
     <div title={p.popularityNote} className="w-full">
-      <div className="mb-1 flex items-center justify-between text-fluid-2xs text-ink-muted">
-        <span className="inline-flex items-center gap-1"><Flame className="size-3" aria-hidden /> Beliebtheit {p.popularity}</span>
-        <span>{p.popularityNote}</span>
+      <div className="mb-1 flex items-center justify-between gap-2 tabular-nums text-fluid-2xs text-ink-muted">
+        <span className="inline-flex items-center gap-1 font-medium text-ink-secondary"><Flame className="size-3 text-ore" aria-hidden /> {p.popularity}</span>
+        <span className="truncate">{p.popularityNote}</span>
       </div>
       <ProgressBar value={p.popularity} label="Beliebtheit" />
     </div>

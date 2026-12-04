@@ -1,7 +1,7 @@
 /**
  * Projekt-Detail (PT Wave 2.2): Header, Overview, Versions, Gallery, Reviews,
  * Dependencies, Intelligence, Sources — fehlende Module/Capabilities korrekt
- * dargestellt; Deep-Links via ?tab=.
+ * dargestellt; Deep-Links via ?tab=. Motion-Fluid Portfolio Layout (D-015).
  */
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,13 +9,14 @@ import { getProjectDetail, relatedProjects, listProjectsByIds } from "@/services
 import { categoryLabel, FIXTURE_EVIDENCE, FIXTURE_MEMBERSHIP, FIXTURE_PROJECTS, FIXTURE_TEAMS, FIXTURE_USERS } from "@/fixtures/registry";
 import { PublicShell } from "@/ui/shell/shells";
 import { Tabs } from "@/ui/interactive";
-import { Badge, Breadcrumbs, buttonClass, Card, EmptyState, StatBlock } from "@/ui/primitives";
+import { Badge, Breadcrumbs, Card, EmptyState, StatBlock } from "@/ui/primitives";
+import { FluidAurora, FluidReveal } from "@/ui/motion";
 import { Avatar, GalleryFrame, ProjectCover } from "@/ui/media";
 import { ProjectActions } from "@/ui/domain/project-actions";
 import { ReviewThread, NotesSection } from "@/ui/domain/community";
 import { ProjectCard } from "@/ui/domain/project-card";
 import { ShieldAlert, Link2, FileWarning } from "lucide-react";
-import type { ProjectDetail, ProjectKind } from "@/contracts/project";
+import type { ProjectKind } from "@/contracts/project";
 
 const kindBase = (k: ProjectKind) => (k === "mod" ? "mods" : k === "modpack" ? "modpacks" : "collections");
 const kindLabel = (k: ProjectKind) => (k === "mod" ? "Mod" : k === "modpack" ? "Modpack" : "Kollektion");
@@ -51,7 +52,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
   const projectEvidence = FIXTURE_EVIDENCE.filter((e) => e.projectId === p.id);
   const activeTab = TABS.some((t) => t.key === tab) ? tab! : "overview";
   const basePath = `/${kindBase(p.kind)}/${p.slug}`;
-  const galleryMissing = p.reviewCount < 3; // Cold-Start-Demo: zweites Bild fehlt
+  const galleryMissing = p.reviewCount < 3;
 
   return (
     <PublicShell wide>
@@ -60,41 +61,46 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
         { label: p.name },
       ]} />
 
-      {/* Header */}
-      <header className="mt-row-lg grid gap-gap-card lg:grid-cols-[280px_1fr]">
-        <div>
-          <ProjectCover hue={p.coverHue} label={p.name} variant="featured" />
-          <div className="mt-row-md flex flex-wrap gap-1">
-            <Badge tone={p.status === "published" ? "success" : "warning"}>{p.status}</Badge>
-            {p.categories.map((c) => <Badge key={c} tone="neutral">{categoryLabel(c)}</Badge>)}
+      {/* Case-Study Portfolio Header */}
+      <header className="animate-reveal relative mt-row-lg overflow-hidden rounded-xl border border-border bg-surface p-pad-lg shadow-[var(--shadow-card)]">
+        <FluidAurora tone="area" />
+        <div className="relative grid gap-gap-card lg:grid-cols-[300px_1fr]">
+          <div>
+            <div className="overflow-hidden rounded-xl border border-border shadow-md">
+              <ProjectCover hue={p.coverHue} label={p.name} variant="featured" />
+            </div>
+            <div className="mt-row-md flex flex-wrap gap-1.5">
+              <Badge tone={p.status === "published" ? "success" : "warning"}>{p.status}</Badge>
+              {p.categories.map((c) => <Badge key={c} tone="neutral">{categoryLabel(c)}</Badge>)}
+            </div>
           </div>
-        </div>
-        <div>
-          <div className="flex flex-wrap items-baseline gap-row-md">
-            <h1 className="text-fluid-3xl font-bold leading-[var(--lh-tight)]">{p.name}</h1>
-            <Badge tone={p.kind === "mod" ? "accent" : p.kind === "modpack" ? "ore" : "trust"}>{kindLabel(p.kind)}</Badge>
-          </div>
-          <p className="mt-2 max-w-prose text-fluid-base text-ink-secondary">{p.summary}</p>
-          <div className="mt-row-md flex flex-wrap items-center gap-2 text-fluid-sm text-ink-secondary">
-            {owner && (
-              <span className="inline-flex items-center gap-1.5">
-                <Avatar hue={owner.avatarHue} name={owner.displayName} size={22} />
-                <Link href={`/u/${owner.handle}`} className="hover:text-accent">{owner.displayName}</Link>
-              </span>
-            )}
-            {team && (
-              <span>· Team: <Link href={`/teams/${team.slug}`} className="hover:text-accent">{team.name}</Link></span>
-            )}
-            <span>· Lizenz: {p.license}</span>
-          </div>
-          <div className="mt-row-lg grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <StatBlock label="Downloads" value={p.downloads.toLocaleString("de-DE")} />
-            <StatBlock label="Reviews" value={p.reviewCount} hint={pct === null ? "Cold Start" : `${pct} % positiv`} tone={pct === null ? "warning" : "success"} />
-            <StatBlock label="Beliebtheit" value={p.popularity} hint="50/50 Read-Model" />
-            <StatBlock label="Aktualisiert" value={p.updatedAt} />
-          </div>
-          <div className="mt-row-lg">
-            <ProjectActions projectId={p.id} name={p.name} />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-row-md">
+              <h1 className="display-title text-fluid-3xl font-bold leading-[var(--lh-tight)]">{p.name}</h1>
+              <Badge tone={p.kind === "mod" ? "accent" : p.kind === "modpack" ? "ore" : "trust"}>{kindLabel(p.kind)}</Badge>
+            </div>
+            <p className="mt-2 max-w-prose text-fluid-base leading-relaxed text-ink-secondary">{p.summary}</p>
+            <div className="mt-row-md flex flex-wrap items-center gap-2 text-fluid-sm text-ink-secondary">
+              {owner && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Avatar hue={owner.avatarHue} name={owner.displayName} size={24} />
+                  <Link href={`/u/${owner.handle}`} className="font-medium hover:text-accent transition-colors">{owner.displayName}</Link>
+                </span>
+              )}
+              {team && (
+                <span>· Team: <Link href={`/teams/${team.slug}`} className="font-medium hover:text-accent transition-colors">{team.name}</Link></span>
+              )}
+              <span>· Lizenz: {p.license}</span>
+            </div>
+            <div className="mt-row-lg grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <StatBlock label="Downloads" value={p.downloads.toLocaleString("de-DE")} />
+              <StatBlock label="Reviews" value={p.reviewCount} hint={pct === null ? "Cold Start" : `${pct} % positiv`} tone={pct === null ? "warning" : "success"} />
+              <StatBlock label="Beliebtheit" value={p.popularity} hint="50/50 Read-Model" />
+              <StatBlock label="Aktualisiert" value={p.updatedAt} />
+            </div>
+            <div className="mt-row-lg">
+              <ProjectActions projectId={p.id} name={p.name} />
+            </div>
           </div>
         </div>
       </header>
@@ -103,26 +109,26 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
       <div className="mt-gap-page">
         <Tabs tabs={TABS} current={activeTab} baseHref={basePath} />
 
-        <div className="pt-gap-card">
+        <FluidReveal immediate className="pt-gap-card">
           {activeTab === "overview" && (
             <div className="grid gap-gap-page lg:grid-cols-[1fr_320px]">
               <div className="space-y-gap-card">
                 <Card className="p-pad-md">
                   <h2 className="mb-row-md text-fluid-lg font-semibold">Beschreibung</h2>
                   {p.readmeState === "missing" && (
-                    <p className="mb-row-md flex items-center gap-2 rounded-md border border-warning bg-[var(--warning-soft)] p-2 text-fluid-sm text-[var(--warning)]">
-                      <FileWarning className="size-4" /> Handbuch fehlt — wird als Zustand dargestellt, nicht erfunden.
+                    <p className="mb-row-md flex items-center gap-2 rounded-md border border-warning bg-[var(--warning-soft)] p-2.5 text-fluid-sm text-[var(--warning)]">
+                      <FileWarning className="size-4 shrink-0" /> Handbuch fehlt — wird als Zustand dargestellt, nicht erfunden.
                     </p>
                   )}
                   <div className="space-y-row-md">
-                    {p.description.map((par, i) => <p key={i} className="max-w-prose text-fluid-sm text-ink-secondary">{par}</p>)}
+                    {p.description.map((par, i) => <p key={i} className="max-w-prose text-fluid-sm leading-relaxed text-ink-secondary">{par}</p>)}
                   </div>
                 </Card>
 
                 {members.length > 0 && (
                   <Card className="p-pad-md">
                     <h2 className="mb-row-md text-fluid-lg font-semibold">Enthält ({members.length})</h2>
-                    <ul className="grid gap-1 sm:grid-cols-2">
+                    <ul className="grid gap-1.5 sm:grid-cols-2">
                       {members.map((m) => <ProjectCard key={m.id} p={m} variant="compact" />)}
                     </ul>
                   </Card>
@@ -133,8 +139,8 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
 
               <div className="space-y-gap-card">
                 <Card className="p-pad-md">
-                  <h2 className="mb-row-md text-fluid-sm font-semibold uppercase tracking-wide text-ink-muted">Fähigkeiten</h2>
-                  <ul className="space-y-1.5">
+                  <h2 className="mb-row-md text-fluid-xs font-semibold uppercase tracking-wider text-ink-muted">Fähigkeiten</h2>
+                  <ul className="space-y-2">
                     {p.capabilities.map((c) => (
                       <li key={c.key} className="flex items-center justify-between gap-2 text-fluid-sm">
                         <span>{capLabels[c.key] ?? c.key}{c.note ? <span className="ml-2 text-fluid-2xs text-ink-muted">({c.note})</span> : null}</span>
@@ -147,8 +153,8 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
                 </Card>
 
                 <Card className="p-pad-md">
-                  <h2 className="mb-row-md text-fluid-sm font-semibold uppercase tracking-wide text-ink-muted">Externe Links</h2>
-                  <ul className="space-y-1.5 text-fluid-sm">
+                  <h2 className="mb-row-md text-fluid-xs font-semibold uppercase tracking-wider text-ink-muted">Externe Links</h2>
+                  <ul className="space-y-2 text-fluid-sm">
                     {p.externalLinks.length === 0 && <li className="text-ink-muted">keine angegeben</li>}
                     {p.externalLinks.map((l) => (
                       <li key={l.label} className="flex items-center justify-between gap-2">
@@ -165,7 +171,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
 
                 {related.length > 0 && (
                   <Card className="p-pad-md">
-                    <h2 className="mb-row-md text-fluid-sm font-semibold uppercase tracking-wide text-ink-muted">Passende Projekte</h2>
+                    <h2 className="mb-row-md text-fluid-xs font-semibold uppercase tracking-wider text-ink-muted">Passende Projekte</h2>
                     <ul className="space-y-1">
                       {related.map((r) => <ProjectCard key={r.id} p={r} variant="compact" />)}
                     </ul>
@@ -180,19 +186,19 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
               <h2 className="mb-row-md text-fluid-lg font-semibold">Versionen ({p.versions.length})</h2>
               <table className="w-full text-left text-fluid-sm">
                 <thead>
-                  <tr className="border-b border-border text-fluid-2xs uppercase tracking-wide text-ink-muted">
+                  <tr className="border-b border-border text-fluid-2xs uppercase tracking-wider text-ink-muted">
                     <th className="py-2 pr-3">Version</th><th className="pr-3">Kanal</th><th className="pr-3">Changelog</th><th className="pr-3">Spielversionen</th><th className="pr-3">Größe</th><th>Datum</th>
                   </tr>
                 </thead>
                 <tbody>
                   {p.versions.map((v) => (
-                    <tr key={v.id} className="border-b border-border last:border-0 align-top">
-                      <td className="py-2.5 pr-3 font-mono text-fluid-xs">{v.version}</td>
+                    <tr key={v.id} className="border-b border-border last:border-0 align-top transition-colors hover:bg-surface-raised/60">
+                      <td className="py-2.5 pr-3 font-mono text-fluid-xs font-semibold">{v.version}</td>
                       <td className="pr-3"><Badge tone={v.channel === "stable" ? "success" : v.channel === "beta" ? "warning" : "danger"}>{v.channel}</Badge></td>
                       <td className="pr-3 text-ink-secondary">{v.changelog}</td>
                       <td className="pr-3 text-fluid-xs text-ink-muted">{v.gameVersions.join(", ")}</td>
-                      <td className="pr-3 text-fluid-xs text-ink-muted">{v.downloadSize}</td>
-                      <td className="text-fluid-xs text-ink-muted">{v.createdAt}</td>
+                      <td className="pr-3 tabular-nums text-fluid-xs text-ink-muted">{v.downloadSize}</td>
+                      <td className="tabular-nums text-fluid-xs text-ink-muted">{v.createdAt}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -214,7 +220,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
 
           {activeTab === "reviews" && (
             <div>
-              <div className="mb-gap-card grid gap-2 sm:grid-cols-3">
+              <div className="mb-gap-card grid gap-2.5 sm:grid-cols-3">
                 <StatBlock label="Ø Zustimmung" value={pct === null ? "—" : `${pct} %`} hint={pct === null ? "Cold Start — noch wenige Bewertungen" : `${p.reviewCount} Reviews`} tone={pct === null ? "warning" : "success"} />
                 <StatBlock label="Confidence" value={p.reviewCount >= 8 ? "hoch" : p.reviewCount >= 3 ? "mittel" : "niedrig"} />
                 <StatBlock label="Sortierung" value="neueste" hint="keine Ranking-Autorität" />
@@ -231,7 +237,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
               ) : (
                 <ul className="space-y-row-md">
                   {p.dependencies.map((d) => (
-                    <li key={d.name} className="flex flex-wrap items-center gap-row-md rounded-md border border-border p-3">
+                    <li key={d.name} className="flex flex-wrap items-center gap-row-md rounded-lg border border-border bg-surface-raised/60 p-3">
                       <Badge tone={d.kind === "required" ? "danger" : d.kind === "optional" ? "info" : d.kind === "embedded" ? "neutral" : "warning"}>
                         {d.kind === "required" ? "erforderlich" : d.kind === "optional" ? "optional" : d.kind === "embedded" ? "eingebettet" : "konfliktbehaftet"}
                       </Badge>
@@ -271,7 +277,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
                   <ul className="space-y-2">
                     {projectEvidence.map((e) => (
                       <li key={e.id}>
-                        <Link href={`/evidence/${e.id}`} className="block rounded-md border border-border p-3 hover:bg-surface-raised">
+                        <Link href={`/evidence/${e.id}`} className="block rounded-lg border border-border p-3 transition-colors hover:border-border-glow hover:bg-surface-raised">
                           <span className="text-fluid-sm font-medium">{e.title}</span>
                           <span className="mt-0.5 block text-fluid-2xs text-ink-muted">{e.kind} · {e.createdAt} · illustrativ</span>
                         </Link>
@@ -288,7 +294,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
               <h2 className="mb-row-md flex items-center gap-2 text-fluid-lg font-semibold"><Link2 className="size-5" /> Quellen</h2>
               <ul className="space-y-row-md">
                 {p.sources.map((s) => (
-                  <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3">
+                  <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-raised/60 p-3">
                     <div>
                       <span className="text-fluid-sm font-medium">{s.label}</span>
                       <span className="ml-2 text-fluid-2xs text-ink-muted">{s.kind}</span>
@@ -303,7 +309,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
               <p className="mt-row-md text-fluid-2xs text-ink-muted">Demo-URLs (example.invalid) — kein echter Abruf.</p>
             </Card>
           )}
-        </div>
+        </FluidReveal>
       </div>
     </PublicShell>
   );
