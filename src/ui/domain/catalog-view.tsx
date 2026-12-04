@@ -14,7 +14,7 @@ import { Badge, buttonClass, Card, EmptyState, Pagination, cx } from "@/ui/primi
 import { FluidAurora, FluidReveal } from "@/ui/motion";
 import { ProjectCard } from "@/ui/domain/project-card";
 import { CatalogFilterLink } from "@/ui/domain/catalog-filter-link";
-import { LayoutGrid, List, SearchX, SlidersHorizontal } from "lucide-react";
+import { LayoutGrid, List, SearchX } from "lucide-react";
 
 export interface CatalogQuery {
   q?: string;
@@ -150,14 +150,6 @@ export function CatalogView({
       <div className="grid gap-gap-page lg:grid-cols-[252px_1fr]">
         {/* Filter-Sidebar */}
         <aside aria-label="Filter" className="lg:sticky lg:top-20 lg:self-start">
-          <Card className="mb-row-lg flex items-center justify-between gap-row-sm p-pad-sm">
-            <h2 className="inline-flex items-center gap-1.5 text-fluid-xs font-semibold uppercase tracking-wider text-ink-muted">
-              <SlidersHorizontal className="size-3.5 text-accent" aria-hidden />
-              ModDB-Katalog {activeFilters > 0 && <Badge tone="accent">{activeFilters} Filter</Badge>}
-            </h2>
-            {activeFilters > 0 && <Link href={basePath} className={buttonClass("quiet", "sm")}>zurücksetzen</Link>}
-          </Card>
-
           <FilterGroup label="Kategorien">
             {FIXTURE_CATEGORIES.filter((c) => c.state === "active").map((c) => {
               const active = catSlugs.includes(c.slug);
@@ -270,7 +262,7 @@ export function CatalogView({
 function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Card className="mb-row-lg p-pad-sm">
-      <h3 className="mb-row-md text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">{label}</h3>
+      <h2 className="mb-row-md text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">{label}</h2>
       {children}
     </Card>
   );
