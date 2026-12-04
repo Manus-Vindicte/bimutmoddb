@@ -95,12 +95,12 @@ describe("Popularität (50/50 Read-Model)", () => {
     expect(r.coldStart).toBe(false);
   });
 
-  it("Cold Start senkt den Wert und kennzeichnet sich", () => {
+  it("kennzeichnet fehlende Community-Bewertungen neutral", () => {
     const cold = computePopularity({ downloads: 100000, reviewCount: 2, positiveRate: null, minReviews: 8, maxDownloads: 240000 });
     const warm = computePopularity({ downloads: 100000, reviewCount: 8, positiveRate: 0.9, minReviews: 8, maxDownloads: 240000 });
     expect(cold.coldStart).toBe(true);
     expect(cold.popularity).toBeLessThan(warm.popularity);
-    expect(cold.note).toContain("Cold-Start");
+    expect(cold.note).toContain("wenige Bewertungen, neutral eingeordnet");
   });
 });
 

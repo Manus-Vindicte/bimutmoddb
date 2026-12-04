@@ -164,7 +164,7 @@ export default function HomePage() {
         <section className="mb-gap-page" aria-label="Community-Entdeckungen">
           <div className="grid gap-gap-page lg:grid-cols-3">
             {[
-              { title: "Community Favorites", eyebrow: "Am meisten bewertet", items: communityFavorites, hint: "Viele Spieler:innen haben ihre Erfahrung geteilt." },
+              { title: "Community Favorites", eyebrow: "Höchste Zustimmung", items: communityFavorites, hint: "Viele Spieler:innen haben ihre Erfahrung geteilt." },
               { title: "Hidden Gems", eyebrow: "Klein, aber beliebt", items: hiddenGems, hint: "Weniger Reichweite, starke Rückmeldungen." },
               { title: "Rising Stars", eyebrow: "Gerade im Kommen", items: risingStars, hint: "Neue Projekte, die Aufmerksamkeit verdienen." },
             ].map((group) => (

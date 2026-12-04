@@ -78,6 +78,13 @@ export const CommunityRankingFixtureSchema = z.object({
   perspective: z.literal("community"),
 });
 
+export const PlayerRecommendationFixtureSchema = z.object({
+  id: z.string().min(2),
+  title: z.string().min(2),
+  rationale: z.string().min(8),
+  perspective: z.enum(["community", "editorial"]),
+});
+
 export const PlayerRecommendationSchema = z.object({
   id: z.string().min(2),
   title: z.string().min(2),
@@ -93,6 +100,7 @@ export const CommunityRankingSchema = CommunityRankingFixtureSchema.extend({
 export const DiscoveryFixtureSchema = z.object({
   aspects: z.array(PlayerAspectSchema).min(1),
   experiences: z.array(PlayerExperienceSchema),
+  recommendations: z.array(PlayerRecommendationFixtureSchema).min(1),
   communityRankings: z.array(CommunityRankingFixtureSchema).min(1),
 });
 

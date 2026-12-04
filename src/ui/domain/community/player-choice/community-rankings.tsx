@@ -64,9 +64,30 @@ export function CommunityRankings({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
                 aria-controls={`ranking-panel-${ranking.id}`}
                 id={`ranking-tab-${ranking.id}`}
                 onClick={() => setActiveId(ranking.id)}
+                onKeyDown={(event) => {
+                  const tabs = Array.from(
+                    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [],
+                  );
+                  const currentIndex = tabs.indexOf(event.currentTarget);
+                  const nextIndex = event.key === "ArrowRight"
+                    ? (currentIndex + 1) % tabs.length
+                    : event.key === "ArrowLeft"
+                      ? (currentIndex - 1 + tabs.length) % tabs.length
+                      : event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? tabs.length - 1
+                          : -1;
+                  if (nextIndex >= 0) {
+                    event.preventDefault();
+                    setActiveId(ordered[nextIndex].id);
+                    tabs[nextIndex]?.focus();
+                  }
+                }}
                 className={cx(
                   "fluid-press inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-fluid-sm transition-colors",
                   isActive

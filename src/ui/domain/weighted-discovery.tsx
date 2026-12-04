@@ -72,12 +72,9 @@ export function WeightedDiscovery({ projects, compact = false }: { projects: Pro
           </div>
         </div>
 
-        <ol className={cx("grid gap-row-md", compact ? "sm:grid-cols-2" : "")} aria-label="Projekte nach deiner Gewichtung">
+        <ol className={cx("grid list-none gap-row-md", compact ? "sm:grid-cols-2" : "")} aria-label="Projekte nach deiner Gewichtung">
           {ranked.slice(0, compact ? 2 : 5).map((project, index) => (
-            <li key={project.id} className="relative min-w-0">
-              <span className="absolute left-2 top-2 z-10 grid size-6 place-items-center rounded-full border border-border bg-surface/95 text-fluid-2xs font-bold tabular-nums shadow-sm">{index + 1}</span>
-              <ProjectCard p={project} variant="compact" />
-            </li>
+            <ProjectCard key={project.id} p={project} variant="compact" rank={index + 1} />
           ))}
         </ol>
       </div>

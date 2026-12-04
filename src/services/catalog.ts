@@ -6,8 +6,16 @@ import type {
 import { FIXTURE_LOADERS, FIXTURE_PROJECTS } from "@/fixtures/registry";
 import { err, ok, type Result } from "@/contracts/common";
 import { COMMUNITY_RANKING_FIXTURES, PLAYER_ASPECTS, PLAYER_EXPERIENCES, PLAYER_RECOMMENDATION_FIXTURES } from "@/fixtures/discovery";
+import { DiscoveryFixtureSchema } from "@/contracts/schemas";
 
 const DEFAULT_PAGE_SIZE = 12;
+const HIDDEN_GEM_DOWNLOAD_LIMIT = 50000;
+const HIDDEN_GEM_MIN_POSITIVE_RATE = 0.8;
+
+function isHiddenGem(project: ProjectSummary): boolean {
+  return project.downloads < HIDDEN_GEM_DOWNLOAD_LIMIT
+    && (project.positiveRate ?? 0) >= HIDDEN_GEM_MIN_POSITIVE_RATE;
+}
 
 function summaries(): ProjectSummary[] {
   return FIXTURE_PROJECTS;
@@ -117,7 +125,7 @@ export function homeReadModels() {
     allProjects: [...all],
     featured,
     communityFavorites: [...communityRated].sort((a, b) => (b.positiveRate ?? 0) - (a.positiveRate ?? 0) || b.reviewCount - a.reviewCount).slice(0, 3),
-    hiddenGems: [...communityRated].filter((p) => p.downloads < 50000 && (p.positiveRate ?? 0) >= 0.8).sort((a, b) => (b.positiveRate ?? 0) - (a.positiveRate ?? 0)).slice(0, 3),
+    hiddenGems: [...communityRated].filter(isHiddenGem).sort((a, b) => (b.positiveRate ?? 0) - (a.positiveRate ?? 0)).slice(0, 3),
     risingStars: [...rest].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.popularity - a.popularity).slice(0, 3),
     fresh: [...all].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6),
     popular: [...all].sort((a, b) => b.popularity - a.popularity).slice(0, 8),
@@ -133,23 +141,29 @@ export function playerChoice() {
 /** Typed community and editorial discovery read-models for the local demo. */
 export function playerChoiceReadModels() {
   const all = summaries().filter((p) => p.status === "published");
+  const fixtures = DiscoveryFixtureSchema.parse({
+    aspects: PLAYER_ASPECTS,
+    experiences: PLAYER_EXPERIENCES,
+    recommendations: PLAYER_RECOMMENDATION_FIXTURES,
+    communityRankings: COMMUNITY_RANKING_FIXTURES,
+  });
   const byIds = (ids: string[]) => ids.map((id) => all.find((project) => project.id === id)).filter((project): project is ProjectSummary => Boolean(project));
   const rated = all.filter((p) => p.reviewCount > 0 && p.positiveRate !== null);
-  const recommendations = PLAYER_RECOMMENDATION_FIXTURES.map((entry) => ({
+  const recommendations = fixtures.recommendations.map((entry) => ({
     ...entry,
     items: byIds(entry.id === "rec-starter" ? ["m1", "m16"] : entry.id === "rec-coop" ? ["m2", "m6", "m8"] : ["m4", "m9", "m13"]),
   }));
-  const rankings = COMMUNITY_RANKING_FIXTURES.map((entry) => {
+  const rankings = fixtures.communityRankings.map((entry) => {
     const items = entry.signal === "favorite"
       ? [...rated].sort((a, b) => (b.positiveRate ?? 0) - (a.positiveRate ?? 0) || b.reviewCount - a.reviewCount)
       : entry.signal === "hidden_gem"
-        ? rated.filter((p) => p.downloads < 50000 && (p.positiveRate ?? 0) >= 0.8).sort((a, b) => (b.positiveRate ?? 0) - (a.positiveRate ?? 0))
+        ? rated.filter(isHiddenGem).sort((a, b) => (b.positiveRate ?? 0) - (a.positiveRate ?? 0))
         : [...all].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.popularity - a.popularity);
     return { ...entry, items: items.slice(0, 4) };
   });
   return {
-    aspects: PLAYER_ASPECTS,
-    experiences: PLAYER_EXPERIENCES,
+    aspects: fixtures.aspects,
+    experiences: fixtures.experiences,
     recommendations,
     rankings,
     editorial: recommendations.filter((entry) => entry.perspective === "editorial"),

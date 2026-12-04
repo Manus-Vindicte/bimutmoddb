@@ -4,7 +4,7 @@ import type { CommunityRanking, PlayerAspect, PlayerExperience, PlayerRecommenda
 export const PLAYER_ASPECTS: PlayerAspect[] = [
   { key: "reliability", label: "Zuverlässigkeit", positive: 86, total: 100 },
   { key: "performance", label: "Performance", positive: 78, total: 92 },
-  { key: "support", label: "Support", positive: 91, total: 74 },
+  { key: "support", label: "Support", positive: 91, total: 100 },
   { key: "fit", label: "Passt zum Spielstil", positive: 83, total: 88 },
 ];
 

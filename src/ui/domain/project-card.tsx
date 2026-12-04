@@ -50,27 +50,37 @@ export function ProjectCard({ p, variant = "standard", rank }: { p: ProjectSumma
 
   if (variant === "compact") {
     return (
-      <Link
-        href={href}
-        data-project-kind={p.kind}
-        className={cx("fluid-press group flex items-center gap-row-md rounded-xl border border-transparent border-l-4 p-2 transition-colors hover:border-border hover:bg-surface-raised", kindStripe(p.kind))}
-      >
-        <div className="w-16 shrink-0 overflow-hidden rounded-md">
-          <ProjectCover hue={p.coverHue} label={p.name} variant="compact" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1 truncate text-fluid-sm font-semibold transition-colors group-hover:text-accent">
-            <span className="truncate">{p.name}</span>
+      <li data-project-kind={p.kind} className="relative min-w-0 list-none">
+        {rank !== undefined && (
+          <span aria-hidden="true" className="absolute left-3 top-1/2 z-10 grid size-6 -translate-y-1/2 place-items-center rounded-full border border-border bg-surface/95 text-fluid-2xs font-bold tabular-nums shadow-sm">
+            #{rank}
+          </span>
+        )}
+        <Link
+          href={href}
+          className={cx(
+            "fluid-press group flex items-center gap-row-md rounded-xl border border-transparent border-l-4 p-2 transition-colors hover:border-border hover:bg-surface-raised hover:!border-l-accent",
+            kindStripe(p.kind),
+            rank !== undefined && "pl-10",
+          )}
+        >
+          <div className="w-16 shrink-0 overflow-hidden rounded-md">
+            <ProjectCover hue={p.coverHue} label={p.name} variant="compact" />
           </div>
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 tabular-nums text-fluid-2xs text-ink-muted">
-            <span>{p.downloads.toLocaleString("de-DE")} Downloads</span>
-            <span aria-hidden>·</span>
-            <span>{pct === null ? "Noch nicht bewertet" : `${pct} % positiv`}</span>
-            <KindBadge kind={p.kind} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1 truncate text-fluid-sm font-semibold transition-colors group-hover:text-accent">
+              <span className="truncate">{p.name}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 tabular-nums text-fluid-2xs text-ink-muted">
+              <span>{p.downloads.toLocaleString("de-DE")} Downloads</span>
+              <span aria-hidden>·</span>
+              <span>{pct === null ? "Noch nicht bewertet" : `${pct} % positiv`}</span>
+              <KindBadge kind={p.kind} />
+            </div>
           </div>
-        </div>
-        <ArrowUpRight className="size-4 shrink-0 text-ink-muted opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-accent" aria-hidden />
-      </Link>
+          <ArrowUpRight className="size-4 shrink-0 text-ink-muted opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-accent" aria-hidden />
+        </Link>
+      </li>
     );
   }
 
@@ -90,7 +100,6 @@ export function ProjectCard({ p, variant = "standard", rank }: { p: ProjectSumma
               Redaktionell
             </span>
           )}
-          {rank !== undefined && <span className="rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-md">#{rank} im Ranking</span>}
           <span className="rounded-full bg-surface/85 backdrop-blur-md shadow-sm">
             <KindBadge kind={p.kind} />
           </span>

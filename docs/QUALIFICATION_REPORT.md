@@ -53,7 +53,7 @@ Preview-Start mit aktuellem Build.
 |---|---|---|
 | Q1 Build | `pnpm build` · exit 0 · 37 statische Routen generiert, inklusive `/player-choice` | **PASS** |
 | Q2 Typecheck | `pnpm typecheck` nach Änderungen | **PASS** |
-| Q3 Ranking-/Contract-Review | Typisierte Discovery-Contracts, Mock-Fixtures, Gewichtungs-Service; ausführbare Browser-Probe noch offen | **PARTIAL** |
+| Q3 Ranking-/Contract-Review | Typisierte Discovery-Contracts; `playerChoiceReadModels` validiert die Discovery-Fixtures zur Laufzeit. Erwartung im bestehenden Service-Test an die neutrale Cold-Start-Formulierung angepasst; nach den Review-Korrekturen nicht erneut ausgeführt. | **PARTIAL** |
 | Q6 Responsive & visuell | Vorher-Stände für Home und Player Choice in Desktop-/Mobile-Größe gesichert. Nachher-Aufnahmen noch nicht möglich: Der laufende Preview liefert den alten Build; Port `3111` hat keinen Owner-Eintrag in der Shared Port Registry. Kein Neustart oder Portwechsel ohne registrierte Ownership. | **BLOCKED** |
 | Q7 Interaktionen | Gewichte, Presets, Erfahrungsfilter, Community-Ranking-Tabs und lokale Merken-Aktion sind implementiert; live im Browser noch nicht abgenommen | **PARTIAL** |
 
