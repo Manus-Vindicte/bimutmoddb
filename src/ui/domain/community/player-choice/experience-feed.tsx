@@ -43,9 +43,14 @@ export function ExperienceFeed({
 }) {
   const [sentiment, setSentiment] = useState<ExperienceSentimentFilter>("all");
   const [helpful, setHelpful] = useState<Record<string, boolean>>({});
+  const [lastAspect, setLastAspect] = useState(aspect);
 
-  // Aspektwechsel: Sentiment-Filter zurücksetzen, damit nie eine leere Liste überrascht.
-  useEffect(() => setSentiment("all"), [aspect]);
+  // Aspektwechsel: Sentiment-Filter im selben Render zurücksetzen, damit nie
+  // kurzzeitig eine leere Liste aufblitzt.
+  if (lastAspect !== aspect) {
+    setLastAspect(aspect);
+    setSentiment("all");
+  }
 
   // Demo-Interaktion: "hilfreich"-Markierungen lokal persistieren.
   useEffect(() => {
