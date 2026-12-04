@@ -7,7 +7,6 @@ export const FIXTURE_USERS: UserProfile[] = [
   { id: "u2", handle: "bergmann-kowalski", displayName: "Bergmann Kowalski", kind: "player", joinedAt: "2025-04-02", bio: "Spielt seit Alpha. Gräbt gerne zu tief.", avatarHue: 210 },
   { id: "u3", handle: "lichtfleck", displayName: "Lichtfleck", kind: "creator", joinedAt: "2025-02-20", bio: "Atmosphäre über Effizienz.", avatarHue: 52 },
   { id: "u4", handle: "ackerfee", displayName: "Ackerfee", kind: "creator", joinedAt: "2025-01-30", bio: "Landwirtschaft, Bienenzucht, Bestellungen des Frühlings.", avatarHue: 96 },
-  { id: "u5", handle: "moderatorin-grete", displayName: "Moderatorin Grete", kind: "moderator", joinedAt: "2024-11-05", bio: "Kümmerert sich um Queue, Appeals und gute Nerven.", avatarHue: 280 },
   { id: "u6", handle: "werkmeister-jonas", displayName: "Werkmeister Jonas", kind: "creator", joinedAt: "2025-05-18", bio: "Maschinen, Bohrer, Dinge die dröhnen.", avatarHue: 20 },
   { id: "u7", handle: "kartenklaas", displayName: "Kartenklaas", kind: "creator", joinedAt: "2025-06-22", bio: "Kartiert alles. Zweimal.", avatarHue: 190 },
   { id: "u8", handle: "bienenmutter", displayName: "Bienenmutter", kind: "creator", joinedAt: "2025-07-11", bio: "Brut, Honig, Stacheligkeiten.", avatarHue: 66 },

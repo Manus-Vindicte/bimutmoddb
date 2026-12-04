@@ -123,7 +123,7 @@ export const REVIEW_FIXTURES: Review[] = [
   { id: "rv15", projectId: "p3", authorId: "u2", createdAt: "2026-11-30", rating: 2, reasons: ["performance"], body: "Zu viel Maschinenpark für alte Rechner.", revision: 1, edits: 0, plusOnes: 1 },
   { id: "rv16", projectId: "c1", authorId: "u3", createdAt: "2026-11-12", rating: 5, reasons: ["quality"], body: "Gute Kuratierung, sinnvolle Reihenfolge.", revision: 1, edits: 0, plusOnes: 5 },
   { id: "rv17", projectId: "m16", authorId: "u9", createdAt: "2026-09-21", rating: 4, reasons: ["works"], revision: 1, edits: 0, plusOnes: 2 },
-  { id: "rv18", projectId: "m17", authorId: "u5", createdAt: "2026-10-05", rating: 4, reasons: ["works", "fair_terms"], body: "Balance-Beschreibung hält, was sie verspricht.", revision: 1, edits: 0, plusOnes: 6 },
+  { id: "rv18", projectId: "m17", authorId: "u12", createdAt: "2026-10-05", rating: 4, reasons: ["works", "fair_terms"], body: "Balance-Beschreibung hält, was sie verspricht.", revision: 1, edits: 0, plusOnes: 6 },
 ];
 
 export const NOTE_FIXTURES: CommunityNote[] = [
@@ -412,7 +412,7 @@ const COLLECTION_SEEDS = [
   { id: "c2", slug: "maschinenpark", name: "Maschinenpark", curatorId: "u6", projectIds: ["m7", "m14", "m11", "m5"], downloads: 23300, reviewCount: 3, positiveRate: 0.6, createdAt: "2026-03-14", updatedAt: "2026-10-20", summary: "Von der Kurbel zum Bohrer — Technik-Bausteine." },
   { id: "c3", slug: "weltbau-werkzeug", name: "Weltbau-Werkzeug", curatorId: "u10", projectIds: ["m4", "m9", "m3"], downloads: 29100, reviewCount: 2, positiveRate: 0.85, createdAt: "2026-04-02", updatedAt: "2026-11-21", summary: "Adern, Ruinen, Plattformen: Weltgestaltung." },
   { id: "c4", slug: "familienspielabend", name: "Familienspielabend", curatorId: "u11", projectIds: ["m2", "m12", "m16", "m15"], downloads: 15600, reviewCount: 1, positiveRate: null, createdAt: "2026-06-20", updatedAt: "2026-11-08", summary: "Ruhige Mods für gemeinsame Abende." },
-  { id: "c5", slug: "performance-stabilitaet", name: "Performance & Stabilität", curatorId: "u5", projectIds: ["m14", "m3", "m18"], downloads: 19900, reviewCount: 2, positiveRate: 0.7, createdAt: "2026-08-08", updatedAt: "2026-11-09", summary: "Leichtgewichtige Projekte mit Fokus Stabilität." },
+  { id: "c5", slug: "performance-stabilitaet", name: "Performance & Stabilität", curatorId: "u11", projectIds: ["m14", "m3", "m18"], downloads: 19900, reviewCount: 2, positiveRate: 0.7, createdAt: "2026-08-08", updatedAt: "2026-11-09", summary: "Leichtgewichtige Projekte mit Fokus Stabilität." },
 ];
 
 /* ------------------------------------------------------------------ */

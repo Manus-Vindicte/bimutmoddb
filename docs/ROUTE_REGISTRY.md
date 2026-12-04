@@ -4,7 +4,7 @@ Der kanonische Q20-Route-Registry war nicht verfügbar (D-001). Diese Registry
 ist eine vorläufige Ableitung aus PT-BMD-001 (Waves 2–3) und der
 Read-only-Referenz. Spätere Owner-Entscheidungen haben Vorrang.
 
-Status: ✅ implementiert · Alle Routen demo-funktional (Mock-Interaktion).
+Status: ✅ implementiert · Demo-Interaktionen; Vintage ModDB ist für Katalogsuche/-details read-only live angebunden.
 
 ## Public Website (Wave 2)
 
@@ -21,6 +21,8 @@ Status: ✅ implementiert · Alle Routen demo-funktional (Mock-Interaktion).
 | `/search` | PublicShell | Globale Suche (Projekte/Personen/Teams) | Header-Suche mit Vorschlägen |
 | `/u/[handle]` | PublicShell | Öffentliches Nutzerprofil | Follow |
 | `/creators/[handle]` | PublicShell | Creator-Profil: Stats, Trust, verknüpfte Dienste, öffentliche Evidence | Follow, Evidence-Deep-Links |
+| `/vintage-mods` | PublicShell | Read-only Live-Suche im offiziellen Vintage ModDB V1-Katalog | GET-Suche, Moddetails öffnen |
+| `/vintage-mods/[id]` | PublicShell | Normalisierte Live-Moddetails und Releases | Originalseite und sichere Projektlinks öffnen |
 | `/teams/[slug]` | PublicShell | Öffentliches Teamprofil (Mitglieder, Projekte) | Navigation |
 | `/evidence/[id]` | PublicShell | Öffentliche Evidence-Detailseite (illustrativ) | Navigation |
 | `/about`, `/terms`, `/demo` | PublicShell | Statische Demo-/Infoseiten | Reset-Demo |
@@ -30,7 +32,7 @@ Status: ✅ implementiert · Alle Routen demo-funktional (Mock-Interaktion).
 
 | Route | Zweck | Interaktionen |
 |---|---|---|
-| `/login` | Demo-Persona-Anmeldung (Spielerin/Creatorin/Moderatorin/VS-Ticket) | Rolle wechseln |
+| `/login` | Demo-Persona-Anmeldung (Spielerin/Creatorin/VS-Ticket) | Rolle wechseln |
 | `/account` | Bismut-Identität, VS-Lizenz-Verifikation, ModDB-Autor-ID (claim→verify), Grants, Community-Eligibility (alternative Fixtures) | Alle Zustände simuliert |
 | `/settings` | Dark/Light/System, Dichte (Compact/Balanced/Comfortable), DE/EN | persistiert lokal |
 

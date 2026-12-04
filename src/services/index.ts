@@ -10,4 +10,5 @@ export * from "./workspace";
 export * from "./account";
 export * from "./studio";
 export * from "./admin";
+export * from "./vintage-moddb";
 export * from "./search";

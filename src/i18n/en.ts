@@ -298,7 +298,7 @@ export const en: Dictionary = {
   "admin.source.quarantined": "quarantined",
   "admin.taxonomy.add": "Add",
   "admin.taxonomy.deprecate": "Toggle state",
-  "admin.roleHint": "Actions require the moderator role (demo sign-in in account).",
+  "admin.roleHint": "Actions require a moderator permission granted by the platform.",
   "admin.severity.low": "low",
   "admin.severity.medium": "medium",
   "admin.severity.high": "high",
@@ -326,7 +326,7 @@ export const en: Dictionary = {
   "login.note": "There is no real authentication. Choose a demo persona.",
   "login.asPlayer": "As player (Mara)",
   "login.asCreator": "As creator (Adelheid)",
-  "login.asModerator": "As moderator (Grete)",
+  "login.asModerator": "Moderator access (platform granted; unavailable in demo)",
   "login.asVsTicket": "VS ticket simulation",
 
   "footer.demoNote": "Concept version V0.1 for joint backend planning. No real downloads, accounts or analyses.",

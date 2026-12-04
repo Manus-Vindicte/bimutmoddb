@@ -109,7 +109,7 @@ export const UserProfileSchema = z.object({
   id: z.string().min(2),
   handle: z.string().regex(/^[a-z0-9-]+$/),
   displayName: z.string().min(2),
-  kind: z.enum(["player", "creator", "team_member", "moderator"]),
+  kind: z.enum(["player", "creator", "team_member"]),
   joinedAt: z.string(),
   bio: z.string().optional(),
   avatarHue: z.number().int().min(0).max(359),

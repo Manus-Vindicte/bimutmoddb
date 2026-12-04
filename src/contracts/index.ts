@@ -7,3 +7,4 @@ export * from "./studio";
 export * from "./admin";
 export * from "./account";
 export * from "./discovery";
+export * from "./vintage-moddb";

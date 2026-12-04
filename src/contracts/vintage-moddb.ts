@@ -1,0 +1,82 @@
+import { z } from "zod";
+
+const nullableText = z.string().nullable().optional();
+const textList = z.array(z.string()).optional().default([]);
+
+export const VintageModSummarySchema = z.object({
+  modid: z.number().int().positive(),
+  assetid: z.number().int().nonnegative().optional().default(0),
+  name: z.string().trim().min(1),
+  summary: z.string().optional().default(""),
+  author: z.string().optional().default("Unbekannt"),
+  urlalias: nullableText,
+  modidstrs: textList,
+  side: z.string().optional().default("unknown"),
+  type: z.string().optional().default("mod"),
+  logo: nullableText,
+  downloads: z.number().nonnegative().optional().default(0),
+  follows: z.number().nonnegative().optional().default(0),
+  trendingpoints: z.number().optional().default(0),
+  comments: z.number().nonnegative().optional().default(0),
+  tags: textList,
+  lastreleased: nullableText,
+});
+
+export const VintageModListResponseSchema = z.object({
+  statuscode: z.union([z.string(), z.number()]),
+  mods: z.array(VintageModSummarySchema).optional().default([]),
+}).passthrough();
+
+export const VintageModReleaseSchema = z.object({
+  releaseid: z.number().int().positive(),
+  modversion: z.string().optional().default("Unbekannt"),
+  tags: textList,
+  created: nullableText,
+}).passthrough();
+
+export const VintageModDetailSchema = VintageModSummarySchema.extend({
+  text: z.string().optional().default(""),
+  homepageurl: nullableText,
+  sourcecodeurl: nullableText,
+  issuetrackerurl: nullableText,
+  wikiurl: nullableText,
+  releases: z.array(VintageModReleaseSchema).optional().default([]),
+}).passthrough();
+
+export const VintageModDetailResponseSchema = z.object({
+  statuscode: z.union([z.string(), z.number()]),
+  mod: VintageModDetailSchema.optional(),
+}).passthrough();
+
+export type VintageModSummary = {
+  id: number;
+  assetId: number;
+  name: string;
+  summary: string;
+  author: string;
+  alias: string | null;
+  identifiers: string[];
+  side: string;
+  kind: string;
+  logoUrl: string | null;
+  downloads: number;
+  follows: number;
+  trendingPoints: number;
+  commentCount: number;
+  tags: string[];
+  lastReleased: string | null;
+  originalUrl: string;
+};
+
+export type VintageModRelease = {
+  id: number;
+  version: string;
+  compatibleVersions: string[];
+  createdAt: string | null;
+};
+
+export type VintageModDetail = VintageModSummary & {
+  releases: VintageModRelease[];
+  links: { label: string; url: string }[];
+  originalDescriptionAvailable: boolean;
+};

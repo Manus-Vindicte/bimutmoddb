@@ -37,7 +37,7 @@ export function FollowingView() {
             <p className="text-fluid-2xs text-ink-muted">@{u.handle} · {t("profile.joined")} {u.joinedAt}</p>
             <p className="mt-0.5 line-clamp-1 text-fluid-xs text-ink-secondary">{u.bio}</p>
           </div>
-          <Badge tone={u.kind === "creator" ? "accent" : u.kind === "moderator" ? "trust" : "neutral"}>{u.kind}</Badge>
+          <Badge tone={u.kind === "creator" ? "accent" : "neutral"}>{u.kind}</Badge>
           <button type="button" onClick={() => follow(u.id)} className={buttonClass("secondary", "sm")}>
             <UserRoundMinus className="size-4" aria-hidden /> {t("unfollow")}
           </button>

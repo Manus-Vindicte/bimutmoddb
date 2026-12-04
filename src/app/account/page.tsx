@@ -43,7 +43,7 @@ export default function AccountPage() {
       <SectionHeading title={t("account.title")} sub="Identitäten sind getrennt modelliert (PT Wave 3.1): Bismut, lizenzierte VS-Identität, ModDB-Autor-ID, Grants." />
 
       <div className="mb-gap-card flex flex-wrap items-center gap-row-md">
-        <Badge tone={id.role === "moderator" ? "trust" : id.role === "creator" ? "ore" : "accent"}>{id.role}</Badge>
+        <Badge tone={id.role === "creator" ? "ore" : "accent"}>{id.role}</Badge>
         <span className="text-fluid-sm text-ink-secondary">{id.bismutIdentity?.displayName} (@{id.bismutIdentity?.handle})</span>
         <Button size="sm" variant="ghost" onClick={() => logout()}>{t("nav.logout")}</Button>
       </div>

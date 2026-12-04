@@ -8,7 +8,7 @@ const LEVEL_COST: Record<JobLevel, number> = { 0: 0, 1: 1, 2: 2, 3: 4, 4: 8, 5: 
 
 function requireModerator() {
   const s = getDemoState();
-  return s.identity.role === "moderator" ? ok(s.identity) : err("forbidden", "Moderator-Rolle erforderlich (Demo: login als Moderatorin Grete).");
+  return s.identity.role === "moderator" ? ok(s.identity) : err("forbidden", "Für diesen Bereich fehlt die erforderliche Moderationsberechtigung.");
 }
 
 export function resolveReport(reportId: string, decision: "resolved" | "escalated"): Result<void> {

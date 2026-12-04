@@ -28,6 +28,7 @@ export function creatorProfile(handle: string): Result<CreatorProfile> {
   const reviewsOf = projects.flatMap((p) => p.reviewThread);
   const avg = reviewsOf.length ? reviewsOf.reduce((s, x) => s + x.rating, 0) / reviewsOf.length : null;
   const replied = reviewsOf.filter((x) => x.creatorReply).length;
+  const responseRate = reviewsOf.length ? Math.round((replied / reviewsOf.length) * 100) : null;
 
   return ok({
     ...u, kind: u.kind === "player" ? "creator" : u.kind,
@@ -36,15 +37,15 @@ export function creatorProfile(handle: string): Result<CreatorProfile> {
     stats: {
       mods, modpacks: packs, collections: cols,
       avgRating: avg ? Math.round(avg * 10) / 10 : null,
-      responseRate: reviewsOf.length ? Math.round((replied / reviewsOf.length) * 100) : null,
+      responseRate,
     },
-    trust: trustFor(u.id, projects.length),
+    trust: trustFor(u.id, projects.length, responseRate),
     linkedServices: linkedServicesFor(u.id),
     publicEvidence: FIXTURE_EVIDENCE.filter((e) => e.creatorId === u.id).map((e) => e.id),
   });
 }
 
-function trustFor(userId: string, projectCount: number): CreatorProfile["trust"] {
+function trustFor(userId: string, projectCount: number, responseRate: number | null): CreatorProfile["trust"] {
   const established = ["u1", "u3", "u4", "u6"].includes(userId);
   return established
     ? {
@@ -52,7 +53,7 @@ function trustFor(userId: string, projectCount: number): CreatorProfile["trust"]
         note: "Vorerst, illustrativ (D-009): keine Policy-Schwellenwerte.",
         factors: [
           { label: "Öffentliche Evidence", value: "3 Nachweise", illustrative: true },
-          { label: "Antwortquote (Reviews)", value: "≥ 80 %", illustrative: true },
+          { label: "Antwortquote (Reviews)", value: responseRate === null ? "Keine Reviews" : `${responseRate} %`, illustrative: true },
           { label: "Aktive Projekte", value: `${projectCount}`, illustrative: true },
           { label: "Verknüpfte Identitäten", value: "GitHub + ModDB-Autor-ID", illustrative: true },
         ],

@@ -22,7 +22,6 @@ const NAV_MAIN: { href: string; key: StringKey }[] = [
   { href: "/mods", key: "nav.mods" },
   { href: "/modpacks", key: "nav.modpacks" },
   { href: "/collections", key: "nav.collections" },
-  { href: "/player-choice", key: "nav.playerChoice" },
   { href: "/how-it-works", key: "nav.howItWorks" },
 ];
 
@@ -100,7 +99,6 @@ export function NavBar() {
               >
                 <Avatar hue={id.role === "creator" ? 24 : 320} name={id.bismutIdentity?.displayName ?? "?"} size={22} />
                 <span className="max-w-[104px] truncate text-fluid-xs font-medium">{id.bismutIdentity?.displayName}</span>
-                {id.role === "moderator" && <Badge tone="trust">Mod</Badge>}
               </Link>
               <Button size="sm" variant="ghost" className="px-2" onClick={() => logout()}>{t("nav.logout")}</Button>
             </div>

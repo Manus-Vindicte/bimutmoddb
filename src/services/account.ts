@@ -4,7 +4,7 @@ import { err, ok, type Result } from "@/contracts/common";
 import type { IdentityState, Role } from "@/contracts/account";
 import { getDemoState, updateDemoState } from "./store";
 
-export function login(method: "password" | "vintage_story_ticket" | "creator_demo" | "moderator_demo"): Result<IdentityState> {
+export function login(method: "password" | "vintage_story_ticket" | "creator_demo"): Result<IdentityState> {
   let identity: IdentityState;
   switch (method) {
     case "password":
@@ -36,14 +36,6 @@ export function login(method: "password" | "vintage_story_ticket" | "creator_dem
           { projectId: "m4", role: "contributor" },
         ],
         communityEligibility: "eligible",
-      };
-      break;
-    case "moderator_demo":
-      identity = {
-        signedIn: true, userId: "u5", role: "moderator",
-        bismutIdentity: { handle: "moderatorin-grete", displayName: "Moderatorin Grete" },
-        moddbAuthorId: { id: "", state: "missing" },
-        grants: [], communityEligibility: "undetermined",
       };
       break;
   }

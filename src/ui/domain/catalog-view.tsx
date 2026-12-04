@@ -5,6 +5,7 @@
  */
 import Link from "next/link";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { facetCounts, listCatalog } from "@/services/catalog";
 import {
   FIXTURE_CATEGORIES, FIXTURE_GAME_VERSIONS, FIXTURE_LOADERS, FIXTURE_TAGS,
@@ -68,7 +69,7 @@ export function catalogMetadata(kind: ProjectKind | "all"): Metadata {
 }
 
 export function CatalogView({
-  basePath, query, kind, title, subtitle, showHeader = true,
+  basePath, query, kind, title, subtitle, showHeader = true, headerAction,
 }: {
   basePath: string;
   query: CatalogQuery;
@@ -76,6 +77,7 @@ export function CatalogView({
   title: string;
   subtitle: string;
   showHeader?: boolean;
+  headerAction?: ReactNode;
 }) {
   const page = Math.max(1, Number(query.page ?? "1") || 1);
   const view = query.view === "list" ? "list" : "grid";
@@ -111,20 +113,21 @@ export function CatalogView({
     <div>
       {!showHeader && <h1 className="sr-only">{title}</h1>}
       {showHeader && (
-        <header className="animate-reveal relative mb-gap-card overflow-hidden rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
+        <header className={cx("animate-reveal relative mb-gap-card overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]", kind ? "p-pad-sm" : "p-pad-md")}>
           <FluidAurora tone="area" />
-          <div className="relative flex flex-wrap items-end justify-between gap-row-md">
+          <div className="relative flex flex-wrap items-end justify-between gap-row-sm">
             <div>
-              <div className="mb-1 inline-flex items-center gap-2 text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">
+              <div className="mb-0.5 inline-flex items-center gap-2 text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">
                 <span aria-hidden className="inline-block h-px w-4 bg-accent" />
                 Entdecken & Filtern
               </div>
-              <h1 className="display-title text-fluid-3xl font-bold">{title}</h1>
-              <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">{subtitle}</p>
+              <h1 className={cx("display-title font-bold", kind ? "text-fluid-2xl" : "text-fluid-3xl")}>{title}</h1>
+              <p className="mt-0.5 max-w-prose text-fluid-xs text-ink-secondary">{subtitle}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge tone="accent">{total} Projekte</Badge>
               {activeFilters > 0 && <Badge tone="ore">{activeFilters} Filter aktiv</Badge>}
+              {headerAction}
             </div>
           </div>
         </header>

@@ -76,3 +76,26 @@ qualifiziert.
 - Der Produktions-Build meldet weiterhin 7 `no-unused-vars`-Warnungen in
   unveränderten Dateien außerhalb dieses Slices; keine davon liegt in den hier
   geänderten Dateien.
+
+## Addendum — Read-only Vintage ModDB connection (D-018)
+
+The earlier Q12 claim of **no external network calls** applies to the original
+mock-only frontend and is superseded for this scoped catalog feature. The new
+adapter makes server-side HTTPS GET requests to the official Vintage ModDB V1
+API only. It does not authenticate, write upstream data, launch downloads,
+render upstream HTML, or merge upstream popularity into Bismut ratings.
+
+| Check | Evidence | Result |
+|---|---|---|
+| Reuse review | Read-only inspection of `Bismut.Lib.System.Core.Importers.ModDbNetworkImporter`, `CatalogEntry`, and `WebsiteCatalogConsumer`; patterns adapted to TypeScript because donor contract is C# and batch-import oriented. | **PASS** |
+| Adapter contract | `pnpm test` → 48/48 tests, including query validation, normalized response fields, HTTPS trending query, release ordering, and unsafe-link rejection. | **PASS** |
+| Typecheck/build | `pnpm typecheck` exit 0; `pnpm build` exit 0, including `/vintage-mods` and `/vintage-mods/[id]`. Build retains 7 warnings in unchanged files. | **PASS** |
+| Live read-only search | Local preview `GET /vintage-mods?q=VSHUD` returned 6 upstream records, including VSHUD #12; zero page/console errors on the search page. | **PASS** |
+| Live detail | Local production preview `/vintage-mods/12` returned upstream releases and safe project links. The description stays on the upstream page. A fresh production tab had no console errors; an earlier Fast Refresh dev tab retained a hydration warning. | **PASS** |
+| Creator profile review | `/creators/steinmetzin` rendered at 1280×800 with no console errors. The mismatched trust factor was changed to display the same illustrative 20% response rate as the profile statistic. | **PASS** |
+| Delegation | T3 capability snapshot exposed no OpenCode model IDs; AgentRun identity (`whoami`) tool was unavailable. No provider/model was guessed and no run was fabricated. | **BLOCKED** |
+
+The local preview uses the registered `bismut-moddb-web` block (CDP 20018,
+dev 20019, localhost 20020); the Launcher registry CLI confirmed the block.
+The observed VSHUD search and detail pages are point-in-time live evidence and
+can change when upstream records change.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { homeReadModels } from "@/services/catalog";
 import { PublicShell } from "@/ui/shell/shells";
 import { WeightedDiscovery } from "@/ui/domain/weighted-discovery";
@@ -22,6 +23,15 @@ export default function HowItWorksPage() {
           Der Katalog verbindet allgemeine Nachfrage mit Community-Erfahrungen. Hier siehst du, wie das öffentliche Ranking entsteht und kannst deine persönliche Gewichtung einstellen.
         </p>
       </header>
+
+      <section className="mb-gap-page grid gap-gap-card rounded-xl border border-accent/40 bg-accent-soft/40 p-pad-md sm:grid-cols-[1fr_auto] sm:items-center" aria-labelledby="player-choice-heading">
+        <div>
+          <p className="eyebrow">Community-Entdeckung</p>
+          <h2 id="player-choice-heading" className="display-title text-fluid-2xl font-bold">Player Choice</h2>
+          <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">Sieh, was Spieler empfehlen, welche Aspekte ihnen wichtig sind und welche Trade-offs sie erlebt haben. Community-Rankings bleiben von redaktionellen Empfehlungen getrennt.</p>
+        </div>
+        <Link href="/player-choice" className="rounded-lg bg-accent px-4 py-2.5 text-center text-fluid-sm font-semibold text-accent-ink hover:brightness-105">Empfehlungen ansehen →</Link>
+      </section>
 
       <div className="grid items-start gap-gap-page xl:grid-cols-[minmax(0,1.35fr)_minmax(18rem,.65fr)]">
         <div className="grid gap-gap-card">
@@ -49,7 +59,7 @@ export default function HowItWorksPage() {
           <div className="rounded-lg border border-border bg-surface-raised p-3">
             <Heart className="mb-1 size-4 text-trust" aria-hidden />
             <strong className="block text-fluid-xs">Empfehlungen</strong>
-            <span className="text-fluid-2xs text-ink-muted">Player Choice macht hilfreiche Erfahrungen und Trade-offs sichtbar.</span>
+            <span className="text-fluid-2xs text-ink-muted"><Link href="/player-choice" className="text-accent hover:underline">Player Choice</Link> macht hilfreiche Erfahrungen und Trade-offs sichtbar.</span>
           </div>
           <div className="rounded-lg border border-border bg-surface-raised p-3">
             <Star className="mb-1 size-4 text-ore" aria-hidden />
@@ -66,7 +76,7 @@ export default function HowItWorksPage() {
 
       <Card className="mt-gap-page flex items-start gap-3 p-pad-md text-fluid-sm text-ink-secondary">
         <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-        <p><strong className="text-ink">Konzept-Demo:</strong> Alle Projekte, Bewertungen und Empfehlungen sind fiktive Beispiele. Es gibt keine echten Downloads, Konten oder produktiven Ranking-Operationen.</p>
+        <p><strong className="text-ink">Konzept-Demo:</strong> Bewertungen und Empfehlungen sind Demo-Daten. Die Vintage ModDB Live-Suche zeigt davon getrennte, read-only Quelldaten an.</p>
       </Card>
     </PublicShell>
   );

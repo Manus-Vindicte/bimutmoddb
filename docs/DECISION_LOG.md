@@ -246,3 +246,31 @@ Ansicht. Das öffentliche Ranking bleibt 50/50; persönliche Presets und Regler
 neutral, niedrige Stichproben nähern sich neutral an. Redaktionelle Auswahl,
 Community-Rangfolge, Bewertung und Empfehlung erhalten getrennte Beschriftung.
 Details: [`BMD-ADR-021.md`](./BMD-ADR-021.md).
+
+## D-018 · 2026-12-04 · Read-only Vintage ModDB V1 adapter
+
+**Kontext:** Die Website braucht für den ersten echten Datenfluss eine stabile,
+kleine Verbindung zur öffentlichen Vintage Story ModDB. Die vorhandene
+`Bismut.Lib.System.Core.Importers.ModDbNetworkImporter`-Implementierung in
+`Bismut System Development` ist ein batchorientierter C#-Importer für
+`CatalogDocument` und wird von der Website nicht direkt referenziert.
+
+**Entscheidung:** Web-Service adaptiert das vorhandene Importer-Muster in
+TypeScript statt fremde C#-Dateien zu duplizieren: HTTPS GET zur offiziellen
+V1-API, Laufzeitvalidierung, normalisierte DTOs, begrenzte Eingabe/Antwort,
+Timeout, kurze serverseitige Cachezeit, sichere HTTPS-Projektlinks und klare
+Fehlerzustände. Die erste Funktion umfasst Live-Suche und Moddetails. Es gibt
+keine Schreiboperation, Anmeldung, Download-Auslösung oder Bewertungssynthese.
+Fremdes HTML wird nicht gerendert.
+
+**Begründung:** Der Launcher-Core ist eine brauchbare Quelle für Feldzuordnung,
+Provenienz und sichere Fehlerbehandlung. Sein Implementierungscode ist C# und
+setzt auf gebatchte Detail-IDs sowie lokales `CatalogDocument`; die Web-App
+braucht serverseitige Query-Suche und gerenderte Details. Direkte
+Codeübernahme wäre daher keine ausführbare Wiederverwendung.
+
+**Reversibilität:** Hoch — der Service liegt hinter einem typisierten Adapter
+und kann bei einem kanonischen API-Client ersetzt werden.
+
+**Folge:** BMD-ADR-021 Punkt 5 gilt in Bezug auf den ModDB-Read-Zugriff als
+durch BMD-ADR-022 ergänzt.

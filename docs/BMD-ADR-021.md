@@ -25,8 +25,10 @@ could not tune that balance for their own discovery.
    confidence-limited.
 4. Ranking calculations belong in typed services. Components present the
    results, basis, labels, and user controls; they do not own ranking rules.
-5. Preferences persist locally in the demo browser. No real ModDB, account,
-   backend, download, or publishing integration is introduced.
+5. Preferences persist locally in the demo browser. This decision originally
+   introduced no real ModDB integration; the read-only public V1 catalog adapter
+   is added later by BMD-ADR-022. Accounts, backend writes, downloads, and
+   publishing remain outside this decision.
 6. Mod, modpack, and collection cards retain a shared visual language while
    using kind-specific semantic accents. Ranking position, rating, and
    recommendation rationale remain distinct signals.

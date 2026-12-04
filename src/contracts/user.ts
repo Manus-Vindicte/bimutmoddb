@@ -1,6 +1,6 @@
 /** Personen, Identitäten, Teams, Trust, Evidence. PROVISIONAL (D-001). */
 
-export type PersonKind = "player" | "creator" | "team_member" | "moderator";
+export type PersonKind = "player" | "creator" | "team_member";
 
 export interface UserProfile {
   id: string;

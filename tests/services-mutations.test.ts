@@ -170,7 +170,7 @@ describe("Admin: Rollen, Budget, Cache", () => {
   });
 
   it("Mit Moderator-Rolle: Meldung abschließen, Appeal entscheiden", () => {
-    accountSvc.login("moderator_demo");
+    store.updateDemoState((s) => ({ ...s, identity: { ...s.identity, signedIn: true, role: "moderator" } }));
     expect(adminSvc.resolveReport("rp1", "resolved").ok).toBe(true);
     expect(store.getDemoState().reportOverrides["rp1"]?.state).toBe("resolved");
     expect(adminSvc.decideAppeal("ap1", "accepted").ok).toBe(true);
@@ -178,7 +178,7 @@ describe("Admin: Rollen, Budget, Cache", () => {
   });
 
   it("Budget blockiert teure Jobs und Cache-Treffer kosten nichts", () => {
-    accountSvc.login("moderator_demo");
+    store.updateDemoState((s) => ({ ...s, identity: { ...s.identity, signedIn: true, role: "moderator" } }));
     // m2 hat kein fertiges Fixture-Job-Pendant → echter Abzug
     const first = adminSvc.queueJob("Erweiterte Landwirtschaft", "m2", 2);
     expect(first.ok).toBe(true);
