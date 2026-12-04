@@ -1,0 +1,11 @@
+packages:
+  - "."
+
+onlyBuiltDependencies:
+  - esbuild
+  - "@tailwindcss/oxide"
+  - playwright
+  - unrs-resolver
+
+dangerouslyAllowAllBuilds: true
+

@@ -1,0 +1,226 @@
+"use client";
+/**
+ * Application Shells (PT Wave 1.4): PublicShell (NavBar+Footer),
+ * WorkspaceShell, StudioShell, AdminShell — responsive mit Mobile-Faltung.
+ */
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
+import { useDemoState, unreadCount } from "@/services/store";
+import { logout } from "@/services/account";
+import { Badge, Button, cx } from "@/ui/primitives";
+import { DemoBanner, SearchBox, ThemeControls } from "@/ui/interactive";
+import { Avatar } from "@/ui/media";
+import { DEMO_USER_ID } from "@/fixtures/registry";
+import { Box, Boxes, LayoutGrid, Menu, Settings, Shield, Sparkles, User, X, PackageOpen, Bell } from "lucide-react";
+import type { StringKey } from "@/i18n/de";
+
+const NAV_MAIN: { href: string; key: StringKey }[] = [
+  { href: "/mods", key: "nav.mods" },
+  { href: "/modpacks", key: "nav.modpacks" },
+  { href: "/collections", key: "nav.collections" },
+  { href: "/player-choice", key: "nav.playerChoice" },
+];
+
+const NAV_PERSONAL: { href: string; key: StringKey }[] = [
+  { href: "/account", key: "nav.account" },
+  { href: "/settings", key: "nav.settings" },
+];
+
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(href + "/");
+}
+
+export function NavBar() {
+  const { t } = useI18n();
+  const pathname = usePathname();
+  const state = useDemoState();
+  const [open, setOpen] = useState(false);
+  const unread = state.notifications.filter((n) => !n.read).length;
+  const id = state.identity;
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center gap-row-lg px-pad-md py-row-lg">
+        <Link href="/" className="flex items-center gap-2 font-bold text-fluid-base tracking-tight">
+          <span aria-hidden className="grid size-8 place-items-center rounded-md bg-accent text-accent-ink"><Box className="size-4.5" /></span>
+          <span>{t("nav.bismut")}</span>
+        </Link>
+
+        <nav aria-label={t("nav.srMain")} className="hidden items-center gap-1 md:flex">
+          {NAV_MAIN.map(({ href, key }) => (
+            <Link key={href} href={href} aria-current={isActive(pathname, href) ? "page" : undefined}
+              className={cx("rounded-md px-3 py-1.5 text-fluid-sm", isActive(pathname, href) ? "bg-accent-soft font-semibold text-accent" : "text-ink-secondary hover:bg-surface-raised hover:text-ink")}>
+              {t(key)}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="ml-auto hidden items-center gap-row-md lg:flex">
+          <SearchBox />
+          <ThemeControls dense />
+        </div>
+
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          {id.signedIn && (
+            <Link href="/workspace/notifications" className="relative rounded-md p-2 text-ink-secondary hover:bg-surface-raised hover:text-ink" aria-label={t("ws.notifications")}>
+              <Bell className="size-5" />
+              {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid size-4 place-items-center rounded-full bg-danger text-fluid-2xs font-bold text-white">{unread}</span>}
+            </Link>
+          )}
+          {id.signedIn ? (
+            <div className="hidden items-center gap-2 md:flex">
+              <Link href="/account" className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-surface-raised" aria-label={t("nav.account")}>
+                <Avatar hue={id.role === "creator" ? 24 : 320} name={id.bismutIdentity?.displayName ?? "?"} size={26} />
+                <span className="text-fluid-sm font-medium">{id.bismutIdentity?.displayName}</span>
+                {id.role === "moderator" && <Badge tone="trust">Mod</Badge>}
+              </Link>
+              <Button size="sm" variant="ghost" onClick={() => logout()}>{t("nav.logout")}</Button>
+            </div>
+          ) : (
+            <Link href="/login" className={cx("hidden md:inline-flex", "items-center rounded-md border border-border-strong bg-surface px-3.5 py-2 text-fluid-sm font-medium hover:bg-surface-raised")}>
+              {t("nav.login")}
+            </Link>
+          )}
+          <button className="rounded-md p-2 text-ink-secondary hover:bg-surface-raised md:hidden" aria-expanded={open} aria-label={t("nav.menu")} onClick={() => setOpen(!open)}>
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="border-t border-border bg-surface px-pad-md py-row-lg md:hidden">
+          <div className="mb-row-md"><SearchBox compact /></div>
+          <div className="mb-row-md"><ThemeControls /></div>
+          <nav aria-label={t("nav.srMain")} className="grid gap-1">
+            {[...NAV_MAIN, { href: "/workspace", key: "nav.workspace" as StringKey }, { href: "/studio", key: "nav.studio" as StringKey }, { href: "/admin", key: "nav.admin" as StringKey }, ...NAV_PERSONAL].map(({ href, key }) => (
+              <Link key={href} href={href} onClick={() => setOpen(false)}
+                className={cx("rounded-md px-3 py-2 text-fluid-sm", isActive(pathname, href) ? "bg-accent-soft font-semibold text-accent" : "text-ink-secondary")}>
+                {t(key)}
+              </Link>
+            ))}
+            {id.signedIn ? (
+              <button onClick={() => { logout(); setOpen(false); }} className="rounded-md px-3 py-2 text-left text-fluid-sm text-ink-secondary">{t("nav.logout")}</button>
+            ) : (
+              <Link href="/login" onClick={() => setOpen(false)} className="rounded-md px-3 py-2 text-fluid-sm text-ink-secondary">{t("nav.login")}</Link>
+            )}
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
+
+export function Footer() {
+  const { t } = useI18n();
+  return (
+    <footer className="mt-gap-page border-t border-border bg-surface">
+      <div className="mx-auto max-w-7xl px-pad-md py-pad-lg text-fluid-xs text-ink-muted">
+        <div className="flex flex-wrap items-start justify-between gap-row-lg">
+          <p className="max-w-md">{t("footer.demoNote")}</p>
+          <nav aria-label="Fußzeile" className="flex flex-wrap gap-row-lg">
+            <Link href="/demo" className="hover:text-ink">{t("nav.demo")}</Link>
+            <Link href="/about" className="hover:text-ink">{t("nav.about")}</Link>
+            <Link href="/terms" className="hover:text-ink">AGB (Demo)</Link>
+            <a href="https://github.com/Manus-Vindicte" className="hover:text-ink" rel="noreferrer noopener">GitHub (Referenz)</a>
+          </nav>
+        </div>
+        <p className="mt-pad-sm">Bismut ModDB · Konzept-Demo · {new Date().getFullYear()}</p>
+      </div>
+    </footer>
+  );
+}
+
+export function PublicShell({ children, wide }: { children: ReactNode; wide?: boolean }) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <DemoBanner />
+      <NavBar />
+      <main id="main" className={cx("mx-auto w-full flex-1 px-pad-md py-gap-page", wide ? "max-w-[1600px]" : "max-w-7xl")}>
+        {children}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+/* ---------------- Arbeitsbereiche mit Sidebar ---------------- */
+
+interface SideItem { href: string; label: string; icon: ReactNode; badge?: number }
+
+function SideNav({ title, items }: { title: string; items: SideItem[] }) {
+  const pathname = usePathname();
+  return (
+    <nav aria-label={title} className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+      {items.map((it) => {
+        const active = pathname === it.href || pathname.startsWith(it.href + "/");
+        return (
+          <Link key={it.href} href={it.href} aria-current={active ? "page" : undefined}
+            className={cx(
+              "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-fluid-sm",
+              active ? "bg-accent-soft font-semibold text-accent" : "text-ink-secondary hover:bg-surface-raised hover:text-ink",
+            )}>
+            {it.icon}
+            <span>{it.label}</span>
+            {typeof it.badge === "number" && it.badge > 0 && <Badge tone="danger" className="ml-auto">{it.badge}</Badge>}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function SectionShell({ children, area, title }: { children: ReactNode; area: "workspace" | "studio" | "admin"; title: string }) {
+  const { t } = useI18n();
+  const state = useDemoState();
+  const unread = state.notifications.filter((n) => !n.read).length;
+
+  const items: Record<typeof area, SideItem[]> = {
+    workspace: [
+      { href: "/workspace", label: t("ws.library"), icon: <PackageOpen className="size-4" aria-hidden /> },
+      { href: "/workspace/collections", label: t("ws.collections"), icon: <Boxes className="size-4" aria-hidden /> },
+      { href: "/workspace/following", label: t("ws.following"), icon: <User className="size-4" aria-hidden /> },
+      { href: "/workspace/notifications", label: t("ws.notifications"), icon: <Bell className="size-4" aria-hidden />, badge: unread },
+      { href: "/workspace/modpacks", label: t("ws.modpacks"), icon: <LayoutGrid className="size-4" aria-hidden /> },
+    ],
+    studio: [
+      { href: "/studio", label: t("studio.dashboard"), icon: <LayoutGrid className="size-4" aria-hidden /> },
+      { href: "/studio/drafts", label: t("studio.drafts"), icon: <PackageOpen className="size-4" aria-hidden /> },
+      { href: "/studio/media", label: t("studio.media"), icon: <Boxes className="size-4" aria-hidden /> },
+      { href: "/studio/releases", label: t("studio.releases"), icon: <Sparkles className="size-4" aria-hidden /> },
+      { href: "/studio/analytics", label: t("studio.analytics"), icon: <LayoutGrid className="size-4" aria-hidden /> },
+      { href: "/studio/feedback", label: t("studio.feedback"), icon: <User className="size-4" aria-hidden /> },
+      { href: "/studio/teams", label: t("studio.teams"), icon: <Boxes className="size-4" aria-hidden /> },
+      { href: "/studio/integrations", label: t("studio.integrations"), icon: <Box className="size-4" aria-hidden /> },
+    ],
+    admin: [
+      { href: "/admin", label: t("admin.overview"), icon: <LayoutGrid className="size-4" aria-hidden /> },
+      { href: "/admin/reports", label: t("admin.reports"), icon: <Shield className="size-4" aria-hidden /> },
+      { href: "/admin/moderation", label: t("admin.moderation"), icon: <Shield className="size-4" aria-hidden /> },
+      { href: "/admin/notes", label: t("admin.notes"), icon: <Shield className="size-4" aria-hidden /> },
+      { href: "/admin/appeals", label: t("admin.appeals"), icon: <Shield className="size-4" aria-hidden /> },
+      { href: "/admin/security", label: t("admin.security"), icon: <Shield className="size-4" aria-hidden /> },
+      { href: "/admin/intelligence", label: t("admin.intelligence"), icon: <Sparkles className="size-4" aria-hidden /> },
+      { href: "/admin/sources", label: t("admin.sources"), icon: <Boxes className="size-4" aria-hidden /> },
+      { href: "/admin/taxonomy", label: t("admin.taxonomy"), icon: <Boxes className="size-4" aria-hidden /> },
+    ],
+  };
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <DemoBanner />
+      <NavBar />
+      <div className="mx-auto w-full max-w-7xl flex-1 px-pad-md py-gap-page">
+        <h1 className="mb-gap-card text-fluid-2xl font-semibold">{title}</h1>
+        <div className="grid gap-gap-page lg:grid-cols-[220px_1fr]">
+          <aside className="lg:border-r lg:border-border lg:pr-pad-md">
+            <SideNav title={title} items={items[area]} />
+          </aside>
+          <div className="min-w-0">{children}</div>
+        </div>
+      </div>
+      <Footer />
+    </div>
+  );
+}

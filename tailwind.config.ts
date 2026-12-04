@@ -1,0 +1,72 @@
+import type { Config } from "tailwindcss";
+
+/**
+ * Bismut "Mineral" Design System.
+ * Colors, radii, spacing and type scale are semantic CSS variables defined in
+ * src/ui/tokens.css (light/dark) and consumed here. Density is applied via the
+ * [data-density] attribute on <html> adjusting spacing/typography variables.
+ */
+const config: Config = {
+  darkMode: "class",
+  content: ["./src/**/*.{ts,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        bg: "var(--bg)",
+        surface: "var(--surface)",
+        "surface-raised": "var(--surface-raised)",
+        overlay: "var(--overlay)",
+        border: "var(--border)",
+        "border-strong": "var(--border-strong)",
+        ink: "var(--ink)",
+        "ink-secondary": "var(--ink-secondary)",
+        "ink-muted": "var(--ink-muted)",
+        accent: {
+          DEFAULT: "var(--accent)",
+          soft: "var(--accent-soft)",
+          ink: "var(--accent-ink)",
+        },
+        info: "var(--info)",
+        success: "var(--success)",
+        warning: "var(--warning)",
+        danger: "var(--danger)",
+        trust: "var(--trust)",
+        ore: "var(--ore)",
+        oresoft: "var(--ore-soft)",
+      },
+      fontFamily: {
+        sans: ["var(--font-sans)"],
+        mono: ["var(--font-mono)"],
+      },
+      borderRadius: {
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
+      },
+      spacing: {
+        "row-sm": "var(--row-sm)",
+        "row-md": "var(--row-md)",
+        "row-lg": "var(--row-lg)",
+        "pad-sm": "var(--pad-sm)",
+        "pad-md": "var(--pad-md)",
+        "pad-lg": "var(--pad-lg)",
+        "gap-card": "var(--gap-card)",
+        "gap-page": "var(--gap-page)",
+      },
+      fontSize: {
+        "fluid-2xs": "var(--text-2xs)",
+        "fluid-xs": "var(--text-xs)",
+        "fluid-sm": "var(--text-sm)",
+        "fluid-base": "var(--text-base)",
+        "fluid-lg": "var(--text-lg)",
+        "fluid-xl": "var(--text-xl)",
+        "fluid-2xl": "var(--text-2xl)",
+        "fluid-3xl": "var(--text-3xl)",
+        "fluid-4xl": "var(--text-4xl)",
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;

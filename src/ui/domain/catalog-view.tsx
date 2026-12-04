@@ -1,0 +1,244 @@
+/**
+ * Katalog-Engine (PT Wave 2.1): Filter, Include/Exclude, Sortierung,
+ * Grid/List, Pagination — alles über teilbare URL-Parameter, server-rendered.
+ */
+import Link from "next/link";
+import type { Metadata } from "next";
+import { facetCounts, listCatalog } from "@/services/catalog";
+import {
+  categoryLabel, FIXTURE_CATEGORIES, FIXTURE_GAME_VERSIONS, FIXTURE_LOADERS, FIXTURE_TAGS,
+} from "@/fixtures/registry";
+import type { ProjectKind, SortKey } from "@/contracts/project";
+import { Badge, buttonClass, Card, EmptyState, Pagination, cx } from "@/ui/primitives";
+import { ProjectCard } from "@/ui/domain/project-card";
+import { LayoutGrid, List, SearchX } from "lucide-react";
+
+export interface CatalogQuery {
+  q?: string;
+  category?: string; // kommagetrennte Slugs
+  tag?: string;
+  loader?: string;
+  gv?: string;
+  include?: string; // Taxonomy-Slugs
+  exclude?: string;
+  sort?: string;
+  page?: string;
+  view?: string;
+}
+
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "popularity", label: "Beliebtheit (50/50)" },
+  { key: "downloads", label: "Downloads" },
+  { key: "reviews", label: "Reviews" },
+  { key: "recent", label: "Neu" },
+  { key: "updated", label: "Aktualisiert" },
+  { key: "alphabetical", label: "A–Z" },
+];
+
+function parseList(v?: string): string[] {
+  return v ? v.split(",").filter(Boolean) : [];
+}
+
+function slugsToIds(v?: string): string[] {
+  const slugs = parseList(v);
+  const all = [...FIXTURE_CATEGORIES, ...FIXTURE_TAGS];
+  return slugs.map((s) => all.find((t) => t.slug === s)?.id ?? s);
+}
+
+export function buildHref(basePath: string, query: CatalogQuery, patch: Partial<CatalogQuery>): string {
+  const merged: CatalogQuery = { ...query, ...patch };
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(merged)) {
+    if (v) sp.set(k, v);
+  }
+  const qs = sp.toString();
+  return qs ? `${basePath}?${qs}` : basePath;
+}
+
+function toggleIn(list: string[], slug: string): string {
+  return list.includes(slug) ? list.filter((x) => x !== slug).join(",") : [...list, slug].join(",");
+}
+
+export function catalogMetadata(kind: ProjectKind | "all"): Metadata {
+  const title = kind === "mod" ? "Mod-Katalog" : kind === "modpack" ? "Modpacks" : kind === "collection" ? "Kollektionen" : "Katalog";
+  return { title };
+}
+
+export function CatalogView({
+  basePath, query, kind, title, subtitle,
+}: {
+  basePath: string;
+  query: CatalogQuery;
+  kind?: ProjectKind;
+  title: string;
+  subtitle: string;
+}) {
+  const page = Math.max(1, Number(query.page ?? "1") || 1);
+  const view = query.view === "list" ? "list" : "grid";
+  const sort = (query.sort ?? "popularity") as SortKey;
+
+  const res = listCatalog({
+    kinds: kind ? [kind] : undefined,
+    categories: slugsToIds(query.category).filter((x) => x.startsWith("cat-")),
+    tags: slugsToIds(query.tag).filter((x) => x.startsWith("tag-")),
+    loaders: parseList(query.loader),
+    gameVersions: parseList(query.gv),
+    include: slugsToIds(query.include),
+    exclude: slugsToIds(query.exclude),
+    sort, query: query.q, page, pageSize: 9,
+  });
+  if (!res.ok) return <EmptyState title="Katalogfehler" hint={res.error.message} />;
+
+  const facets = facetCounts({ kinds: kind ? [kind] : undefined });
+  if (!facets.ok) return <EmptyState title="Katalogfehler" hint={facets.error.message} />;
+
+  const { items, total } = res.data;
+  const pages = Math.max(1, Math.ceil(total / 9));
+  const catSlugs = parseList(query.category);
+  const tagSlugs = parseList(query.tag);
+  const loaders = parseList(query.loader);
+  const gvs = parseList(query.gv);
+  const inc = parseList(query.include);
+  const exc = parseList(query.exclude);
+  const activeFilters =
+    catSlugs.length + tagSlugs.length + loaders.length + gvs.length + inc.length + exc.length + (query.q ? 1 : 0);
+
+  return (
+    <div>
+      <header className="mb-gap-card">
+        <h1 className="text-fluid-2xl font-semibold">{title}</h1>
+        <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">{subtitle}</p>
+      </header>
+
+      <div className="grid gap-gap-page lg:grid-cols-[240px_1fr]">
+        {/* Filter-Sidebar */}
+        <aside aria-label="Filter">
+          <div className="mb-row-lg flex items-center justify-between">
+            <h2 className="text-fluid-sm font-semibold uppercase tracking-wide text-ink-muted">Filter {activeFilters > 0 && <Badge tone="accent">{activeFilters}</Badge>}</h2>
+            {activeFilters > 0 && <Link href={basePath} className={buttonClass("quiet", "sm")}>zurücksetzen</Link>}
+          </div>
+
+          <FilterGroup label="Kategorien">
+            {FIXTURE_CATEGORIES.filter((c) => c.state === "active").map((c) => {
+              const active = catSlugs.includes(c.slug);
+              return (
+                <Link key={c.id} aria-pressed={active} href={buildHref(basePath, query, { category: toggleIn(catSlugs, c.slug), page: undefined })}
+                  className={cx("flex items-center justify-between rounded-md px-2 py-1.5 text-fluid-sm", active ? "bg-accent-soft font-medium text-accent" : "hover:bg-surface-raised text-ink-secondary")}>
+                  <span>{c.label}</span>
+                  <span className="text-fluid-2xs text-ink-muted">{facets.data.categories.find((x) => x.value === c.id)?.count ?? 0}</span>
+                </Link>
+              );
+            })}
+          </FilterGroup>
+
+          <FilterGroup label="Tags">
+            {FIXTURE_TAGS.filter((t) => t.state === "active").map((t) => {
+              const active = tagSlugs.includes(t.slug);
+              return (
+                <Link key={t.id} aria-pressed={active} href={buildHref(basePath, query, { tag: toggleIn(tagSlugs, t.slug), page: undefined })}
+                  className={cx("flex items-center justify-between rounded-md px-2 py-1.5 text-fluid-sm", active ? "bg-accent-soft font-medium text-accent" : "hover:bg-surface-raised text-ink-secondary")}>
+                  <span>{t.label}</span>
+                  <span className="text-fluid-2xs text-ink-muted">{facets.data.tags.find((x) => x.value === t.id)?.count ?? 0}</span>
+                </Link>
+              );
+            })}
+          </FilterGroup>
+
+          <FilterGroup label="Loader">
+            {FIXTURE_LOADERS.map((l) => {
+              const active = loaders.includes(l);
+              return (
+                <Link key={l} aria-pressed={active} href={buildHref(basePath, query, { loader: toggleIn(loaders, l), page: undefined })}
+                  className={cx("flex items-center justify-between rounded-md px-2 py-1.5 text-fluid-sm", active ? "bg-accent-soft font-medium text-accent" : "hover:bg-surface-raised text-ink-secondary")}>
+                  <span>{l}</span>
+                  <span className="text-fluid-2xs text-ink-muted">{facets.data.loaders.find((x) => x.value === l)?.count ?? 0}</span>
+                </Link>
+              );
+            })}
+          </FilterGroup>
+
+          <FilterGroup label="Spielversion">
+            <div className="flex flex-wrap gap-1">
+              {FIXTURE_GAME_VERSIONS.map((g) => (
+                <Link key={g} aria-pressed={gvs.includes(g)} href={buildHref(basePath, query, { gv: toggleIn(gvs, g), page: undefined })}
+                  className={cx("rounded-full border px-2 py-0.5 text-fluid-2xs", gvs.includes(g) ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                  {g}
+                </Link>
+              ))}
+            </div>
+          </FilterGroup>
+
+          <FilterGroup label="Include / Exclude (Taxonomie)">
+            {FIXTURE_TAGS.map((t) => (
+              <div key={t.id} className="flex items-center justify-between gap-1 py-0.5 text-fluid-sm">
+                <span className="text-ink-secondary">{t.label}</span>
+                <span className="flex gap-1">
+                  <Link aria-pressed={inc.includes(t.slug)} href={buildHref(basePath, query, { include: toggleIn(inc, t.slug), exclude: exc.filter((x) => x !== t.slug).join(","), page: undefined })}
+                    className={cx("rounded border px-1.5 text-fluid-2xs", inc.includes(t.slug) ? "border-transparent bg-accent text-accent-ink" : "border-border text-ink-muted hover:bg-surface-raised")}>+ nur</Link>
+                  <Link aria-pressed={exc.includes(t.slug)} href={buildHref(basePath, query, { exclude: toggleIn(exc, t.slug), include: inc.filter((x) => x !== t.slug).join(","), page: undefined })}
+                    className={cx("rounded border px-1.5 text-fluid-2xs", exc.includes(t.slug) ? "border-transparent bg-danger text-white" : "border-border text-ink-muted hover:bg-surface-raised")}>− ohne</Link>
+                </span>
+              </div>
+            ))}
+          </FilterGroup>
+        </aside>
+
+        {/* Ergebnisbereich */}
+        <div>
+          <div className="mb-gap-card flex flex-wrap items-center justify-between gap-row-md">
+            <p className="text-fluid-sm text-ink-secondary">{total} Treffer{query.q ? <> für „<strong>{query.q}</strong>“</> : ""} · Seite {page}/{pages}</p>
+            <div className="flex flex-wrap items-center gap-1">
+              {SORTS.map((s) => (
+                <Link key={s.key} aria-pressed={sort === s.key} href={buildHref(basePath, query, { sort: s.key })}
+                  className={cx("rounded-full border px-2.5 py-1 text-fluid-2xs", sort === s.key ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                  {s.label}
+                </Link>
+              ))}
+              <span aria-hidden className="mx-1 h-5 w-px bg-border" />
+              <Link aria-pressed={view === "grid"} title="Raster" href={buildHref(basePath, query, { view: "grid" })}
+                className={cx("rounded-md border p-1.5", view === "grid" ? "border-accent text-accent" : "border-border text-ink-muted")}><LayoutGrid className="size-4" /></Link>
+              <Link aria-pressed={view === "list"} title="Liste" href={buildHref(basePath, query, { view: "list" })}
+                className={cx("rounded-md border p-1.5", view === "list" ? "border-accent text-accent" : "border-border text-ink-muted")}><List className="size-4" /></Link>
+            </div>
+          </div>
+
+          {items.length === 0 ? (
+            <EmptyState
+              title="Keine Treffer"
+              hint="Filter lösen oder Suche anpassen — die Kombination ist in den Fixtures nicht vorhanden."
+              action={<Link href={basePath} className={buttonClass("secondary", "sm")}>Filter zurücksetzen</Link>}
+            />
+          ) : view === "grid" ? (
+            <ul className="grid gap-gap-card sm:grid-cols-2 xl:grid-cols-3">
+              {items.map((p) => <ProjectCard key={p.id} p={p} />)}
+            </ul>
+          ) : (
+            <ul className="space-y-row-md">
+              {items.map((p) => <ProjectCard key={p.id} p={p} variant="list" />)}
+            </ul>
+          )}
+
+          <Pagination
+            page={page}
+            pages={pages}
+            makeHref={(p) => buildHref(basePath, query, { page: p > 1 ? String(p) : undefined })}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <Card className="mb-row-lg p-pad-sm">
+      <h3 className="mb-row-md text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">{label}</h3>
+      {children}
+    </Card>
+  );
+}
+
+export function CatalogSearchNote({ q }: { q?: string }) {
+  if (!q) return null;
+  return <p className="text-fluid-xs text-ink-muted"><SearchX className="mr-1 inline size-3" /> Suchbegriff als Katalog-Filter: „{q}“</p>;
+}

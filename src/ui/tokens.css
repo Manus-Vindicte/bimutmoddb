@@ -1,0 +1,196 @@
+/*
+ * Bismut Mineral Design System — Tokens
+ * Semantische Variablen; Themes über [data-theme], Dichte über [data-density].
+ * Keine harten Farbwerte in Komponenten: alles über diese Variablen.
+ */
+
+:root {
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "JetBrains Mono", monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* Type scale (fluid, density-adjusted) */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.78125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.75rem;
+
+  /* Line heights */
+  --lh-tight: 1.2;
+  --lh-snug: 1.35;
+  --lh-normal: 1.55;
+
+  /* Focus */
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  /* Durations (respektieren prefers-reduced-motion via .motion-ok) */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+}
+
+/* ---------- Density ---------- */
+:root,
+[data-density="balanced"] {
+  --row-sm: 4px;
+  --row-md: 8px;
+  --row-lg: 14px;
+  --pad-sm: 10px;
+  --pad-md: 16px;
+  --pad-lg: 24px;
+  --gap-card: 16px;
+  --gap-page: 28px;
+}
+
+[data-density="compact"] {
+  --row-sm: 2px;
+  --row-md: 5px;
+  --row-lg: 9px;
+  --pad-sm: 6px;
+  --pad-md: 10px;
+  --pad-lg: 16px;
+  --gap-card: 10px;
+  --gap-page: 20px;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.375rem;
+}
+
+[data-density="comfortable"] {
+  --row-sm: 6px;
+  --row-md: 12px;
+  --row-lg: 18px;
+  --pad-sm: 14px;
+  --pad-md: 22px;
+  --pad-lg: 32px;
+  --gap-card: 22px;
+  --gap-page: 36px;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.9375rem;
+  --text-3xl: 2.375rem;
+  --text-4xl: 3rem;
+}
+
+/* ---------- Light (Sandstein / Limestone) ---------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f2ee;
+  --surface: #ffffff;
+  --surface-raised: #fbfaf8;
+  --overlay: rgba(28, 26, 22, 0.45);
+  --border: #e2ded6;
+  --border-strong: #c9c3b8;
+  --ink: #1d1b17;
+  --ink-secondary: #4d483f;
+  --ink-muted: #75705f;
+  --accent: #1f6f5c;        /* Malachit */
+  --accent-soft: #dcefe8;
+  --accent-ink: #ffffff;
+  --info: #2c5f8a;
+  --info-soft: #dce9f4;
+  --success: #2e7d43;
+  --success-soft: #ddefe0;
+  --warning: #8a6414;
+  --warning-soft: #f6ecd2;
+  --danger: #a33a2a;
+  --danger-soft: #f7ded8;
+  --trust: #6d4fa1;
+  --trust-soft: #e9e2f6;
+  --ore: #b06a28;           /* Kupfer */
+  --ore-soft: #f5e5d3;
+  --skeleton: #e8e4dc;
+  --shadow-card: 0 1px 2px rgba(29, 27, 23, 0.06), 0 2px 8px rgba(29, 27, 23, 0.05);
+  --hero-grad: linear-gradient(135deg, #20312c 0%, #35544a 55%, #4d7263 100%);
+}
+
+/* ---------- Dark (Basalt) ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #171614;
+  --surface: #201f1c;
+  --surface-raised: #272622;
+  --overlay: rgba(10, 9, 8, 0.6);
+  --border: #35332e;
+  --border-strong: #4a4740;
+  --ink: #ece9e3;
+  --ink-secondary: #b8b3a8;
+  --ink-muted: #8c877c;
+  --accent: #4fb99a;
+  --accent-soft: #22423a;
+  --accent-ink: #0d2019;
+  --info: #6fa8d8;
+  --info-soft: #1e3247;
+  --success: #74c288;
+  --success-soft: #1f3a28;
+  --warning: #d9b45a;
+  --warning-soft: #3d311e;
+  --danger: #e08a7a;
+  --danger-soft: #43231d;
+  --trust: #a88fd8;
+  --trust-soft: #2c2440;
+  --ore: #d99a55;
+  --ore-soft: #40301d;
+  --skeleton: #2c2a26;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 10px rgba(0, 0, 0, 0.3);
+  --hero-grad: linear-gradient(135deg, #141d1a 0%, #1f332c 55%, #2b473d 100%);
+}
+
+/* ---------- Base ---------- */
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--lh-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* Utility: scrollbars dezent */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}

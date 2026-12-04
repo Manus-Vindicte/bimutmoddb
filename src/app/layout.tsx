@@ -1,0 +1,34 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import "@/ui/tokens.css";
+import { UiProvider } from "@/ui/UiProvider";
+import { I18nProvider } from "@/i18n/I18nProvider";
+
+export const metadata: Metadata = {
+  title: { default: "Bismut ModDB — Konzept-Demo", template: "%s · Bismut ModDB Demo" },
+  description: "Konzeptuelle Modding-Plattform-Demo (V0.1). Alle Daten fiktiv, lokal, ohne Backend.",
+  robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+
+/** Theme/Dichte vor Paint setzen — verhindert Flackern (D-004). */
+const themeScript = `(function(){try{var t=localStorage.getItem('bismut-moddb-demo/theme')||'system';var d=localStorage.getItem('bismut-moddb-demo/density')||'balanced';var r=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;document.documentElement.dataset.theme=r;document.documentElement.dataset.density=d;var l=localStorage.getItem('bismut-moddb-demo/locale');if(l)document.documentElement.lang=l;}catch(e){}})();`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="de" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
+          Zum Inhalt springen
+        </a>
+        <UiProvider>
+          <I18nProvider>{children}</I18nProvider>
+        </UiProvider>
+      </body>
+    </html>
+  );
+}

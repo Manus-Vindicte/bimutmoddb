@@ -1,0 +1,213 @@
+/**
+ * Mineral Primitives — server- und clienttaugliche Basiskomponenten.
+ * Nur Token-Variablen, keine harten Farben (PT „Nicht tun").
+ */
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import clsx from "clsx";
+
+export const cx = clsx;
+
+/* ---------------- Button ---------------- */
+
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "quiet";
+export type ButtonSize = "sm" | "md" | "lg";
+
+export function buttonClass(variant: ButtonVariant = "secondary", size: ButtonSize = "md", className?: string) {
+  return cx(
+    "inline-flex items-center justify-center gap-row-sm rounded-md font-medium transition-colors",
+    "disabled:opacity-50 disabled:pointer-events-none",
+    size === "sm" && "text-fluid-xs px-2.5 py-1",
+    size === "md" && "text-fluid-sm px-3.5 py-2",
+    size === "lg" && "text-fluid-base px-5 py-2.5",
+    variant === "primary" && "bg-accent text-accent-ink hover:brightness-110",
+    variant === "secondary" && "border border-border-strong bg-surface text-ink hover:bg-surface-raised",
+    variant === "ghost" && "text-ink-secondary hover:bg-surface-raised hover:text-ink",
+    variant === "quiet" && "text-fluid-xs text-ink-muted hover:text-ink",
+    variant === "danger" && "border border-danger bg-danger-soft text-danger hover:brightness-105",
+    className,
+  );
+}
+
+export function Button({ variant, size, className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <button className={buttonClass(variant, size, className)} {...rest} />;
+}
+
+/* ---------------- Badge & Status ---------------- */
+
+export type BadgeTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger" | "trust" | "ore";
+
+const badgeTone: Record<BadgeTone, string> = {
+  neutral: "bg-surface-raised text-ink-secondary border-border",
+  accent: "bg-accent-soft text-accent border-transparent",
+  info: "bg-[var(--info-soft)] text-[var(--info)] border-transparent",
+  success: "bg-[var(--success-soft)] text-[var(--success)] border-transparent",
+  warning: "bg-[var(--warning-soft)] text-[var(--warning)] border-transparent",
+  danger: "bg-[var(--danger-soft)] text-[var(--danger)] border-transparent",
+  trust: "bg-[var(--trust-soft)] text-[var(--trust)] border-transparent",
+  ore: "bg-oresoft text-ore border-transparent",
+};
+
+export function Badge({ tone = "neutral", className, children, title }: { tone?: BadgeTone; className?: string; children: ReactNode; title?: string }) {
+  return (
+    <span title={title} className={cx("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-fluid-2xs font-semibold", badgeTone[tone], className)}>
+      {children}
+    </span>
+  );
+}
+
+export type CapState = "available" | "missing" | "pending" | "blocked" | "not_assessed";
+
+const capTone: Record<CapState, BadgeTone> = {
+  available: "success", missing: "neutral", pending: "warning", blocked: "danger", not_assessed: "neutral",
+};
+
+export function CapabilityBadge({ state, label }: { state: CapState; label: string }) {
+  return <Badge tone={capTone[state]} title={label}>{label}</Badge>;
+}
+
+export function StatusDot({ state }: { state: "ok" | "warn" | "error" | "idle" }) {
+  return (
+    <span
+      aria-hidden
+      className={cx("inline-block size-2 rounded-full", state === "ok" && "bg-[var(--success)]", state === "warn" && "bg-[var(--warning)]", state === "error" && "bg-[var(--danger)]", state === "idle" && "bg-ink-muted")}
+    />
+  );
+}
+
+/* ---------------- Surfaces ---------------- */
+
+export function Card({ className, children, as: Tag = "div" }: { className?: string; children: ReactNode; as?: "div" | "section" | "article" | "li" }) {
+  return <Tag className={cx("rounded-lg border border-border bg-surface shadow-[var(--shadow-card)]", className)}>{children}</Tag>;
+}
+
+export function SectionHeading({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
+  return (
+    <div className="mb-gap-card flex flex-wrap items-end justify-between gap-row-md">
+      <div>
+        <h2 className="text-fluid-xl font-semibold leading-[var(--lh-tight)]">{title}</h2>
+        {sub && <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">{sub}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function StatBlock({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: string; tone?: BadgeTone }) {
+  return (
+    <div className="rounded-md border border-border bg-surface px-pad-sm py-row-md">
+      <div className="text-fluid-2xs uppercase tracking-wide text-ink-muted">{label}</div>
+      <div className="mt-1 flex items-baseline gap-row-sm">
+        <span className="text-fluid-lg font-semibold">{value}</span>
+        {tone && <Badge tone={tone}>{hint}</Badge>}
+      </div>
+      {hint && !tone && <div className="text-fluid-2xs text-ink-muted">{hint}</div>}
+    </div>
+  );
+}
+
+export function ProgressBar({ value, label }: { value: number; label?: string }) {
+  return (
+    <div role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} aria-label={label} className="h-2 w-full overflow-hidden rounded-full bg-surface-raised border border-border">
+      <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    </div>
+  );
+}
+
+export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
+  return (
+    <div className="rounded-lg border border-dashed border-border-strong bg-surface-raised px-pad-md py-pad-lg text-center">
+      <p className="text-fluid-base font-medium text-ink-secondary">{title}</p>
+      {hint && <p className="mx-auto mt-1 max-w-md text-fluid-sm text-ink-muted">{hint}</p>}
+      {action && <div className="mt-row-lg">{action}</div>}
+    </div>
+  );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={cx("animate-pulse rounded-md bg-[var(--skeleton)]", className)} />;
+}
+
+/* ---------------- Formulare ---------------- */
+
+export function Field({ label, hint, children, required }: { label: string; hint?: string; children: ReactNode; required?: boolean }) {
+  return (
+    <label className="block">
+      <span className="mb-1 flex items-baseline gap-row-sm text-fluid-sm font-medium">
+        {label}
+        {required ? <span className="text-fluid-2xs text-danger">{`(${label ? "Pflicht" : ""})`}</span> : hint ? <span className="text-fluid-2xs text-ink-muted">{hint}</span> : null}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      className={cx(
+        "w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-fluid-sm",
+        "placeholder:text-ink-muted focus-visible:outline-none",
+        className,
+      )}
+      {...rest}
+    />
+  );
+}
+
+export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <textarea
+      className={cx(
+        "w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-fluid-sm",
+        "min-h-24 placeholder:text-ink-muted focus-visible:outline-none",
+        className,
+      )}
+      {...rest}
+    />
+  );
+}
+
+export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select className={cx("w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-fluid-sm", className)} {...rest}>
+      {children}
+    </select>
+  );
+}
+
+export function Checkbox({ label, checked, onChange }: { label: ReactNode; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="inline-flex cursor-pointer items-center gap-2 text-fluid-sm select-none">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 accent-[var(--accent)] rounded-sm" />
+      <span>{label}</span>
+    </label>
+  );
+}
+
+/* ---------------- Layout-Helfer ---------------- */
+
+export function Breadcrumbs({ items }: { items: { href?: string; label: string }[] }) {
+  return (
+    <nav aria-label="Brotkrumen" className="text-fluid-xs text-ink-muted">
+      <ol className="flex flex-wrap items-center gap-1">
+        {items.map((it, i) => (
+          <li key={i} className="flex items-center gap-1">
+            {i > 0 && <span aria-hidden>·</span>}
+            {it.href ? <a className="hover:text-ink underline-offset-2 hover:underline" href={it.href}>{it.label}</a> : <span className="text-ink-secondary">{it.label}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export function Pagination({ page, pages, makeHref }: { page: number; pages: number; makeHref: (p: number) => string }) {
+  if (pages <= 1) return null;
+  return (
+    <nav aria-label="Seitennavigation" className="mt-gap-card flex items-center justify-center gap-2 text-fluid-sm">
+      {page > 1 && <a className={buttonClass("secondary", "sm")} href={makeHref(page - 1)}>‹</a>}
+      <span className="text-ink-secondary">{page} / {pages}</span>
+      {page < pages && <a className={buttonClass("secondary", "sm")} href={makeHref(page + 1)}>›</a>}
+    </nav>
+  );
+}
