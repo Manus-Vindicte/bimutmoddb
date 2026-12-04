@@ -14,6 +14,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         query={query}
         title="ModDB-Katalog"
         subtitle="Entdecke Mods, Modpacks und Kollektionen. Filter, Sortierung und Ansicht bleiben über die URL teilbar."
+        showHeader={false}
       />
     </PublicShell>
   );

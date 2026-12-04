@@ -106,7 +106,7 @@ export function ProjectCard({ p, variant = "standard", rank }: { p: ProjectSumma
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-row-md p-pad-md pt-row-lg">
+      <div className="flex flex-1 flex-col gap-y-5 p-pad-md pt-row-lg">
         <div className="flex items-start justify-between gap-row-sm">
           <div className="min-w-0">
             <Link href={href} className="inline-flex max-w-full items-center gap-1 text-fluid-lg font-bold tracking-tight transition-colors group-hover:text-accent">
@@ -127,19 +127,21 @@ export function ProjectCard({ p, variant = "standard", rank }: { p: ProjectSumma
 
         <p className={cx("text-fluid-sm text-ink-secondary leading-relaxed", variant === "featured" ? "line-clamp-3" : "line-clamp-2")}>{p.summary}</p>
 
-        <div className="mt-auto space-y-row-md pt-1">
-          <div className="flex flex-wrap gap-1.5">
+        <div className="mt-auto space-y-5 pt-1">
+          <div className="flex flex-wrap gap-2">
             {p.categories.slice(0, 2).map((c) => (
               <Badge key={c} tone="neutral">{categoryLabel(c)}</Badge>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-row-md tabular-nums text-fluid-2xs text-ink-muted">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 tabular-nums text-fluid-2xs text-ink-muted">
             <span className="inline-flex items-center gap-1"><Download className="size-3.5" aria-hidden />{p.downloads.toLocaleString("de-DE")}</span>
             <span className="inline-flex items-center gap-1"><Star className="size-3.5" aria-hidden />{p.reviewCount}</span>
             {pct === null ? <Badge tone="warning">Noch nicht bewertet</Badge> : <Badge tone="success">{pct} % positiv</Badge>}
             <span className="ml-auto">· {p.updatedAt}</span>
           </div>
-          <PopularityMeter p={p} />
+          <div className="border-t border-border/70 pt-3">
+            <PopularityMeter p={p} />
+          </div>
         </div>
       </div>
     </SpotlightBox>

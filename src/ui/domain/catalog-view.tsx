@@ -13,6 +13,7 @@ import type { ProjectKind, SortKey } from "@/contracts/project";
 import { Badge, buttonClass, Card, EmptyState, Pagination, cx } from "@/ui/primitives";
 import { FluidAurora, FluidReveal } from "@/ui/motion";
 import { ProjectCard } from "@/ui/domain/project-card";
+import { CatalogFilterLink } from "@/ui/domain/catalog-filter-link";
 import { LayoutGrid, List, SearchX, SlidersHorizontal } from "lucide-react";
 
 export interface CatalogQuery {
@@ -67,13 +68,14 @@ export function catalogMetadata(kind: ProjectKind | "all"): Metadata {
 }
 
 export function CatalogView({
-  basePath, query, kind, title, subtitle,
+  basePath, query, kind, title, subtitle, showHeader = true,
 }: {
   basePath: string;
   query: CatalogQuery;
   kind?: ProjectKind;
   title: string;
   subtitle: string;
+  showHeader?: boolean;
 }) {
   const page = Math.max(1, Number(query.page ?? "1") || 1);
   const view = query.view === "list" ? "list" : "grid";
@@ -107,44 +109,65 @@ export function CatalogView({
 
   return (
     <div>
-      <header className="animate-reveal relative mb-gap-card overflow-hidden rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
-        <FluidAurora tone="area" />
-        <div className="relative flex flex-wrap items-end justify-between gap-row-md">
-          <div>
-            <div className="mb-1 inline-flex items-center gap-2 text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">
-              <span aria-hidden className="inline-block h-px w-4 bg-accent" />
-              Entdecken & Filtern
+      {!showHeader && <h1 className="sr-only">{title}</h1>}
+      {showHeader && (
+        <header className="animate-reveal relative mb-gap-card overflow-hidden rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
+          <FluidAurora tone="area" />
+          <div className="relative flex flex-wrap items-end justify-between gap-row-md">
+            <div>
+              <div className="mb-1 inline-flex items-center gap-2 text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">
+                <span aria-hidden className="inline-block h-px w-4 bg-accent" />
+                Entdecken & Filtern
+              </div>
+              <h1 className="display-title text-fluid-3xl font-bold">{title}</h1>
+              <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">{subtitle}</p>
             </div>
-            <h1 className="display-title text-fluid-3xl font-bold">{title}</h1>
-            <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">{subtitle}</p>
+            <div className="flex items-center gap-2">
+              <Badge tone="accent">{total} Projekte</Badge>
+              {activeFilters > 0 && <Badge tone="ore">{activeFilters} Filter aktiv</Badge>}
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Badge tone="accent">{total} Projekte</Badge>
-            {activeFilters > 0 && <Badge tone="ore">{activeFilters} Filter aktiv</Badge>}
-          </div>
+        </header>
+      )}
+
+      <div className="glass-surface mb-gap-card flex flex-wrap items-center justify-start gap-row-md rounded-xl border border-border bg-surface/85 px-pad-sm py-row-md backdrop-blur-sm">
+        <p className="shrink-0 tabular-nums text-fluid-sm text-ink-secondary">{total} Treffer{query.q ? <> für „<strong>{query.q}</strong>“</> : ""} · Seite {page}/{pages}</p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {SORTS.map((s) => (
+            <Link key={s.key} aria-pressed={sort === s.key} href={buildHref(basePath, query, { sort: s.key })}
+              className={cx("fluid-press rounded-full border px-3 py-1 text-fluid-2xs", sort === s.key ? "border-transparent bg-accent text-accent-ink shadow-sm" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+              {s.label}
+            </Link>
+          ))}
+          <span aria-hidden className="mx-1 h-5 w-px bg-border" />
+          <Link aria-pressed={view === "grid"} title="Raster" href={buildHref(basePath, query, { view: "grid" })}
+            className={cx("fluid-press rounded-md border p-1.5", view === "grid" ? "border-accent bg-accent-soft text-accent" : "border-border text-ink-muted hover:text-ink")}><LayoutGrid className="size-4" /></Link>
+          <Link aria-pressed={view === "list"} title="Liste" href={buildHref(basePath, query, { view: "list" })}
+            className={cx("fluid-press rounded-md border p-1.5", view === "list" ? "border-accent bg-accent-soft text-accent" : "border-border text-ink-muted hover:text-ink")}><List className="size-4" /></Link>
         </div>
-      </header>
+      </div>
 
       <div className="grid gap-gap-page lg:grid-cols-[252px_1fr]">
         {/* Filter-Sidebar */}
         <aside aria-label="Filter" className="lg:sticky lg:top-20 lg:self-start">
-          <div className="mb-row-lg flex items-center justify-between">
+          <Card className="mb-row-lg flex items-center justify-between gap-row-sm p-pad-sm">
             <h2 className="inline-flex items-center gap-1.5 text-fluid-xs font-semibold uppercase tracking-wider text-ink-muted">
               <SlidersHorizontal className="size-3.5 text-accent" aria-hidden />
-              Filter {activeFilters > 0 && <Badge tone="accent">{activeFilters}</Badge>}
+              ModDB-Katalog {activeFilters > 0 && <Badge tone="accent">{activeFilters} Filter</Badge>}
             </h2>
             {activeFilters > 0 && <Link href={basePath} className={buttonClass("quiet", "sm")}>zurücksetzen</Link>}
-          </div>
+          </Card>
 
           <FilterGroup label="Kategorien">
             {FIXTURE_CATEGORIES.filter((c) => c.state === "active").map((c) => {
               const active = catSlugs.includes(c.slug);
               return (
-                <Link key={c.id} aria-pressed={active} href={buildHref(basePath, query, { category: toggleIn(catSlugs, c.slug), page: undefined })}
+                <CatalogFilterLink key={c.id} pressed={active} href={buildHref(basePath, query, { category: toggleIn(catSlugs, c.slug), page: undefined })}
+                  clearHref={buildHref(basePath, query, { category: catSlugs.filter((slug) => slug !== c.slug).join(",") || undefined, page: undefined })}
                   className={cx("fluid-press flex items-center justify-between rounded-md px-2.5 py-1.5 text-fluid-sm", active ? "bg-accent-soft font-semibold text-accent" : "hover:bg-surface-raised text-ink-secondary")}>
                   <span>{c.label}</span>
                   <span className="tabular-nums text-fluid-2xs text-ink-muted">{facets.data.categories.find((x) => x.value === c.id)?.count ?? 0}</span>
-                </Link>
+                </CatalogFilterLink>
               );
             })}
           </FilterGroup>
@@ -153,11 +176,12 @@ export function CatalogView({
             {FIXTURE_TAGS.filter((t) => t.state === "active").map((t) => {
               const active = tagSlugs.includes(t.slug);
               return (
-                <Link key={t.id} aria-pressed={active} href={buildHref(basePath, query, { tag: toggleIn(tagSlugs, t.slug), page: undefined })}
+                <CatalogFilterLink key={t.id} pressed={active} href={buildHref(basePath, query, { tag: toggleIn(tagSlugs, t.slug), page: undefined })}
+                  clearHref={buildHref(basePath, query, { tag: tagSlugs.filter((slug) => slug !== t.slug).join(",") || undefined, page: undefined })}
                   className={cx("fluid-press flex items-center justify-between rounded-md px-2.5 py-1.5 text-fluid-sm", active ? "bg-accent-soft font-semibold text-accent" : "hover:bg-surface-raised text-ink-secondary")}>
                   <span>{t.label}</span>
                   <span className="tabular-nums text-fluid-2xs text-ink-muted">{facets.data.tags.find((x) => x.value === t.id)?.count ?? 0}</span>
-                </Link>
+                </CatalogFilterLink>
               );
             })}
           </FilterGroup>
@@ -166,11 +190,12 @@ export function CatalogView({
             {FIXTURE_LOADERS.map((l) => {
               const active = loaders.includes(l);
               return (
-                <Link key={l} aria-pressed={active} href={buildHref(basePath, query, { loader: toggleIn(loaders, l), page: undefined })}
+                <CatalogFilterLink key={l} pressed={active} href={buildHref(basePath, query, { loader: toggleIn(loaders, l), page: undefined })}
+                  clearHref={buildHref(basePath, query, { loader: loaders.filter((slug) => slug !== l).join(",") || undefined, page: undefined })}
                   className={cx("fluid-press flex items-center justify-between rounded-md px-2.5 py-1.5 text-fluid-sm", active ? "bg-accent-soft font-semibold text-accent" : "hover:bg-surface-raised text-ink-secondary")}>
                   <span>{l}</span>
                   <span className="tabular-nums text-fluid-2xs text-ink-muted">{facets.data.loaders.find((x) => x.value === l)?.count ?? 0}</span>
-                </Link>
+                </CatalogFilterLink>
               );
             })}
           </FilterGroup>
@@ -178,10 +203,11 @@ export function CatalogView({
           <FilterGroup label="Spielversion">
             <div className="flex flex-wrap gap-1.5">
               {FIXTURE_GAME_VERSIONS.map((g) => (
-                <Link key={g} aria-pressed={gvs.includes(g)} href={buildHref(basePath, query, { gv: toggleIn(gvs, g), page: undefined })}
+                <CatalogFilterLink key={g} pressed={gvs.includes(g)} href={buildHref(basePath, query, { gv: toggleIn(gvs, g), page: undefined })}
+                  clearHref={buildHref(basePath, query, { gv: gvs.filter((version) => version !== g).join(",") || undefined, page: undefined })}
                   className={cx("fluid-press rounded-full border px-2.5 py-0.5 text-fluid-2xs", gvs.includes(g) ? "border-transparent bg-accent text-accent-ink shadow-sm" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
                   {g}
-                </Link>
+                </CatalogFilterLink>
               ))}
             </div>
           </FilterGroup>
@@ -194,10 +220,12 @@ export function CatalogView({
               <div key={t.id} className="flex items-center justify-between gap-1 py-0.5 text-fluid-sm">
                 <span className="text-ink-secondary">{t.label}</span>
                 <span className="flex gap-1">
-                  <Link aria-pressed={inc.includes(t.slug)} href={buildHref(basePath, query, { include: toggleIn(inc, t.slug), exclude: exc.filter((x) => x !== t.slug).join(","), page: undefined })}
-                    className={cx("fluid-press rounded border px-1.5 text-fluid-2xs", inc.includes(t.slug) ? "border-transparent bg-accent text-accent-ink" : "border-border text-ink-muted hover:bg-surface-raised")}>+ nur</Link>
-                  <Link aria-pressed={exc.includes(t.slug)} href={buildHref(basePath, query, { exclude: toggleIn(exc, t.slug), include: inc.filter((x) => x !== t.slug).join(","), page: undefined })}
-                    className={cx("fluid-press rounded border px-1.5 text-fluid-2xs", exc.includes(t.slug) ? "border-transparent bg-danger text-white" : "border-border text-ink-muted hover:bg-surface-raised")}>− ohne</Link>
+                  <CatalogFilterLink pressed={inc.includes(t.slug)} href={buildHref(basePath, query, { include: toggleIn(inc, t.slug), exclude: exc.filter((x) => x !== t.slug).join(","), page: undefined })}
+                    clearHref={buildHref(basePath, query, { include: inc.filter((slug) => slug !== t.slug).join(",") || undefined, page: undefined })}
+                    className={cx("fluid-press rounded border px-1.5 text-fluid-2xs", inc.includes(t.slug) ? "border-transparent bg-accent text-accent-ink" : "border-border text-ink-muted hover:bg-surface-raised")}>+ nur</CatalogFilterLink>
+                  <CatalogFilterLink pressed={exc.includes(t.slug)} href={buildHref(basePath, query, { exclude: toggleIn(exc, t.slug), include: inc.filter((x) => x !== t.slug).join(","), page: undefined })}
+                    clearHref={buildHref(basePath, query, { exclude: exc.filter((slug) => slug !== t.slug).join(",") || undefined, page: undefined })}
+                    className={cx("fluid-press rounded border px-1.5 text-fluid-2xs", exc.includes(t.slug) ? "border-transparent bg-danger text-white" : "border-border text-ink-muted hover:bg-surface-raised")}>− ohne</CatalogFilterLink>
                 </span>
               </div>
             ))}
@@ -208,23 +236,6 @@ export function CatalogView({
 
         {/* Ergebnisbereich */}
         <div>
-          <div className="glass-surface mb-gap-card flex flex-wrap items-center justify-between gap-row-md rounded-xl border border-border bg-surface/85 px-pad-sm py-row-md backdrop-blur-sm">
-            <p className="tabular-nums text-fluid-sm text-ink-secondary">{total} Treffer{query.q ? <> für „<strong>{query.q}</strong>“</> : ""} · Seite {page}/{pages}</p>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {SORTS.map((s) => (
-                <Link key={s.key} aria-pressed={sort === s.key} href={buildHref(basePath, query, { sort: s.key })}
-                  className={cx("fluid-press rounded-full border px-3 py-1 text-fluid-2xs", sort === s.key ? "border-transparent bg-accent text-accent-ink shadow-sm" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-                  {s.label}
-                </Link>
-              ))}
-              <span aria-hidden className="mx-1 h-5 w-px bg-border" />
-              <Link aria-pressed={view === "grid"} title="Raster" href={buildHref(basePath, query, { view: "grid" })}
-                className={cx("fluid-press rounded-md border p-1.5", view === "grid" ? "border-accent bg-accent-soft text-accent" : "border-border text-ink-muted hover:text-ink")}><LayoutGrid className="size-4" /></Link>
-              <Link aria-pressed={view === "list"} title="Liste" href={buildHref(basePath, query, { view: "list" })}
-                className={cx("fluid-press rounded-md border p-1.5", view === "list" ? "border-accent bg-accent-soft text-accent" : "border-border text-ink-muted hover:text-ink")}><List className="size-4" /></Link>
-            </div>
-          </div>
-
           {items.length === 0 ? (
             <EmptyState
               title="Keine Treffer"
