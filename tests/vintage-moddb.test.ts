@@ -33,6 +33,34 @@ describe("Vintage ModDB read-only adapter", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("reports upstream HTTP and JSON failures clearly", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }))
+      .mockResolvedValueOnce(new Response("not-json", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const httpFailure = await searchVintageMods("test");
+    const jsonFailure = await searchVintageMods("test");
+
+    expect(httpFailure.ok).toBe(false);
+    if (!httpFailure.ok) expect(httpFailure.error.message).toContain("HTTP 503");
+    expect(jsonFailure.ok).toBe(false);
+    if (!jsonFailure.ok) expect(jsonFailure.error.message).toContain("gültiges JSON");
+  });
+
+  it("rejects oversized upstream responses", async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response("x".repeat(2_000_001), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await searchVintageMods("test");
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.message).toContain("Größenlimit");
+  });
+
   it("normalizes live list records and requests the official trending order", async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ statuscode: 200, mods: [summary] }), {
       status: 200,
@@ -63,6 +91,7 @@ describe("Vintage ModDB read-only adapter", () => {
       statuscode: 200,
       mod: {
         ...summary,
+        summary: "",
         text: "<p>Upstream HTML is not rendered.</p>",
         homepageurl: "javascript:alert(1)",
         sourcecodeurl: "https://code.example/testmod",
@@ -81,6 +110,8 @@ describe("Vintage ModDB read-only adapter", () => {
       expect(result.data.releases.map((release) => release.version)).toEqual(["2.0", "1.0"]);
       expect(result.data.links).toEqual([{ label: "Quellcode", url: "https://code.example/testmod" }]);
       expect(result.data.originalDescriptionAvailable).toBe(true);
+      expect(result.data.descriptionText).toBe("Upstream HTML is not rendered.");
+      expect(result.data.summary).toBe("Upstream HTML is not rendered.");
     }
   });
 });

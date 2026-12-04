@@ -20,9 +20,10 @@ and cannot be imported by this Next.js application.
    successful responses for five minutes.
 4. Provide live search and read-only mod details. Link users to the upstream
    page for full descriptions and downloads.
-5. Never render upstream HTML or interpret upstream tags as game-version
-   guarantees. Keep upstream popularity metrics separate from Bismut community
-   ratings and Weighted Discovery.
+5. Strip upstream description markup into a bounded plain-text excerpt. Never
+   render upstream HTML or interpret upstream tags as game-version guarantees.
+   Keep upstream popularity metrics separate from Bismut community ratings and
+   Weighted Discovery.
 6. Do not add authentication, writes, publishing, download execution, or
    persistence of upstream records.
 7. On API or schema failure, show an explicit unavailable state. Do not replace
@@ -39,3 +40,7 @@ because the donor is C# and produces a different catalog document contract.
 
 Automated adapter contract tests and the local build/test results are recorded
 in `docs/QUALIFICATION_REPORT.md`.
+
+## Source
+
+- [Official VS Mod DB API V1 documentation](https://github.com/anegostudios/vsmoddb/blob/master/README.md)

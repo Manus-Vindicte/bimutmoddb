@@ -76,6 +76,7 @@ export type VintageModRelease = {
 };
 
 export type VintageModDetail = VintageModSummary & {
+  descriptionText: string;
   releases: VintageModRelease[];
   links: { label: string; url: string }[];
   originalDescriptionAvailable: boolean;

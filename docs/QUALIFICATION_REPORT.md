@@ -88,10 +88,10 @@ render upstream HTML, or merge upstream popularity into Bismut ratings.
 | Check | Evidence | Result |
 |---|---|---|
 | Reuse review | Read-only inspection of `Bismut.Lib.System.Core.Importers.ModDbNetworkImporter`, `CatalogEntry`, and `WebsiteCatalogConsumer`; patterns adapted to TypeScript because donor contract is C# and batch-import oriented. | **PASS** |
-| Adapter contract | `pnpm test` → 48/48 tests, including query validation, normalized response fields, HTTPS trending query, release ordering, and unsafe-link rejection. | **PASS** |
+| Adapter contract | `pnpm test` → 50/50 tests, including query validation, malformed JSON and HTTP failures, response-size limit, normalized fields, HTTPS trending query, release ordering, safe links, and HTML-to-plain-text normalization. | **PASS** |
 | Typecheck/build | `pnpm typecheck` exit 0; `pnpm build` exit 0, including `/vintage-mods` and `/vintage-mods/[id]`. Build retains 7 warnings in unchanged files. | **PASS** |
 | Live read-only search | Local preview `GET /vintage-mods?q=VSHUD` returned 6 upstream records, including VSHUD #12; zero page/console errors on the search page. | **PASS** |
-| Live detail | Local production preview `/vintage-mods/12` returned upstream releases and safe project links. The description stays on the upstream page. A fresh production tab had no console errors; an earlier Fast Refresh dev tab retained a hydration warning. | **PASS** |
+| Live detail | Local production preview `/vintage-mods/12` returned upstream releases, safe project links, and a text-only excerpt of the live HTML description. HTTP response contained the excerpt and no upstream paragraph markup. A fresh production tab had no console errors; an earlier Fast Refresh dev tab retained a hydration warning. | **PASS** |
 | Creator profile review | `/creators/steinmetzin` rendered at 1280×800 with no console errors. The mismatched trust factor was changed to display the same illustrative 20% response rate as the profile statistic. | **PASS** |
 | Delegation | T3 capability snapshot exposed no OpenCode model IDs; AgentRun identity (`whoami`) tool was unavailable. No provider/model was guessed and no run was fabricated. | **BLOCKED** |
 
