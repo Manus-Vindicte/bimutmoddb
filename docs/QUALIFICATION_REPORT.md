@@ -53,19 +53,25 @@ Preview-Start mit aktuellem Build.
 |---|---|---|
 | Q1 Build | `pnpm build` · exit 0 · 37 statische Routen generiert, inklusive `/player-choice` | **PASS** |
 | Q2 Typecheck | `pnpm typecheck` nach Änderungen | **PASS** |
-| Q3 Ranking-/Contract-Review | Typisierte Discovery-Contracts; `playerChoiceReadModels` validiert die Discovery-Fixtures zur Laufzeit. Erwartung im bestehenden Service-Test an die neutrale Cold-Start-Formulierung angepasst; nach den Review-Korrekturen nicht erneut ausgeführt. | **PARTIAL** |
-| Q6 Responsive & visuell | Vorher-Stände für Home und Player Choice in Desktop-/Mobile-Größe gesichert. Nachher-Aufnahmen noch nicht möglich: Der laufende Preview liefert den alten Build; Port `3111` hat keinen Owner-Eintrag in der Shared Port Registry. Kein Neustart oder Portwechsel ohne registrierte Ownership. | **BLOCKED** |
-| Q7 Interaktionen | Gewichte, Presets, Erfahrungsfilter, Community-Ranking-Tabs und lokale Merken-Aktion sind implementiert; live im Browser noch nicht abgenommen | **PARTIAL** |
+| Q3 Ranking-/Contract-Review | Typisierte Discovery-Contracts und Laufzeitvalidierung; gewichtete Rangfolge, Presets, neutrale fehlende Bewertungen und Cold-Start-Text durch Unit-Tests abgesichert. `pnpm test` → 45/45. | **PASS** |
+| Q6 Responsive & visuell | Vorher-Stände für Home und Player Choice in Desktop-/Mobile-Größe gesichert. Nachher-Qualifikation: 16 Versuche über Home/Player Choice, 4 Breiten und 2 Themes; HTML liefert 200, aber `/_next/static/css/64567e53d5658d39.css` liefert 400. Keine gültigen Nachher-Bilder abgelegt. | **BLOCKED** |
+| Q7 Interaktionen | Qualifier deckt Gewichtungs-Preset, Erfahrungsfilter, Ranking-Tastatur und Merken ab. 6/6 Browser-Checks scheiterten am veralteten Preview-Build, der CSS-/App-Assets nicht bereitstellt. Interaktionen bleiben live unabgenommen. | **BLOCKED** |
 
 ### Offene Qualifikation
 
-- Ein autorisierter Port-Eintrag/Scope für den Bismut-ModDB-Preview ist nötig,
-  damit der aktualisierte Build ohne fremde Portbelegung gestartet und visuell
-  geprüft werden kann. Die Workspace-Registry liegt außerhalb des allein
-  beauftragten `bismut-moddb-web` Repositorys und wurde deshalb nicht verändert.
+- Der vorhandene `next start -p 3111`-Prozess serviert HTML mit HTTP 200, aber
+  CSS-Assets mit HTTP 400; der erzeugte Screenshot-Versuch ist deshalb nicht
+  als visuelle Evidence geeignet. Details stehen in
+  `evidence/goal-bmd-002/after/summary.json`.
+- Für einen Neustart oder einen neuen Preview-Port ist ein autorisierter
+  Registry-Eintrag/Scope für Bismut ModDB nötig. Die Workspace-Registry liegt
+  außerhalb des allein beauftragten `bismut-moddb-web` Repositorys und wurde
+  deshalb nicht verändert.
 - Bis zur frischen Browser-Qualifikation keine PASS-Aussage zu Nachher-Screenshots,
   responsive Layouts oder abgeschlossenen Nutzerabläufen.
 - Vorher-Bilder: `evidence/goal-bmd-002/before/`.
+- Nachher-Qualifier: `node tools/qualify-player-choice.mjs [baseUrl]`; er legt
+  Bilder nur ab, wenn Route, Viewport und Next-Assets erfolgreich geprüft sind.
 - Der Produktions-Build meldet weiterhin 7 `no-unused-vars`-Warnungen in
   unveränderten Dateien außerhalb dieses Slices; keine davon liegt in den hier
   geänderten Dateien.

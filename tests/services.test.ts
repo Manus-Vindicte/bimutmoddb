@@ -1,7 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { facetCounts, getProjectDetail, listCatalog, relatedProjects, homeReadModels, playerChoice } from "@/services/catalog";
 import { computePopularity } from "@/fixtures/ranking";
+import { DISCOVERY_PRESETS, rankForDiscovery } from "@/services/weighted-discovery";
+import type { ProjectSummary } from "@/contracts/project";
 import { globalSearch } from "@/services/search";
+
+const discoveryProject = (overrides: Partial<ProjectSummary>): ProjectSummary => ({
+  id: "discovery-base",
+  slug: "discovery-base",
+  kind: "mod",
+  name: "Discovery Base",
+  summary: "A valid project fixture for weighted discovery tests.",
+  ownerId: "user-test",
+  categories: ["cat-utility"],
+  tags: [],
+  loaders: ["Stonebridge"],
+  gameVersions: ["1.20.12"],
+  downloads: 10000,
+  reviewCount: 8,
+  positiveRate: 0.5,
+  popularity: 50,
+  popularityNote: "Test fixture",
+  createdAt: "2026-01-01",
+  updatedAt: "2026-01-01",
+  coverHue: 180,
+  status: "published",
+  license: "MIT",
+  ...overrides,
+});
 
 describe("Katalog", () => {
   it("listet nur veröffentlichte Projekte", () => {
@@ -101,6 +127,33 @@ describe("Popularität (50/50 Read-Model)", () => {
     expect(cold.coldStart).toBe(true);
     expect(cold.popularity).toBeLessThan(warm.popularity);
     expect(cold.note).toContain("wenige Bewertungen, neutral eingeordnet");
+  });
+});
+
+describe("Persönliche gewichtete Entdeckung", () => {
+  it("stellt die drei Presets als vollständige 100-Prozent-Verteilung bereit", () => {
+    expect(DISCOVERY_PRESETS).toEqual({
+      "community-first": { community: 80, reach: 20 },
+      balanced: { community: 50, reach: 50 },
+      "popular-first": { community: 20, reach: 80 },
+    });
+    expect(Object.values(DISCOVERY_PRESETS).every((weights) => weights.community + weights.reach === 100)).toBe(true);
+  });
+
+  it("lässt Community- und Reichweiten-Gewichtung die Reihenfolge nachvollziehbar ändern", () => {
+    const communityPick = discoveryProject({ id: "community", name: "A Community", downloads: 5000, positiveRate: 1 });
+    const popularPick = discoveryProject({ id: "reach", name: "B Reichweite", downloads: 200000, positiveRate: 0.5 });
+    expect(rankForDiscovery([popularPick, communityPick], DISCOVERY_PRESETS["community-first"])[0].id).toBe("community");
+    expect(rankForDiscovery([communityPick, popularPick], DISCOVERY_PRESETS["popular-first"])[0].id).toBe("reach");
+  });
+
+  it("wertet fehlende Community-Bewertungen neutral statt negativ", () => {
+    const unrated = discoveryProject({ id: "unrated", name: "A Ohne Bewertungen", reviewCount: 0, positiveRate: null });
+    const neutral = discoveryProject({ id: "neutral", name: "B Neutrale Bewertung", reviewCount: 8, positiveRate: 0.5 });
+    expect(rankForDiscovery([neutral, unrated], { community: 100, reach: 0 }).map((project) => project.id)).toEqual([
+      "unrated",
+      "neutral",
+    ]);
   });
 });
 
