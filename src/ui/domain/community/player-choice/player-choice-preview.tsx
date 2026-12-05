@@ -7,7 +7,8 @@
 import type { ProjectSummary } from "@/contracts/project";
 import { Badge, Card } from "@/ui/primitives";
 import { ProjectCard } from "@/ui/domain/project-card";
-import { Quote } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Quote } from "lucide-react";
 import { ASPECT_ICONS, SENTIMENT_META, type PlayerChoiceData } from "./player-choice-data";
 
 export function PlayerChoicePreview({ data, projects }: { data: PlayerChoiceData; projects: ProjectSummary[] }) {
@@ -17,15 +18,31 @@ export function PlayerChoicePreview({ data, projects }: { data: PlayerChoiceData
   const experiences = data.experiences.slice(0, 3);
 
   return (
-    <section aria-labelledby="home-player-choice-title" className="mb-gap-card">
-      <h2 id="home-player-choice-title" className="sr-only">Player Choice</h2>
+    <section aria-labelledby="home-player-choice-title" className="mb-gap-card space-y-gap-card">
+      <header className="flex flex-wrap items-end justify-between gap-row-md">
+        <div>
+          <p className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Community-Entdeckung</p>
+          <h2 id="home-player-choice-title" className="display-title text-fluid-2xl font-bold leading-[var(--lh-tight)]">
+            Player Choice
+          </h2>
+          <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">
+            Empfehlungen aus dem, was Spieler:innen tatsächlich erleben — Community-Rankings und kuratierte Auswahl klar getrennt.
+          </p>
+        </div>
+        <Link
+          href="/player-choice"
+          className="inline-flex items-center gap-1.5 text-fluid-sm font-medium text-accent hover:underline"
+        >
+          Alle ansehen <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </header>
 
-      <div className="grid items-start gap-gap-card lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
-        <Card className="p-pad-md">
+      <div className="grid items-start gap-gap-card lg:grid-cols-3">
+        <Card className="glass-surface p-pad-md lg:col-span-2">
           {ranking ? (
             <>
               <div className="mb-row-md flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-fluid-sm font-bold">{ranking.title}</h3>
+                <h3 className="text-fluid-base font-bold">{ranking.title}</h3>
                 <Badge tone="accent">Community</Badge>
               </div>
               <ol className="grid list-none gap-row-md" aria-label={`${ranking.title}: Top-Projekte`}>
@@ -40,8 +57,8 @@ export function PlayerChoicePreview({ data, projects }: { data: PlayerChoiceData
           )}
         </Card>
 
-        <Card className="p-pad-md">
-          <h3 className="mb-row-md text-fluid-sm font-bold">Frische Spielerfahrungen</h3>
+        <Card className="glass-surface p-pad-md">
+          <h3 className="mb-row-md text-fluid-base font-bold">Frische Spielerfahrungen</h3>
           <ul className="grid list-none gap-row-md">
             {experiences.map((experience) => {
               const meta = SENTIMENT_META[experience.sentiment];
