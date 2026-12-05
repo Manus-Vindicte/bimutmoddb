@@ -401,3 +401,9 @@ Text auf dem Bild, kompakte Stats-Leiste unten.
   Community-Rating bleibt getrennt (ADR-022).
 
 **Reversibilität:** Hoch. Reine Präsentation, keine Contract-Änderung.
+
+**Nachtrag (Owner-Anmerkung im Preview):** Der Textblock wandert unter das
+Cover — viele ModDB-Logos tragen eigene Texte, ein Overlay kollidiert damit.
+Cover ohne Overlay (nur Badges oben rechts), Autor/Titel/Beschreibung auf der
+Kartenfläche in Theme-Farben, Stats-Leiste theme-tauglich statt dunkler
+Hartkodierung. Gilt für ProjectCard und LiveModCard gleichermaßen.

@@ -80,9 +80,10 @@ export function ProjectCard({ p, variant = "standard", rank }: { p: ProjectSumma
     );
   }
 
-  // Bildfüllende Karte (Owner-Richtung, Referenz "Mod-Card"): Cover dominiert,
-  // Autor/Titel/Beschreibung als Overlay auf dem Bild, kompakte Stats-Leiste
-  // unten. Popularitäts-Transparenz (D-008) bleibt als Tooltip erhalten.
+  // Bildführige Karte (Owner-Richtung, Referenz "Mod-Card"): Cover dominiert,
+  // Autor/Titel/Beschreibung unterhalb des Bildes — Cover-Bilder können eigene
+  // Texte tragen, deshalb kein Overlay. Kompakte Stats-Leiste unten;
+  // Popularitäts-Transparenz (D-008) bleibt als Tooltip erhalten.
   const isFeatured = variant === "featured";
   return (
     <SpotlightBox
@@ -90,49 +91,47 @@ export function ProjectCard({ p, variant = "standard", rank }: { p: ProjectSumma
       data-project-kind={p.kind}
       className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]"
     >
-      <div className="relative min-h-[13.5rem] flex-1 overflow-hidden">
+      <div className="relative h-44 shrink-0 overflow-hidden">
         <ProjectCover hue={p.coverHue} label={p.name} variant="fullbleed" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10" />
-
         <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5">
           {isFeatured && (
             <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
               Redaktionell
             </span>
           )}
-          <span className="rounded-full bg-black/45 backdrop-blur-md">
+          <span className="rounded-full bg-surface/85 backdrop-blur-md shadow-sm">
             <KindBadge kind={p.kind} />
           </span>
         </div>
+      </div>
 
-        <div className="absolute inset-x-0 bottom-0 p-pad-md pt-10">
-          <p className="text-fluid-2xs font-medium uppercase tracking-wide text-white/70">
-            {ownerName(p.ownerId)}{p.teamId ? " · Team" : ""}
-          </p>
-          <h3 className="display-title mt-1 text-fluid-xl font-bold uppercase leading-[var(--lh-tight)] tracking-wide text-white">
-            <Link href={href} className="transition-colors group-hover:text-white group-hover:underline decoration-white/40 underline-offset-4">
-              {p.name}
-            </Link>
-          </h3>
-          <p className={cx("mt-1.5 text-fluid-xs leading-relaxed text-white/80", isFeatured ? "line-clamp-3" : "line-clamp-2")}>{p.summary}</p>
-        </div>
+      <div className="flex flex-1 flex-col p-pad-md pt-row-md">
+        <p className="text-fluid-2xs font-medium uppercase tracking-wide text-ink-muted">
+          {ownerName(p.ownerId)}{p.teamId ? " · Team" : ""}
+        </p>
+        <h3 className="display-title mt-1 text-fluid-lg font-bold uppercase leading-[var(--lh-tight)] tracking-wide">
+          <Link href={href} className="underline-offset-4 transition-colors group-hover:text-accent">
+            {p.name}
+          </Link>
+        </h3>
+        <p className={cx("mt-1.5 text-fluid-xs leading-relaxed text-ink-secondary", isFeatured ? "line-clamp-3" : "line-clamp-2")}>{p.summary}</p>
       </div>
 
       <div
-        className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 bg-[#0d1512]/90 px-pad-sm py-2 text-fluid-2xs text-white/75"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface-raised/60 px-pad-sm py-2 text-fluid-2xs text-ink-muted"
         title={p.popularityNote}
       >
         {p.categories[0] && (
-          <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 font-medium text-white/90">
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-1.5 py-0.5 font-medium text-ink-secondary">
             {categoryLabel(p.categories[0])}
           </span>
         )}
         <span className="ml-auto inline-flex items-center gap-1 tabular-nums"><Download className="size-3.5" aria-hidden />{p.downloads.toLocaleString("de-DE")}</span>
         <span className="inline-flex items-center gap-1 tabular-nums"><Star className="size-3.5" aria-hidden />{p.reviewCount}</span>
         {pct === null
-          ? <span className="rounded-md border border-white/20 px-1.5 py-0.5 tabular-nums text-white/70">Neu</span>
+          ? <span className="rounded-md border border-border px-1.5 py-0.5 tabular-nums text-ink-muted">Neu</span>
           : <span className="rounded-md bg-accent px-1.5 py-0.5 font-semibold tabular-nums text-accent-ink">{pct} %</span>}
-        {p.gameVersions[0] && <span className="tabular-nums text-white/55">{p.gameVersions[0]}</span>}
+        {p.gameVersions[0] && <span className="tabular-nums text-ink-muted">{p.gameVersions[0]}</span>}
       </div>
     </SpotlightBox>
   );

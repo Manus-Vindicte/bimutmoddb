@@ -151,7 +151,8 @@ function LiveModCard({ mod }: { mod: VintageModSummary; label?: string }) {
   return (
     <li className="min-w-0 list-none">
       <Card className="group relative flex flex-col overflow-hidden rounded-xl">
-        <div className="relative min-h-[13.5rem] flex-1 overflow-hidden">
+        {/* Cover ohne Text-Overlay: Viele ModDB-Logos tragen eigene Texte. */}
+        <div className="relative h-44 shrink-0 overflow-hidden">
           {mod.logoUrl ? (
             <Image
               src={mod.logoUrl}
@@ -164,35 +165,33 @@ function LiveModCard({ mod }: { mod: VintageModSummary; label?: string }) {
           ) : (
             <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-surface-raised via-surface to-[#0d1512]" />
           )}
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10" />
-
           <div className="pointer-events-none absolute right-3 top-3">
             <Badge tone="success">Live</Badge>
           </div>
-
-          <div className="absolute inset-x-0 bottom-0 p-pad-md pt-10">
-            <p className="text-fluid-2xs font-medium uppercase tracking-wide text-white/70">von {mod.author}</p>
-            <h3 className="display-title mt-1 text-fluid-xl font-bold uppercase leading-[var(--lh-tight)] tracking-wide text-white">
-              <Link href={`/vintage-mods/${mod.id}`} aria-label={`Moddetails zu ${mod.name}`} className="underline-offset-4 transition-colors group-hover:underline decoration-white/40">
-                {mod.name}
-              </Link>
-            </h3>
-            <p className="mt-1.5 line-clamp-2 text-fluid-xs leading-relaxed text-white/80">
-              {mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}
-            </p>
-          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 bg-[#0d1512]/90 px-pad-sm py-2 text-fluid-2xs text-white/75">
+        <div className="flex flex-1 flex-col p-pad-md pt-row-md">
+          <p className="text-fluid-2xs font-medium uppercase tracking-wide text-ink-muted">von {mod.author}</p>
+          <h3 className="display-title mt-1 text-fluid-lg font-bold uppercase leading-[var(--lh-tight)] tracking-wide">
+            <Link href={`/vintage-mods/${mod.id}`} aria-label={`Moddetails zu ${mod.name}`} className="underline-offset-4 transition-colors group-hover:text-accent">
+              {mod.name}
+            </Link>
+          </h3>
+          <p className="mt-1.5 line-clamp-2 text-fluid-xs leading-relaxed text-ink-secondary">
+            {mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface-raised/60 px-pad-sm py-2 text-fluid-2xs text-ink-muted">
           {firstTag && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 font-medium text-white/90">
+            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-1.5 py-0.5 font-medium text-ink-secondary">
               {firstTag}
             </span>
           )}
           <span className="ml-auto inline-flex items-center gap-1 tabular-nums"><Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")}</span>
           <span className="inline-flex items-center gap-1 tabular-nums" title="Follows"><UsersRound className="size-3.5" aria-hidden />{mod.follows.toLocaleString("de-DE")}</span>
           <span className="inline-flex items-center gap-1 tabular-nums" title="Kommentare"><MessageSquare className="size-3.5" aria-hidden />{mod.commentCount}</span>
-          <a href={mod.originalUrl} target="_blank" rel="noreferrer" title={released} className="text-white/55 underline-offset-2 hover:text-accent hover:underline">Original ↗</a>
+          <a href={mod.originalUrl} target="_blank" rel="noreferrer" title={released} className="underline-offset-2 hover:text-accent hover:underline">Original ↗</a>
         </div>
       </Card>
     </li>
