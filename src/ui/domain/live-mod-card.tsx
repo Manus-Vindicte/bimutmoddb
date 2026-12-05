@@ -93,9 +93,6 @@ export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSumma
                 <span className="text-fluid-4xl font-bold text-accent/60">{mod.name.slice(0, 1).toUpperCase()}</span>
               </div>
             )}
-            <div className="pointer-events-none absolute right-3 top-3">
-              <Badge tone="success">Live</Badge>
-            </div>
           </div>
 
           <div className={cx("flex flex-1 flex-col", compact ? "p-pad-sm pt-2" : "p-pad-md pt-row-md")}>

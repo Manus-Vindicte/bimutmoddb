@@ -9,7 +9,7 @@ import {
   type VintageSideScope,
 } from "@/services/vintage-moddb";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
-import { Badge, Card, SectionHeading, cx } from "@/ui/primitives";
+import { Card, SectionHeading, cx } from "@/ui/primitives";
 import { LiveModCard } from "@/ui/domain/live-mod-card";
 
 const SORTS: { value: VintageModSort; label: string }[] = [
@@ -67,7 +67,7 @@ export async function LiveModCatalog({
 
       <Card className="mb-gap-card p-pad-md">
         <form action={basePath} method="get" className="flex flex-col gap-row-md sm:flex-row">
-            <label htmlFor="live-mod-search" className="sr-only">{isModpackCatalog ? "Modpacks durchsuchen" : "Mods durchsuchen"}</label>
+          <label htmlFor="live-mod-search" className="sr-only">{isModpackCatalog ? "Modpacks durchsuchen" : "Mods durchsuchen"}</label>
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
             <input id="live-mod-search" name="q" type="search" minLength={2} maxLength={100} defaultValue={search}
@@ -77,43 +77,44 @@ export async function LiveModCatalog({
           </div>
           <button type="submit" className="rounded-lg bg-accent px-4 py-2.5 text-fluid-sm font-semibold text-accent-ink hover:brightness-105">Live suchen</button>
         </form>
-        <div className="mt-row-md flex flex-wrap items-center justify-between gap-row-md">
+
+        <div className="mt-row-md flex flex-wrap items-center gap-row-sm border-t border-border pt-row-md" aria-label="Katalog-Bereich">
+          {!isModpackCatalog && (
+            <>
+              <Link href={makeHref(basePath, query, { side: undefined, page: undefined })}
+                aria-current={sideScope === "player" ? "page" : undefined}
+                className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "player" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                Mods
+              </Link>
+              <Link href={makeHref(basePath, query, { side: "server", page: undefined })}
+                aria-current={sideScope === "server" ? "page" : undefined}
+                className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "server" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                Nur Server-Mods
+              </Link>
+              <Link href={makeHref(basePath, query, { side: "installable", page: undefined })}
+                aria-current={sideScope === "installable" ? "page" : undefined}
+                className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "installable" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                Für Server installierbar
+              </Link>
+              <span aria-hidden className="hidden h-5 w-px bg-border sm:block" />
+            </>
+          )}
+          {SORTS.map((option) => (
+            <Link key={option.value} href={makeHref(basePath, query, { sort: option.value, page: undefined })}
+              aria-current={sort === option.value ? "page" : undefined}
+              className={cx("rounded-full border px-3 py-1.5 text-fluid-xs transition-colors", sort === option.value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+              {option.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-row-sm flex flex-wrap items-center justify-between gap-row-md">
           <p className="text-fluid-xs text-ink-muted">{isModpackCatalog ? "Vintage ModDB · offizieller Modpack-Tag · read-only" : "Offizieller Read-only-Katalog · keine erfundenen Community-Wertungen"}</p>
           <Link href={isModpackCatalog ? "/modpacks" : "/mods?source=community"} className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">
             {isModpackCatalog ? "Bismut-Modpacks ansehen" : "Bismut-Community-Demo ansehen"}
           </Link>
         </div>
       </Card>
-
-      <div className="mb-row-lg flex flex-wrap items-center gap-row-sm" aria-label="Katalog-Bereich">
-        {!isModpackCatalog && (
-          <>
-            <Link href={makeHref(basePath, query, { side: undefined, page: undefined })}
-              aria-current={sideScope === "player" ? "page" : undefined}
-              className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "player" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-              Mods
-            </Link>
-            <Link href={makeHref(basePath, query, { side: "server", page: undefined })}
-              aria-current={sideScope === "server" ? "page" : undefined}
-              className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "server" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-              Nur Server-Mods
-            </Link>
-            <Link href={makeHref(basePath, query, { side: "installable", page: undefined })}
-              aria-current={sideScope === "installable" ? "page" : undefined}
-              className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "installable" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-              Für Server installierbar
-            </Link>
-            <span aria-hidden className="hidden h-5 w-px bg-border sm:block" />
-          </>
-        )}
-        {SORTS.map((option) => (
-          <Link key={option.value} href={makeHref(basePath, query, { sort: option.value, page: undefined })}
-            aria-current={sort === option.value ? "page" : undefined}
-            className={cx("rounded-full border px-3 py-1.5 text-fluid-xs transition-colors", sort === option.value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-            {option.label}
-          </Link>
-        ))}
-      </div>
 
       {!result.ok ? (
         <Card className="border-warning/40 p-pad-md">
@@ -134,16 +135,15 @@ export async function LiveModCatalog({
           </p>
         </Card>
       ) : (
-        <LiveResults mods={result.data} search={search} sort={sort} basePath={basePath} query={query} page={page} isModpackCatalog={isModpackCatalog} sideScope={sideScope} />
+        <LiveResults mods={result.data} search={search} basePath={basePath} query={query} page={page} isModpackCatalog={isModpackCatalog} sideScope={sideScope} />
       )}
     </div>
   );
 }
 
-function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatalog, sideScope }: {
+function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, sideScope }: {
   mods: VintageModSummary[];
   search: string;
-  sort: VintageModSort;
   basePath: string;
   query: { q?: string; sort?: string; page?: string; side?: string };
   page: number;
@@ -153,20 +153,18 @@ function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatal
   const pages = Math.max(1, Math.ceil(mods.length / PAGE_SIZE));
   const safePage = Math.min(page, pages);
   const visible = mods.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-  const sortLabel = SORTS.find((option) => option.value === sort)?.label ?? SORTS[0].label;
+  const resultsLabel = search
+    ? `Treffer für „${search}“`
+    : isModpackCatalog
+      ? "Echte Modpacks entdecken"
+      : sideScope === "server"
+        ? "Echte Server-Mods (nur Server) entdecken"
+        : sideScope === "installable"
+          ? "Für Server installierbar entdecken"
+          : "Echte Mods entdecken";
 
   return (
-    <section aria-labelledby="live-mod-results">
-      <div className="mb-row-lg flex flex-wrap items-end justify-between gap-row-md">
-        <div>
-          <p className="eyebrow">Quelle: Vintage Story ModDB · Live</p>
-          <h2 id="live-mod-results" className="display-title text-fluid-2xl font-bold">
-            {search ? `Treffer für „${search}“` : isModpackCatalog ? "Echte Modpacks entdecken" : sideScope === "server" ? "Echte Server-Mods (nur Server) entdecken" : sideScope === "installable" ? "Für Server installierbar entdecken" : "Echte Mods entdecken"}
-          </h2>
-        </div>
-        <Badge tone="success">{mods.length === 40 ? "Top 40" : `${mods.length} ${isModpackCatalog ? "Modpacks" : sideScope === "server" ? "Nur-Server-Mods" : sideScope === "installable" ? "installierbare Mods" : "Mods"}`} · {sortLabel}</Badge>
-      </div>
-
+    <section aria-label={resultsLabel}>
       <ul className="grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
         {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} />)}
       </ul>

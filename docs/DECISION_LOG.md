@@ -572,3 +572,14 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 **Umsetzung:** /mods rendert den Live-Katalog mit `showHeading={false}`; auf /modpacks und /collections entfallen die `SectionHeading`-Bloecke (inkl. der darin enthaltenen CTA-Buttons "Builder oeffnen" / "Kollektion erstellen"). Die zugehoerigen Ziele bleiben ueber die Navigation (/workspace/modpacks, /workspace/collections) erreichbar. Keine Aenderung an Filterleiste oder Karten.
 
 **Qualifikation:** Typecheck/Build gruen, 81/81 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; HTML-Pruefung bestaetigt das Fehlen der vier Kopftexte.
+
+## D-034 - 2026-12-05 - Katalogsteuerung zusammengefuehrt, Ergebnis-Kopfzeile und Live-Badge entfernt
+
+**Owner-Anmerkung (Preview-Annotation):** Auf /mods die markierte Kopfzeile loeschen, die Filterkarte mit der Katalog-Werkzeugleiste verschmelzen und das "Live"-Badge von allen Mod-Karten entfernen.
+
+**Umsetzung:**
+- `live-mod-catalog.tsx`: Suche, Seiten-/Sortier-Chips und der Read-only-Hinweis (inkl. Link zur Community-Demo) liegen jetzt in einer gemeinsamen `Card`; die Chips sind durch eine `border-t`-Trennung abgesetzt. Die separate Werkzeugleiste entfaellt.
+- Die markierte Ergebnis-Kopfzeile ("Quelle: Vintage Story ModDB · Live", "Echte Mods entdecken", Zaehler/Sortier-Badge) ist entfernt; das Ergebnis-`<section>` erhaelt stattdessen ein `aria-label` mit demselben Text, damit der zugaengliche Name erhalten bleibt. Der Sortierzustand ist weiterhin ueber die aktiven Chips sichtbar, die Trefferzahl ueber die Pagination.
+- `live-mod-card.tsx`: Das absolute "Live"-Badge im Cover ist ersatzlos entfernt (Default- und Compact-Variante, also Katalog und Home-Discovery). Die Qualitaets-Badges bleiben unveraendert.
+
+**Qualifikation:** Typecheck/Build gruen (nur bestehende Lint-Warnungen), 81/81 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; HTML-Pruefung: 0 "Live"-Badges, 0 Ergebnis-Kopfzeilen, verschmolzene Karte in Desktop- und Mobile-Screenshots bestaetigt.
