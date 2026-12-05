@@ -287,3 +287,26 @@ abgelehnt.
 **Begründung:** So lässt sich der Produktionsbuild als Node.js-Service auf
 einem Preview-Host starten, ohne Simulation als produktive Identität oder
 Backend-Funktion auszugeben.
+
+## D-020 · 2026-12-05 · Vintage ModDB Modpack source
+
+**Kontext:** Die Vintage Story ModDB bietet keinen eigenen Modpack-List-
+Endpunkt. Der offizielle ModDB-Tag `Modpack` kennzeichnet die entsprechenden
+Einträge; derselbe Tag kann auch an externen Pack-Managern hängen.
+
+**Entscheidung:** `/modpacks` verwendet den öffentlichen `/api/tags`-Endpunkt,
+ermittelt den Tag `Modpack` zur Laufzeit und fragt passende Projekte über
+`/api/mods` mit `tagids[]` ab. `mod`- und `other`-Einträge werden als Modpack-
+Kandidaten gezeigt; `externaltool`-Einträge werden ausgeschlossen. Suche,
+Sortierung und Details bleiben read-only und nutzen die vorhandene Vintage
+ModDB-Adaptergrenze. Alte Bismut-Beispiele bleiben unter
+`/modpacks?source=community` verfügbar und sichtbar als Demo beschriftet.
+
+**Begründung:** Die offizielle Tag-Taxonomie ist die kleinste belastbare
+Upstream-Klassifikation. Zur Laufzeit den Tag-Namen aufzulösen vermeidet eine
+stille Abhängigkeit von der aktuellen Tag-ID und lässt die API selbst die
+Filterung vornehmen.
+
+**Grenze:** Ein ModDB-Eintrag mit Tag `Modpack` ist ein offizielles
+ModDB-Projekt, kein Bismut-Manifest. Die Website erfindet weder enthaltene
+Modlisten noch Lockfiles, Kompatibilitäts- oder Installationsgarantien.

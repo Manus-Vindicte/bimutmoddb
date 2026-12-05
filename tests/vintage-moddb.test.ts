@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getVintageMod, listVintageMods, searchVintageMods } from "@/services/vintage-moddb";
+import { getVintageMod, listVintageModpacks, listVintageMods, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
 
 const summary = {
   modid: 42,
@@ -122,6 +122,41 @@ describe("Vintage ModDB read-only adapter", () => {
     expect(second.ok).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][1]?.cache).toBe("no-store");
+  });
+
+  it("resolves the official Modpack tag dynamically and filters external pack tools", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/tags")) {
+        return new Response(JSON.stringify({ statuscode: 200, tags: [{ tagid: 927, name: "Modpack", color: "#92C96AFF" }] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      const mods = [
+        { ...summary, modid: 71, name: "World Pack", type: "mod" },
+        { ...summary, modid: 72, name: "Pack Manager", type: "externaltool" },
+        { ...summary, modid: 73, name: "Scenario Pack", type: "other" },
+      ];
+      return new Response(JSON.stringify({ statuscode: 200, mods }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const list = await listVintageModpacks("downloads");
+    const search = await searchVintageModpacks("world", "lastreleased");
+
+    expect(list.ok).toBe(true);
+    if (list.ok) expect(list.data.map((mod) => mod.id)).toEqual([71, 73]);
+    expect(search.ok).toBe(true);
+    const modRequests = fetchMock.mock.calls.map(([input]) => new URL(String(input))).filter((url) => url.pathname.endsWith("/mods"));
+    expect(modRequests).toHaveLength(2);
+    expect(modRequests[0].searchParams.get("tagids[]")).toBe("927");
+    expect(modRequests[0].searchParams.get("orderby")).toBe("downloads");
+    expect(modRequests[1].searchParams.get("text")).toBe("world");
+    expect(modRequests[1].searchParams.get("tagids[]")).toBe("927");
   });
 
   it("does not expose untrusted upstream logo hosts", async () => {

@@ -192,18 +192,39 @@ Q7).
   downloads or last-release order. Search and detail links stay read-only.
 - The official API documents `/api/mods` and its order fields in the
   [Vintage Story ModDB API reference](https://github.com/anegostudios/vsmoddb/blob/master/README.md).
-  Logo hosts are allowlisted for server image optimization. No fallback turns
-  fixtures into live results when the upstream source is unavailable.
+  Logo hosts are allowlisted; browser delivery bypasses Next image optimization
+  for animated upstream logos. No fallback turns fixtures into live results
+  when the upstream source is unavailable.
 - Bismut community ratings remain illustrative; the old filtered mod catalog
   is explicitly labeled under `?source=community`. Modpack and collection
   entries are labeled as examples because the upstream source does not provide
   those Bismut-specific catalogs. The demo banner now distinguishes live mod
   data from simulated Bismut flows.
-- `pnpm test` passed 55/55, `pnpm typecheck` passed, `pnpm build` generated 49
+- `pnpm test` passed 56/56, `pnpm typecheck` passed, `pnpm build` generated 49
   routes, route smoke passed 49/49, and core interactions passed 17/17.
-  `pnpm qualify:live-catalog -- http://localhost:20020` verified 12 real cards,
-  VSHUD live search, clear source labeling, and responsive desktop/mobile
-  screenshots under `evidence/live-mod-catalog/`.
+  `pnpm qualify:live-catalog -- http://localhost:20020` verified 12 real Mod
+  cards, VSHUD live search, clear source labeling, and responsive desktop/mobile
+  screenshots under `evidence/live-mod-catalog/`. The same qualifier verifies
+  13 official Modpack-tag entries (12 per page), scoped search, live detail
+  navigation and the labeled Bismut example view.
 - Large catalog responses bypass Next.js Data Cache and use a bounded, five-
   minute process-local cache. Official CDN images are allowlisted and served
   directly so animated logos do not hit the image optimizer.
+
+## Real Vintage Story modpacks — 2026-12-05
+
+- `/modpacks` now resolves the official `Modpack` tag from `/api/tags` and
+  requests matching entries through `/api/mods?tagids[]=...`, using the API's
+  supported sort and text-search parameters. The tag ID is discovered at
+  runtime rather than pinned in the application.
+- Records typed as external tools are excluded from the pack catalog. Real
+  entries link to normalized live details at `/vintage-mods/[id]` and to their
+  original ModDB page. Bismut-authored examples remain available only at
+  `/modpacks?source=community` with a clear demo label.
+- The Vintage Story API documents the public `/api/tags` and `/api/mods`
+  interfaces and the `tagids[]` filter in the
+  [official API reference](https://github.com/anegostudios/vsmoddb/blob/master/README.md).
+- Qualification checks live records, tag labels, scoped search, read-only
+  links, responsive desktop/mobile layouts and the labeled example route.
+  `pnpm test`, typecheck, production build, route smoke and interaction smoke
+  results are recorded in the current Qualification Report.

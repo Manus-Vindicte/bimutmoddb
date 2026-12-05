@@ -2,12 +2,21 @@
   "base": "http://localhost:20020",
   "source": "Official Vintage Story ModDB public API (read-only)",
   "homepageLiveCardCount": 12,
-  "firstMod": "Seraph's Calendar",
+  "firstMod": "PinkAppleSkin",
   "searchQuery": "VSHUD",
+  "liveModpackFirstPageCardCount": 12,
+  "liveModpackTotalCount": 13,
+  "firstModpack": "Land Of Estrellas",
+  "liveModpackDetailVerified": true,
+  "modpackSearchQuery": "Land",
+  "officialModpackTag": "Modpack",
   "communityFixtureCatalogClearlyLabeled": true,
+  "modpackFixtureCatalogClearlyLabeled": true,
   "screenshots": [
     "live-catalog-desktop.png (1280x900)",
-    "live-catalog-mobile.png (390x844)"
+    "live-catalog-mobile.png (390x844)",
+    "live-modpacks-desktop.png (1280x900)",
+    "live-modpacks-mobile.png (390x844)"
   ],
   "horizontalOverflow": false,
   "browserErrors": [],

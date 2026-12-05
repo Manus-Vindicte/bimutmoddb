@@ -33,9 +33,44 @@ try {
   await page.getByRole("heading", { name: /Treffer für „VSHUD“/ }).waitFor();
   if (!(await page.getByText("VSHUD", { exact: true }).count())) throw new Error("Expected live VSHUD record was not rendered.");
 
+  const modpackResponse = await page.goto(`${BASE}/modpacks`, { waitUntil: "networkidle", timeout: 30000 });
+  if (modpackResponse?.status() !== 200) throw new Error(`Live modpack catalog returned HTTP ${modpackResponse?.status()}`);
+  await page.getByRole("heading", { name: "Echte Modpacks entdecken" }).waitFor();
+  const modpackCards = page.locator('section[aria-labelledby="live-mod-results"] > ul > li');
+  const modpackCount = await modpackCards.count();
+  if (modpackCount < 1) throw new Error("The live modpack catalog did not render any records.");
+  const modpackTotalText = await page.locator("section[aria-labelledby=\"live-mod-results\"] > div").getByText(/^\d+ Modpacks ·/).innerText();
+  const modpackTotalCount = Number.parseInt(modpackTotalText, 10);
+  if (!(await page.getByText("Modpack", { exact: true }).count())) throw new Error("The official Modpack tag is missing from live records.");
+  const firstModpack = await modpackCards.first().locator("h3").innerText();
+  const modpackDetailLink = modpackCards.first().getByRole("link", { name: "Modpackdetails" });
+  if (!(await modpackDetailLink.count())) throw new Error("Live modpack detail links are missing.");
+  const modpackDetailPath = await modpackDetailLink.getAttribute("href");
+  if (!(await page.locator('a[href^="https://mods.vintagestory.at/show/mod/"]').count())) throw new Error("Official modpack source links are missing.");
+  if (!(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))) throw new Error("Desktop live modpack catalog overflows horizontally.");
+  await page.screenshot({ path: path.join(OUT, "live-modpacks-desktop.png"), fullPage: true });
+  if (!modpackDetailPath) throw new Error("Live modpack detail link has no destination.");
+  const detailResponse = await page.goto(new URL(modpackDetailPath, BASE).toString(), { waitUntil: "networkidle", timeout: 30000 });
+  if (detailResponse?.status() !== 200) throw new Error(`Live modpack detail returned HTTP ${detailResponse?.status()}`);
+  await page.getByRole("heading", { name: firstModpack, exact: true }).waitFor();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/modpacks`, { waitUntil: "networkidle", timeout: 30000 });
+  if (!(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))) throw new Error("Mobile live modpack catalog overflows horizontally.");
+  await page.screenshot({ path: path.join(OUT, "live-modpacks-mobile.png"), fullPage: true });
+
+  const packSearch = encodeURIComponent(firstModpack.split(/\s+/)[0]);
+  const modpackSearch = await page.goto(`${BASE}/modpacks?q=${packSearch}`, { waitUntil: "networkidle", timeout: 30000 });
+  if (modpackSearch?.status() !== 200) throw new Error(`Live modpack search returned HTTP ${modpackSearch?.status()}`);
+  await page.getByRole("heading", { name: /^Treffer für/ }).waitFor();
+  if (!(await page.locator('section[aria-labelledby="live-mod-results"] > ul > li').count())) throw new Error("Live modpack search returned no matching records.");
+
   const communityResponse = await page.goto(`${BASE}/mods?source=community`, { waitUntil: "networkidle", timeout: 30000 });
   if (communityResponse?.status() !== 200) throw new Error(`Community demo returned HTTP ${communityResponse?.status()}`);
   if (!(await page.getByText(/Community-Demo mit Beispielprojekten/).count())) throw new Error("Fixture catalog is not labeled as demo content.");
+  const packDemoResponse = await page.goto(`${BASE}/modpacks?source=community`, { waitUntil: "networkidle", timeout: 30000 });
+  if (packDemoResponse?.status() !== 200) throw new Error(`Modpack demo returned HTTP ${packDemoResponse?.status()}`);
+  if (!(await page.getByText(/Bismut-Modpack-Beispiele/).count())) throw new Error("Modpack examples are not labeled as demo content.");
   if (errors.length) throw new Error(errors.join("\n"));
 
   const summary = {
@@ -44,14 +79,21 @@ try {
     homepageLiveCardCount: cardCount,
     firstMod,
     searchQuery: "VSHUD",
+    liveModpackFirstPageCardCount: modpackCount,
+    liveModpackTotalCount: modpackTotalCount,
+    firstModpack,
+    liveModpackDetailVerified: true,
+    modpackSearchQuery: firstModpack.split(/\s+/)[0],
+    officialModpackTag: "Modpack",
     communityFixtureCatalogClearlyLabeled: true,
-    screenshots: ["live-catalog-desktop.png (1280x900)", "live-catalog-mobile.png (390x844)"],
+    modpackFixtureCatalogClearlyLabeled: true,
+    screenshots: ["live-catalog-desktop.png (1280x900)", "live-catalog-mobile.png (390x844)", "live-modpacks-desktop.png (1280x900)", "live-modpacks-mobile.png (390x844)"],
     horizontalOverflow: false,
     browserErrors: errors,
     pass: true,
   };
   writeFileSync(path.join(OUT, "summary.json"), JSON.stringify(summary, null, 2));
-  console.log(`Live mod catalog: PASS — ${cardCount} real cards, VSHUD search, community demo label, responsive layout.`);
+  console.log(`Live catalogs: PASS — ${cardCount} real mods, ${modpackTotalCount} official Modpack-tag entries (${modpackCount} on page 1), search/details and demo labels, desktop/mobile layouts.`);
 } finally {
   await browser.close();
 }

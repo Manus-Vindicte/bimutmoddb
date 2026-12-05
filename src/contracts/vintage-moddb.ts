@@ -27,6 +27,16 @@ export const VintageModListResponseSchema = z.object({
   mods: z.array(VintageModSummarySchema).optional().default([]),
 }).passthrough();
 
+export const VintageModTagSchema = z.object({
+  tagid: z.number().int().positive(),
+  name: z.string().trim().min(1),
+});
+
+export const VintageModTagsResponseSchema = z.object({
+  statuscode: z.union([z.string(), z.number()]),
+  tags: z.array(VintageModTagSchema).optional().default([]),
+}).passthrough();
+
 export const VintageModReleaseSchema = z.object({
   releaseid: z.number().int().positive(),
   modversion: z.string().optional().default("Unbekannt"),

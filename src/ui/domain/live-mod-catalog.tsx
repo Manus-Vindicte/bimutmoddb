@@ -1,7 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Download, Flame, Search, Users } from "lucide-react";
-import { listVintageMods, searchVintageMods, type VintageModSort } from "@/services/vintage-moddb";
+import {
+  listVintageModpacks,
+  listVintageMods,
+  searchVintageModpacks,
+  searchVintageMods,
+  type VintageModSort,
+} from "@/services/vintage-moddb";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
 import { Badge, Card, SectionHeading, cx } from "@/ui/primitives";
 
@@ -15,43 +21,50 @@ const PAGE_SIZE = 12;
 export async function LiveModCatalog({
   basePath = "/",
   title = "ModDB-Katalog",
+  mode = "mods",
   query,
 }: {
   basePath?: string;
   title?: string;
+  mode?: "mods" | "modpacks";
   query: { q?: string; sort?: string; page?: string };
 }) {
+  const isModpackCatalog = mode === "modpacks";
   const search = (query.q ?? "").trim();
   const sort = SORTS.some((option) => option.value === query.sort)
     ? query.sort as VintageModSort
     : "trendingpoints";
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
-  const result = search.length > 0
-    ? await searchVintageMods(search, sort)
-    : await listVintageMods(sort);
+  const result = isModpackCatalog
+    ? search.length > 0 ? await searchVintageModpacks(search, sort) : await listVintageModpacks(sort)
+    : search.length > 0 ? await searchVintageMods(search, sort) : await listVintageMods(sort);
 
   return (
     <div>
       <SectionHeading
-        eyebrow="Vintage Story · echte Live-Mods"
+        eyebrow={isModpackCatalog ? "Vintage Story · echte Modpacks" : "Vintage Story · echte Live-Mods"}
         title={title}
-        sub="Mod-Namen, Autoren, Logos und Kennzahlen kommen direkt aus der offiziellen Vintage Story ModDB. Die Liste wird fünf Minuten zwischengespeichert."
+        sub={isModpackCatalog
+          ? "Offizielle ModDB-Einträge mit dem Tag „Modpack“ — live gefiltert, sortiert und mit echten Projektangaben."
+          : "Mod-Namen, Autoren, Logos und Kennzahlen kommen direkt aus der offiziellen Vintage Story ModDB. Die Liste wird fünf Minuten zwischengespeichert."}
       />
 
       <Card className="mb-gap-card p-pad-md">
         <form action={basePath} method="get" className="flex flex-col gap-row-md sm:flex-row">
-          <label htmlFor="live-mod-search" className="sr-only">Mods durchsuchen</label>
+            <label htmlFor="live-mod-search" className="sr-only">{isModpackCatalog ? "Modpacks durchsuchen" : "Mods durchsuchen"}</label>
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
             <input id="live-mod-search" name="q" type="search" minLength={2} maxLength={100} defaultValue={search}
-              placeholder="Echte Mods suchen …" className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
+              placeholder={isModpackCatalog ? "Echte Modpacks suchen …" : "Echte Mods suchen …"} className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
             <input type="hidden" name="sort" value={sort} />
           </div>
           <button type="submit" className="rounded-lg bg-accent px-4 py-2.5 text-fluid-sm font-semibold text-accent-ink hover:brightness-105">Live suchen</button>
         </form>
         <div className="mt-row-md flex flex-wrap items-center justify-between gap-row-md">
-          <p className="text-fluid-xs text-ink-muted">Offizieller Read-only-Katalog · keine erfundenen Community-Wertungen</p>
-          <Link href="/mods?source=community" className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">Bismut-Community-Demo ansehen</Link>
+          <p className="text-fluid-xs text-ink-muted">{isModpackCatalog ? "Vintage ModDB · offizieller Modpack-Tag · read-only" : "Offizieller Read-only-Katalog · keine erfundenen Community-Wertungen"}</p>
+          <Link href={isModpackCatalog ? "/modpacks?source=community" : "/mods?source=community"} className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">
+            {isModpackCatalog ? "Bismut-Modpack-Beispiele ansehen" : "Bismut-Community-Demo ansehen"}
+          </Link>
         </div>
       </Card>
 
@@ -67,7 +80,7 @@ export async function LiveModCatalog({
 
       {!result.ok ? (
         <Card className="border-warning/40 p-pad-md">
-          <h2 className="text-fluid-lg font-semibold">Live-Mods gerade nicht erreichbar</h2>
+          <h2 className="text-fluid-lg font-semibold">{isModpackCatalog ? "Live-Modpacks gerade nicht erreichbar" : "Live-Mods gerade nicht erreichbar"}</h2>
           <p className="mt-row-sm text-fluid-sm text-ink-secondary">{result.error.message}</p>
           <p className="mt-row-sm text-fluid-xs text-ink-muted">Wir zeigen hier absichtlich keine Demo-Projekte als echte Mods an.</p>
           <a href="https://mods.vintagestory.at/mods" target="_blank" rel="noreferrer" className="mt-row-md inline-flex items-center gap-1 text-fluid-sm font-semibold text-accent hover:underline">Offizielle ModDB öffnen <ArrowUpRight className="size-4" aria-hidden /></a>
@@ -78,19 +91,20 @@ export async function LiveModCatalog({
           <p className="mt-row-sm text-fluid-sm text-ink-secondary">Für „{search}“ wurden keine Mods gefunden.</p>
         </Card>
       ) : (
-        <LiveResults mods={result.data} search={search} sort={sort} basePath={basePath} query={query} page={page} />
+        <LiveResults mods={result.data} search={search} sort={sort} basePath={basePath} query={query} page={page} isModpackCatalog={isModpackCatalog} />
       )}
     </div>
   );
 }
 
-function LiveResults({ mods, search, sort, basePath, query, page }: {
+function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatalog }: {
   mods: VintageModSummary[];
   search: string;
   sort: VintageModSort;
   basePath: string;
   query: { q?: string; sort?: string; page?: string };
   page: number;
+  isModpackCatalog: boolean;
 }) {
   const pages = Math.max(1, Math.ceil(mods.length / PAGE_SIZE));
   const safePage = Math.min(page, pages);
@@ -103,14 +117,14 @@ function LiveResults({ mods, search, sort, basePath, query, page }: {
         <div>
           <p className="eyebrow">Quelle: Vintage Story ModDB · Live</p>
           <h2 id="live-mod-results" className="display-title text-fluid-2xl font-bold">
-            {search ? `Treffer für „${search}“` : "Echte Mods entdecken"}
+            {search ? `Treffer für „${search}“` : isModpackCatalog ? "Echte Modpacks entdecken" : "Echte Mods entdecken"}
           </h2>
         </div>
-        <Badge tone="success">{mods.length === 40 ? "Top 40" : `${mods.length} Mods`} · {sortLabel}</Badge>
+        <Badge tone="success">{mods.length === 40 ? "Top 40" : `${mods.length} ${isModpackCatalog ? "Modpacks" : "Mods"}`} · {sortLabel}</Badge>
       </div>
 
       <ul className="grid gap-gap-card sm:grid-cols-2 xl:grid-cols-3">
-        {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} />)}
+        {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} label={isModpackCatalog ? "Modpackdetails" : "Moddetails"} />)}
       </ul>
 
       {pages > 1 && (
@@ -124,7 +138,7 @@ function LiveResults({ mods, search, sort, basePath, query, page }: {
   );
 }
 
-function LiveModCard({ mod }: { mod: VintageModSummary }) {
+function LiveModCard({ mod, label }: { mod: VintageModSummary; label: string }) {
   const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
   return (
     <li className="min-w-0 list-none">
@@ -156,7 +170,7 @@ function LiveModCard({ mod }: { mod: VintageModSummary }) {
             <span className="w-full text-right text-fluid-2xs">Release: {released} · {mod.side}</span>
           </div>
           <div className="mt-row-md flex flex-wrap items-center justify-between gap-row-sm">
-            <Link href={`/vintage-mods/${mod.id}`} className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">Moddetails <ArrowUpRight className="size-3.5" aria-hidden /></Link>
+            <Link href={`/vintage-mods/${mod.id}`} className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">{label} <ArrowUpRight className="size-3.5" aria-hidden /></Link>
             <a href={mod.originalUrl} target="_blank" rel="noreferrer" className="text-fluid-2xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">Original-ModDB</a>
           </div>
         </div>

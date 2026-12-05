@@ -2,6 +2,7 @@ import { err, ok, type Result } from "@/contracts/common";
 import {
   VintageModDetailResponseSchema,
   VintageModListResponseSchema,
+  VintageModTagsResponseSchema,
   type VintageModDetail,
   type VintageModSummary,
 } from "@/contracts/vintage-moddb";
@@ -154,12 +155,15 @@ export async function listVintageMods(sort: VintageModSort = "trendingpoints"): 
   return normalizeListResponse(response);
 }
 
+/** Official ModDB records carrying its live "Modpack" tag. */
+export async function listVintageModpacks(sort: VintageModSort = "trendingpoints"): Promise<Result<VintageModSummary[]>> {
+  return getVintageModpacks(undefined, sort);
+}
+
 /** Live-Suche über den offiziellen, öffentlichen V1-GET-Endpunkt. */
 export async function searchVintageMods(query: string, sort: VintageModSort = "trendingpoints"): Promise<Result<VintageModSummary[]>> {
   const normalizedQuery = query.trim().replace(/\s+/g, " ");
-  if (normalizedQuery.length < 2 || normalizedQuery.length > MAX_SEARCH_LENGTH) {
-    return err("validation", "Gib mindestens 2 und höchstens 100 Zeichen für die Suche ein.");
-  }
+  if (!isValidSearch(normalizedQuery)) return searchValidationError();
 
   const url = new URL(`${API_BASE}/mods`);
   url.searchParams.set("text", normalizedQuery);
@@ -168,6 +172,45 @@ export async function searchVintageMods(query: string, sort: VintageModSort = "t
   const response = await getJson(url.toString());
 
   return normalizeListResponse(response);
+}
+
+/** Search inside records that the official ModDB itself tags as modpacks. */
+export async function searchVintageModpacks(query: string, sort: VintageModSort = "trendingpoints"): Promise<Result<VintageModSummary[]>> {
+  const normalizedQuery = query.trim().replace(/\s+/g, " ");
+  if (!isValidSearch(normalizedQuery)) return searchValidationError();
+  return getVintageModpacks(normalizedQuery, sort);
+}
+
+function isValidSearch(query: string): boolean {
+  return query.length >= 2 && query.length <= MAX_SEARCH_LENGTH;
+}
+
+function searchValidationError(): Result<VintageModSummary[]> {
+  return err("validation", "Gib mindestens 2 und höchstens 100 Zeichen für die Suche ein.");
+}
+
+async function getVintageModpacks(query: string | undefined, sort: VintageModSort): Promise<Result<VintageModSummary[]>> {
+  const tagsResponse = await getJson(`${API_BASE}/tags`);
+  if (!tagsResponse.ok) return tagsResponse;
+
+  const parsedTags = VintageModTagsResponseSchema.safeParse(tagsResponse.data);
+  if (!parsedTags.success) return err("unknown", "Die ModDB-Tag-Antwort entspricht nicht dem erwarteten Format.");
+  if (String(parsedTags.data.statuscode) !== "200") return err("unavailable", `Die Vintage ModDB meldet Status ${parsedTags.data.statuscode}.`);
+  const modpackTag = parsedTags.data.tags.find((tag) => tag.name.toLocaleLowerCase("en-US") === "modpack");
+  if (!modpackTag) return err("unavailable", "Die offizielle ModDB führt derzeit keinen Modpack-Tag.");
+
+  const url = new URL(`${API_BASE}/mods`);
+  url.searchParams.append("tagids[]", String(modpackTag.tagid));
+  if (query) url.searchParams.set("text", query);
+  url.searchParams.set("orderby", sort);
+  url.searchParams.set("orderdirection", "desc");
+
+  const response = await getJson(url.toString());
+  const normalized = normalizeListResponse(response);
+  if (!normalized.ok) return normalized;
+  // The tag can also be attached to pack managers. Keep actual ModDB content
+  // while omitting external tools from a catalog presented as modpacks.
+  return ok(normalized.data.filter((mod) => ["mod", "other"].includes(mod.kind.toLocaleLowerCase("en-US"))));
 }
 
 function normalizeListResponse(response: Result<unknown>): Result<VintageModSummary[]> {

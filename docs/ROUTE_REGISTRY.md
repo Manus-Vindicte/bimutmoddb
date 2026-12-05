@@ -14,8 +14,8 @@ Status: ✅ implementiert · `/` und `/mods` zeigen echte Vintage-ModDB-Einträg
 | `/how-it-works` | PublicShell | Getrennte Produkterklärung mit Player Choice und Weighted Discovery | Empfehlungen öffnen, Presets und persönliche Gewichtung einstellen |
 | `/mods` | PublicShell | Echte Mods direkt aus der offiziellen Vintage Story ModDB; `?source=community` öffnet die beschriftete Bismut-Beispielansicht | Live-Suche und Sortierung; Community-Demo-Filter sind URL-teilbar |
 | `/mods/[slug]` | PublicShell | Mod-Detail: Overview/Versions/Gallery/Reviews/Deps/Intelligence/Sources | Library-Toggle, Download-Sim, Review (+1, Gründe-Pflicht, Antwort), Notes, Meldung |
-| `/modpacks` | PublicShell | Bismut-Modpack-Beispielkatalog; Einträge sind sichtbar als Demo gekennzeichnet | Filter, Sortierung, Grid/List |
-| `/modpacks/[slug]` | PublicShell | Modpack-Detail + Enthält-Liste | wie Mod-Detail |
+| `/modpacks` | PublicShell | Live-Katalog offizieller ModDB-Einträge mit dem Tag „Modpack“; `?source=community` zeigt beschriftete Bismut-Beispiele | Live-Suche, Trend/Downloads/Release-Sortierung, Original-Links und Live-Details |
+| `/modpacks/[slug]` | PublicShell | Detailseite der beschrifteten Bismut-Modpack-Beispiele | wie Mod-Detail |
 | `/collections` | PublicShell | Bismut-Kollektionsbeispiele; Einträge sind sichtbar als Demo gekennzeichnet | Filter, Sortierung, Grid/List |
 | `/collections/[slug]` | PublicShell | Kollektions-Detail | wie Mod-Detail |
 | `/player-choice` | PublicShell | Community-Discovery mit strukturierten Spielerfahrungen, Trade-offs, getrennten redaktionellen Empfehlungen und Community-Rankings | Perspektive/Ranking wählen, Gewichtungen setzen, Projekte öffnen |
@@ -23,7 +23,7 @@ Status: ✅ implementiert · `/` und `/mods` zeigen echte Vintage-ModDB-Einträg
 | `/u/[handle]` | PublicShell | Öffentliches Nutzerprofil | Follow |
 | `/creators/[handle]` | PublicShell | Creator-Profil: Stats, Trust, verknüpfte Dienste, öffentliche Evidence | Follow, Evidence-Deep-Links |
 | `/vintage-mods` | PublicShell | Offizieller Vintage-ModDB-Live-Katalog mit Trendliste und Suche | GET-Live-Liste, Suche, Sortierung, Moddetails öffnen |
-| `/vintage-mods/[id]` | PublicShell | Normalisierte Live-Moddetails und Releases | Originalseite und sichere Projektlinks öffnen |
+| `/vintage-mods/[id]` | PublicShell | Normalisierte Live-Mod- oder Modpackdetails und Releases | Originalseite und sichere Projektlinks öffnen |
 | `/teams/[slug]` | PublicShell | Öffentliches Teamprofil (Mitglieder, Projekte) | Navigation |
 | `/evidence/[id]` | PublicShell | Öffentliche Evidence-Detailseite (illustrativ) | Navigation |
 | `/about`, `/terms`, `/demo` | PublicShell | Statische Demo-/Infoseiten | Reset-Demo |
