@@ -355,3 +355,26 @@ Changelog-Markup.
 
 **Reversibilitaet:** Hoch. Reine Navigation, keine neue Abhaengigkeit, kein
 Backend.
+
+## D-023 · 2026-12-05 · Startseite content-first (PT-BMD-004-A1)
+
+**Owner-Richtung:** Hero-Banner und permanente Weighted-Discovery-Erklaerung
+entfernen; Player Choice als erster Inhaltsbereich, Community Discovery direkt
+darunter; Ranking-Erklärung nur noch über „How it works".
+
+**Entscheidung:**
+- Startseite: kompakter Kopfbereich, Player-Choice-Vorschau (bestehende
+  Read-Models, Top-Ranking + frische Erfahrungen), darunter der unveränderte
+  Live-ModDB-Katalog. Kein Hero, keine Ersatzbanner.
+- Neue wiederverwendbare Komponenten: `HowItWorksDialog` (Ranking-Erklaerung
+  50/50, Faktoren, Link zu /how-it-works) und `WeightingPopover` (Presets,
+  Slider, Top-3 persönliches Ranking).
+- Geteilter Hook `useDiscoveryWeights` (localStorage, Default 50/50) für
+  WeightedDiscovery und Popover — Standardranking bleibt 50/50.
+- Gewichtungskontrolle zusätzlich im Katalogkopf (`CatalogView`), bezogen auf
+  den jeweiligen Katalogbereich.
+- Player Choice: Hero entfernt, volle Weighted-Discovery-Sektion entfernt;
+  Popover ersetzt beide. Keine Formeländerung.
+
+**Reversibilität:** Hoch. Nur Layout/Präsentation; Datenintegration und
+Ranking-Formel unverändert.

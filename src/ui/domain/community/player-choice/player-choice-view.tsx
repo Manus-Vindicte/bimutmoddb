@@ -4,15 +4,18 @@
  * Komponiert Aspekte, geteilte Erfahrungen, Community-Rankings und kuratierte
  * Empfehlungen. Alle Zahlen und Reihenfolgen kommen aus dem Read-Model in
  * services/catalog.ts - die UI filtert und visualisiert nur.
+ * PT-BMD-004-A1: kein Hero, keine permanente Gewichtungserklärung —
+ * Ranking-Erklärung über den How-it-works-Dialog, persönliche Gewichtung im
+ * kompakten Popover.
  */
-import { useMemo, useState } from "react";
-import Link from "next/link";
+import { useState } from "react";
 import type { ProjectSummary } from "@/contracts/project";
 import type { PlayerAspect } from "@/contracts/discovery";
-import { buttonClass, Badge, StatBlock } from "@/ui/primitives";
-import { WeightedDiscovery } from "@/ui/domain/weighted-discovery";
-import { AnimatedNumber, FluidAurora, FluidReveal } from "@/ui/motion";
-import { ArrowDown, Compass, MessageSquareQuote, ShieldCheck, UsersRound } from "lucide-react";
+import { Badge } from "@/ui/primitives";
+import { HowItWorksDialog } from "@/ui/domain/how-it-works-dialog";
+import { WeightingPopover } from "@/ui/domain/weighting-popover";
+import { FluidReveal } from "@/ui/motion";
+import { Compass, MessageSquareQuote, ShieldCheck } from "lucide-react";
 import type { PlayerChoiceData } from "./player-choice-data";
 import { AspectOverview } from "./aspect-overview";
 import { ExperienceFeed } from "./experience-feed";
@@ -30,92 +33,25 @@ export function PlayerChoiceView({
 }) {
   const [aspect, setAspect] = useState<PlayerAspect["key"] | null>(null);
 
-  const sharedExperiences = useMemo(
-    () => data.experiences.reduce((sum, experience) => sum + experience.count, 0),
-    [data.experiences],
-  );
-
   return (
     <div className="space-y-gap-page">
-      {/* Community-Hero */}
-      <section
-        className="hero-scope animate-reveal relative overflow-hidden rounded-xl border border-white/15 shadow-[var(--shadow-elevated)]"
-        style={{ background: "var(--hero-grad)", color: "#f4f1ea" }}
-        aria-labelledby="player-choice-title"
-      >
-        <FluidAurora tone="hero" />
-        <div aria-hidden className="mineral-grid-bg pointer-events-none absolute inset-0 opacity-75" />
-
-        <div className="relative grid gap-pad-lg p-pad-lg lg:grid-cols-[1.45fr_1fr] lg:items-center">
-          <div>
-            <div className="glass-surface inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-fluid-2xs font-semibold tracking-wide text-[#f6d9b3] backdrop-blur-md">
-              <UsersRound className="size-3.5" aria-hidden />
-              <span>Spielerfahrungen prägen die Entdeckung</span>
-            </div>
-
-            <h1
-              id="player-choice-title"
-              className="display-title mt-4 text-fluid-4xl font-bold leading-[var(--lh-tight)] text-white"
-            >
-              Player Choice
-            </h1>
-
-            <p className="mt-4 max-w-prose text-fluid-lg leading-relaxed text-white/85">
-              Empfehlungen aus dem, was Spieler:innen tatsächlich erleben: nachvollziehbare
-              Aspekte, positive Erfahrungen und offene Trade-offs. Community-Rankings und
-              redaktionelle Auswahl stehen gleichberechtigt und klar getrennt nebeneinander.
-            </p>
-
-            <div className="mt-pad-md flex flex-wrap gap-2.5">
-              <a
-                href="#erfahrungen"
-                className={buttonClass("primary", "lg", "!bg-white !text-[#182923] shadow-md hover:!bg-[#eef7f3]")}
-              >
-                Erfahrungen ansehen <ArrowDown className="size-4" aria-hidden />
-              </a>
-              <a
-                href="#rankings"
-                className={buttonClass(
-                  "secondary",
-                  "lg",
-                  "glass-surface !border-white/30 !bg-white/10 !text-white backdrop-blur-md hover:!bg-white/20",
-                )}
-              >
-                Community-Rankings
-              </a>
-            </div>
-
-            <p className="mt-4 flex flex-wrap items-center gap-2 text-fluid-2xs text-white/70">
-              <span>Alle Signale sind fiktive Demo-Daten.</span>
-              <span aria-hidden>·</span>
-              <Link href="/mods?sort=reviews" className="underline underline-offset-2 hover:text-white">
-                Katalog nach Bewertungen
-              </Link>
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 self-center">
-            <StatBlock
-              variant="glass"
-              label="Erfahrungen"
-              value={<AnimatedNumber value={sharedExperiences} />}
-              hint="geteilt"
-            />
-            <StatBlock
-              variant="glass"
-              label="Aspekte"
-              value={<AnimatedNumber value={data.aspects.length} />}
-              hint="strukturiert"
-            />
-            <StatBlock
-              variant="glass"
-              label="Rankings"
-              value={<AnimatedNumber value={data.rankings.length} />}
-              hint="Community"
-            />
-          </div>
+      {/* Kompakter Seitenkopf statt Hero (PT-BMD-004-A1) */}
+      <header className="flex flex-wrap items-end justify-between gap-row-md">
+        <div>
+          <p className="eyebrow">Community-Entdeckung</p>
+          <h1 id="player-choice-title" className="display-title text-fluid-3xl font-bold leading-[var(--lh-tight)]">
+            Player Choice
+          </h1>
+          <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">
+            Empfehlungen aus dem, was Spieler:innen tatsächlich erleben. Community-Rankings und
+            redaktionelle Auswahl stehen gleichberechtigt und klar getrennt nebeneinander.
+          </p>
         </div>
-      </section>
+        <div className="flex flex-wrap items-center gap-2">
+          <HowItWorksDialog />
+          <WeightingPopover projects={discoveryProjects} />
+        </div>
+      </header>
 
       {/* Aspekte + Erfahrungen */}
       <div id="erfahrungen" className="scroll-mt-20 space-y-gap-page">
@@ -145,10 +81,8 @@ export function PlayerChoiceView({
         </FluidReveal>
       </div>
 
-      {/* Persönliche Gewichtung bleibt von den Community-Rankings getrennt. */}
-      <FluidReveal immediate delay={90}>
-        <WeightedDiscovery projects={discoveryProjects} />
-      </FluidReveal>
+      {/* Persönliche Gewichtung: kompaktes Popover im Seitenkopf, keine
+          permanente Erklärsektion mehr (PT-BMD-004-A1). */}
 
       {/* Kuratierte Empfehlungen (getrennt von Rankings) */}
       <FluidReveal immediate delay={100}>

@@ -15,6 +15,7 @@ import { Badge, buttonClass, Card, EmptyState, Pagination, cx } from "@/ui/primi
 import { FluidAurora, FluidReveal } from "@/ui/motion";
 import { ProjectCard } from "@/ui/domain/project-card";
 import { CatalogFilterLink } from "@/ui/domain/catalog-filter-link";
+import { WeightingPopover } from "@/ui/domain/weighting-popover";
 import { LayoutGrid, List, SearchX } from "lucide-react";
 
 export interface CatalogQuery {
@@ -99,6 +100,10 @@ export function CatalogView({
   const facets = facetCounts({ kinds: kind ? [kind] : undefined });
   if (!facets.ok) return <EmptyState title="Katalogfehler" hint={facets.error.message} />;
 
+  // Persönliche Gewichtung (PT-BMD-004-A1): bezieht sich auf den gesamten
+  // Katalogbereich, nicht nur auf die aktuelle Trefferseite.
+  const weightingBase = listCatalog({ kinds: kind ? [kind] : undefined, page: 1, pageSize: 9999 });
+
   const { items, total } = res.data;
   const pages = Math.max(1, Math.ceil(total / 9));
   const catSlugs = parseList(query.category);
@@ -131,6 +136,7 @@ export function CatalogView({
               <p className="mt-0.5 max-w-prose text-fluid-xs text-ink-secondary">{subtitle}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <WeightingPopover projects={weightingBase.ok ? weightingBase.data.items : []} />
               <Badge tone="accent">{total} Projekte</Badge>
               {activeFilters > 0 && <Badge tone="ore">{activeFilters} Filter aktiv</Badge>}
               {headerAction}

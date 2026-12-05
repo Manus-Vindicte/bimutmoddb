@@ -10,7 +10,7 @@ Status: ✅ implementiert · `/` und `/mods` zeigen echte Vintage-ModDB-Einträg
 
 | Route | Layout-Familie | Zweck | Interaktionen |
 |---|---|---|---|
-| `/` | PublicShell | Live-ModDB-Katalog als Startseite mit echten Vintage Story Mods | Live-Suche, Trend/Downloads/Release-Sortierung, Pagination, echte Detail- und Original-Links |
+| `/` | PublicShell | Content-first Startseite (PT-BMD-004-A1): Player-Choice-Vorschau zuerst, darunter Live-ModDB-Katalog mit echten Vintage Story Mods; kein Hero, Ranking-Erklärung im How-it-works-Dialog, persönliche Gewichtung im Popover | Live-Suche, Trend/Downloads/Release-Sortierung, Pagination, echte Detail- und Original-Links, How-it-works-Dialog, Gewichtungspopover |
 | `/how-it-works` | PublicShell | Getrennte Produkterklärung mit Player Choice und Weighted Discovery | Empfehlungen öffnen, Presets und persönliche Gewichtung einstellen |
 | `/mods` | PublicShell | Echte Mods direkt aus der offiziellen Vintage Story ModDB; `?source=community` öffnet die beschriftete Bismut-Beispielansicht | Live-Suche und Sortierung; Community-Demo-Filter sind URL-teilbar |
 | `/mods/[slug]` | PublicShell | Mod-Detail: Overview/Versions/Gallery/Reviews/Deps/Intelligence/Sources | Library-Toggle, Download-Sim, Review (+1, Gründe-Pflicht, Antwort), Notes, Meldung |

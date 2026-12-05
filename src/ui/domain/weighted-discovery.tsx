@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { ProjectSummary } from "@/contracts/project";
-import { DISCOVERY_PRESETS, rankForDiscovery, type DiscoveryPreset, type DiscoveryWeights } from "@/services/weighted-discovery";
+import { DISCOVERY_PRESETS, rankForDiscovery, type DiscoveryPreset } from "@/services/weighted-discovery";
 import { ProjectCard } from "@/ui/domain/project-card";
+import { useDiscoveryWeights } from "@/ui/domain/use-discovery-weights";
 import { Button, cx } from "@/ui/primitives";
 import { Activity, SlidersHorizontal, UsersRound } from "lucide-react";
 
-const STORAGE_KEY = "bismut-discovery-weights-v1";
 const PRESETS: { id: DiscoveryPreset; label: string; hint: string }[] = [
   { id: "community-first", label: "Community First", hint: "80 % Community" },
   { id: "balanced", label: "Balanced", hint: "50 / 50" },
@@ -15,30 +15,13 @@ const PRESETS: { id: DiscoveryPreset; label: string; hint: string }[] = [
 ];
 
 export function WeightedDiscovery({ projects, compact = false }: { projects: ProjectSummary[]; compact?: boolean }) {
-  const [weights, setWeights] = useState<DiscoveryWeights>(DISCOVERY_PRESETS.balanced);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (!saved) return;
-      const parsed = JSON.parse(saved) as DiscoveryWeights;
-      if (Number.isFinite(parsed.community) && parsed.community >= 0 && parsed.community <= 100) {
-        setWeights({ community: parsed.community, reach: 100 - parsed.community });
-      }
-    } catch { /* Local demo preference is optional. */ }
-  }, []);
+  const { weights, updateWeights } = useDiscoveryWeights();
 
   const ranked = useMemo(() => rankForDiscovery(projects, weights), [projects, weights]);
   const activePreset = PRESETS.find(({ id }) => {
     const preset = DISCOVERY_PRESETS[id];
     return preset.community === weights.community && preset.reach === weights.reach;
   })?.id;
-
-  function updateWeights(community: number) {
-    const next = { community, reach: 100 - community };
-    setWeights(next);
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* The control remains usable without storage. */ }
-  }
 
   return (
     <section className={cx(
