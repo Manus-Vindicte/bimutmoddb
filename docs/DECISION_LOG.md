@@ -520,3 +520,11 @@ Kollektionen, How it works; auch im mobilen Menue). Der
 Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 /vintage-mods bleibt technisch bestehen.
 
+
+## D-029 - 2026-12-05 - Mod-Karten klappen in place auf
+
+**Owner-Anforderung:** Klick auf eine Mod-Karte soll die Mod direkt in der Karte aufklappen statt zu navigieren.
+
+**Umsetzung:** src/ui/domain/live-mod-card.tsx (Client-Komponente) mit <button aria-expanded aria-controls> um Cover/Titel/Summary; das Panel (ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/app/api/vintage-mod/[id]/route.ts (nutzt den gecachten ModDB-Adapter, 5-Minuten-Cache, Groessenlimit) und zeigt Beschreibung (scrollbar), Community-Tags, die neuesten Releases mit CDN-Tiefenlinks sowie Projektlinks. Die vollstaendige Detailseite bleibt ueber 'Alle Details' erreichbar. Erneutes Klicken klappt zu; der Ladezustand wird clientseitig nur einmal abgerufen.
+
+**Grenzen:** Der Browser spricht ausschliesslich mit dem eigenen Server; keine Schreibzugriffe, kein Hosting von Dateien. Qualifikation: 67/67 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS (Enter toggelt).
