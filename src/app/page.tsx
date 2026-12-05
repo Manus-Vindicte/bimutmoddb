@@ -6,7 +6,7 @@ import { PlayerChoicePreview } from "@/ui/domain/community/player-choice/player-
 
 export const metadata: Metadata = { title: "ModDB-Katalog" };
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ q?: string; sort?: string; page?: string }> }) {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ q?: string; sort?: string; page?: string; side?: string }> }) {
   const query = await searchParams;
   const choiceData = playerChoiceReadModels();
   const choiceProjects = listProjectsByIds(choiceData.experiences.map((experience) => experience.projectId));

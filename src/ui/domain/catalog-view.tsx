@@ -30,6 +30,7 @@ export interface CatalogQuery {
   page?: string;
   view?: string;
   source?: string;
+  side?: string;
 }
 
 const SORTS: { key: SortKey; label: string }[] = [

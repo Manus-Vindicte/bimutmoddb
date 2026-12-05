@@ -7,6 +7,7 @@ import {
   searchVintageModpacks,
   searchVintageMods,
   type VintageModSort,
+  type VintageSideScope,
 } from "@/services/vintage-moddb";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
 import { Badge, Card, SectionHeading, cx } from "@/ui/primitives";
@@ -29,7 +30,7 @@ export async function LiveModCatalog({
   title?: string;
   mode?: "mods" | "modpacks";
   showHeading?: boolean;
-  query: { q?: string; sort?: string; page?: string };
+  query: { q?: string; sort?: string; page?: string; side?: string };
 }) {
   const isModpackCatalog = mode === "modpacks";
   const search = (query.q ?? "").trim();
@@ -37,9 +38,11 @@ export async function LiveModCatalog({
     ? query.sort as VintageModSort
     : "trendingpoints";
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  // Server-Mods leben im eigenen Scope; der Hauptkatalog zeigt sie nicht.
+  const sideScope: VintageSideScope = query.side === "server" ? "server" : "player";
   const result = isModpackCatalog
     ? search.length > 0 ? await searchVintageModpacks(search, sort) : await listVintageModpacks(sort)
-    : search.length > 0 ? await searchVintageMods(search, sort) : await listVintageMods(sort);
+    : search.length > 0 ? await searchVintageMods(search, sort, sideScope) : await listVintageMods(sort, sideScope);
 
   return (
     <div>
@@ -68,6 +71,7 @@ export async function LiveModCatalog({
             <input id="live-mod-search" name="q" type="search" minLength={2} maxLength={100} defaultValue={search}
               placeholder={isModpackCatalog ? "Echte Modpacks suchen …" : "Echte Mods suchen …"} className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
             <input type="hidden" name="sort" value={sort} />
+            {sideScope === "server" && <input type="hidden" name="side" value="server" />}
           </div>
           <button type="submit" className="rounded-lg bg-accent px-4 py-2.5 text-fluid-sm font-semibold text-accent-ink hover:brightness-105">Live suchen</button>
         </form>
@@ -79,7 +83,22 @@ export async function LiveModCatalog({
         </div>
       </Card>
 
-      <div className="mb-row-lg flex flex-wrap items-center gap-row-sm" aria-label="Live-Katalog sortieren">
+      <div className="mb-row-lg flex flex-wrap items-center gap-row-sm" aria-label="Katalog-Bereich">
+        {!isModpackCatalog && (
+          <>
+            <Link href={makeHref(basePath, query, { side: undefined, page: undefined })}
+              aria-current={sideScope === "player" ? "page" : undefined}
+              className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "player" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+              Mods
+            </Link>
+            <Link href={makeHref(basePath, query, { side: "server", page: undefined })}
+              aria-current={sideScope === "server" ? "page" : undefined}
+              className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "server" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+              Server-Mods
+            </Link>
+            <span aria-hidden className="hidden h-5 w-px bg-border sm:block" />
+          </>
+        )}
         {SORTS.map((option) => (
           <Link key={option.value} href={makeHref(basePath, query, { sort: option.value, page: undefined })}
             aria-current={sort === option.value ? "page" : undefined}
@@ -99,23 +118,30 @@ export async function LiveModCatalog({
       ) : result.data.length === 0 ? (
         <Card className="p-pad-md">
           <h2 className="text-fluid-lg font-semibold">Keine Live-Treffer</h2>
-          <p className="mt-row-sm text-fluid-sm text-ink-secondary">Für „{search}“ wurden keine {isModpackCatalog ? "Modpack-Einträge" : "Mods"} gefunden.</p>
+          <p className="mt-row-sm text-fluid-sm text-ink-secondary">
+            {search
+              ? `Für „${search}“ wurden keine ${isModpackCatalog ? "Modpack-Einträge" : sideScope === "server" ? "Server-Mods" : "Mods"} gefunden.`
+              : sideScope === "server"
+                ? "In den aktuellen Top-Ergebnissen sind keine Server-Mods gelistet."
+                : "Es wurden keine Mods gefunden."}
+          </p>
         </Card>
       ) : (
-        <LiveResults mods={result.data} search={search} sort={sort} basePath={basePath} query={query} page={page} isModpackCatalog={isModpackCatalog} />
+        <LiveResults mods={result.data} search={search} sort={sort} basePath={basePath} query={query} page={page} isModpackCatalog={isModpackCatalog} sideScope={sideScope} />
       )}
     </div>
   );
 }
 
-function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatalog }: {
+function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatalog, sideScope }: {
   mods: VintageModSummary[];
   search: string;
   sort: VintageModSort;
   basePath: string;
-  query: { q?: string; sort?: string; page?: string };
+  query: { q?: string; sort?: string; page?: string; side?: string };
   page: number;
   isModpackCatalog: boolean;
+  sideScope: VintageSideScope;
 }) {
   const pages = Math.max(1, Math.ceil(mods.length / PAGE_SIZE));
   const safePage = Math.min(page, pages);
@@ -128,10 +154,10 @@ function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatal
         <div>
           <p className="eyebrow">Quelle: Vintage Story ModDB · Live</p>
           <h2 id="live-mod-results" className="display-title text-fluid-2xl font-bold">
-            {search ? `Treffer für „${search}“` : isModpackCatalog ? "Echte Modpacks entdecken" : "Echte Mods entdecken"}
+            {search ? `Treffer für „${search}“` : isModpackCatalog ? "Echte Modpacks entdecken" : sideScope === "server" ? "Echte Server-Mods entdecken" : "Echte Mods entdecken"}
           </h2>
         </div>
-        <Badge tone="success">{mods.length === 40 ? "Top 40" : `${mods.length} ${isModpackCatalog ? "Modpacks" : "Mods"}`} · {sortLabel}</Badge>
+        <Badge tone="success">{mods.length === 40 ? "Top 40" : `${mods.length} ${isModpackCatalog ? "Modpacks" : sideScope === "server" ? "Server-Mods" : "Mods"}`} · {sortLabel}</Badge>
       </div>
 
       <ul className="grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
@@ -169,14 +195,18 @@ function LiveModCard({ mod }: { mod: VintageModSummary; label?: string }) {
                 aria-hidden
                 className="scale-110 object-cover opacity-50 blur-2xl"
               />
-              <Image
-                src={mod.logoUrl}
-                alt={`Cover von ${mod.name}`}
-                fill
-                sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
-                unoptimized
-                className="object-contain"
-              />
+              {/* Normalisiertes Preview-Bild: gleichmäßiger inset Rahmen,
+                  scharfes Bild vollständig (kein Zuschnitt) in jeder Karte. */}
+              <div className="absolute inset-0 p-3">
+                <Image
+                  src={mod.logoUrl}
+                  alt={`Cover von ${mod.name}`}
+                  fill
+                  sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  unoptimized
+                  className="object-contain drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
+                />
+              </div>
             </>
           ) : (
             <div aria-hidden className="absolute inset-0 grid place-items-center bg-gradient-to-br from-surface-raised via-surface to-[#0d1512]">
@@ -216,12 +246,13 @@ function LiveModCard({ mod }: { mod: VintageModSummary; label?: string }) {
   );
 }
 
-function makeHref(basePath: string, query: { q?: string; sort?: string; page?: string }, patch: { q?: string; sort?: string; page?: string | undefined }) {
+function makeHref(basePath: string, query: { q?: string; sort?: string; page?: string; side?: string }, patch: { q?: string; sort?: string; page?: string | undefined; side?: string | undefined }) {
   const values = { ...query, ...patch };
   const params = new URLSearchParams();
   if (values.q) params.set("q", values.q);
   if (values.sort) params.set("sort", values.sort);
   if (values.page && values.page !== "1") params.set("page", values.page);
+  if (values.side === "server") params.set("side", "server");
   const search = params.toString();
   return search ? `${basePath}?${search}` : basePath;
 }

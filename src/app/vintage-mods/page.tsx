@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Echte Vintage Story Mods mit Live-Daten aus der offiziellen ModDB.",
 };
 
-export default async function VintageModsPage({ searchParams }: { searchParams: Promise<{ q?: string; sort?: string; page?: string }> }) {
+export default async function VintageModsPage({ searchParams }: { searchParams: Promise<{ q?: string; sort?: string; page?: string; side?: string }> }) {
   const query = await searchParams;
   return (
     <PublicShell wide>

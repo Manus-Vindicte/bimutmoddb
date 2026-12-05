@@ -18,6 +18,8 @@ const MAX_SEARCH_LENGTH = 100;
 const MAX_RESULTS = 40;
 const MAX_CACHE_ENTRIES = 8;
 export type VintageModSort = "trendingpoints" | "downloads" | "lastreleased";
+/** Zielpublikum der Liste: Hauptkatalog (ohne Server-only) oder Server-Mods. */
+export type VintageSideScope = "player" | "server";
 
 // The public list response is about 6 MB, beyond Next.js' 2 MB Data Cache cap.
 // Keep a small process-local TTL cache instead of asking the framework cache
@@ -152,13 +154,17 @@ async function getJson(url: string, maxResponseBytes = MAX_RESPONSE_BYTES): Prom
   }
 }
 
-/** Live-Liste der offiziellen ModDB, nach einem öffentlichen Ranking-Signal sortiert. */
-export async function listVintageMods(sort: VintageModSort = "trendingpoints"): Promise<Result<VintageModSummary[]>> {
+/** Live-Liste der offiziellen ModDB; Scope "player" ohne Server-only-Mods. */
+export async function listVintageMods(
+  sort: VintageModSort = "trendingpoints",
+  sideScope: VintageSideScope = "player",
+): Promise<Result<VintageModSummary[]>> {
   const url = new URL(`${API_BASE}/mods`);
   url.searchParams.set("orderby", sort);
   url.searchParams.set("orderdirection", "desc");
   const response = await getJson(url.toString(), MAX_LIST_RESPONSE_BYTES);
-  return normalizeListResponse(response);
+  const normalized = normalizeListResponse(response);
+  return normalized.ok ? ok(filterBySideScope(normalized.data, sideScope)) : normalized;
 }
 
 /** Official ModDB records carrying its live "Modpack" tag. */
@@ -167,7 +173,11 @@ export async function listVintageModpacks(sort: VintageModSort = "trendingpoints
 }
 
 /** Live-Suche über den offiziellen, öffentlichen V1-GET-Endpunkt. */
-export async function searchVintageMods(query: string, sort: VintageModSort = "trendingpoints"): Promise<Result<VintageModSummary[]>> {
+export async function searchVintageMods(
+  query: string,
+  sort: VintageModSort = "trendingpoints",
+  sideScope: VintageSideScope = "player",
+): Promise<Result<VintageModSummary[]>> {
   const normalizedQuery = query.trim().replace(/\s+/g, " ");
   if (!isValidSearch(normalizedQuery)) return searchValidationError();
 
@@ -176,8 +186,8 @@ export async function searchVintageMods(query: string, sort: VintageModSort = "t
   url.searchParams.set("orderby", sort);
   url.searchParams.set("orderdirection", "desc");
   const response = await getJson(url.toString());
-
-  return normalizeListResponse(response);
+  const normalized = normalizeListResponse(response);
+  return normalized.ok ? ok(filterBySideScope(normalized.data, sideScope)) : normalized;
 }
 
 /** Search inside records that the official ModDB itself tags as modpacks. */
@@ -229,6 +239,13 @@ function normalizeListResponse(response: Result<unknown>): Result<VintageModSumm
   }
 
   return ok(parsed.data.mods.slice(0, MAX_RESULTS).map(normalizeSummary));
+}
+
+function filterBySideScope(mods: VintageModSummary[], scope: VintageSideScope): VintageModSummary[] {
+  const side = (mod: VintageModSummary) => mod.side.toLocaleLowerCase("en-US");
+  return scope === "server"
+    ? mods.filter((mod) => side(mod) === "server")
+    : mods.filter((mod) => side(mod) !== "server");
 }
 
 /** Live-Moddetails; Beschreibung bleibt auf der Originalseite, Releases werden normalisiert. */

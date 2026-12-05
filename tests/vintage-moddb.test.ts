@@ -87,6 +87,26 @@ describe("Vintage ModDB read-only adapter", () => {
     expect(requestedUrl.searchParams.get("orderby")).toBe("trendingpoints");
   });
 
+  it("keeps server-only mods out of the player scope and lists them in the server scope", async () => {
+    const serverMod = { ...summary, modid: 7, side: "server" };
+    const clientMod = { ...summary, modid: 8, side: "client" };
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
+      statuscode: 200,
+      mods: [summary, serverMod, clientMod],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const playerList = await searchVintageMods("test", "trendingpoints");
+    const serverList = await searchVintageMods("test", "trendingpoints", "server");
+
+    expect(playerList.ok).toBe(true);
+    expect(serverList.ok).toBe(true);
+    if (playerList.ok && serverList.ok) {
+      expect(playerList.data.map((mod) => mod.id).sort((a, b) => a - b)).toEqual([8, 42]);
+      expect(serverList.data.map((mod) => mod.id)).toEqual([7]);
+    }
+  });
+
   it("loads a real ordered catalog without inventing a search term and caps the visible records", async () => {
     const mods = Array.from({ length: 45 }, (_, index) => ({ ...summary, modid: index + 1, name: `Live Mod ${index + 1}` }));
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ statuscode: 200, mods }), {

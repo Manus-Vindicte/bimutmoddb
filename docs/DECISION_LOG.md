@@ -441,3 +441,29 @@ Logos rund 39 % der Breite weg („gequetscht"-Eindruck). Entscheidung:
 - Fehlendes Logo: Fallback mit Initial-Buchstabe statt leerem Feld.
 - Fixture-Cover (generierte Mineral-Grafik) bleiben Slice-gefüllt; Art ist
   abstrakt, kein Inhaltsverlust.
+
+## D-026 · 2026-12-05 · Server-Mods-Submenu und Katalogtrennung (Owner-Richtung)
+
+**Owner-Richtung:** Preview-Bilder normalisieren; Server-Mods erhalten ein
+eigenes Submenu und werden im großen Katalog nicht beruecksichtigt.
+
+**Befunde:**
+- ModDB-Logos kommen in zwei Formaten (480x320 = 1.5:1, 480x480 = 1:1);
+  die offizielle API ignoriert einen `side`-Query-Parameter.
+- Live-Top-40 enthalten Server-only-Mods (z. B. FAST Breeding).
+
+**Entscheidung:**
+- Bildnormalisierung: Live-Logos rendern einheitlich — gleichmaessiger
+  Blur-Rahmen (unscharfes Selbst-Backdrop), scharfes Bild vollstaendig in
+  gleichmaessigem Inset-Rahmen (object-contain), kein Zuschnitt bei beiden
+  Formaten; Fallback-Initial bei fehlendem Logo.
+- Scope "player" (Standard) blendet `side=server` aus, Scope "server" zeigt
+  nur Server-Mods. Gilt fuer Liste und Suche im Live-Katalog
+  (`listVintageMods`/`searchVintageMods`), modpack-Listen bleiben unveraendert.
+- Submenu: NavBar „Mods" mit Dropdown (Mod-Katalog, Server-Mods,
+  Vintage-ModDB-Live, i18n-Key `nav.serverMods`), Eintrag im mobilen Menue,
+  Umschalter (Mods | Server-Mods) in den Live-Katalogen; `side` bleibt in
+  Suche, Sortierung und Pagination erhalten (URL-teilbar).
+
+**Reversibilitaet:** Hoch. Reiner Lese-Filter und Praesentation; keine
+Contract-Aenderung an Bestandsdaten.
