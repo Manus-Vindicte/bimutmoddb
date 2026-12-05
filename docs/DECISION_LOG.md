@@ -393,7 +393,11 @@ Text auf dem Bild, kompakte Stats-Leiste unten.
   Positiv-Anteil als Akzent-Pill („Neu" bei Cold Start), Spielversion rechts.
 - Popularitäts-Herleitung (D-008) bleibt als Tooltip auf der Leiste; der
   permanente Balken entfällt auf der Grid-Karte (Liste/Detail behalten ihn).
-- Compact- und List-Variante unverändert; Live-ModDB-Karten (fremde Daten,
-  ADR-022) folgen bewusst nicht dem Fixture-Design.
+- Compact- und List-Variante unverändert.
+- Live-ModDB-Karten (`LiveModCard`) folgen derselben Anatomie (Owner-Zusatz
+  2026-12-05): Logo bildfüllend (Fallback: dunkler Verlauf), Autor-Eyebrow,
+  Titel, Beschreibung als Overlay; Stats-Leiste mit erstem Tag, Downloads,
+  Follows, Kommentaren und Original-Link. Keine erfundenen Wertungen —
+  Community-Rating bleibt getrennt (ADR-022).
 
 **Reversibilität:** Hoch. Reine Präsentation, keine Contract-Änderung.

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Download, Flame, Search, Users } from "lucide-react";
+import { ArrowUpRight, Download, MessageSquare, Search, UsersRound } from "lucide-react";
 import {
   listVintageModpacks,
   listVintageMods,
@@ -131,7 +131,7 @@ function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatal
       </div>
 
       <ul className="grid gap-gap-card sm:grid-cols-2 xl:grid-cols-3">
-        {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} label={isModpackCatalog ? "Modpackdetails" : "Moddetails"} />)}
+        {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} />)}
       </ul>
 
       {pages > 1 && (
@@ -145,41 +145,54 @@ function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatal
   );
 }
 
-function LiveModCard({ mod, label }: { mod: VintageModSummary; label: string }) {
+function LiveModCard({ mod }: { mod: VintageModSummary; label?: string }) {
   const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
+  const firstTag = mod.tags.find((tag) => tag.trim());
   return (
     <li className="min-w-0 list-none">
-      <Card className="flex h-full flex-col overflow-hidden border-t-4 border-t-accent">
-        <div className="flex items-center gap-row-md border-b border-border bg-surface-raised/50 p-pad-sm">
-          <div className="relative size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-surface">
-            {mod.logoUrl ? (
-              <Image src={mod.logoUrl} alt={`Logo von ${mod.name}`} fill sizes="56px" unoptimized className="object-cover" />
-            ) : (
-              <span className="grid size-full place-items-center bg-gradient-to-br from-accent/25 to-surface text-xl font-bold text-accent" aria-hidden>{mod.name.slice(0, 1).toUpperCase()}</span>
-            )}
+      <Card className="group relative flex flex-col overflow-hidden rounded-xl">
+        <div className="relative min-h-[13.5rem] flex-1 overflow-hidden">
+          {mod.logoUrl ? (
+            <Image
+              src={mod.logoUrl}
+              alt={`Cover von ${mod.name}`}
+              fill
+              sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+              unoptimized
+              className="fluid-media-zoom object-cover"
+            />
+          ) : (
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-surface-raised via-surface to-[#0d1512]" />
+          )}
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10" />
+
+          <div className="pointer-events-none absolute right-3 top-3">
+            <Badge tone="success">Live</Badge>
           </div>
-          <div className="min-w-0 flex-1">
-            <h3 className="line-clamp-2 text-fluid-base font-bold leading-tight">{mod.name}</h3>
-            <p className="mt-0.5 truncate text-fluid-xs text-ink-muted">von {mod.author}</p>
+
+          <div className="absolute inset-x-0 bottom-0 p-pad-md pt-10">
+            <p className="text-fluid-2xs font-medium uppercase tracking-wide text-white/70">von {mod.author}</p>
+            <h3 className="display-title mt-1 text-fluid-xl font-bold uppercase leading-[var(--lh-tight)] tracking-wide text-white">
+              <Link href={`/vintage-mods/${mod.id}`} aria-label={`Moddetails zu ${mod.name}`} className="underline-offset-4 transition-colors group-hover:underline decoration-white/40">
+                {mod.name}
+              </Link>
+            </h3>
+            <p className="mt-1.5 line-clamp-2 text-fluid-xs leading-relaxed text-white/80">
+              {mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}
+            </p>
           </div>
-          <Badge tone="accent">Live</Badge>
         </div>
-        <div className="flex flex-1 flex-col p-pad-md">
-          <p className="line-clamp-3 flex-1 text-fluid-sm leading-relaxed text-ink-secondary">{mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}</p>
-          <div className="mt-row-md flex flex-wrap gap-1.5">
-            {mod.tags.filter((tag) => tag.trim()).slice(0, 4).map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
-            {mod.tags.every((tag) => !tag.trim()) && <span className="text-fluid-2xs text-ink-muted">Keine Tags hinterlegt</span>}
-          </div>
-          <div className="mt-row-lg flex flex-wrap items-center gap-x-row-md gap-y-row-sm border-t border-border pt-row-md text-fluid-xs text-ink-muted">
-            <span className="inline-flex items-center gap-1"><Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")}</span>
-            <span className="inline-flex items-center gap-1"><Users className="size-3.5" aria-hidden />{mod.follows.toLocaleString("de-DE")}</span>
-            <span className="ml-auto inline-flex items-center gap-1"><Flame className="size-3.5 text-ore" aria-hidden />{mod.trendingPoints}</span>
-            <span className="w-full text-right text-fluid-2xs">Release: {released} · {mod.side}</span>
-          </div>
-          <div className="mt-row-md flex flex-wrap items-center justify-between gap-row-sm">
-            <Link href={`/vintage-mods/${mod.id}`} className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">{label} <ArrowUpRight className="size-3.5" aria-hidden /></Link>
-            <a href={mod.originalUrl} target="_blank" rel="noreferrer" className="text-fluid-2xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">Original-ModDB</a>
-          </div>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 bg-[#0d1512]/90 px-pad-sm py-2 text-fluid-2xs text-white/75">
+          {firstTag && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 font-medium text-white/90">
+              {firstTag}
+            </span>
+          )}
+          <span className="ml-auto inline-flex items-center gap-1 tabular-nums"><Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")}</span>
+          <span className="inline-flex items-center gap-1 tabular-nums" title="Follows"><UsersRound className="size-3.5" aria-hidden />{mod.follows.toLocaleString("de-DE")}</span>
+          <span className="inline-flex items-center gap-1 tabular-nums" title="Kommentare"><MessageSquare className="size-3.5" aria-hidden />{mod.commentCount}</span>
+          <a href={mod.originalUrl} target="_blank" rel="noreferrer" title={released} className="text-white/55 underline-offset-2 hover:text-accent hover:underline">Original ↗</a>
         </div>
       </Card>
     </li>
