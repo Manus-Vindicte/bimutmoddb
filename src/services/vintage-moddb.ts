@@ -63,6 +63,12 @@ function safeLogoUrl(value: string | null): string | null {
   }
 }
 
+// Release-Dateien liegen auf dem offiziellen CDN. Deep Links bleiben reine
+// Navigation: Wir hosten nichts, cachen nichts und persistieren nichts.
+function safeReleaseFileUrl(value: string | null): string | null {
+  return safeLogoUrl(value);
+}
+
 function addSafeLink(links: VintageModDetail["links"], label: string, value: string | null | undefined) {
   if (!value) return;
   try {
@@ -261,6 +267,8 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
         version: release.modversion,
         compatibleVersions: release.tags,
         createdAt: release.created ?? null,
+        fileUrl: safeReleaseFileUrl(release.mainfile ?? null),
+        fileName: release.filename ?? null,
       })),
     links,
     originalDescriptionAvailable: descriptionText.length > 0,

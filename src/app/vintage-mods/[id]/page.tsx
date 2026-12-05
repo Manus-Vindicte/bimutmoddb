@@ -51,6 +51,16 @@ export default async function VintageModDetailPage({ params }: { params: Promise
                         <span className="text-fluid-2xs text-ink-muted">{release.createdAt ?? "Datum unbekannt"}</span>
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1.5">{release.compatibleVersions.map((tag) => <Badge key={tag} tone="accent">{tag}</Badge>)}</div>
+                      <div className="mt-3 border-t border-border pt-3">
+                        {release.fileUrl ? (
+                          <a href={release.fileUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">
+                            Direkt herunterladen ↘ <span className="font-normal text-ink-muted">({release.fileName ?? "offizielle CDN-Datei"})</span>
+                          </a>
+                        ) : (
+                          <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-xs font-semibold text-accent hover:underline">Download auf der ModDB-Seite ↗</a>
+                        )}
+                        <p className="mt-1 text-fluid-2xs text-ink-muted">Direkter Tief-Link zur offiziellen ModDB-Quelle; Bismut hostet und verändert keine Dateien.</p>
+                      </div>
                     </Card>
                   </li>
                 ))}

@@ -294,13 +294,12 @@ Backend-Funktion auszugeben.
 Endpunkt. Der offizielle ModDB-Tag `Modpack` kennzeichnet die entsprechenden
 Einträge; derselbe Tag kann auch an externen Pack-Managern hängen.
 
-**Entscheidung:** `/modpacks` verwendet den öffentlichen `/api/tags`-Endpunkt,
-ermittelt den Tag `Modpack` zur Laufzeit und fragt passende Projekte über
-`/api/mods` mit `tagids[]` ab. `mod`- und `other`-Einträge werden als Modpack-
-Kandidaten gezeigt; `externaltool`-Einträge werden ausgeschlossen. Suche,
-Sortierung und Details bleiben read-only und nutzen die vorhandene Vintage
-ModDB-Adaptergrenze. Alte Bismut-Beispiele bleiben unter
-`/modpacks?source=community` verfügbar und sichtbar als Demo beschriftet.
+**Entscheidung:** Die offizielle Vintage-ModDB-Modpack-Tag-Auswertung bleibt
+read-only, wird aber unter `/vintage-modpacks` als externe Referenz geführt.
+Der Modpack-Tag wird zur Laufzeit über `/api/tags` gesucht; `/api/mods` filtert
+passende Projekte über `tagids[]`. `mod`- und `other`-Einträge werden gezeigt,
+`externaltool`-Einträge ausgeschlossen. Die Route steht getrennt vom Bismut-
+Modpack-Katalog.
 
 **Begründung:** Die offizielle Tag-Taxonomie ist die kleinste belastbare
 Upstream-Klassifikation. Zur Laufzeit den Tag-Namen aufzulösen vermeidet eine
@@ -310,3 +309,49 @@ Filterung vornehmen.
 **Grenze:** Ein ModDB-Eintrag mit Tag `Modpack` ist ein offizielles
 ModDB-Projekt, kein Bismut-Manifest. Die Website erfindet weder enthaltene
 Modlisten noch Lockfiles, Kompatibilitäts- oder Installationsgarantien.
+
+## D-021 · 2026-12-05 · Bismut-native Modpacks and collections
+
+**Owner direction:** Modpacks und Kollektionen sind auf der Bismut-ModDB-Seite
+zu konzipieren. Vintage ModDB ist die read-only Quelle für einzelne Mods und
+eine separate Inspirations-/Referenzliste für dort mit `Modpack` getaggte
+Projekte.
+
+**Entscheidung:** `BMD-ADR-023` definiert zwei eigenständige Bismut-Inhaltstypen.
+Bismut-Modpacks sind installationsorientierte, reproduzierbare Kompositionen
+aus Mod-Referenzen mit Versionen, Ziel-Spielversion, Abhängigkeiten, Konflikt-
+und Validierungszustand sowie Manifest/Lockfile. Bismut-Kollektionen sind
+redaktionelle Listen aus Mods und Bismut-Modpacks mit Reihenfolge,
+Begründungen, Kuratierung und Sichtbarkeit; sie tragen keine Installations-
+oder Kompatibilitätsaussagen. Die öffentlichen Routen zeigen Bismut-Konzept-
+Einträge; persönliche Entwürfe werden im jeweiligen Workspace-Ablauf erstellt.
+
+**Datenherkunft:** Ein Pack kann auf echte Vintage-ModDB-Mods verweisen. Es
+kopiert keine Mod-Binärdateien. Ein Upstream-Projekt mit Modpack-Tag wird
+niemals automatisch als Bismut-Pack umgedeutet.
+
+**Reversibilität:** Hoch. Katalog, Builder und Collection-Editor bleiben hinter
+den vorhandenen Projekt- und Workspace-Contracts; Backend-Publishing ist
+weiterhin nicht implementiert.
+
+## D-022 · 2026-12-05 · Release-Download-Tiefenlinks (Owner-Richtung)
+
+**Owner-Frage:** Koennen wir Download (und Installation) anbieten und dabei die
+direkten Links der offiziellen ModDB verwenden?
+
+**Befund:** Die V1-Detailantwort liefert je Release `mainfile` (CDN-URL auf
+`moddbcdn.vintagestory.at`), `filename`, `fileid`, Downloadzaehler und
+Changelog-Markup.
+
+**Entscheidung:**
+- Downloads: Ja. Je Release erscheint ein „Direkt herunterladen“-Tief-Link,
+  aber nur bei HTTPS und erlaubtem Host (`moddbcdn.vintagestory.at`,
+  `mods.vintagestory.at`); sonst Fallback auf die ModDB-Projektseite.
+- Installation: Nein. Dateisystem- und Spielzugriff sind Sache des Bismut
+  Launchers; die Website behaelt den Launcher-Handoff als Mock-Flow.
+- Bismut hostet, proxied, verifiziert und persistiert keine Mod-Binaries.
+- ADR-022 wurde entsprechend ergaenzt; Contract `VintageModRelease` erhaelt
+  `fileUrl`/`fileName`.
+
+**Reversibilitaet:** Hoch. Reine Navigation, keine neue Abhaengigkeit, kein
+Backend.

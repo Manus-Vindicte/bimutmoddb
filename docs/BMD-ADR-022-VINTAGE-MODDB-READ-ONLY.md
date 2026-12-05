@@ -28,6 +28,9 @@ and cannot be imported by this Next.js application.
    persistence of upstream records.
 7. On API or schema failure, show an explicit unavailable state. Do not replace
    it with fixture results labeled as live.
+8. The Vintage ModDB `Modpack` tag is an upstream discovery signal only. Its
+   records stay separate from Bismut-native pack manifests and collections;
+   the reference list is exposed at `/vintage-modpacks`.
 
 ## Reuse
 
@@ -44,3 +47,25 @@ in `docs/QUALIFICATION_REPORT.md`.
 ## Source
 
 - [Official VS Mod DB API V1 documentation](https://github.com/anegostudios/vsmoddb/blob/master/README.md)
+
+## Amendment (2026-12-05): Release download deep links
+
+The owner directed that release downloads be offered with direct links. The
+official V1 detail response exposes each release's `mainfile` CDN URL,
+`filename`, `fileid` and download count. The adapter therefore maps a bounded
+release download link per release.
+
+Rules added on top of the original decision:
+
+1. The release `mainfile` URL is exposed only when it is HTTPS and its hostname
+   is on the ModDB allow-list (`moddbcdn.vintagestory.at`,
+   `mods.vintagestory.at`). Everything else is dropped.
+2. The link is plain navigation (`target="_blank"`). The site hosts, caches,
+   proxies, verifies and persists no mod binaries.
+3. Installation remains out of scope. Installing a mod requires filesystem and
+   game access; that is the Bismut Launcher's role. The website keeps the
+   Launcher handoff as a local mock flow.
+4. When a release has no trusted `mainfile`, the UI falls back to the ModDB
+   project page instead of hiding the entry.
+5. Upstream changelog markup is not rendered; any plain-text use stays bounded
+   like the description excerpt.

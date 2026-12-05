@@ -42,6 +42,8 @@ export const VintageModReleaseSchema = z.object({
   modversion: z.string().optional().default("Unbekannt"),
   tags: textList,
   created: nullableText,
+  mainfile: nullableText,
+  filename: nullableText,
 }).passthrough();
 
 export const VintageModDetailSchema = VintageModSummarySchema.extend({
@@ -83,6 +85,8 @@ export type VintageModRelease = {
   version: string;
   compatibleVersions: string[];
   createdAt: string | null;
+  fileUrl: string | null;
+  fileName: string | null;
 };
 
 export type VintageModDetail = VintageModSummary & {

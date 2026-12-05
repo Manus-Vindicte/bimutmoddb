@@ -182,8 +182,8 @@ describe("Vintage ModDB read-only adapter", () => {
         homepageurl: "javascript:alert(1)",
         sourcecodeurl: "https://code.example/testmod",
         releases: [
-          { releaseid: 1, modversion: "1.0", tags: ["old"], created: "2025-01-01" },
-          { releaseid: 2, modversion: "2.0", tags: ["new"], created: "2026-01-01" },
+          { releaseid: 1, modversion: "1.0", tags: ["old"], created: "2025-01-01", mainfile: "https://moddbcdn.vintagestory.at/testmod_1.0.zip?dl=testmod_1.0.zip", filename: "testmod_1.0.zip" },
+          { releaseid: 2, modversion: "2.0", tags: ["new"], created: "2026-01-01", mainfile: "https://moddbcdn.vintagestory.at/testmod_2.0.zip?dl=testmod_2.0.zip", filename: "testmod_2.0.zip" },
         ],
       },
     }), { status: 200, headers: { "content-type": "application/json" } }));
@@ -194,10 +194,38 @@ describe("Vintage ModDB read-only adapter", () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.data.releases.map((release) => release.version)).toEqual(["2.0", "1.0"]);
+      expect(result.data.releases.map((release) => release.fileUrl)).toEqual([
+        "https://moddbcdn.vintagestory.at/testmod_2.0.zip?dl=testmod_2.0.zip",
+        "https://moddbcdn.vintagestory.at/testmod_1.0.zip?dl=testmod_1.0.zip",
+      ]);
+      expect(result.data.releases.map((release) => release.fileName)).toEqual(["testmod_2.0.zip", "testmod_1.0.zip"]);
       expect(result.data.links).toEqual([{ label: "Quellcode", url: "https://code.example/testmod" }]);
       expect(result.data.originalDescriptionAvailable).toBe(true);
       expect(result.data.descriptionText).toBe("Upstream HTML is not rendered.");
       expect(result.data.summary).toBe("Upstream HTML is not rendered.");
+    }
+  });
+
+  it("drops release download links from untrusted hosts", async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
+      statuscode: 200,
+      mod: {
+        ...summary,
+        modid: 43,
+        releases: [
+          { releaseid: 3, modversion: "3.0", tags: [], mainfile: "https://cdn.example.invalid/testmod_3.0.zip", filename: "testmod_3.0.zip" },
+          { releaseid: 4, modversion: "4.0", tags: [], mainfile: "javascript:alert(1)", filename: "evil.zip" },
+          { releaseid: 5, modversion: "5.0", tags: [] },
+        ],
+      },
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await getVintageMod(43);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.releases.map((release) => release.fileUrl)).toEqual([null, null, null]);
     }
   });
 });
