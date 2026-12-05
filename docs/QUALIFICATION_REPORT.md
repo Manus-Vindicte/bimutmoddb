@@ -9,12 +9,12 @@ reproduzierbare Gate-Matrix Q1–Q12 (D-010).
 
 | Gate | Prüfung | Befehl/Nachweis | Ergebnis |
 |---|---|---|---|
-| Q1 Build | Produktions-Build kompiliert, 46 Routen | `pnpm build` → exit 0 | **PASS** |
+| Q1 Build | Produktions-Build kompiliert, 48 Routen | `pnpm build` → exit 0 | **PASS** |
 | Q2 Typecheck | `tsc --noEmit` über alle Slices | `pnpm typecheck` → exit 0 | **PASS** |
-| Q3 Unit/Contract-Tests | Fixtures gegen zod-Schemas, Determinismus, Eindeutigkeit | `pnpm test` → 42/42 | **PASS** |
+| Q3 Unit/Contract-Tests | Fixtures gegen zod-Schemas, Determinismus, Eindeutigkeit und Live-Adapter-Vertrag | `pnpm test` → 50/50 (5 Dateien) | **PASS** |
 | Q4 Service-Abläufe | Reviews (Pflicht-Gründe), Konflikte, Lockfile, Publishing-Zustände, Budget/Cache, Rollen-Guards | `pnpm test` (services-mutations) → 33 Assertions | **PASS** |
 | Q5 Architekturdisziplin | Routen importieren Fixtures nur über Registry; Services als Grenze | `tests/architecture.test.ts` | **PASS** |
-| Q6 Responsive | 9 Viewports (320→3440) × Light/Dark, 17 Routen | `node tools/qualify-screenshots.mjs` → **196 Screenshots**, 0 Overflow-Findings | **PASS** |
+| Q6 Responsive | 9 Viewports (320→3440) × Light/Dark, 20 repräsentative Routen | `node tools/qualify-screenshots.mjs http://localhost:20020` → **230 Screenshots**, 0 Overflow-Findings, 0 Browser-/Konsolenfehler | **PASS** |
 | Q7 Interaktive Abläufe | 17 Ablauf-Checks (Katalogfilter, Deep-Links, Review-Modal, +1, Bibliothek, Builder, Studio-Validierung, Rollen-Guard, Theme/Dichte/Sprache, Reset, Netzwerkgrenze) | `node tools/qualify-interactions.mjs` → 17/17 PASS | **PASS** |
 | Q8 Keyboard/Fokus | Skip-Link erster Tab-Stopp, ≥10 Fokusstopps, sichtbarer Fokusindikator | `node tools/qualify-keyboard.mjs` | **PASS** |
 | Q9 Reduced Motion | `prefers-reduced-motion` deaktiviert Animationen/Transitions | tokens.css Media-Query | **PASS** (Code-Nachweis) |
@@ -38,9 +38,9 @@ reproduzierbare Gate-Matrix Q1–Q12 (D-010).
 
 ## Evidence-Artefakte
 
-- `evidence/screenshots/*.png` (196) + `evidence/screenshots/summary.json`
+- `evidence/screenshots/*.png` (230 aktuelle Screenshots) + `evidence/screenshots/summary.json`
 - `evidence/interactions/summary.json` (17 Checks)
-- Tests: `pnpm test` (Vitest, 42 Tests in 4 Dateien)
+- Tests: `pnpm test` (Vitest, 50 Tests in 5 Dateien)
 - Commits: siehe Delivery Report
 
 ## GOAL-BMD-002 — Player Choice & Weighted Discovery
@@ -51,13 +51,13 @@ qualifiziert.
 
 | Gate | Prüfung | Ergebnis |
 |---|---|---|
-| Q1 Build | `pnpm build` · exit 0 · 37 statische Routen generiert, inklusive `/player-choice` | **PASS** |
+| Q1 Build | `pnpm build` · exit 0 · 48 App-Routen, inklusive `/player-choice` | **PASS** |
 | Q2 Typecheck | `pnpm typecheck` nach Änderungen | **PASS** |
-| Q3 Ranking-/Contract-Review | Typisierte Discovery-Contracts und Laufzeitvalidierung; gewichtete Rangfolge, Presets, neutrale fehlende Bewertungen und Cold-Start-Text durch Unit-Tests abgesichert. `pnpm test` → 45/45. | **PASS** |
+| Q3 Ranking-/Contract-Review | Typisierte Discovery-Contracts und Laufzeitvalidierung; gewichtete Rangfolge, Presets, neutrale fehlende Bewertungen und Cold-Start-Text durch Unit-Tests abgesichert. `pnpm test` → 50/50. | **PASS** |
 | Q4 UI-Terminologie | Sichtbare Routen- und Komponenten-Texte auf Architekturbegriffe geprüft; „Fixtures“, „Read-Model“, „Cold Start“ und „Ranking-Autorität“ entfernt. Verbleibende Treffer im Source sind Imports und Kommentare. | **PASS** |
-| Q6 Responsive & visuell | `node tools/qualify-player-choice.mjs http://localhost:20019` → 16/16 Screenshots über Home und Player Choice, 390×844, 768×1024, 1280×720, 1920×1080 sowie Light/Dark; alle Antworten 200, 0 horizontaler Overflow, 0 Asset-/Console-Fehler. | **PASS** |
-| Q7 Interaktionen | Player Choice Qualifier: 6/6 PASS (prominenter Einstieg, 50/50-Standard, Popular-First-Preset, Erfahrungsfilter, Ranking-Pfeiltasten, Merken). Gesamtabläufe: `node tools/qualify-interactions.mjs http://localhost:20019` → 17/17 PASS. | **PASS** |
-| Q8 Keyboard/Fokus | `node tools/qualify-keyboard.mjs http://localhost:20019` → Skip-Link zuerst, mindestens 10 unterschiedliche Fokusstopps, Fokusindikator sichtbar. | **PASS** |
+| Q6 Responsive & visuell | `node tools/qualify-player-choice.mjs http://localhost:20020` → 24/24 Screenshots über Katalog-Landing, How it works und Player Choice, 390×844, 768×1024, 1280×720, 1920×1080 sowie Light/Dark; alle Antworten 200, 0 horizontaler Overflow, 0 Asset-/Console-Fehler. | **PASS** |
+| Q7 Interaktionen | Player Choice Qualifier: 7/7 PASS (Katalog-Landing, getrennte How-it-works-Seite, Player-Choice-Einstieg, 50/50-Standard, Popular-First-Preset, Erfahrungsfilter, Ranking-Pfeiltasten, Merken). Gesamtabläufe: `node tools/qualify-interactions.mjs http://localhost:20020` → 17/17 PASS. | **PASS** |
+| Q8 Keyboard/Fokus | `node tools/qualify-keyboard.mjs http://localhost:20020` → Skip-Link zuerst, mindestens 10 unterschiedliche Fokusstopps, Fokusindikator sichtbar. | **PASS** |
 
 ### Port und Launcher-Wiederverwendung
 
@@ -99,3 +99,22 @@ The local preview uses the registered `bismut-moddb-web` block (CDP 20018,
 dev 20019, localhost 20020); the Launcher registry CLI confirmed the block.
 The observed VSHUD search and detail pages are point-in-time live evidence and
 can change when upstream records change.
+
+## Deploy-ready conceptual preview — 2026-12-05
+
+| Gate | Evidence | Result |
+|---|---|---|
+| Frozen dependency install | `pnpm install --frozen-lockfile` → exit 0; lockfile unchanged | **PASS** |
+| Tests/typecheck/build | `pnpm test` 50/50; `pnpm typecheck` exit 0; `pnpm build` exit 0, 48 routes | **PASS** |
+| Host port behavior | `pnpm start` with `PORT=20020` started at `http://localhost:20020`; port preflight returned `PORT-REGISTRY-READ-CONFIRMED` | **PASS** |
+| Built route smoke | `pnpm qualify:routes -- http://localhost:20020` exercised 48/48 routes with HTTP 200, a `<main>` landmark, and no browser errors | **PASS** |
+| Interactive flows | `node tools/qualify-interactions.mjs http://localhost:20020` → 17/17; moderator demo persona is absent and admin actions fail closed | **PASS** |
+| Responsive display | 230 screenshots, 9 viewport sizes, Light/Dark, 0 horizontal overflow findings and 0 browser/console errors | **PASS** |
+| Player Choice / How it works | 24 screenshots and 7/7 interactions, including separated catalog landing and How-it-works route | **PASS** |
+| Keyboard/focus | `node tools/qualify-keyboard.mjs http://localhost:20020` → skip link first, 10 distinct focus stops, visible focus indicator | **PASS** |
+
+The host-ready runtime is a Node.js server using the host-provided `PORT`.
+Public hosting was not selected or performed. This release candidate remains a
+conceptual preview: only Vintage ModDB catalog reads use real upstream data;
+authentication, accounts, publishing, workspace writes, moderation, and
+analytics are simulated. See `docs/DEPLOYMENT_READINESS.md`.

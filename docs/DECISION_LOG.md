@@ -274,3 +274,16 @@ und kann bei einem kanonischen API-Client ersetzt werden.
 
 **Folge:** BMD-ADR-021 Punkt 5 gilt in Bezug auf den ModDB-Read-Zugriff als
 durch BMD-ADR-022 ergänzt.
+
+## D-019 · 2026-12-05 · Preview deployment and access boundaries
+
+**Entscheidung:** Die Website bleibt ein konzeptuelles Preview ohne öffentliches
+Deployment. `pnpm start` nutzt den vom Hosting gesetzten `PORT`; der feste
+Workspace-Port 20019 bleibt als `pnpm start:local` verfügbar. Für Moderation
+gibt es keine auswählbare Demo-Persona. Die Plattformberechtigung bleibt im
+Zugriffsvertrag erhalten, und geschützte Aktionen werden für Demo-Konten
+abgelehnt.
+
+**Begründung:** So lässt sich der Produktionsbuild als Node.js-Service auf
+einem Preview-Host starten, ohne Simulation als produktive Identität oder
+Backend-Funktion auszugeben.

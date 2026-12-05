@@ -24,10 +24,24 @@ auf Basis des PT-Dokuments und der Read-only-Referenz-Repositories
 pnpm install
 pnpm dev        # http://localhost:20019 (registrierter Workspace-Port)
 pnpm build      # Produktions-Build (lokal)
-pnpm start      # Build starten
+pnpm start:local # Produktions-Build am registrierten Workspace-Port 20019
 pnpm test       # Vitest-Suite
 pnpm typecheck  # tsc --noEmit
+pnpm qualify:routes # alle gebauten Routen gegen lokalen Server prüfen
 ```
+
+## Production host
+
+This is a Node.js server application, not a static export. Deploy with Node.js
+20 or newer and pnpm: `pnpm install --frozen-lockfile`, `pnpm build`, then
+`pnpm start`. The start script respects the host-provided `PORT` environment
+variable. No application secrets or environment variables are required. The
+Vintage ModDB catalog is fetched server-side from its public API; hosting must
+allow outbound HTTPS to `mods.vintagestory.at`. Other account, publishing,
+workspace, and moderation behavior remains simulated in local demo state.
+
+Use the platform's preview/staging environment first. This repository does not
+configure or trigger a public deployment.
 
 Playwright-Browser einmalig installieren (kostenlos, lokal):
 `npx playwright install chromium`

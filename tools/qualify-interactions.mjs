@@ -108,22 +108,20 @@ await step("admin: Rollen-Guard sichtbar ohne Moderator", async () => {
   await page.goto(BASE + "/admin/reports", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Abschließen" }).first().click();
   await page.waitForTimeout(300);
-  const guard = await page.locator("text=Moderator-Rolle erforderlich").first().count();
+  const guard = await page.locator("text=Moderationsberechtigung erforderlich").first().count();
   check("admin: Rollen-Guard sichtbar ohne Moderator", guard > 0);
 });
 
-/* 10 — Admin: Aktion mit Moderator-Rolle */
-await step("admin: Meldung als Moderatorin abschließen", async () => {
+/* 10 — Kein Moderator-Demo-Profil; Admin-Aktionen bleiben geschützt */
+await step("admin: kein Moderator-Demo-Profil; Aktionen bleiben geschützt", async () => {
   await page.goto(BASE + "/login", { waitUntil: "networkidle" });
-  const modCard = page.locator("div", { has: page.locator("h2", { hasText: "Als Moderatorin" }) }).last();
-  await modCard.getByRole("button", { name: "Demo-Anmeldung" }).click();
-  await page.waitForURL("**/account");
+  const moderatorPersona = await page.getByText(/Als Moderatorin|Moderator access/i).count();
   await page.goto(BASE + "/admin/reports", { waitUntil: "networkidle" });
   const resolve = page.getByRole("button", { name: "Abschließen" }).first();
   await resolve.click();
   await page.waitForTimeout(300);
-  const resolved = await page.locator('text=abgeschlossen').count() + await page.locator('text=resolved').count();
-  check("admin: Aktion als Moderatorin wirkt", resolved > 0);
+  const guard = await page.locator("text=Moderationsberechtigung erforderlich").first().count();
+  check("admin: kein Moderator-Demo-Profil; Aktionen bleiben geschützt", moderatorPersona === 0 && guard > 0);
 });
 
 /* 11 — Theme persistiert über Reload */

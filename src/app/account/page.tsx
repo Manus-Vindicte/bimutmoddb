@@ -145,7 +145,7 @@ export default function AccountPage() {
 
         <Card className="p-pad-md lg:col-span-2">
           <h2 className="mb-row-md flex items-center gap-2 text-fluid-lg font-semibold"><BadgeCheck className="size-5" /> Demo-Persona</h2>
-          <p className="text-fluid-sm text-ink-secondary">Wechsle zwischen Spielerin, Creatorin und Moderatorin, um Rollen- und Capability-Zustände zu prüfen.</p>
+          <p className="text-fluid-sm text-ink-secondary">Wechsle zwischen Spielerin und Creatorin. Moderationszugänge werden nicht als Demo-Persona simuliert und benötigen eine Freigabe durch die Plattform.</p>
           <div className="mt-row-lg flex flex-wrap gap-2">
             <Link href="/login" className="inline-flex items-center rounded-md border border-border-strong px-3.5 py-2 text-fluid-sm font-medium hover:bg-surface-raised">{t("account.loginAs")}…</Link>
           </div>

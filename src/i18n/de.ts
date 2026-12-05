@@ -308,7 +308,7 @@ export const de = {
   "admin.source.quarantined": "quarantäne",
   "admin.taxonomy.add": "Hinzufügen",
   "admin.taxonomy.deprecate": "Zustand wechseln",
-  "admin.roleHint": "Aktionen erfordern Moderator-Rolle (Demo-Anmeldung im Konto).",
+  "admin.roleHint": "Moderationsaktionen benötigen eine von der Plattform vergebene Berechtigung. Demo-Konten haben keinen Moderationszugang.",
   "admin.severity.low": "niedrig",
   "admin.severity.medium": "mittel",
   "admin.severity.high": "hoch",
@@ -338,7 +338,6 @@ export const de = {
   "login.note": "Es gibt keine reale Authentifizierung. Wähle eine Demo-Persona.",
   "login.asPlayer": "Als Spielerin (Mara)",
   "login.asCreator": "Als Creatorin (Adelheid)",
-  "login.asModerator": "Als Moderatorin (Grete)",
   "login.asVsTicket": "VS-Ticket-Simulation",
 
   // Statisch

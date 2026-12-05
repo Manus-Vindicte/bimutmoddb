@@ -1,8 +1,8 @@
 {
-  "base": "http://localhost:20019",
-  "capturedAt": "2026-12-04T18:29:21.400Z",
-  "screenshotCount": 16,
-  "captureAttemptCount": 16,
+  "base": "http://localhost:20020",
+  "capturedAt": "2026-12-05T01:12:07.728Z",
+  "screenshotCount": 24,
+  "captureAttemptCount": 24,
   "screenshots": [
     {
       "route": "/",
@@ -12,6 +12,15 @@
       "overflow": 0,
       "errors": [],
       "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-390x844-light.png"
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "390x844",
+      "theme": "light",
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\how-it-works-390x844-light.png"
     },
     {
       "route": "/player-choice",
@@ -32,6 +41,15 @@
       "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-768x1024-light.png"
     },
     {
+      "route": "/how-it-works",
+      "viewport": "768x1024",
+      "theme": "light",
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\how-it-works-768x1024-light.png"
+    },
+    {
       "route": "/player-choice",
       "viewport": "768x1024",
       "theme": "light",
@@ -48,6 +66,15 @@
       "overflow": 0,
       "errors": [],
       "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-1280x720-light.png"
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "1280x720",
+      "theme": "light",
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\how-it-works-1280x720-light.png"
     },
     {
       "route": "/player-choice",
@@ -68,6 +95,15 @@
       "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-1920x1080-light.png"
     },
     {
+      "route": "/how-it-works",
+      "viewport": "1920x1080",
+      "theme": "light",
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\how-it-works-1920x1080-light.png"
+    },
+    {
       "route": "/player-choice",
       "viewport": "1920x1080",
       "theme": "light",
@@ -84,6 +120,15 @@
       "overflow": 0,
       "errors": [],
       "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-390x844-dark.png"
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "390x844",
+      "theme": "dark",
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\how-it-works-390x844-dark.png"
     },
     {
       "route": "/player-choice",
@@ -104,6 +149,15 @@
       "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-768x1024-dark.png"
     },
     {
+      "route": "/how-it-works",
+      "viewport": "768x1024",
+      "theme": "dark",
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\how-it-works-768x1024-dark.png"
+    },
+    {
       "route": "/player-choice",
       "viewport": "768x1024",
       "theme": "dark",
@@ -120,6 +174,15 @@
       "overflow": 0,
       "errors": [],
       "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-1280x720-dark.png"
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "1280x720",
+      "theme": "dark",
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\how-it-works-1280x720-dark.png"
     },
     {
       "route": "/player-choice",
@@ -140,6 +203,15 @@
       "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\home-1920x1080-dark.png"
     },
     {
+      "route": "/how-it-works",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "status": 200,
+      "overflow": 0,
+      "errors": [],
+      "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\how-it-works-1920x1080-dark.png"
+    },
+    {
       "route": "/player-choice",
       "viewport": "1920x1080",
       "theme": "dark",
@@ -149,10 +221,15 @@
       "file": "C:\\Project Development\\projects\\bismut-moddb-web\\evidence\\goal-bmd-002\\after\\player-choice-1920x1080-dark.png"
     }
   ],
-  "interactionCount": 6,
+  "interactionCount": 7,
   "interactions": [
     {
-      "name": "Homepage prominently links to Player Choice",
+      "name": "Catalog is the landing page and How it works is separate",
+      "pass": true,
+      "detail": "/how-it-works"
+    },
+    {
+      "name": "How it works links to Player Choice",
       "pass": true,
       "detail": "/player-choice"
     },

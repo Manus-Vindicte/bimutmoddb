@@ -6,8 +6,9 @@ keine Produktions- oder Veröffentlichungsfreigabe.
 
 ## 1. Repository & Baseline
 
-- Repo: `C:\Project Development\projects\bismut-moddb-web` (lokal, **kein
-  Remote** — D-001/PT §5)
+- Repo: `C:\Project Development\projects\bismut-moddb-web`; user-provided
+  private remote `https://github.com/Manus-Vindicte/bismutdb.git` is configured
+  as `origin` (empty `main` at verification; no push performed).
 - Q20-Baseline-Commit `65d3413…` war **nicht verfügbar** (ZIP fehlt lokal,
   kein Repo enthält ihn, Referenz-Repositories ohne ModDB-Q20-Dokumente).
   Owner-Anweisung: eigenständig entwickeln (D-001).
@@ -24,7 +25,7 @@ keine Produktions- oder Veröffentlichungsfreigabe.
 zod 3.25.76 · lucide-react 1.87.0 · Vitest 3.2.7 · Playwright 1.65.2 (alle
 gepinnt, Lockfile `pnpm-lock.yaml` committed).
 
-**46 Routen** über alle Produktbereiche (vollständige Liste: `docs/ROUTE_REGISTRY.md`,
+**48 Routen** über alle Produktbereiche (vollständige Liste: `docs/ROUTE_REGISTRY.md`,
 vorläufig D-003): Home · Kataloge (Mods/Modpacks/Collections mit Filter,
 Include/Exclude, Sortierung, Grid/List, Pagination, teilbaren URLs) ·
 Projekt-Detail-Templates mit 7 Tabs (Overview, Versions, Galerie, Reviews,
@@ -58,11 +59,11 @@ explizite Darstellung.
 | Befehl | Ergebnis |
 |---|---|
 | `pnpm install` | exit 0, Lockfile erzeugt |
-| `pnpm dev` (Port 3111) | Ready in ~3 s |
-| `pnpm build` | ✓ Compiled, 37 statische Generierungen, 46 Routen |
+| `pnpm dev` (Port 20019) | Ready in ~3 s |
+| `pnpm build` | ✓ Compiled, 39 statische Generierungen, 48 Routen |
 | `pnpm typecheck` | 0 Fehler |
-| `pnpm test` | 42/42 Tests (4 Dateien) |
-| `node tools/qualify-screenshots.mjs` | 196 Screenshots, **0 Findings** |
+| `pnpm test` | 50/50 Tests (5 Dateien) |
+| `node tools/qualify-screenshots.mjs` | 230 Screenshots, **0 Findings** |
 | `node tools/qualify-interactions.mjs` | **17/17 PASS** |
 | `node tools/qualify-keyboard.mjs` | Skip-Link/Tabstopps/Fokus PASS |
 
@@ -105,14 +106,13 @@ Q7).
 
 ### Delivered
 
-- Startseite mit nutzenorientiertem Hero, separat ausgewiesener redaktioneller
-  Auswahl, Community Favorites, Hidden Gems, Rising Stars und gewichteter
-  Entdeckung.
+- Die Landingpage zeigt den ModDB-Katalog. „How it works“ ist eine eigene
+  Informationsseite mit Player Choice und Weighted Discovery.
 - Eigenständige `/player-choice`-Seite mit strukturierten Aspekten, positiven
   Erfahrungen und Trade-offs, auswählbaren Community-Rankings sowie klar
   getrennter Community- und Redaktionsauswahl.
 - Lokale Community-First-, Balanced- und Popular-First-Presets plus
-  5%-Schritt-Regler, auf Startseite und Player Choice.
+  5%-Schritt-Regler auf „How it works“ und Player Choice.
 - Typisierte Discovery-Contracts, Mock-Fixtures, Services und Zod-Schemas;
   öffentliche Standardgewichtung bleibt 50/50 und nicht bewertete Projekte
   erhalten ein neutrales Community-Signal.
@@ -121,15 +121,15 @@ Q7).
 
 ### Evidence and qualification
 
-- `pnpm typecheck`: PASS; `pnpm test`: 45/45 PASS.
-- `pnpm build`: PASS, 37 Routen generiert; sieben bestehende Lint-Warnungen
+- `pnpm typecheck`: PASS; `pnpm test`: 50/50 PASS.
+- `pnpm build`: PASS, 48 Routen generiert; sieben bestehende Lint-Warnungen
   in unveränderten Dateien.
 - Workspace-Portscope `bismut-moddb-web`: CDP 20018, Dev 20019, Localhost
   20020; der Launcher-Registry-Preflight meldet `PORT-REGISTRY-READ-CONFIRMED`.
-- `node tools/qualify-player-choice.mjs http://localhost:20019`: 16/16
-  Nachher-Screenshots, alle vier Viewports × beide Themes über Home und
-  Player Choice, 0 Overflow und 0 Browser-/Asset-Fehler.
-- Player Choice Interaktionen: 6/6 PASS (Einstieg, 50/50, Preset,
+- `node tools/qualify-player-choice.mjs http://localhost:20020`: 24/24
+  Nachher-Screenshots, alle vier Viewports × beide Themes über Katalog-Landing,
+  How it works und Player Choice, 0 Overflow und 0 Browser-/Asset-Fehler.
+- Player Choice Interaktionen: 7/7 PASS (Trennung, Einstieg, 50/50, Preset,
   Erfahrungsfilter, Ranking-Tastatur und Merken); allgemeine Browser-Abläufe
   17/17 PASS; Keyboard/Fokus PASS.
 - Vorher-Bilder: `evidence/goal-bmd-002/before/`; Nachher-Bilder:
@@ -138,3 +138,25 @@ Q7).
   an Electron-/Mock-ReadModel-Kontexten; ModDB verwendet die vorhandenen
   Mineral-Primitives und Projektkarten. Kein Neuaufbau und keine Launcher-
   Quelldateien verändert.
+
+## Deploy-ready preview follow-up — 2026-12-05
+
+- `pnpm install --frozen-lockfile`, 50/50 tests, typecheck, and production build
+  all passed. Build output contains 48 routes and 39 static generations.
+- `pnpm start` now respects the host-provided `PORT`; `pnpm start:local` keeps
+  the registered local preview port 20019. Production qualification used the
+  registered localhost port 20020.
+- `pnpm qualify:routes -- http://localhost:20020`: 48/48 built routes passed
+  with HTTP 200, a main landmark, and no browser errors.
+- Core browser flows: 17/17; Player Choice and separated How-it-works flows:
+  7/7; responsive screenshots: 230 across nine viewport sizes and both themes,
+  zero overflow or browser errors; keyboard/focus qualification passed.
+- The moderator demo profile is removed. Admin actions require a platform
+  permission and remain denied for demo accounts.
+- The user-provided private GitHub repo is configured as `origin`; remote
+  metadata confirmed an empty `main`. No push or public deployment was done.
+- This is a deployable conceptual preview, not a production modding platform.
+  Real user authentication, publishing, workspace writes, moderation, and
+  analytics are outside this demo. Vintage ModDB catalog search/detail is
+  read-only. See `docs/DEPLOYMENT_READINESS.md` and the current qualification
+  addendum.

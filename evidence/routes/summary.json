@@ -1,0 +1,343 @@
+{
+  "base": "http://localhost:20020",
+  "routeCount": 48,
+  "passCount": 48,
+  "results": [
+    {
+      "route": "/account",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/appeals",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/intelligence",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/moderation",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/notes",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/taxonomy",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/security",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/sources",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/reports",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/creators/steinmetzin",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/collections/beleuchtung-stimmung",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/login",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/evidence/ev5",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/modpacks/neuanfang-ueberlebenspaket",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/mods/grubenlampe-plus",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/settings",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/analytics",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/drafts",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/drafts/d1",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/integrations",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/feedback",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/media",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/teams",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/releases",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/releases/r3",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/teams/grubenlicht-kollektiv",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/u/sammlerin-mara",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/collections",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/following",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/collections/hof-und-haus",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/modpacks",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/modpacks/winterneuanfang",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/notifications",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/collections",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/demo",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/modpacks",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/mods",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/how-it-works",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/player-choice",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/search?q=acker",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/vintage-mods/12",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/terms",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/vintage-mods",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 /**
  * Visuelle Qualifikation (Wave 4): responsive Screenshots + Basis-Checks.
- * Voraussetzung: npx playwright install chromium && Server läuft (pnpm dev oder start).
+ * Voraussetzung: npx playwright install chromium && Server läuft (pnpm dev, start oder start:local).
  * Usage: node tools/qualify-screenshots.mjs [baseUrl]
  */
 import { chromium } from "playwright";
@@ -33,6 +33,7 @@ const ROUTES = [
   { path: "/modpacks/neuanfang-ueberlebenspaket?tab=versions", key: "pack-versions" },
   { path: "/creators/steinmetzin", key: "creator" },
   { path: "/player-choice", key: "player-choice" },
+  { path: "/how-it-works", key: "how-it-works" },
   { path: "/search?q=acker", key: "search" },
   { path: "/account", key: "account" },
   { path: "/settings", key: "settings" },
@@ -41,6 +42,8 @@ const ROUTES = [
   { path: "/studio", key: "studio" },
   { path: "/studio/releases", key: "studio-releases" },
   { path: "/admin/intelligence", key: "admin-intelligence" },
+  { path: "/vintage-mods?q=VSHUD", key: "vintage-moddb-search" },
+  { path: "/vintage-mods/12", key: "vintage-moddb-detail" },
   { path: "/demo", key: "demo" },
 ];
 
@@ -71,8 +74,9 @@ async function main() {
       for (const r of routes) {
         const url = `${BASE}${r.path}`;
         try {
-          await page.goto(url, { waitUntil: "networkidle", timeout: 30000 });
+          const response = await page.goto(url, { waitUntil: "networkidle", timeout: 30000 });
           await page.waitForTimeout(250);
+          if (response?.status() !== 200) findings.push({ route: r.path, vp: `${vp.name}-${theme}`, issue: `HTTP ${response?.status() ?? "keine Antwort"}` });
 
           // Horizontaler Overflow-Check
           const overflow = await page.evaluate(() => {
@@ -83,7 +87,9 @@ async function main() {
 
           const file = path.join(OUT, `${r.key}-${vp.name}-${theme}.png`);
           await page.screenshot({ path: file, fullPage: false });
-          results.push({ route: r.path, viewport: vp.name, theme, file, errors: errors.splice(0) });
+          const routeErrors = errors.splice(0);
+          if (routeErrors.length) findings.push({ route: r.path, vp: `${vp.name}-${theme}`, issue: `Browserfehler: ${routeErrors.join(" | ")}` });
+          results.push({ route: r.path, viewport: vp.name, theme, file, status: response?.status() ?? null, errors: routeErrors });
         } catch (e) {
           findings.push({ route: r.path, vp: `${vp.name}-${theme}`, issue: `goto failed: ${e}` });
         }

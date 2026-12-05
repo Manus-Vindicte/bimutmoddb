@@ -326,7 +326,6 @@ export const en: Dictionary = {
   "login.note": "There is no real authentication. Choose a demo persona.",
   "login.asPlayer": "As player (Mara)",
   "login.asCreator": "As creator (Adelheid)",
-  "login.asModerator": "Moderator access (platform granted; unavailable in demo)",
   "login.asVsTicket": "VS ticket simulation",
 
   "footer.demoNote": "Concept version V0.1 for joint backend planning. No real downloads, accounts or analyses.",

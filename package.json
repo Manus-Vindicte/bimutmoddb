@@ -2,14 +2,16 @@
   "name": "bismut-moddb-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Bismut ModDB - conceptual frontend (V0.1, mock environment, local only, no public release)",
+  "description": "Bismut ModDB - conceptual frontend (V0.1, demo environment, no production backend)",
   "scripts": {
     "dev": "next dev -p 20019",
     "build": "next build",
-    "start": "next start -p 20019",
+    "start": "next start",
+    "start:local": "next start -p 20019",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "qualify:routes": "node tools/qualify-routes.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",

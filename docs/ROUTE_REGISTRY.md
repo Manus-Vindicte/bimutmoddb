@@ -10,7 +10,8 @@ Status: ✅ implementiert · Demo-Interaktionen; Vintage ModDB ist für Katalogs
 
 | Route | Layout-Familie | Zweck | Interaktionen |
 |---|---|---|---|
-| `/` | PublicShell | Nutzenorientierter Einstieg, redaktionelle Auswahl, Community Favorites, Hidden Gems, Rising Stars, Player Choice und persönliche Gewichtung | Navigation, Suche, Ranking-Gewichte, Theme/Dichte/Sprache |
+| `/` | PublicShell | ModDB-Katalog als Landingpage für Mods, Modpacks und Kollektionen | Suche, Filter, Sortierung, Grid/List, Pagination, teilbare URLs |
+| `/how-it-works` | PublicShell | Getrennte Produkterklärung mit Player Choice und Weighted Discovery | Empfehlungen öffnen, Presets und persönliche Gewichtung einstellen |
 | `/mods` | PublicShell | Mod-Katalog: Filter (Kategorien, Tags, Loader, GV, Include/Exclude), Sortierung, Grid/List, Pagination | URL-Filter, teilbar |
 | `/mods/[slug]` | PublicShell | Mod-Detail: Overview/Versions/Gallery/Reviews/Deps/Intelligence/Sources | Library-Toggle, Download-Sim, Review (+1, Gründe-Pflicht, Antwort), Notes, Meldung |
 | `/modpacks` | PublicShell | Modpack-Katalog | wie `/mods` |

@@ -1,18 +1,19 @@
 "use client";
-/** Admin/Intelligence-Aktionen (Moderator-Rolle erforderlich — Capability-Demo). */
+/** Admin/Intelligence-Aktionen (Moderationsberechtigung von der Plattform erforderlich). */
 import { err, ok, type Result } from "@/contracts/common";
 import type { AppealState, JobLevel, SecurityState, SourceRecord, TaxonomyEntry } from "@/contracts/admin";
 import { getDemoState, updateDemoState } from "./store";
 
 const LEVEL_COST: Record<JobLevel, number> = { 0: 0, 1: 1, 2: 2, 3: 4, 4: 8, 5: 12 };
+const MODERATION_PERMISSION_REQUIRED = "Moderationsberechtigung erforderlich (Plattformfreigabe).";
 
 function requireModerator() {
   const s = getDemoState();
-  return s.identity.role === "moderator" ? ok(s.identity) : err("forbidden", "Für diesen Bereich fehlt die erforderliche Moderationsberechtigung.");
+  return s.identity.role === "moderator" ? ok(s.identity) : err("forbidden", MODERATION_PERMISSION_REQUIRED);
 }
 
 export function resolveReport(reportId: string, decision: "resolved" | "escalated"): Result<void> {
-  if (!requireModerator().ok) return err("forbidden", "Moderator-Rolle erforderlich (Demo).");
+  if (!requireModerator().ok) return err("forbidden", MODERATION_PERMISSION_REQUIRED);
   updateDemoState((s) => ({
     ...s,
     reportOverrides: { ...s.reportOverrides, [reportId]: { state: decision, queue: s.reports.find((r) => r.id === reportId)?.queue ?? "normal" } },
@@ -21,13 +22,13 @@ export function resolveReport(reportId: string, decision: "resolved" | "escalate
 }
 
 export function moderateNote(noteId: string, status: "visible" | "flagged" | "withdrawn"): Result<void> {
-  if (!requireModerator().ok) return err("forbidden", "Moderator-Rolle erforderlich (Demo).");
+  if (!requireModerator().ok) return err("forbidden", MODERATION_PERMISSION_REQUIRED);
   updateDemoState((s) => ({ ...s, noteOverrides: { ...s.noteOverrides, [noteId]: { status } } }));
   return ok(undefined);
 }
 
 export function decideAppeal(appealId: string, state: Exclude<AppealState, "open">): Result<void> {
-  if (!requireModerator().ok) return err("forbidden", "Moderator-Rolle erforderlich (Demo).");
+  if (!requireModerator().ok) return err("forbidden", MODERATION_PERMISSION_REQUIRED);
   updateDemoState((s) => ({
     ...s,
     appeals: s.appeals.map((a) => (a.id === appealId ? { ...a, state, decidedAt: new Date().toISOString().slice(0, 10) } : a)),
@@ -36,7 +37,7 @@ export function decideAppeal(appealId: string, state: Exclude<AppealState, "open
 }
 
 export function setSecurityCaseState(caseId: string, state: SecurityState): Result<void> {
-  if (!requireModerator().ok) return err("forbidden", "Moderator-Rolle erforderlich (Demo).");
+  if (!requireModerator().ok) return err("forbidden", MODERATION_PERMISSION_REQUIRED);
   updateDemoState((s) => ({
     ...s,
     securityCases: s.securityCases.map((c) => (c.id === caseId ? { ...c, state } : c)),
@@ -46,7 +47,7 @@ export function setSecurityCaseState(caseId: string, state: SecurityState): Resu
 
 /** Analyse-Job in Queue stellen — Budget & Cache (deterministisch, Demo). */
 export function queueJob(target: string, projectId: string | undefined, level: JobLevel): Result<void> {
-  if (!requireModerator().ok) return err("forbidden", "Moderator-Rolle erforderlich (Demo).");
+  if (!requireModerator().ok) return err("forbidden", MODERATION_PERMISSION_REQUIRED);
   const s = getDemoState();
   const cost = LEVEL_COST[level];
   const cached = s.jobs.find((j) => j.projectId === projectId && j.level === level && j.state === "done");
@@ -76,7 +77,7 @@ export function queueJob(target: string, projectId: string | undefined, level: J
 
 /** Laufenden Job abschließen (Simulation des Ergebnisses). */
 export function finishJob(jobId: string, outcome: "done" | "failed"): Result<void> {
-  if (!requireModerator().ok) return err("forbidden", "Moderator-Rolle erforderlich (Demo).");
+  if (!requireModerator().ok) return err("forbidden", MODERATION_PERMISSION_REQUIRED);
   updateDemoState((s) => ({
     ...s,
     jobs: s.jobs.map((j) => {
@@ -91,7 +92,7 @@ export function finishJob(jobId: string, outcome: "done" | "failed"): Result<voi
 }
 
 export function setSourceTrust(sourceId: string, trust: SourceRecord["trust"]): Result<void> {
-  if (!requireModerator().ok) return err("forbidden", "Moderator-Rolle erforderlich (Demo).");
+  if (!requireModerator().ok) return err("forbidden", MODERATION_PERMISSION_REQUIRED);
   updateDemoState((s) => ({
     ...s,
     sources: s.sources.map((x) => (x.id === sourceId ? { ...x, trust, lastCheckedAt: new Date().toISOString().slice(0, 10) } : x)),
@@ -100,7 +101,7 @@ export function setSourceTrust(sourceId: string, trust: SourceRecord["trust"]): 
 }
 
 export function addTaxonomyEntry(kind: TaxonomyEntry["kind"], label: string): Result<TaxonomyEntry> {
-  if (!requireModerator().ok) return err("forbidden", "Moderator-Rolle erforderlich (Demo).");
+  if (!requireModerator().ok) return err("forbidden", MODERATION_PERMISSION_REQUIRED);
   if (!label.trim()) return err("validation", "Label erforderlich.");
   const entry: TaxonomyEntry = {
     id: `${kind}-${Date.now().toString(36)}`, kind, label: label.trim(),
@@ -111,7 +112,7 @@ export function addTaxonomyEntry(kind: TaxonomyEntry["kind"], label: string): Re
 }
 
 export function deprecateTaxonomy(entryId: string): Result<void> {
-  if (!requireModerator().ok) return err("forbidden", "Moderator-Rolle erforderlich (Demo).");
+  if (!requireModerator().ok) return err("forbidden", MODERATION_PERMISSION_REQUIRED);
   updateDemoState((s) => ({
     ...s,
     taxonomy: s.taxonomy.map((t) => (t.id === entryId ? { ...t, state: t.state === "active" ? "deprecated" : "active" } : t)),

@@ -16,6 +16,7 @@ const VIEWPORTS = [
 ];
 const ROUTES = [
   { path: "/", name: "home" },
+  { path: "/how-it-works", name: "how-it-works" },
   { path: "/player-choice", name: "player-choice" },
 ];
 
@@ -80,9 +81,18 @@ const check = async (name, action) => {
 };
 
 await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
-await check("Homepage prominently links to Player Choice", async () => {
-  const link = page.getByRole("link", { name: /Player Choice/ }).first();
-  if (!(await link.isVisible())) throw new Error("Player Choice link is not visible");
+await check("Catalog is the landing page and How it works is separate", async () => {
+  const catalog = page.getByRole("heading", { name: "ModDB-Katalog" });
+  const explanation = page.getByRole("link", { name: /How it works/i }).first();
+  if (!(await catalog.isVisible())) throw new Error("ModDB-Katalog is not the landing page");
+  if (!(await explanation.isVisible())) throw new Error("Separate How it works page is not linked");
+  return await explanation.getAttribute("href");
+});
+
+await page.goto(`${BASE}/how-it-works`, { waitUntil: "networkidle" });
+await check("How it works links to Player Choice", async () => {
+  const link = page.getByRole("link", { name: /Empfehlungen ansehen/ });
+  if (!(await link.isVisible())) throw new Error("Player Choice entry is not visible on How it works");
   return await link.getAttribute("href");
 });
 await check("Weighted Discovery starts at 50/50", async () => {

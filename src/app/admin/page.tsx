@@ -78,7 +78,7 @@ export default function AdminOverviewPage() {
         </div>
 
         <p className="text-fluid-2xs text-ink-muted">
-          Aktuelle Rolle: {isModerator ? "Moderatorin/Moderator — Aktionen freigeschaltet." : `${state.identity.role} — Aktionen zeigen den Capability-Fehler inline.`}
+          Aktuelle Rolle: {isModerator ? "Moderationszugang durch die Plattform erteilt — Aktionen freigeschaltet." : `${state.identity.role} — Demo-Konten haben keinen Moderationszugang; geschützte Aktionen werden abgelehnt.`}
         </p>
       </FluidReveal>
     </SectionShell>
