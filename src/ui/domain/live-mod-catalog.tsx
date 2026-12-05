@@ -1,7 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { ArrowUpRight, Download, MessageSquare, Search, UsersRound } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import {
   listVintageModpacks,
   listVintageMods,
@@ -11,8 +9,8 @@ import {
   type VintageSideScope,
 } from "@/services/vintage-moddb";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
-import { analyzeVintageMod } from "@/services/mod-quality";
 import { Badge, Card, SectionHeading, cx } from "@/ui/primitives";
+import { LiveModCard } from "@/ui/domain/live-mod-card";
 
 const SORTS: { value: VintageModSort; label: string }[] = [
   { value: "trendingpoints", label: "Gerade im Trend" },
@@ -184,78 +182,6 @@ function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatal
   );
 }
 
-function LiveModCard({ mod }: { mod: VintageModSummary; label?: string }) {
-  const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
-  const firstTag = mod.tags.find((tag) => tag.trim());
-  return (
-    <li className="min-w-0 list-none">
-      <Card className="group relative flex flex-col overflow-hidden rounded-xl">
-        {/* Cover ohne Zuschnitt: ModDB-Logos kommen in 1.5:1 und 1:1 —
-            scharfesBild object-contain über unscharfem Blur-Backdrop. */}
-        <div className="relative h-56 shrink-0 overflow-hidden bg-surface-raised">
-          {mod.logoUrl ? (
-            <>
-              <Image
-                src={mod.logoUrl}
-                alt=""
-                fill
-                sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
-                unoptimized
-                aria-hidden
-                className="scale-110 object-cover opacity-50 blur-2xl"
-              />
-              {/* Normalisiertes Preview-Bild: gleichmäßiger inset Rahmen,
-                  scharfes Bild vollständig (kein Zuschnitt) in jeder Karte. */}
-              <div className="absolute inset-0 p-3">
-                <Image
-                  src={mod.logoUrl}
-                  alt={`Cover von ${mod.name}`}
-                  fill
-                  sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  unoptimized
-                  className="object-contain drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
-                />
-              </div>
-            </>
-          ) : (
-            <div aria-hidden className="absolute inset-0 grid place-items-center bg-gradient-to-br from-surface-raised via-surface to-[#0d1512]">
-              <span className="text-fluid-4xl font-bold text-accent/60">{mod.name.slice(0, 1).toUpperCase()}</span>
-            </div>
-          )}
-          <div className="pointer-events-none absolute right-3 top-3">
-            <Badge tone="success">Live</Badge>
-          </div>
-        </div>
-
-        <div className="flex flex-1 flex-col p-pad-md pt-row-md">
-          <p className="text-fluid-2xs font-medium uppercase tracking-wide text-ink-muted">von {mod.author}</p>
-          <h3 className="display-title mt-1 text-fluid-lg font-bold uppercase leading-[var(--lh-tight)] tracking-wide">
-            <Link href={`/vintage-mods/${mod.id}`} aria-label={`Moddetails zu ${mod.name}`} className="underline-offset-4 transition-colors group-hover:text-accent">
-              {mod.name}
-            </Link>
-          </h3>
-          <p className="mt-1.5 line-clamp-2 text-fluid-xs leading-relaxed text-ink-secondary">
-            {mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}
-          </p>
-          <QualityBadges mod={mod} />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface-raised/60 px-pad-sm py-2 text-fluid-2xs text-ink-muted">
-          {firstTag && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-1.5 py-0.5 font-medium text-ink-secondary">
-              {firstTag}
-            </span>
-          )}
-          <span className="ml-auto inline-flex items-center gap-1 tabular-nums"><Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")}</span>
-          <span className="inline-flex items-center gap-1 tabular-nums" title="Follows"><UsersRound className="size-3.5" aria-hidden />{mod.follows.toLocaleString("de-DE")}</span>
-          <span className="inline-flex items-center gap-1 tabular-nums" title="Kommentare"><MessageSquare className="size-3.5" aria-hidden />{mod.commentCount}</span>
-          <a href={mod.originalUrl} target="_blank" rel="noreferrer" title={released} className="underline-offset-2 hover:text-accent hover:underline">Original ↗</a>
-        </div>
-      </Card>
-    </li>
-  );
-}
-
 function makeHref(basePath: string, query: { q?: string; sort?: string; page?: string; side?: string }, patch: { q?: string; sort?: string; page?: string | undefined; side?: string | undefined }) {
   const values = { ...query, ...patch };
   const params = new URLSearchParams();
@@ -265,25 +191,5 @@ function makeHref(basePath: string, query: { q?: string; sort?: string; page?: s
   if (values.side === "server" || values.side === "installable") params.set("side", values.side);
   const search = params.toString();
   return search ? `${basePath}?${search}` : basePath;
-}
-
-/**
- * Transparenz-Badges aus der Qualitätsanalyse (D-027). Nur starke, erklärbare
- * Signale auf der Karte: ein Bündel fehlender Pflegeartefakte als
- * "Wenig Pflegeinfos" mit Tooltip der Einzelgründe. KI-Kennzeichnung erfolgt
- * ausschließlich über die Community-Tags der ModDB (D-028).
- */
-function QualityBadges({ mod }: { mod: VintageModSummary }) {
-  const analysis = analyzeVintageMod(mod);
-  const badges: ReactNode[] = [];
-  if (analysis.effortBand === "low-effort-verdacht") {
-    badges.push(
-      <Badge key="effort" tone="warning" title={analysis.flags.map((f) => f.label).join("; ")}>
-        Wenig Pflegeinfos
-      </Badge>,
-    );
-  }
-  if (!badges.length) return null;
-  return <div className="mt-2 flex flex-wrap gap-1.5">{badges}</div>;
 }
 

@@ -1,0 +1,226 @@
+"use client";
+/**
+ * Live-Mod-Karte mit In-Place-Expand (Owner-Anforderung, D-029):
+ * Ein Klick auf die Karte klappt die Mod-Details direkt darunter auf, statt
+ * zur Detailseite zu navigieren. Details kommen vom lokalen read-only
+ * Endpunkt /api/vintage-mod/[id] (gecachter ModDB-Adapter); die vollständige
+ * Detailseite bleibt über "Alle Details" erreichbar.
+ */
+import Image from "next/image";
+import Link from "next/link";
+import { useId, useState } from "react";
+import { ChevronDown, Download, LoaderCircle, MessageSquare, UsersRound } from "lucide-react";
+import type { VintageModDetail, VintageModSummary } from "@/contracts/vintage-moddb";
+import { analyzeVintageMod } from "@/services/mod-quality";
+import { Badge, Card, cx } from "@/ui/primitives";
+
+type LoadState =
+  | { phase: "idle" }
+  | { phase: "loading" }
+  | { phase: "error"; message: string }
+  | { phase: "ready"; mod: VintageModDetail };
+
+export function LiveModCard({ mod }: { mod: VintageModSummary }) {
+  const [open, setOpen] = useState(false);
+  const [detail, setDetail] = useState<LoadState>({ phase: "idle" });
+  const panelId = useId();
+  const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
+  const firstTag = mod.tags.find((tag) => tag.trim());
+
+  async function toggle() {
+    const next = !open;
+    setOpen(next);
+    if (!next || detail.phase !== "idle") return;
+    setDetail({ phase: "loading" });
+    try {
+      const response = await fetch(`/api/vintage-mod/${mod.id}`, { headers: { Accept: "application/json" } });
+      const payload = (await response.json()) as { mod?: VintageModDetail; error?: string };
+      if (!response.ok || !payload.mod) {
+        setDetail({ phase: "error", message: payload.error ?? `HTTP ${response.status}` });
+        return;
+      }
+      setDetail({ phase: "ready", mod: payload.mod });
+    } catch {
+      setDetail({ phase: "error", message: "Details konnten nicht geladen werden." });
+    }
+  }
+
+  return (
+    <li className="min-w-0 list-none">
+      <Card className={cx("group relative flex flex-col overflow-hidden rounded-xl", open && "border-accent/40")}>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-none"
+        >
+          {/* Cover ohne Zuschnitt: ModDB-Logos kommen in 1.5:1 und 1:1 —
+              scharfes Bild object-contain über unscharfem Blur-Backdrop. */}
+          <div className="relative h-56 shrink-0 overflow-hidden bg-surface-raised">
+            {mod.logoUrl ? (
+              <>
+                <Image
+                  src={mod.logoUrl}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  unoptimized
+                  aria-hidden
+                  className="scale-110 object-cover opacity-50 blur-2xl"
+                />
+                <div className="absolute inset-0 p-3">
+                  <Image
+                    src={mod.logoUrl}
+                    alt=""
+                    aria-hidden
+                    fill
+                    sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    unoptimized
+                    className="fluid-media-zoom object-contain drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
+                  />
+                </div>
+              </>
+            ) : (
+              <div aria-hidden className="absolute inset-0 grid place-items-center bg-gradient-to-br from-surface-raised via-surface to-[#0d1512]">
+                <span className="text-fluid-4xl font-bold text-accent/60">{mod.name.slice(0, 1).toUpperCase()}</span>
+              </div>
+            )}
+            <div className="pointer-events-none absolute right-3 top-3">
+              <Badge tone="success">Live</Badge>
+            </div>
+          </div>
+
+          <div className="flex flex-1 flex-col p-pad-md pt-row-md">
+            <p className="text-fluid-2xs font-medium uppercase tracking-wide text-ink-muted">von {mod.author}</p>
+            <h3 className="display-title mt-1 flex items-start gap-2 text-fluid-lg font-bold uppercase leading-[var(--lh-tight)] tracking-wide group-hover:text-accent">
+              <span className="min-w-0">{mod.name}</span>
+              <ChevronDown aria-hidden className={cx("mt-1 size-4 shrink-0 text-ink-muted transition-transform", open && "rotate-180")} />
+            </h3>
+            <p className="mt-1.5 line-clamp-2 text-fluid-xs leading-relaxed text-ink-secondary">
+              {mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}
+            </p>
+            <QualityBadges mod={mod} />
+          </div>
+        </button>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface-raised/60 px-pad-sm py-2 text-fluid-2xs text-ink-muted">
+          {firstTag && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-1.5 py-0.5 font-medium text-ink-secondary">
+              {firstTag}
+            </span>
+          )}
+          <span className="ml-auto inline-flex items-center gap-1 tabular-nums"><Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")}</span>
+          <span className="inline-flex items-center gap-1 tabular-nums" title="Follows"><UsersRound className="size-3.5" aria-hidden />{mod.follows.toLocaleString("de-DE")}</span>
+          <span className="inline-flex items-center gap-1 tabular-nums" title="Kommentare"><MessageSquare className="size-3.5" aria-hidden />{mod.commentCount}</span>
+          <a href={mod.originalUrl} target="_blank" rel="noreferrer" title={released} className="underline-offset-2 hover:text-accent hover:underline">Original ↗</a>
+        </div>
+
+        {open && (
+          <div id={panelId} role="region" aria-label={`Details zu ${mod.name}`} className="border-t border-border p-pad-md">
+            {detail.phase === "loading" && (
+              <p className="flex items-center gap-2 text-fluid-sm text-ink-muted">
+                <LoaderCircle className="size-4 animate-spin" aria-hidden /> Details werden geladen …
+              </p>
+            )}
+            {detail.phase === "error" && (
+              <div role="alert">
+                <p className="text-fluid-sm text-danger">{detail.message}</p>
+                <button type="button" onClick={() => setDetail({ phase: "idle" })} className="mt-2 rounded-md border border-border-strong px-2.5 py-1 text-fluid-xs font-semibold hover:bg-surface-raised">
+                  Erneut versuchen
+                </button>
+              </div>
+            )}
+            {detail.phase === "ready" && <ExpandedDetail mod={detail.mod} />}
+          </div>
+        )}
+      </Card>
+    </li>
+  );
+}
+
+function ExpandedDetail({ mod }: { mod: VintageModDetail }) {
+  const releases = mod.releases.slice(0, 4);
+  return (
+    <div className="space-y-row-lg">
+      {mod.descriptionText ? (
+        <>
+          <div className="max-h-72 overflow-y-auto overscroll-contain pr-2">
+            <p className="whitespace-pre-line text-fluid-sm leading-relaxed text-ink-secondary">{mod.descriptionText}</p>
+          </div>
+          <p className="text-fluid-2xs text-ink-muted">Textauszug aus der Originalbeschreibung; Formatierung entfernt.</p>
+        </>
+      ) : (
+        <p className="text-fluid-sm text-ink-muted">Keine Beschreibung in der ModDB-API enthalten.</p>
+      )}
+
+      {mod.tags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {mod.tags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
+        </div>
+      )}
+
+      <div>
+        <h4 className="mb-2 text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Neueste Releases</h4>
+        {releases.length === 0 ? (
+          <p className="text-fluid-sm text-ink-muted">Keine Releases in der API-Antwort enthalten.</p>
+        ) : (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {releases.map((release) => (
+              <li key={release.id} className="rounded-md border border-border bg-surface-raised/50 p-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <strong className="text-fluid-sm">{release.version}</strong>
+                  <span className="text-fluid-2xs text-ink-muted">{release.createdAt?.slice(0, 10) ?? "Datum unbekannt"}</span>
+                </div>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {release.compatibleVersions.slice(0, 4).map((v) => <Badge key={v} tone="accent">{v}</Badge>)}
+                </div>
+                <div className="mt-1.5">
+                  {release.fileUrl ? (
+                    <a href={release.fileUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-2xs font-semibold text-accent hover:underline">
+                      Direkt herunterladen ↘
+                    </a>
+                  ) : (
+                    <a href={mod.originalUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-2xs font-semibold text-accent hover:underline">
+                      Download auf der ModDB ↗
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-1.5 text-fluid-2xs text-ink-muted">Tief-Links zur offiziellen ModDB-Quelle; Bismut hostet keine Dateien.</p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-row-lg text-fluid-xs">
+        {mod.links.map((link) => (
+          <a key={link.label} href={link.url} target="_blank" rel="noreferrer noopener" className="font-semibold text-accent hover:underline">
+            {link.label} ↗
+          </a>
+        ))}
+        <Link href={`/vintage-mods/${mod.id}`} className="ml-auto inline-flex items-center gap-1 font-semibold text-ink hover:text-accent">
+          Alle Details →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Transparenz-Badges aus der Qualitätsanalyse (D-027). Nur starke, erklärbare
+ * Signale auf der Karte: ein Bündel fehlender Pflegeartefakte als
+ * "Wenig Pflegeinfos" mit Tooltip der Einzelgründe. KI-Kennzeichnung erfolgt
+ * ausschließlich über die Community-Tags der ModDB (D-028).
+ */
+function QualityBadges({ mod }: { mod: VintageModSummary }) {
+  const analysis = analyzeVintageMod(mod);
+  if (analysis.effortBand !== "low-effort-verdacht") return null;
+  return (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      <Badge tone="warning" title={analysis.flags.map((f) => f.label).join("; ")}>
+        Wenig Pflegeinfos
+      </Badge>
+    </div>
+  );
+}
