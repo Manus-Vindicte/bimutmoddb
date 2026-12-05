@@ -528,3 +528,15 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 **Umsetzung:** src/ui/domain/live-mod-card.tsx (Client-Komponente) mit <button aria-expanded aria-controls> um Cover/Titel/Summary; das Panel (ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/app/api/vintage-mod/[id]/route.ts (nutzt den gecachten ModDB-Adapter, 5-Minuten-Cache, Groessenlimit) und zeigt Beschreibung (scrollbar), Community-Tags, die neuesten Releases mit CDN-Tiefenlinks sowie Projektlinks. Die vollstaendige Detailseite bleibt ueber 'Alle Details' erreichbar. Erneutes Klicken klappt zu; der Ladezustand wird clientseitig nur einmal abgerufen.
 
 **Grenzen:** Der Browser spricht ausschliesslich mit dem eigenen Server; keine Schreibzugriffe, kein Hosting von Dateien. Qualifikation: 67/67 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS (Enter toggelt).
+
+## D-030 - 2026-12-05 - Mod-Details als Modal (Mini-Ansicht) statt In-Place-Panel
+
+**Owner-Anforderung (loest D-029 ab):** "Machen wir daraus ein Modal. Quasi Bismut Launcher ist die Bismut ModDB mini version und Bismut ModDB ist das vollstaendige Seite."
+
+**Rollenbild:** Bismut ModDB = vollstaendige Website (Detailseite bleibt Referenz). Das Modal ist die **Mini-Ansicht** im Stil des Launchers: Kerninfos, Releases, Links, ohne die vollstaendige Seite zu verlassen.
+
+**Umsetzung:**
+- `src/ui/domain/live-mod-card.tsx`: Karten-Button (`aria-haspopup="dialog"`) oeffnet ein Modal mit "Mini-Ansicht"-Badge; Details vom lokalen read-only Endpunkt `/api/vintage-mod/[id]` (gecachter ModDB-Adapter). Footer verlinkt prominent "Vollstaendige Seite ->".
+- `src/ui/interactive.tsx` `Modal`: Fokus-Falle (Tab/Shift+Tab zyklisch), Scroll-Lock, Fokus-Rueckgabe an den Ausloeser, Escape-Schliessen, `createPortal` an `<body>` (verhindert Clipping durch `overflow-hidden` der Kartenlisten). Das verbessert alle bestehenden Modals mit.
+
+**Qualifikation:** Playwright-Livepruefung (oeffnen, Details laden, Fokus bleibt im Dialog, Escape schliesst, Fokus kehrt zurueck, Scroll-Lock geloest); 67/67 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

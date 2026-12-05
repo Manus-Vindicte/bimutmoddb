@@ -2,6 +2,7 @@
 /** Interaktive Primitives: Modal, Tabs, Demo-Banner, Suche, Theme-Steuerung. */
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useUi } from "@/ui/UiProvider";
 import { Button, Input, cx } from "@/ui/primitives";
@@ -16,15 +17,51 @@ import type { Density, ThemeChoice } from "@/contracts/common";
 
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  // onClose per Ref, damit ein Effect-Lauf die Fokus-Rückgabe nicht bei jedem Render wiederholt.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const bodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const focusables = () => Array.from(
+      ref.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ) ?? [],
+    ).filter((el) => el.offsetWidth > 0 || el.offsetHeight > 0);
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { onCloseRef.current(); return; }
+      if (event.key !== "Tab") return;
+      const elements = focusables();
+      if (elements.length === 0) { event.preventDefault(); ref.current?.focus(); return; }
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === ref.current)) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault(); first.focus();
+      }
+    };
+
     document.addEventListener("keydown", onKey);
     ref.current?.focus();
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = bodyOverflow;
+      previouslyFocused?.focus();
+    };
+  }, [open]);
+
   if (!open) return null;
-  return (
+  if (typeof document === "undefined") return null;
+
+  // Portal an <body>: verhindert Clipping durch overflow-hidden der Karten-Listen.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation">
       <div className="absolute inset-0 bg-overlay backdrop-blur-sm transition-opacity" onClick={onClose} aria-hidden />
       <div
@@ -44,7 +81,8 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
