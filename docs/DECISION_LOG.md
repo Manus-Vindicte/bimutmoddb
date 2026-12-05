@@ -540,3 +540,11 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 - `src/ui/interactive.tsx` `Modal`: Fokus-Falle (Tab/Shift+Tab zyklisch), Scroll-Lock, Fokus-Rueckgabe an den Ausloeser, Escape-Schliessen, `createPortal` an `<body>` (verhindert Clipping durch `overflow-hidden` der Kartenlisten). Das verbessert alle bestehenden Modals mit.
 
 **Qualifikation:** Playwright-Livepruefung (oeffnen, Details laden, Fokus bleibt im Dialog, Escape schliesst, Fokus kehrt zurueck, Scroll-Lock geloest); 67/67 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-031 - 2026-12-05 - Qualitaetsanalyse in der Kopfbox der Mod-Detailseite
+
+**Owner-Anmerkung (Preview-Annotation):** Die QA soll in die kleine Box rechts oben im Kopfbereich, nicht als eigene Sektion darunter.
+
+**Umsetzung:** `src/app/vintage-mods/[id]/page.tsx` Kopf wird zweispaltig (`lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]`): links Titel, Autor, Summary, Tags, Original-Link; rechts die kompakte `aside`-QA (Risiko-Badge, Fortschrittsbalken, Einzelgruende, Server-Einordnung, einklappbare Hinweise via `<details>`). Die separate QA-Sektion entfaellt. Auf Mobile stapelt sie unter dem Kopf.
+
+**Qualifikation:** Typecheck/Build gruen, 67/67 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; visuell in Dark/Light und 390 px geprueft.

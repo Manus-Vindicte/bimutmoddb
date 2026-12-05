@@ -10,9 +10,10 @@ import type { VintageModDetail } from "@/contracts/vintage-moddb";
 export const metadata: Metadata = { title: "Vintage ModDB Moddetails" };
 
 /**
- * Erklärbare Heuristik-Karte (D-027/D-028): zeigt Pflegeartefakte und
- * Server-Einordnung. KI-Erstellung wird nicht automatisch bewertet; die
- * Kennzeichnung erfolgt über die Community-Tags der ModDB (D-028).
+ * Erklärbare Heuristik-Karte (D-027/D-028), kompakt für die rechte Kopfspalte:
+ * zeigt Pflegeartefakte und Server-Einordnung. KI-Erstellung wird nicht
+ * automatisch bewertet; die Kennzeichnung erfolgt über die Community-Tags
+ * der ModDB (D-028).
  */
 function QualityAnalysisCard({ mod }: { mod: VintageModDetail }) {
   const analysis = analyzeVintageMod({
@@ -34,43 +35,54 @@ function QualityAnalysisCard({ mod }: { mod: VintageModDetail }) {
   const { side } = analysis;
   const sideLabel = side.isServerOnly ? "Nur auf dem Server" : side.isClientOnly ? "Nur auf dem Client" : "Client + Server";
   return (
-    <Card className="p-pad-md">
-      <div className="grid gap-gap-card md:grid-cols-2">
-        <div>
-          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Pflegeartefakte (Risiko {analysis.effortRisk}/100)</p>
-          <div className="mt-2"><ProgressBar value={analysis.effortRisk} label="Anteil fehlender Pflegeartefakte" /></div>
-          <p className="mt-2 text-fluid-sm text-ink-secondary">
-            {analysis.effortBand === "low-effort-verdacht" && "Auffällig wenige Pflegeartefakte — Beschreibung, Logo, Links oder Releases fehlen weitgehend."}
-            {analysis.effortBand === "auffallend" && "Einige Pflegeartefakte fehlen; die Details unten nennen sie einzeln."}
-            {analysis.effortBand === "unauffaellig" && "Kein auffälliges Muster fehlender Pflegeartefakte."}
-            {analysis.effortBand === "unknown" && "Zu wenige Daten für eine Einschätzung."}
-          </p>
-          {analysis.flags.length > 0 && (
-            <ul className="mt-2 space-y-1 text-fluid-xs text-ink-muted" aria-label="Fehlende Pflegeartefakte im Einzelnen">
-              {analysis.flags.map((flag) => <li key={flag.code}>· {flag.label} (+{flag.weight})</li>)}
-            </ul>
-          )}
-        </div>
-        <div>
-          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Server-Einordnung</p>
-          <p className="mt-2 flex flex-wrap items-center gap-1.5">
-            <Badge tone={side.isServerOnly ? "warning" : "accent"}>{sideLabel}</Badge>
-            {side.serverSpecificTag && <Badge tone="neutral">Tag: Server-Specific</Badge>}
-          </p>
-          <p className="mt-2 text-fluid-xs leading-relaxed text-ink-muted">
-            Maßgeblich ist das `side`-Feld aus der `modinfo.json` des Autors
-            ({side.declared}). Der Tag „Server-Specific“ ist nur ein Sekundärsignal
-            {side.tagConsistent ? "." : " und widerspricht hier dem side-Feld."}
-            {!side.tagConsistent && " Das side-Feld gewinnt."}
-          </p>
-        </div>
+    <aside
+      aria-labelledby="vintage-analysis-heading"
+      className="rounded-xl border border-border bg-surface-raised/60 p-pad-md"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="vintage-analysis-heading" className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">
+          Qualitätsanalyse
+        </h2>
+        <Badge tone={analysis.effortBand === "low-effort-verdacht" ? "warning" : "neutral"}>
+          Risiko {analysis.effortRisk}/100
+        </Badge>
       </div>
-      <p className="mt-row-md border-t border-border pt-3 text-fluid-2xs text-ink-muted">
-        Transparenz, keine Strafe: Einzelne Signale können falsch positiv sein (z. B. kurze Mods, neue Autoren).
-        Die Analyse ersetzt keine redaktionelle Prüfung und wird nicht automatisch zum Filtern oder Beschriften als Faktum verwendet.
-        KI-Erstellung wird nicht automatisch bewertet (D-018); maßgeblich sind die Community-Tags der ModDB.
+      <div className="mt-2"><ProgressBar value={analysis.effortRisk} label="Anteil fehlender Pflegeartefakte" /></div>
+      <p className="mt-2 text-fluid-xs leading-relaxed text-ink-secondary">
+        {analysis.effortBand === "low-effort-verdacht" && "Auffällig wenige Pflegeartefakte."}
+        {analysis.effortBand === "auffallend" && "Einige Pflegeartefakte fehlen."}
+        {analysis.effortBand === "unauffaellig" && "Kein auffälliges Muster fehlender Pflegeartefakte."}
+        {analysis.effortBand === "unknown" && "Zu wenige Daten für eine Einschätzung."}
       </p>
-    </Card>
+      {analysis.flags.length > 0 && (
+        <ul className="mt-1.5 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Fehlende Pflegeartefakte im Einzelnen">
+          {analysis.flags.map((flag) => <li key={flag.code}>· {flag.label} (+{flag.weight})</li>)}
+        </ul>
+      )}
+
+      <div className="mt-row-md border-t border-border pt-row-md">
+        <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Server-Einordnung</p>
+        <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <Badge tone={side.isServerOnly ? "warning" : "accent"}>{sideLabel}</Badge>
+          {side.serverSpecificTag && <Badge tone="neutral">Tag: Server-Specific</Badge>}
+        </p>
+        <p className="mt-1.5 text-fluid-2xs leading-relaxed text-ink-muted">
+          Maßgeblich ist das <code className="font-mono">side</code>-Feld aus der modinfo.json ({side.declared}).
+          {!side.tagConsistent
+            ? " Der Tag „Server-Specific“ widerspricht dem side-Feld; das side-Feld gewinnt."
+            : " Der Tag „Server-Specific“ ist nur ein Sekundärsignal."}
+        </p>
+      </div>
+
+      <details className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
+        <summary className="cursor-pointer select-none hover:text-ink">Hinweise zur Einordnung</summary>
+        <p className="mt-1 leading-relaxed">
+          Transparenz, keine Strafe: Einzelne Signale können falsch positiv sein (z. B. kurze Mods, neue Autoren).
+          Die Analyse ersetzt keine redaktionelle Prüfung und wird nicht automatisch zum Filtern oder Beschriften als Faktum verwendet.
+          KI-Erstellung wird nicht automatisch bewertet (D-028); maßgeblich sind die Community-Tags der ModDB.
+        </p>
+      </details>
+    </aside>
   );
 }
 
@@ -92,24 +104,20 @@ export default async function VintageModDetailPage({ params }: { params: Promise
       ) : (
         <article className="space-y-gap-card">
           <header className="rounded-xl border border-border bg-surface p-pad-lg shadow-[var(--shadow-card)]">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="grid gap-gap-card lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:items-start">
               <div className="min-w-0">
                 <p className="eyebrow">Vintage Story ModDB · Live-Datensatz #{result.data.id}</p>
                 <h1 className="display-title mt-1 text-fluid-3xl font-bold">{result.data.name}</h1>
                 <p className="mt-1 text-fluid-sm text-ink-muted">von {result.data.author} · {result.data.side} · {result.data.kind}</p>
+                <p className="mt-row-lg max-w-prose text-fluid-base text-ink-secondary">{result.data.summary || "Keine Kurzbeschreibung hinterlegt."}</p>
+                <div className="mt-row-lg flex flex-wrap gap-2">
+                  {result.data.tags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
+                </div>
+                <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="mt-row-lg inline-flex rounded-lg border border-border-strong px-3.5 py-2 text-fluid-sm font-semibold hover:bg-surface-raised">Original bei ModDB öffnen ↗</a>
               </div>
-              <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="rounded-lg border border-border-strong px-3.5 py-2 text-fluid-sm font-semibold hover:bg-surface-raised">Original bei ModDB öffnen ↗</a>
-            </div>
-            <p className="mt-row-lg max-w-prose text-fluid-base text-ink-secondary">{result.data.summary || "Keine Kurzbeschreibung hinterlegt."}</p>
-            <div className="mt-row-lg flex flex-wrap gap-2">
-              {result.data.tags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
+              <QualityAnalysisCard mod={result.data} />
             </div>
           </header>
-
-          <section aria-labelledby="vintage-analysis-heading">
-            <h2 id="vintage-analysis-heading" className="mb-row-md display-title text-fluid-xl font-bold">Qualitätsanalyse</h2>
-            <QualityAnalysisCard mod={result.data} />
-          </section>
 
           <section aria-labelledby="vintage-release-heading">
             <h2 id="vintage-release-heading" className="mb-row-md display-title text-fluid-xl font-bold">Releases und Release-Tags</h2>
