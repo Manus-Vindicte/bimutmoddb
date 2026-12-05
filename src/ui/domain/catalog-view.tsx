@@ -114,7 +114,7 @@ export function CatalogView({
     <div>
       {(kind === "modpack" || kind === "collection") && (
         <div className="mb-row-lg rounded-lg border border-warning/30 bg-warning-soft/30 p-pad-sm text-fluid-xs text-ink-secondary">
-          Diese Modpack- und Kollektionseinträge sind Bismut-Beispieldaten. Die Vintage Story ModDB stellt für diese Ansicht keine Live-Datenquelle bereit.
+          Bismut-Konzeptansicht: Die Einträge und Kennzahlen sind Beispieldaten. Bismut-Modpacks und Kollektionen sind eigene Inhaltstypen, keine Vintage-ModDB-Tag-Auswertung.
         </div>
       )}
       {!showHeader && <h1 className="sr-only">{title}</h1>}

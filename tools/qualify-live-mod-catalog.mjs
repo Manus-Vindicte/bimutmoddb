@@ -33,12 +33,37 @@ try {
   await page.getByRole("heading", { name: /Treffer für „VSHUD“/ }).waitFor();
   if (!(await page.getByText("VSHUD", { exact: true }).count())) throw new Error("Expected live VSHUD record was not rendered.");
 
-  const modpackResponse = await page.goto(`${BASE}/modpacks`, { waitUntil: "networkidle", timeout: 30000 });
-  if (modpackResponse?.status() !== 200) throw new Error(`Live modpack catalog returned HTTP ${modpackResponse?.status()}`);
-  await page.getByRole("heading", { name: "Echte Modpacks entdecken" }).waitFor();
+  const nativeModpacksResponse = await page.goto(`${BASE}/modpacks`, { waitUntil: "networkidle", timeout: 30000 });
+  if (nativeModpacksResponse?.status() !== 200) throw new Error(`Bismut Modpacks returned HTTP ${nativeModpacksResponse?.status()}`);
+  await page.getByRole("heading", { name: "Bismut Modpacks", exact: true }).waitFor();
+  if (!(await page.getByText(/Bismut-Konzeptansicht/).count())) throw new Error("Native Modpacks are not labeled as Bismut concept content.");
+  if (!(await page.getByRole("link", { name: /Builder öffnen/ }).count())) throw new Error("The Bismut Modpack builder entry point is missing.");
+  if (!(await page.getByText(/kein Bismut-Packmanifest/).count())) throw new Error("The external ModDB tag is not distinguished from native manifests.");
+  if (!(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))) throw new Error("Desktop Bismut Modpacks page overflows horizontally.");
+  await page.screenshot({ path: path.join(OUT, "bismut-modpacks-desktop.png"), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  if (!(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))) throw new Error("Mobile Bismut Modpacks page overflows horizontally.");
+  await page.screenshot({ path: path.join(OUT, "bismut-modpacks-mobile.png"), fullPage: true });
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const collectionsResponse = await page.goto(`${BASE}/collections`, { waitUntil: "networkidle", timeout: 30000 });
+  if (collectionsResponse?.status() !== 200) throw new Error(`Bismut Collections returned HTTP ${collectionsResponse?.status()}`);
+  await page.getByRole("heading", { name: "Kollektionen", exact: true }).waitFor();
+  if (!(await page.getByText("Themen statt Installationspläne", { exact: true }).count())) throw new Error("Collections do not explain their distinction from installable packs.");
+  if (!(await page.getByRole("link", { name: "Kollektion erstellen" }).count())) throw new Error("The Bismut Collection creation entry point is missing.");
+  if (!(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))) throw new Error("Desktop Bismut Collections page overflows horizontally.");
+  await page.screenshot({ path: path.join(OUT, "bismut-collections-desktop.png"), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  if (!(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))) throw new Error("Mobile Bismut Collections page overflows horizontally.");
+  await page.screenshot({ path: path.join(OUT, "bismut-collections-mobile.png"), fullPage: true });
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const modpackResponse = await page.goto(`${BASE}/vintage-modpacks`, { waitUntil: "networkidle", timeout: 30000 });
+  if (modpackResponse?.status() !== 200) throw new Error(`Vintage ModDB Modpack reference returned HTTP ${modpackResponse?.status()}`);
+  await page.getByRole("heading", { name: "Vintage ModDB Modpack-Einträge", exact: true }).waitFor();
   const modpackCards = page.locator('section[aria-labelledby="live-mod-results"] > ul > li');
   const modpackCount = await modpackCards.count();
-  if (modpackCount < 1) throw new Error("The live modpack catalog did not render any records.");
+  if (modpackCount < 1) throw new Error("The Vintage ModDB Modpack-tag reference did not render any records.");
   const modpackTotalText = await page.locator("section[aria-labelledby=\"live-mod-results\"] > div").getByText(/^\d+ Modpacks ·/).innerText();
   const modpackTotalCount = Number.parseInt(modpackTotalText, 10);
   if (!(await page.getByText("Modpack", { exact: true }).count())) throw new Error("The official Modpack tag is missing from live records.");
@@ -48,19 +73,19 @@ try {
   const modpackDetailPath = await modpackDetailLink.getAttribute("href");
   if (!(await page.locator('a[href^="https://mods.vintagestory.at/show/mod/"]').count())) throw new Error("Official modpack source links are missing.");
   if (!(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))) throw new Error("Desktop live modpack catalog overflows horizontally.");
-  await page.screenshot({ path: path.join(OUT, "live-modpacks-desktop.png"), fullPage: true });
+  await page.screenshot({ path: path.join(OUT, "vintage-modpack-reference-desktop.png"), fullPage: true });
   if (!modpackDetailPath) throw new Error("Live modpack detail link has no destination.");
   const detailResponse = await page.goto(new URL(modpackDetailPath, BASE).toString(), { waitUntil: "networkidle", timeout: 30000 });
   if (detailResponse?.status() !== 200) throw new Error(`Live modpack detail returned HTTP ${detailResponse?.status()}`);
   await page.getByRole("heading", { name: firstModpack, exact: true }).waitFor();
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${BASE}/modpacks`, { waitUntil: "networkidle", timeout: 30000 });
+  await page.goto(`${BASE}/vintage-modpacks`, { waitUntil: "networkidle", timeout: 30000 });
   if (!(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))) throw new Error("Mobile live modpack catalog overflows horizontally.");
-  await page.screenshot({ path: path.join(OUT, "live-modpacks-mobile.png"), fullPage: true });
+  await page.screenshot({ path: path.join(OUT, "vintage-modpack-reference-mobile.png"), fullPage: true });
 
   const packSearch = encodeURIComponent(firstModpack.split(/\s+/)[0]);
-  const modpackSearch = await page.goto(`${BASE}/modpacks?q=${packSearch}`, { waitUntil: "networkidle", timeout: 30000 });
+  const modpackSearch = await page.goto(`${BASE}/vintage-modpacks?q=${packSearch}`, { waitUntil: "networkidle", timeout: 30000 });
   if (modpackSearch?.status() !== 200) throw new Error(`Live modpack search returned HTTP ${modpackSearch?.status()}`);
   await page.getByRole("heading", { name: /^Treffer für/ }).waitFor();
   if (!(await page.locator('section[aria-labelledby="live-mod-results"] > ul > li').count())) throw new Error("Live modpack search returned no matching records.");
@@ -75,7 +100,7 @@ try {
 
   const summary = {
     base: BASE,
-    source: "Official Vintage Story ModDB public API (read-only)",
+    source: "Official Vintage Story ModDB public API (read-only), separated from Bismut-owned content concepts",
     homepageLiveCardCount: cardCount,
     firstMod,
     searchQuery: "VSHUD",
@@ -87,13 +112,16 @@ try {
     officialModpackTag: "Modpack",
     communityFixtureCatalogClearlyLabeled: true,
     modpackFixtureCatalogClearlyLabeled: true,
-    screenshots: ["live-catalog-desktop.png (1280x900)", "live-catalog-mobile.png (390x844)", "live-modpacks-desktop.png (1280x900)", "live-modpacks-mobile.png (390x844)"],
+    bismutNativeModpacksPageVerified: true,
+    bismutNativeCollectionsPageVerified: true,
+    upstreamModpackTagKeptAsSeparateReference: true,
+    screenshots: ["live-catalog-desktop.png (1280x900)", "live-catalog-mobile.png (390x844)", "bismut-modpacks-desktop.png (1280x900)", "bismut-modpacks-mobile.png (390x844)", "bismut-collections-desktop.png (1280x900)", "bismut-collections-mobile.png (390x844)", "vintage-modpack-reference-desktop.png (1280x900)", "vintage-modpack-reference-mobile.png (390x844)"],
     horizontalOverflow: false,
     browserErrors: errors,
     pass: true,
   };
   writeFileSync(path.join(OUT, "summary.json"), JSON.stringify(summary, null, 2));
-  console.log(`Live catalogs: PASS — ${cardCount} real mods, ${modpackTotalCount} official Modpack-tag entries (${modpackCount} on page 1), search/details and demo labels, desktop/mobile layouts.`);
+  console.log(`Live catalogs: PASS — ${cardCount} real mods; Bismut Modpacks and Collections are separate native concepts; ${modpackTotalCount} official Vintage ModDB Modpack-tag references (${modpackCount} on page 1), search/details and desktop/mobile layouts.`);
 } finally {
   await browser.close();
 }

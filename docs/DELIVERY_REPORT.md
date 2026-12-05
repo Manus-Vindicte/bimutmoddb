@@ -211,20 +211,24 @@ Q7).
   minute process-local cache. Official CDN images are allowlisted and served
   directly so animated logos do not hit the image optimizer.
 
-## Real Vintage Story modpacks — 2026-12-05
+## Vintage ModDB Modpack-tag reference — 2026-12-05
 
-- `/modpacks` now resolves the official `Modpack` tag from `/api/tags` and
-  requests matching entries through `/api/mods?tagids[]=...`, using the API's
-  supported sort and text-search parameters. The tag ID is discovered at
-  runtime rather than pinned in the application.
-- Records typed as external tools are excluded from the pack catalog. Real
-  entries link to normalized live details at `/vintage-mods/[id]` and to their
-  original ModDB page. Bismut-authored examples remain available only at
-  `/modpacks?source=community` with a clear demo label.
+- The Bismut `/modpacks` and `/collections` routes are Bismut-owned product
+  concepts. Modpacks are versioned, installation-oriented compositions;
+  collections are editorial sets with ordering and rationale. Their current
+  public entries are clearly labeled conceptual fixture data.
+- `/vintage-modpacks` separately resolves the official `Modpack` tag from
+  `/api/tags` and queries matching records through `/api/mods?tagids[]=...`.
+  The tag ID is discovered at runtime. Entries typed as external tools are
+  excluded. The route links to live detail records and upstream ModDB pages.
+- The official `Modpack` tag remains an upstream discovery signal. It is not
+  interpreted as a Bismut manifest, dependency list, compatibility claim or
+  installation guarantee. The Bismut and upstream lists are not merged.
 - The Vintage Story API documents the public `/api/tags` and `/api/mods`
   interfaces and the `tagids[]` filter in the
   [official API reference](https://github.com/anegostudios/vsmoddb/blob/master/README.md).
-- Qualification checks live records, tag labels, scoped search, read-only
-  links, responsive desktop/mobile layouts and the labeled example route.
+- Qualification checks native Bismut Modpack/Collection explanations and
+  workspace routes alongside upstream tag records, scoped search, read-only
+  links, responsive layouts and the explicit source separation.
   `pnpm test`, typecheck, production build, route smoke and interaction smoke
   results are recorded in the current Qualification Report.

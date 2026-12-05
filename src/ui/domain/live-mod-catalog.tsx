@@ -42,12 +42,19 @@ export async function LiveModCatalog({
   return (
     <div>
       <SectionHeading
-        eyebrow={isModpackCatalog ? "Vintage Story · echte Modpacks" : "Vintage Story · echte Live-Mods"}
+        eyebrow={isModpackCatalog ? "Vintage ModDB · Tag „Modpack“" : "Vintage Story · echte Live-Mods"}
         title={title}
         sub={isModpackCatalog
-          ? "Offizielle ModDB-Einträge mit dem Tag „Modpack“ — live gefiltert, sortiert und mit echten Projektangaben."
+          ? "Offizielle Vintage-ModDB-Projekte, die den Tag „Modpack“ tragen. Diese Einträge sind keine Bismut-Packmanifeste."
           : "Mod-Namen, Autoren, Logos und Kennzahlen kommen direkt aus der offiziellen Vintage Story ModDB. Die Liste wird fünf Minuten zwischengespeichert."}
       />
+
+      {isModpackCatalog && (
+        <Card className="mb-gap-card flex flex-wrap items-center justify-between gap-row-md border-accent/30 p-pad-sm">
+          <p className="text-fluid-xs text-ink-secondary">Diese externe Tag-Liste ist eine Referenz. Bismut-Modpacks werden separat mit Versionen, Abhängigkeiten und Manifesten kuratiert.</p>
+          <Link href="/modpacks" className="shrink-0 text-fluid-xs font-semibold text-accent hover:underline">Zu Bismut-Modpacks</Link>
+        </Card>
+      )}
 
       <Card className="mb-gap-card p-pad-md">
         <form action={basePath} method="get" className="flex flex-col gap-row-md sm:flex-row">
@@ -62,8 +69,8 @@ export async function LiveModCatalog({
         </form>
         <div className="mt-row-md flex flex-wrap items-center justify-between gap-row-md">
           <p className="text-fluid-xs text-ink-muted">{isModpackCatalog ? "Vintage ModDB · offizieller Modpack-Tag · read-only" : "Offizieller Read-only-Katalog · keine erfundenen Community-Wertungen"}</p>
-          <Link href={isModpackCatalog ? "/modpacks?source=community" : "/mods?source=community"} className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">
-            {isModpackCatalog ? "Bismut-Modpack-Beispiele ansehen" : "Bismut-Community-Demo ansehen"}
+          <Link href={isModpackCatalog ? "/modpacks" : "/mods?source=community"} className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">
+            {isModpackCatalog ? "Bismut-Modpacks ansehen" : "Bismut-Community-Demo ansehen"}
           </Link>
         </div>
       </Card>
@@ -82,13 +89,13 @@ export async function LiveModCatalog({
         <Card className="border-warning/40 p-pad-md">
           <h2 className="text-fluid-lg font-semibold">{isModpackCatalog ? "Live-Modpacks gerade nicht erreichbar" : "Live-Mods gerade nicht erreichbar"}</h2>
           <p className="mt-row-sm text-fluid-sm text-ink-secondary">{result.error.message}</p>
-          <p className="mt-row-sm text-fluid-xs text-ink-muted">Wir zeigen hier absichtlich keine Demo-Projekte als echte Mods an.</p>
+          <p className="mt-row-sm text-fluid-xs text-ink-muted">{isModpackCatalog ? "Es werden keine Bismut-Demo-Packs als Vintage-ModDB-Einträge ausgegeben." : "Wir zeigen hier absichtlich keine Demo-Projekte als echte Mods an."}</p>
           <a href="https://mods.vintagestory.at/mods" target="_blank" rel="noreferrer" className="mt-row-md inline-flex items-center gap-1 text-fluid-sm font-semibold text-accent hover:underline">Offizielle ModDB öffnen <ArrowUpRight className="size-4" aria-hidden /></a>
         </Card>
       ) : result.data.length === 0 ? (
         <Card className="p-pad-md">
           <h2 className="text-fluid-lg font-semibold">Keine Live-Treffer</h2>
-          <p className="mt-row-sm text-fluid-sm text-ink-secondary">Für „{search}“ wurden keine Mods gefunden.</p>
+          <p className="mt-row-sm text-fluid-sm text-ink-secondary">Für „{search}“ wurden keine {isModpackCatalog ? "Modpack-Einträge" : "Mods"} gefunden.</p>
         </Card>
       ) : (
         <LiveResults mods={result.data} search={search} sort={sort} basePath={basePath} query={query} page={page} isModpackCatalog={isModpackCatalog} />
