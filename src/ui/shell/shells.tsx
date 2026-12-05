@@ -20,6 +20,7 @@ import type { StringKey } from "@/i18n/de";
 
 const NAV_MAIN: { href: string; key: StringKey }[] = [
   { href: "/mods", key: "nav.mods" },
+  { href: "/mods?side=server", key: "nav.serverMods" },
   { href: "/modpacks", key: "nav.modpacks" },
   { href: "/collections", key: "nav.collections" },
   { href: "/how-it-works", key: "nav.howItWorks" },
@@ -53,32 +54,7 @@ export function NavBar() {
         </Link>
 
         <nav aria-label={t("nav.srMain")} className="hidden items-center gap-0.5 md:flex">
-          {/* Mods mit Submenu: Server-Mods bewohnen einen eigenen Bereich und
-              tauchen im Hauptkatalog nicht auf. */}
-          <div className="group relative">
-            <Link
-              href="/mods"
-              aria-current={isActive(pathname, "/mods") ? "page" : undefined}
-              aria-haspopup="true"
-              className={cx(
-                "fluid-press inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-fluid-xs xl:text-fluid-sm whitespace-nowrap",
-                isActive(pathname, "/mods")
-                  ? "bg-accent-soft font-semibold text-accent shadow-sm"
-                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink",
-              )}
-            >
-              {t("nav.mods")}
-              <svg aria-hidden viewBox="0 0 10 6" className="size-2 opacity-60"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-            </Link>
-            <div className="invisible absolute left-0 top-full z-50 pt-1 opacity-0 transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-              <div className="grid min-w-44 gap-0.5 rounded-xl border border-border bg-surface p-1.5 shadow-[var(--shadow-elevated)]">
-                <Link href="/mods" className="rounded-lg px-3 py-2 text-fluid-xs hover:bg-surface-raised">Mod-Katalog</Link>
-                <Link href="/mods?side=server" className="rounded-lg px-3 py-2 text-fluid-xs hover:bg-surface-raised">Server-Mods</Link>
-                <Link href="/vintage-mods" className="rounded-lg px-3 py-2 text-fluid-xs hover:bg-surface-raised">Vintage-ModDB-Live</Link>
-              </div>
-            </div>
-          </div>
-          {NAV_MAIN.filter(({ href }) => href !== "/mods").map(({ href, key }) => (
+          {NAV_MAIN.map(({ href, key }) => (
             <Link
               key={href}
               href={href}

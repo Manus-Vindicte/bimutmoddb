@@ -467,3 +467,9 @@ eigenes Submenu und werden im großen Katalog nicht beruecksichtigt.
 
 **Reversibilitaet:** Hoch. Reiner Lese-Filter und Praesentation; keine
 Contract-Aenderung an Bestandsdaten.
+
+**Nachtrag (Owner-Anmerkung, D-026-Folge):** Kein Dropdown — Server-Mods ist
+ein eigener Menuepunkt direkt in der Titelbar (Mods, Server-Mods, Modpacks,
+Kollektionen, How it works; auch im mobilen Menue). Der
+Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
+/vintage-mods bleibt technisch bestehen.
