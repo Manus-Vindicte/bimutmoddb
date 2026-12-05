@@ -429,3 +429,15 @@ die Demo-/Footer-Hinweise; die Seiten-Untertitel bleiben in der Seite.
 Builder-/Erstellen-CTAs bleiben über die Seitenköpfe erreichbar.
 
 **Reversibilität:** Hoch. Reine Entfernung von Präsentationsblöcken.
+
+**Nachtrag (Live-Preview-Analyse, D-025-Folge):** Gemessen: Die ModDB liefert
+Logos in zwei Formaten — 480x320 (1.5:1) und 480x480 (1:1). Ein fest
+zugeschnittener Cover-Bereich (1.63:1, object-cover) schnitt bei quadratischen
+Logos rund 39 % der Breite weg („gequetscht"-Eindruck). Entscheidung:
+- Live-Mod-Cover: scharfes `object-contain` über unscharfem Blur-Backdrop
+  (deckelt beide Formate ohne Zuschnitt), Card-Breite über
+  `repeat(auto-fill, minmax(300px, 1fr))` gesteuert (schmalere Karten),
+  Cover-Höhe h-56.
+- Fehlendes Logo: Fallback mit Initial-Buchstabe statt leerem Feld.
+- Fixture-Cover (generierte Mineral-Grafik) bleiben Slice-gefüllt; Art ist
+  abstrakt, kein Inhaltsverlust.

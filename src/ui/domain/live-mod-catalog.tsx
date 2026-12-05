@@ -134,7 +134,7 @@ function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatal
         <Badge tone="success">{mods.length === 40 ? "Top 40" : `${mods.length} ${isModpackCatalog ? "Modpacks" : "Mods"}`} · {sortLabel}</Badge>
       </div>
 
-      <ul className="grid gap-gap-card sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
         {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} />)}
       </ul>
 
@@ -155,19 +155,33 @@ function LiveModCard({ mod }: { mod: VintageModSummary; label?: string }) {
   return (
     <li className="min-w-0 list-none">
       <Card className="group relative flex flex-col overflow-hidden rounded-xl">
-        {/* Cover ohne Text-Overlay: Viele ModDB-Logos tragen eigene Texte. */}
-        <div className="relative h-44 shrink-0 overflow-hidden">
+        {/* Cover ohne Zuschnitt: ModDB-Logos kommen in 1.5:1 und 1:1 —
+            scharfesBild object-contain über unscharfem Blur-Backdrop. */}
+        <div className="relative h-56 shrink-0 overflow-hidden bg-surface-raised">
           {mod.logoUrl ? (
-            <Image
-              src={mod.logoUrl}
-              alt={`Cover von ${mod.name}`}
-              fill
-              sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
-              unoptimized
-              className="fluid-media-zoom object-cover"
-            />
+            <>
+              <Image
+                src={mod.logoUrl}
+                alt=""
+                fill
+                sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+                unoptimized
+                aria-hidden
+                className="scale-110 object-cover opacity-50 blur-2xl"
+              />
+              <Image
+                src={mod.logoUrl}
+                alt={`Cover von ${mod.name}`}
+                fill
+                sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+                unoptimized
+                className="object-contain"
+              />
+            </>
           ) : (
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-surface-raised via-surface to-[#0d1512]" />
+            <div aria-hidden className="absolute inset-0 grid place-items-center bg-gradient-to-br from-surface-raised via-surface to-[#0d1512]">
+              <span className="text-fluid-4xl font-bold text-accent/60">{mod.name.slice(0, 1).toUpperCase()}</span>
+            </div>
           )}
           <div className="pointer-events-none absolute right-3 top-3">
             <Badge tone="success">Live</Badge>

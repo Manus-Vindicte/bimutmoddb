@@ -246,7 +246,7 @@ export function CatalogView({
             />
           ) : view === "grid" ? (
             <FluidReveal immediate>
-              <ul className="grid gap-gap-card sm:grid-cols-2 xl:grid-cols-3">
+              <ul className="grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
                 {items.map((p) => <ProjectCard key={p.id} p={p} />)}
               </ul>
             </FluidReveal>

@@ -91,7 +91,7 @@ export function ProjectCard({ p, variant = "standard", rank }: { p: ProjectSumma
       data-project-kind={p.kind}
       className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]"
     >
-      <div className="relative h-44 shrink-0 overflow-hidden">
+      <div className="relative h-56 shrink-0 overflow-hidden">
         <ProjectCover hue={p.coverHue} label={p.name} variant="fullbleed" />
         <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5">
           {isFeatured && (
