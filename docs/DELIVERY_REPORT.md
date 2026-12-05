@@ -141,13 +141,18 @@ Q7).
 
 ## Deploy-ready preview follow-up — 2026-12-05
 
-- `pnpm install --frozen-lockfile`, 50/50 tests, typecheck, and production build
-  all passed. Build output contains 48 routes and 39 static generations.
+- `pnpm install --frozen-lockfile`, 52/52 tests, typecheck, and production build
+  all passed. Build output contains 49 routes and 40 static generations. The
+  Creator Hub now has a ZIP/DLL intake route that stores the package in the
+  browser, computes SHA-256, and creates a reusable local draft.
 - `pnpm start` now respects the host-provided `PORT`; `pnpm start:local` keeps
   the registered local preview port 20019. Production qualification used the
   registered localhost port 20020.
-- `pnpm qualify:routes -- http://localhost:20020`: 48/48 built routes passed
+- `pnpm qualify:routes -- http://localhost:20020`: 49/49 built routes passed
   with HTTP 200, a main landmark, and no browser errors.
+- `pnpm qualify:mod-intake -- http://localhost:20020`: package validation,
+  IndexedDB persistence, draft creation, and reload all passed. No file is
+  uploaded or published to a real service.
 - Core browser flows: 17/17; Player Choice and separated How-it-works flows:
   7/7; responsive screenshots: 230 across nine viewport sizes and both themes,
   zero overflow or browser errors; keyboard/focus qualification passed.

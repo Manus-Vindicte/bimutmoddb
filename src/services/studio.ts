@@ -2,7 +2,7 @@
 /** Creator Studio: Drafts, Validierung, Publishing-Quittungen, Integrationen, Team. */
 import { err, ok, type Result } from "@/contracts/common";
 import type {
-  Draft, DraftSectionKey, IntegrationState, PublishTarget, ReleaseRecord,
+  Draft, DraftSectionKey, IntegrationState, LocalPackageAsset, PublishTarget, ReleaseRecord,
   ValidationReport,
 } from "@/contracts/studio";
 import { FIXTURE_ANALYTICS, FIXTURE_INTEGRATIONS } from "@/fixtures/registry";
@@ -10,7 +10,12 @@ import { getDemoState, updateDemoState } from "./store";
 
 /* ---------------- Drafts ---------------- */
 
-export function createDraft(name: string, kind: "mod" | "modpack", importKind: "native" | "normalized_import"): Result<Draft> {
+export function createDraft(
+  name: string,
+  kind: "mod" | "modpack",
+  importKind: "native" | "normalized_import",
+  packageAsset?: LocalPackageAsset,
+): Result<Draft> {
   if (!name.trim()) return err("validation", "Name erforderlich.");
   const stamp = Date.now().toString(36);
   const draft: Draft = {
@@ -18,7 +23,7 @@ export function createDraft(name: string, kind: "mod" | "modpack", importKind: "
     sections: (["basics", "description", "media", "releases", "legal"] as DraftSectionKey[]).map((key) => ({ key, done: false, missing: key === "basics" ? ["Name & Kategorie"] : ["offen"] })),
     completion: 0, state: "draft",
     updatedAt: new Date().toISOString().slice(0, 10), createdAt: new Date().toISOString().slice(0, 10),
-    description: "", summary: "",
+    description: "", summary: "", ...(packageAsset ? { packageAsset } : {}),
   };
   updateDemoState((s) => ({ ...s, drafts: [draft, ...s.drafts] }));
   return ok(draft);

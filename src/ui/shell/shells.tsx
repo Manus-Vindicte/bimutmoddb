@@ -15,7 +15,7 @@ import { Badge, Button, cx } from "@/ui/primitives";
 import { DemoBanner, SearchBox, ThemeControls } from "@/ui/interactive";
 import { FluidAurora, ScrollProgressBar } from "@/ui/motion";
 import { Avatar } from "@/ui/media";
-import { Box, Boxes, LayoutGrid, Menu, Shield, Sparkles, User, X, PackageOpen, Bell } from "lucide-react";
+import { Box, Boxes, LayoutGrid, Menu, Shield, Sparkles, User, X, PackageOpen, Bell, Upload } from "lucide-react";
 import type { StringKey } from "@/i18n/de";
 
 const NAV_MAIN: { href: string; key: StringKey }[] = [
@@ -278,6 +278,7 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
     ],
     studio: [
       { href: "/studio", label: t("studio.dashboard"), icon: <LayoutGrid className="size-4" aria-hidden /> },
+      { href: "/studio/ingest", label: "Mod einreichen", icon: <Upload className="size-4" aria-hidden /> },
       { href: "/studio/drafts", label: t("studio.drafts"), icon: <PackageOpen className="size-4" aria-hidden /> },
       { href: "/studio/media", label: t("studio.media"), icon: <Boxes className="size-4" aria-hidden /> },
       { href: "/studio/releases", label: t("studio.releases"), icon: <Sparkles className="size-4" aria-hidden /> },

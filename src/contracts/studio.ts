@@ -8,6 +8,17 @@ export interface DraftSection {
   missing: string[];
 }
 
+/** Paket-Metadaten für die lokale Konzept-Einspeisung im Browser. */
+export interface LocalPackageAsset {
+  id: string;
+  filename: string;
+  size: number;
+  mediaType: string;
+  sha256: string;
+  storage: "browser-local";
+  addedAt: string;
+}
+
 export interface Draft {
   id: string;
   name: string;
@@ -21,6 +32,7 @@ export interface Draft {
   createdAt: string;
   description: string;
   summary: string;
+  packageAsset?: LocalPackageAsset;
 }
 
 export interface ValidationIssue {

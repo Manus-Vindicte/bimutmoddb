@@ -13,6 +13,8 @@
 - No application secrets or required environment variables are currently used.
 - The Vintage Story ModDB catalog makes bounded server-side HTTPS GET requests
   to `mods.vintagestory.at`. The host must allow outbound HTTPS to that host.
+- Creator package intake stores ZIP/DLL files in browser IndexedDB only; it
+  does not upload, publish, or expose them to the public catalog.
 
 ## Product boundary
 
@@ -31,10 +33,11 @@ and route/interaction checks do not equal an approved public release.
 | Check | Result | Evidence |
 |---|---|---|
 | Frozen install | PASS | `pnpm install --frozen-lockfile`; exit 0; lockfile unchanged |
-| Typecheck and unit/contract tests | PASS | `pnpm typecheck`; `pnpm test`, 50/50 |
-| Production build | PASS | `pnpm build`, 48 routes; 7 existing lint warnings in unchanged files |
+| Typecheck and unit/contract tests | PASS | `pnpm typecheck`; `pnpm test`, 52/52 |
+| Production build | PASS | `pnpm build`, 49 routes; 7 existing lint warnings in unchanged files |
 | Production start honors `PORT` | PASS | `pnpm start` with `PORT=20020`; server ready |
-| Route and interaction smoke | PASS | 48/48 routes; 17/17 core interactions |
+| Route and interaction smoke | PASS | 49/49 routes; 17/17 core interactions |
+| Creator package intake | PASS | ZIP validated, SHA-256 shown, IndexedDB blob and draft persist after reload; desktop/mobile screenshots in `evidence/creator-mod-intake/` |
 | Responsive display qualification | PASS | 230 screenshots, 9 viewports, Light/Dark; 0 overflow and browser-error findings |
 | Player Choice flows | PASS | 24 screenshots; 7/7 interactions |
 | Keyboard/focus | PASS | Skip link first; 10 focus stops; visible focus indicator |

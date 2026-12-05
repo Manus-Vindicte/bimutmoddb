@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "qualify:routes": "node tools/qualify-routes.mjs"
+    "qualify:routes": "node tools/qualify-routes.mjs",
+    "qualify:mod-intake": "node tools/qualify-mod-intake.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",

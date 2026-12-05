@@ -7,10 +7,10 @@ import { useI18n } from "@/i18n/I18nProvider";
 import type { Draft } from "@/contracts/studio";
 import { createDraft } from "@/services/studio";
 import { useDemoState } from "@/services/store";
-import { Badge, Button, Card, EmptyState, Field, Input, ProgressBar, Select, cx } from "@/ui/primitives";
+import { Badge, Button, Card, EmptyState, Field, Input, ProgressBar, Select, buttonClass, cx } from "@/ui/primitives";
 import { Modal } from "@/ui/interactive";
 import { DraftStateBadge, ImportKindBadge, SectionKeyLabel } from "./badges";
-import { Plus } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 
 export function DraftsList() {
   const { t } = useI18n();
@@ -33,9 +33,12 @@ export function DraftsList() {
         <p className="max-w-prose text-fluid-sm text-ink-secondary">
           Entwürfe sind getrennt nach Herkunft: nativ oder normalisierter Import (Demo-Zustand).
         </p>
-        <Button variant="primary" size="sm" onClick={() => { setModal(true); setError(null); }}>
-          <Plus className="size-4" aria-hidden /> {t("studio.draft.new")}
-        </Button>
+        <div className="flex flex-wrap gap-row-sm">
+          <Link href="/studio/ingest" className={buttonClass("primary", "sm")}><Upload className="size-4" aria-hidden /> Mod einreichen</Link>
+          <Button variant="secondary" size="sm" onClick={() => { setModal(true); setError(null); }}>
+            <Plus className="size-4" aria-hidden /> {t("studio.draft.new")}
+          </Button>
+        </div>
       </div>
 
       {drafts.length === 0 ? (
@@ -53,6 +56,13 @@ export function DraftsList() {
               </div>
 
               <p className="mt-row-sm max-w-prose text-fluid-sm text-ink-secondary">{d.summary}</p>
+              {d.packageAsset && (
+                <p className="mt-row-sm flex flex-wrap items-center gap-x-row-md gap-y-1 text-fluid-xs text-ink-secondary">
+                  <span className="font-medium">Paket:</span> <span className="break-all">{d.packageAsset.filename}</span>
+                  <Badge tone="success">lokal gespeichert</Badge>
+                  <span>{(d.packageAsset.size / (1024 * 1024)).toFixed(1)} MB</span>
+                </p>
+              )}
 
               <div className="mt-row-md flex items-center gap-row-md">
                 <span className="shrink-0 text-fluid-2xs uppercase tracking-wide text-ink-muted">{t("studio.draft.completion")}</span>

@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useDemoState } from "@/services/store";
 import { FIXTURE_STUDIO_TEAM } from "@/fixtures/registry";
 import type { ReleaseState } from "@/contracts/studio";
-import { ProgressBar, StatBlock, cx } from "@/ui/primitives";
+import { buttonClass, ProgressBar, StatBlock, cx } from "@/ui/primitives";
 import { FluidReveal, SpotlightBox } from "@/ui/motion";
 import { Avatar } from "@/ui/media";
 import { DraftStateBadge, ImportKindBadge, IntegrationStateBadge, ReleaseStateBadge, RoleBadge, userHue, userName } from "./badges";
@@ -26,6 +26,14 @@ export function StudioOverview() {
       <p className="max-w-prose text-fluid-sm text-ink-secondary">
         Demo-Creator-Perspektive: Adelheid Steinmetzin (u1). Alle Zahlen und Quittungen sind illustrativ.
       </p>
+
+      <SpotlightBox className="flex flex-wrap items-center justify-between gap-row-md rounded-xl border border-accent/30 bg-accent/5 p-pad-md">
+        <div>
+          <h2 className="text-fluid-base font-semibold">Ein Mod beginnt mit deinem Paket</h2>
+          <p className="mt-row-xs max-w-prose text-fluid-sm text-ink-secondary">ZIP oder DLL lokal einlesen und als Entwurf für Beschreibung, Medien und Release vorbereiten.</p>
+        </div>
+        <Link href="/studio/ingest" className={buttonClass("primary")}>Mod einreichen <span aria-hidden>→</span></Link>
+      </SpotlightBox>
 
       <div className="grid gap-gap-card sm:grid-cols-2 lg:grid-cols-4">
         <StatBlock label={t("studio.drafts")} value={state.drafts.length} hint={`${readyDrafts} bereit`} />

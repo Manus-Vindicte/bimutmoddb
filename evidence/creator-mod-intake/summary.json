@@ -1,0 +1,15 @@
+{
+  "base": "http://localhost:20020",
+  "route": "/studio/ingest",
+  "screenshots": [
+    "mod-intake-desktop.png (1280x900)",
+    "mod-intake-mobile.png (390x844)"
+  ],
+  "horizontalOverflow": false,
+  "uploadedFilename": "qualification-mod.zip",
+  "sha256": "711c6fb37fda7c8be8f4d65c0ef439171ebb4b8c217374eaba4051076021560b",
+  "indexedDbBlobPersisted": true,
+  "draftSurvivesReload": true,
+  "browserErrors": [],
+  "pass": true
+}

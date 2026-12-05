@@ -54,6 +54,7 @@ Status: ✅ implementiert · Demo-Interaktionen; Vintage ModDB ist für Katalogs
 | Route | Zweck | Interaktionen |
 |---|---|---|
 | `/studio` | Dashboard (Drafts, Releases, Integrationen, Team) | Navigation |
+| `/studio/ingest` | Modpaket lokal einlesen (ZIP/DLL), typisieren und Prüfsumme erstellen | Datei auswählen/ablegen, lokalen Mod-Entwurf anlegen |
 | `/studio/drafts` | Entwurfsliste (Nativ vs. Import getrennt) | Anlegen |
 | `/studio/drafts/[id]` | Editor: 5 Abschnitte, Fehlende Punkte, Text | Abschnitte togglen, Validieren → Release |
 | `/studio/media` | Medien-Übersicht (SVG-Demo, Fehlende-Medien-Zustand) | Darstellung |

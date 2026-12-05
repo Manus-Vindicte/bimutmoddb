@@ -105,9 +105,10 @@ can change when upstream records change.
 | Gate | Evidence | Result |
 |---|---|---|
 | Frozen dependency install | `pnpm install --frozen-lockfile` → exit 0; lockfile unchanged | **PASS** |
-| Tests/typecheck/build | `pnpm test` 50/50; `pnpm typecheck` exit 0; `pnpm build` exit 0, 48 routes | **PASS** |
+| Tests/typecheck/build | `pnpm test` 52/52; `pnpm typecheck` exit 0; `pnpm build` exit 0, 49 routes | **PASS** |
 | Host port behavior | `pnpm start` with `PORT=20020` started at `http://localhost:20020`; port preflight returned `PORT-REGISTRY-READ-CONFIRMED` | **PASS** |
-| Built route smoke | `pnpm qualify:routes -- http://localhost:20020` exercised 48/48 routes with HTTP 200, a `<main>` landmark, and no browser errors | **PASS** |
+| Built route smoke | `pnpm qualify:routes -- http://localhost:20020` exercised 49/49 routes with HTTP 200, a `<main>` landmark, and no browser errors | **PASS** |
+| Creator package intake | `pnpm qualify:mod-intake -- http://localhost:20020` selected a ZIP, validated it, displayed SHA-256, stored its blob in IndexedDB, created a draft, confirmed both package and draft survived reload, and captured 1280×900/390×844 screenshots in `evidence/creator-mod-intake/` | **PASS** |
 | Interactive flows | `node tools/qualify-interactions.mjs http://localhost:20020` → 17/17; moderator demo persona is absent and admin actions fail closed | **PASS** |
 | Responsive display | 230 screenshots, 9 viewport sizes, Light/Dark, 0 horizontal overflow findings and 0 browser/console errors | **PASS** |
 | Player Choice / How it works | 24 screenshots and 7/7 interactions, including separated catalog landing and How-it-works route | **PASS** |

@@ -18,8 +18,11 @@ const SECTION_ORDER: DraftSectionKey[] = ["basics", "description", "media", "rel
 
 export function DraftEditor({ draftId }: { draftId: string }) {
   const { t } = useI18n();
+  const [clientReady, setClientReady] = useState(false);
   const state = useDemoState();
   const draft = state.drafts.find((d) => d.id === draftId);
+
+  useEffect(() => setClientReady(true), []);
 
   const [summary, setSummary] = useState(draft?.summary ?? "");
   const [description, setDescription] = useState(draft?.description ?? "");
@@ -34,6 +37,10 @@ export function DraftEditor({ draftId }: { draftId: string }) {
   const [channel, setChannel] = useState<"stable" | "beta" | "alpha">("stable");
   const [validateError, setValidateError] = useState<string | null>(null);
   const [created, setCreated] = useState<ReleaseRecord | null>(null);
+
+  if (!clientReady) {
+    return <p className="py-pad-lg text-fluid-sm text-ink-secondary" role="status">Entwurf wird geladen…</p>;
+  }
 
   if (!draft) {
     return (
@@ -72,6 +79,19 @@ export function DraftEditor({ draftId }: { draftId: string }) {
           <span className="text-fluid-xs font-medium text-ink-secondary">{draft.completion}%</span>
         </div>
       </Card>
+
+      {draft.packageAsset && (
+        <Card className="p-pad-md">
+          <h3 className="mb-row-sm text-fluid-base font-semibold">Eingereichtes Modpaket</h3>
+          <p className="break-all text-fluid-sm font-medium">{draft.packageAsset.filename}</p>
+          <dl className="mt-row-md grid gap-row-md text-fluid-xs sm:grid-cols-2">
+            <div><dt className="text-ink-muted">Größe</dt><dd>{(draft.packageAsset.size / (1024 * 1024)).toFixed(1)} MB</dd></div>
+            <div><dt className="text-ink-muted">Prüfsumme SHA‑256</dt><dd className="break-all font-mono">{draft.packageAsset.sha256}</dd></div>
+            <div><dt className="text-ink-muted">Ablage</dt><dd>Nur lokal in diesem Browser</dd></div>
+          </dl>
+          <p className="mt-row-md text-fluid-xs text-ink-secondary">Der Paketinhalt wurde nicht an einen Server übertragen und ist nicht öffentlich gelistet.</p>
+        </Card>
+      )}
 
       {/* Abschnitte */}
       <Card className="p-pad-md">
