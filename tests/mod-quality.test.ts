@@ -79,48 +79,18 @@ describe("low-effort detection (explainable artifacts)", () => {
   });
 });
 
-describe("AI disclosure and heuristic suspicion", () => {
-  it("explicit disclosure in the description is strong evidence", () => {
-    const disclosed: VintageModForAnalysis = {
-      ...base,
-      descriptionText: "AI disclaimer: Made with Claude, an AI assistant, which writes the code, automated tests, textures, models and this description.",
-    };
-    const a = analyzeVintageMod(disclosed);
-    expect(a.ai.disclosed).toBe(true);
-    expect(a.ai.band).toBe("verstaerkt");
-    expect(a.ai.suspicion).toBe(100);
+describe("no automatic AI evaluation (D-028: community tags only)", () => {
+  it("the analysis exposes no AI verdict field", () => {
+    const a = analyzeVintageMod(base) as unknown as Record<string, unknown>;
+    expect(a).not.toHaveProperty("ai");
   });
 
-  it("self-disclosed amateur AI mods are detected too", () => {
-    const a = analyzeVintageMod({ ...base, descriptionText: "I CAN'T CODE, CLAUDE AI MADE THIS MOD!! I asked Claude to do it." });
-    expect(a.ai.disclosed).toBe(true);
-  });
-
-  it("the Entity Logic (AI) tag is NOT counted as generation evidence", () => {
-    const a = analyzeVintageMod({ ...base, tags: ["Entity Logic(AI)", "Creatures"] });
-    expect(a.ai.disclosed).toBe(false);
-    expect(a.ai.band).toBe("kein-hinweis");
-    expect(a.ai.reasons.join(" ")).toContain("kein Generierungs-Hinweis");
-  });
-
-  it("generic templated marketing text only yields a weak heuristic signal", () => {
-    const generic: VintageModForAnalysis = {
-      ...base,
-      summary: "This mod adds a seamless and robust new feature to elevate your gameplay experience.",
-      descriptionText: "Dive into a seamless, immersive and powerful experience. Whether you are a veteran or new, this robust mod will enhance your gameplay. Unlock the next level with a cutting-edge, state-of-the-art system designed to elevate your journey. Features: things. Installation: install it. Perfect for everyone who wants more.",
-    };
-    const a = analyzeVintageMod(generic);
-    expect(a.ai.disclosed).toBe(false);
-    expect(a.ai.band).toBe("schwach");
-    expect(a.ai.suspicion).toBeGreaterThanOrEqual(25);
-    expect(a.ai.suspicion).toBeLessThan(100);
-  });
-
-  it("no text, no accusation: detail-free list entries never claim disclosure", () => {
-    const { descriptionText: _drop, ...listOnly } = base;
-    const a = analyzeVintageMod(listOnly);
-    expect(a.detailComplete).toBe(false);
-    expect(a.ai.disclosed).toBe(false);
+  it("the Entity Logic (AI) tag stays a community tag and is not interpreted", () => {
+    const tags = ["Entity Logic(AI)", "Creatures"];
+    const a = analyzeVintageMod({ ...base, tags });
+    // Kein KI-Feld: der Community-Tag wird unverändert angezeigt, nicht gedeutet.
+    expect(a).not.toHaveProperty("ai");
+    expect(a.effortBand).toBe("unauffaellig");
   });
 
   it("server-specific tag inconsistency is reported, side field wins", () => {
@@ -132,4 +102,5 @@ describe("AI disclosure and heuristic suspicion", () => {
     expect(b.side.tagConsistent).toBe(false);
   });
 });
+
 

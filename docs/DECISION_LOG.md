@@ -237,7 +237,7 @@ informationsdichter Darstellung; Inspiration aus dem Web (read-only, kostenlos).
   weißem Text. Nach Scope-Korrektur im Light-Hero mit 196 Screenshots/0 Findings
   und 17/17 Interaktionen requalifiziert.
 
-## D-017 · 2026-12-05 · Vintage-ModDB-Globalanalyse: Server-Filter, Low-Effort- und KI-Heuristik
+## D-027 · 2026-12-05 · Vintage-ModDB-Globalanalyse: Server-Filter, Low-Effort- und KI-Heuristik
 
 **Anforderung:** Globale Analyse der offiziellen Vintage ModDB — Server-Mods
 filtern, Low-Effort erkennen, AI-Mods kennzeichnen (auch ohne Tag).
@@ -255,11 +255,33 @@ offen; kein „AI-generated“-Tag in der Taxonomie (211 Tags); „Entity Logic 
 - Low-Effort als erklärbarer Artefakt-Risiko-Score (Logo, Summary-/
   Beschreibungslänge, Links, Releases, Reichweite mit 14-Tage-Grace);
   UI-Label neutral „Wenig Pflegeinfos“, nie automatisches Ausblenden.
-- KI: Offenlegung als starkes Signal (Badge), Stil-Heuristik nur als
-  prüfungswürdiger Verdacht auf der Detailseite, nie als Faktum oder
-  Listen-Badge. Empfehlung: Autoren-Selbsterklärung statt Detektor.
+- KI-Bewertung zunächst als Offenlegung + Stil-Heuristik angelegt; noch am
+  selben Tag per Owner-Direktive wieder entfernt (siehe D-028).
 - Dokumentation: `docs/VINTAGE_MODDB_GLOBAL_ANALYSIS.md`. Tests:
-  `tests/mod-quality.test.ts` (12).
+  `tests/mod-quality.test.ts`.
+
+## D-028 · 2026-12-05 · Keine automatische KI-Erkennung (Owner-Direktive)
+
+**Kontext:** Die Heuristik aus D-027 konnte KI-Nutzung nur als Verdacht
+andeuten (kein „AI-generated“-Tag existiert; Stil ist nach Bearbeitung nicht
+unterscheidbar). Falsche Vorwürfe gegen echte Autoren wären der teuerste
+Fehler des Systems.
+
+**Owner-Entscheidung:** „AI-Erkennung raus, auf den Community-Badge
+verlassen.“ Die KI-Erstellung wird **nicht** automatisch bewertet oder
+beschriftet. Maßgeblich sind ausschließlich die Community-Tags der ModDB.
+
+**Umsetzung:**
+- `mod-quality.ts` enthält kein KI-Feld und keine KI-Muster mehr; die Analyse
+  liefert nur `effortRisk/effortBand/flags`, `side` und `detailComplete`.
+- Karten-Badges zeigen nur noch „Wenig Pflegeinfos“; die Detailseite zeigt
+  Pflegeartefakte und Server-Einordnung in zwei Spalten; die Fußnote verweist
+  auf Community-Tags.
+- Der Tag „Entity Logic (AI)“ bleibt ein normaler Community-Tag (NPC-Logik)
+  und wird nicht gedeutet.
+- Test garantiert, dass kein KI-Verdikt-Feld erzeugt wird.
+- Die empirische Analyse (inkl. 16/120 offengelegter Fälle) bleibt als
+  Forschungsstand dokumentiert; sie ist keine UI-Funktion.
 
 ## D-017 · 2026-12-04 · Player Choice und Weighted Discovery
 
@@ -497,3 +519,4 @@ ein eigener Menuepunkt direkt in der Titelbar (Mods, Server-Mods, Modpacks,
 Kollektionen, How it works; auch im mobilen Menue). Der
 Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 /vintage-mods bleibt technisch bestehen.
+

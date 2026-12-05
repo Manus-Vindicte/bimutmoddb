@@ -268,21 +268,14 @@ function makeHref(basePath: string, query: { q?: string; sort?: string; page?: s
 }
 
 /**
- * Transparenz-Badges aus der Qualitätsanalyse (D-017). Nur starke, erklärbare
- * Signale auf der Karte: offengelegte KI-Nutzung und ein Bündel fehlender
- * Pflegeartefakte als "Wenig Pflegeinfos" — keine Vorverurteilung, Details auf
- * der Modseite. Heuristischer KI-Verdacht wird NICHT öffentlich als Badge gezeigt.
+ * Transparenz-Badges aus der Qualitätsanalyse (D-027). Nur starke, erklärbare
+ * Signale auf der Karte: ein Bündel fehlender Pflegeartefakte als
+ * "Wenig Pflegeinfos" mit Tooltip der Einzelgründe. KI-Kennzeichnung erfolgt
+ * ausschließlich über die Community-Tags der ModDB (D-028).
  */
 function QualityBadges({ mod }: { mod: VintageModSummary }) {
   const analysis = analyzeVintageMod(mod);
   const badges: ReactNode[] = [];
-  if (analysis.ai.disclosed) {
-    badges.push(
-      <Badge key="ai" tone="trust" title={analysis.ai.reasons.join(" ")}>
-        KI-gestützt (offengelegt)
-      </Badge>,
-    );
-  }
   if (analysis.effortBand === "low-effort-verdacht") {
     badges.push(
       <Badge key="effort" tone="warning" title={analysis.flags.map((f) => f.label).join("; ")}>
@@ -293,3 +286,4 @@ function QualityBadges({ mod }: { mod: VintageModSummary }) {
   if (!badges.length) return null;
   return <div className="mt-2 flex flex-wrap gap-1.5">{badges}</div>;
 }
+

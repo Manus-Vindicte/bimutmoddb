@@ -89,6 +89,11 @@ L2/L3 im Konzept) — im Read-only-Rahmen bewusst nicht nachgebaut.
 
 ## 4. KI-Mods kennzeichnen
 
+> **Owner-Entscheidung D-028 (2026-12-05):** Die automatische KI-Erkennung
+> wird **nicht** ausgeliefert. Kennzeichnung erfolgt ausschließlich über die
+> Community-Tags der ModDB. Die folgende Analyse bleibt als Begründung und
+> Forschungsstand dokumentiert.
+
 ### Es gibt KEINEN „AI-generated“-Tag
 
 Die offizielle Taxonomie (211 Tags) enthält keinen Tag für KI-Erstellung.
@@ -141,12 +146,13 @@ Detailseite umgesetzt.
 
 - `src/services/mod-quality.ts` — reine Heuristik-Funktionen
   (`analyzeVintageMod`, `matchesSideScope`), keine UI-Logik darin.
-- Katalog-Badges: „KI-gestützt (offengelegt)“, „Wenig Pflegeinfos“ mit Tooltip;
+- Katalog-Badges: „Wenig Pflegeinfos“ mit Tooltip;
   Scope-Chips: Mods / Nur Server-Mods / Für Server installierbar.
 - Detailseite (`/vintage-mods/[id]`): Analyse-Karte mit Risiko-Balken,
-  Einzelgründen, Server-Einordnung und gestufter KI-Einschätzung.
-- Tests: `tests/mod-quality.test.ts` (12 Fälle, inkl. False-Positive-Schutz
-  für „Entity Logic (AI)“ und 14-Tage-Grace).
+  Einzelgründen und Server-Einordnung.
+- Keine KI-Bewertung in der UI (D-028); Community-Tags bleiben sichtbar.
+- Tests: `tests/mod-quality.test.ts` (9 Fälle, inkl. Garantie, dass kein
+  KI-Verdikt-Feld erzeugt wird, und „Entity Logic (AI)“ ungedeutet bleibt).
 
 ## 6. Grenzen dieser Analyse
 
@@ -154,3 +160,4 @@ Detailseite umgesetzt.
 - Listen-Signale sind dünn; Detail-Signale erfordern einen Request je Mod.
 - Heuristiken sind kalibrierte Annahmen, keine Ground Truth. Schwellen
   gehören zur Produktpolitik und dürfen nur mit Owner-Freigabe verschärft werden.
+
