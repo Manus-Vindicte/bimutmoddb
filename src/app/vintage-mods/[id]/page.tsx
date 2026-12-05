@@ -1,11 +1,96 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Card } from "@/ui/primitives";
+import { Badge, Card, ProgressBar } from "@/ui/primitives";
 import { PublicShell } from "@/ui/shell/shells";
 import { getVintageMod } from "@/services/vintage-moddb";
+import { analyzeVintageMod } from "@/services/mod-quality";
+import type { VintageModDetail } from "@/contracts/vintage-moddb";
 
 export const metadata: Metadata = { title: "Vintage ModDB Moddetails" };
+
+/**
+ * Erklärbare Heuristik-Karte (D-017): zeigt Pflegeartefakte, Server-Einordnung
+ * und KI-Hinweise mit Begründung. Der KI-Verdachtswert ist eine schwache
+ * Stil-Heuristik und kein Beweis — offengelegte Nutzung wird davon getrennt.
+ */
+function QualityAnalysisCard({ mod }: { mod: VintageModDetail }) {
+  const analysis = analyzeVintageMod({
+    name: mod.name,
+    summary: mod.summary,
+    author: mod.author,
+    side: mod.side,
+    kind: mod.kind,
+    logoUrl: mod.logoUrl,
+    downloads: mod.downloads,
+    follows: mod.follows,
+    commentCount: mod.commentCount,
+    tags: mod.tags,
+    lastReleased: mod.lastReleased,
+    descriptionText: mod.descriptionText,
+    releaseCount: mod.releases.length,
+    linkLabels: mod.links.map((link) => link.label),
+  });
+  const { side, ai } = analysis;
+  const sideLabel = side.isServerOnly ? "Nur auf dem Server" : side.isClientOnly ? "Nur auf dem Client" : "Client + Server";
+  const aiLabel = ai.disclosed
+    ? "KI-gestützt (offengelegt)"
+    : ai.band === "verstaerkt" ? "KI-Verdacht (Heuristik, ungeprüft)"
+    : ai.band === "schwach" ? "Schwacher KI-Hinweis (Heuristik)"
+    : "Kein KI-Hinweis";
+  return (
+    <Card className="p-pad-md">
+      <div className="grid gap-gap-card md:grid-cols-3">
+        <div>
+          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Pflegeartefakte (Risiko {analysis.effortRisk}/100)</p>
+          <div className="mt-2"><ProgressBar value={analysis.effortRisk} label="Anteil fehlender Pflegeartefakte" /></div>
+          <p className="mt-2 text-fluid-sm text-ink-secondary">
+            {analysis.effortBand === "low-effort-verdacht" && "Auffällig wenige Pflegeartefakte — Beschreibung, Logo, Links oder Releases fehlen weitgehend."}
+            {analysis.effortBand === "auffallend" && "Einige Pflegeartefakte fehlen; die Details unten nennen sie einzeln."}
+            {analysis.effortBand === "unauffaellig" && "Kein auffälliges Muster fehlender Pflegeartefakte."}
+            {analysis.effortBand === "unknown" && "Zu wenige Daten für eine Einschätzung."}
+          </p>
+          {analysis.flags.length > 0 && (
+            <ul className="mt-2 space-y-1 text-fluid-xs text-ink-muted" aria-label="Fehlende Pflegeartefakte im Einzelnen">
+              {analysis.flags.map((flag) => <li key={flag.code}>· {flag.label} (+{flag.weight})</li>)}
+            </ul>
+          )}
+        </div>
+        <div>
+          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Server-Einordnung</p>
+          <p className="mt-2 flex flex-wrap items-center gap-1.5">
+            <Badge tone={side.isServerOnly ? "warning" : "accent"}>{sideLabel}</Badge>
+            {side.serverSpecificTag && <Badge tone="neutral">Tag: Server-Specific</Badge>}
+          </p>
+          <p className="mt-2 text-fluid-xs leading-relaxed text-ink-muted">
+            Maßgeblich ist das `side`-Feld aus der `modinfo.json` des Autors
+            ({side.declared}). Der Tag „Server-Specific“ ist nur ein Sekundärsignal
+            {side.tagConsistent ? "." : " und widerspricht hier dem side-Feld."}
+            {!side.tagConsistent && " Das side-Feld gewinnt."}
+          </p>
+        </div>
+        <div>
+          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">KI-Erstellung</p>
+          <p className="mt-2 flex flex-wrap items-center gap-1.5">
+            <Badge tone={ai.disclosed ? "trust" : ai.band === "verstaerkt" ? "warning" : "neutral"}>{aiLabel}</Badge>
+            {!ai.disclosed && ai.suspicion > 0 && <Badge tone="neutral">Heuristik {ai.suspicion}/100</Badge>}
+          </p>
+          {ai.reasons.length > 0 ? (
+            <ul className="mt-2 space-y-1 text-fluid-xs text-ink-muted" aria-label="KI-Hinweise im Einzelnen">
+              {ai.reasons.map((reason) => <li key={reason}>· {reason}</li>)}
+            </ul>
+          ) : (
+            <p className="mt-2 text-fluid-xs text-ink-muted">Kein Hinweis im sichtbaren Text. Das ist kein Nachweis für oder gegen KI-Nutzung.</p>
+          )}
+        </div>
+      </div>
+      <p className="mt-row-md border-t border-border pt-3 text-fluid-2xs text-ink-muted">
+        Transparenz, keine Strafe: Einzelne Signale können falsch positiv sein (z. B. kurze Mods, neue Autoren).
+        Die Analyse ersetzt keine redaktionelle Prüfung und wird nicht automatisch zum Filtern oder Beschriften als Faktum verwendet.
+      </p>
+    </Card>
+  );
+}
 
 export default async function VintageModDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -38,6 +123,11 @@ export default async function VintageModDetailPage({ params }: { params: Promise
               {result.data.tags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
             </div>
           </header>
+
+          <section aria-labelledby="vintage-analysis-heading">
+            <h2 id="vintage-analysis-heading" className="mb-row-md display-title text-fluid-xl font-bold">Qualitätsanalyse</h2>
+            <QualityAnalysisCard mod={result.data} />
+          </section>
 
           <section aria-labelledby="vintage-release-heading">
             <h2 id="vintage-release-heading" className="mb-row-md display-title text-fluid-xl font-bold">Releases und Release-Tags</h2>

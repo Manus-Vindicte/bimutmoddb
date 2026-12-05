@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowUpRight, Download, MessageSquare, Search, UsersRound } from "lucide-react";
 import {
   listVintageModpacks,
@@ -10,6 +11,7 @@ import {
   type VintageSideScope,
 } from "@/services/vintage-moddb";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
+import { analyzeVintageMod } from "@/services/mod-quality";
 import { Badge, Card, SectionHeading, cx } from "@/ui/primitives";
 
 const SORTS: { value: VintageModSort; label: string }[] = [
@@ -39,7 +41,9 @@ export async function LiveModCatalog({
     : "trendingpoints";
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   // Server-Mods leben im eigenen Scope; der Hauptkatalog zeigt sie nicht.
-  const sideScope: VintageSideScope = query.side === "server" ? "server" : "player";
+  // "installable" = alles, was ein Server tatsächlich installieren kann
+  // (server-only + both) — für Server-Betreiber die praktisch relevante Liste.
+  const sideScope: VintageSideScope = query.side === "server" ? "server" : query.side === "installable" ? "installable" : "player";
   const result = isModpackCatalog
     ? search.length > 0 ? await searchVintageModpacks(search, sort) : await listVintageModpacks(sort)
     : search.length > 0 ? await searchVintageMods(search, sort, sideScope) : await listVintageMods(sort, sideScope);
@@ -71,7 +75,7 @@ export async function LiveModCatalog({
             <input id="live-mod-search" name="q" type="search" minLength={2} maxLength={100} defaultValue={search}
               placeholder={isModpackCatalog ? "Echte Modpacks suchen …" : "Echte Mods suchen …"} className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
             <input type="hidden" name="sort" value={sort} />
-            {sideScope === "server" && <input type="hidden" name="side" value="server" />}
+            {sideScope !== "player" && <input type="hidden" name="side" value={sideScope} />}
           </div>
           <button type="submit" className="rounded-lg bg-accent px-4 py-2.5 text-fluid-sm font-semibold text-accent-ink hover:brightness-105">Live suchen</button>
         </form>
@@ -94,7 +98,12 @@ export async function LiveModCatalog({
             <Link href={makeHref(basePath, query, { side: "server", page: undefined })}
               aria-current={sideScope === "server" ? "page" : undefined}
               className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "server" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-              Server-Mods
+              Nur Server-Mods
+            </Link>
+            <Link href={makeHref(basePath, query, { side: "installable", page: undefined })}
+              aria-current={sideScope === "installable" ? "page" : undefined}
+              className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "installable" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+              Für Server installierbar
             </Link>
             <span aria-hidden className="hidden h-5 w-px bg-border sm:block" />
           </>
@@ -154,10 +163,10 @@ function LiveResults({ mods, search, sort, basePath, query, page, isModpackCatal
         <div>
           <p className="eyebrow">Quelle: Vintage Story ModDB · Live</p>
           <h2 id="live-mod-results" className="display-title text-fluid-2xl font-bold">
-            {search ? `Treffer für „${search}“` : isModpackCatalog ? "Echte Modpacks entdecken" : sideScope === "server" ? "Echte Server-Mods entdecken" : "Echte Mods entdecken"}
+            {search ? `Treffer für „${search}“` : isModpackCatalog ? "Echte Modpacks entdecken" : sideScope === "server" ? "Echte Server-Mods (nur Server) entdecken" : sideScope === "installable" ? "Für Server installierbar entdecken" : "Echte Mods entdecken"}
           </h2>
         </div>
-        <Badge tone="success">{mods.length === 40 ? "Top 40" : `${mods.length} ${isModpackCatalog ? "Modpacks" : sideScope === "server" ? "Server-Mods" : "Mods"}`} · {sortLabel}</Badge>
+        <Badge tone="success">{mods.length === 40 ? "Top 40" : `${mods.length} ${isModpackCatalog ? "Modpacks" : sideScope === "server" ? "Nur-Server-Mods" : sideScope === "installable" ? "installierbare Mods" : "Mods"}`} · {sortLabel}</Badge>
       </div>
 
       <ul className="grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
@@ -228,6 +237,7 @@ function LiveModCard({ mod }: { mod: VintageModSummary; label?: string }) {
           <p className="mt-1.5 line-clamp-2 text-fluid-xs leading-relaxed text-ink-secondary">
             {mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}
           </p>
+          <QualityBadges mod={mod} />
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface-raised/60 px-pad-sm py-2 text-fluid-2xs text-ink-muted">
@@ -252,7 +262,34 @@ function makeHref(basePath: string, query: { q?: string; sort?: string; page?: s
   if (values.q) params.set("q", values.q);
   if (values.sort) params.set("sort", values.sort);
   if (values.page && values.page !== "1") params.set("page", values.page);
-  if (values.side === "server") params.set("side", "server");
+  if (values.side === "server" || values.side === "installable") params.set("side", values.side);
   const search = params.toString();
   return search ? `${basePath}?${search}` : basePath;
+}
+
+/**
+ * Transparenz-Badges aus der Qualitätsanalyse (D-017). Nur starke, erklärbare
+ * Signale auf der Karte: offengelegte KI-Nutzung und ein Bündel fehlender
+ * Pflegeartefakte als "Wenig Pflegeinfos" — keine Vorverurteilung, Details auf
+ * der Modseite. Heuristischer KI-Verdacht wird NICHT öffentlich als Badge gezeigt.
+ */
+function QualityBadges({ mod }: { mod: VintageModSummary }) {
+  const analysis = analyzeVintageMod(mod);
+  const badges: ReactNode[] = [];
+  if (analysis.ai.disclosed) {
+    badges.push(
+      <Badge key="ai" tone="trust" title={analysis.ai.reasons.join(" ")}>
+        KI-gestützt (offengelegt)
+      </Badge>,
+    );
+  }
+  if (analysis.effortBand === "low-effort-verdacht") {
+    badges.push(
+      <Badge key="effort" tone="warning" title={analysis.flags.map((f) => f.label).join("; ")}>
+        Wenig Pflegeinfos
+      </Badge>,
+    );
+  }
+  if (!badges.length) return null;
+  return <div className="mt-2 flex flex-wrap gap-1.5">{badges}</div>;
 }

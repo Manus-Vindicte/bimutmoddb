@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 
-const BASE = process.argv[2] ?? "http://localhost:20019";
+const BASE = process.argv[2] ?? "http://localhost:3111";
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });

@@ -18,8 +18,9 @@ const MAX_SEARCH_LENGTH = 100;
 const MAX_RESULTS = 40;
 const MAX_CACHE_ENTRIES = 8;
 export type VintageModSort = "trendingpoints" | "downloads" | "lastreleased";
-/** Zielpublikum der Liste: Hauptkatalog (ohne Server-only) oder Server-Mods. */
-export type VintageSideScope = "player" | "server";
+/** Zielpublikum der Liste: Hauptkatalog (ohne Server-only), nur Server-only,
+ *  oder alles auf einem Server Installierbare (server + both). */
+export type VintageSideScope = "player" | "server" | "installable";
 
 // The public list response is about 6 MB, beyond Next.js' 2 MB Data Cache cap.
 // Keep a small process-local TTL cache instead of asking the framework cache
@@ -243,9 +244,9 @@ function normalizeListResponse(response: Result<unknown>): Result<VintageModSumm
 
 function filterBySideScope(mods: VintageModSummary[], scope: VintageSideScope): VintageModSummary[] {
   const side = (mod: VintageModSummary) => mod.side.toLocaleLowerCase("en-US");
-  return scope === "server"
-    ? mods.filter((mod) => side(mod) === "server")
-    : mods.filter((mod) => side(mod) !== "server");
+  if (scope === "server") return mods.filter((mod) => side(mod) === "server");
+  if (scope === "installable") return mods.filter((mod) => ["server", "both", "universal"].includes(side(mod)));
+  return mods.filter((mod) => side(mod) !== "server");
 }
 
 /** Live-Moddetails; Beschreibung bleibt auf der Originalseite, Releases werden normalisiert. */
