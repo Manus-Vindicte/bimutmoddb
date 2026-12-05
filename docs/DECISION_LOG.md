@@ -237,6 +237,30 @@ informationsdichter Darstellung; Inspiration aus dem Web (read-only, kostenlos).
   weißem Text. Nach Scope-Korrektur im Light-Hero mit 196 Screenshots/0 Findings
   und 17/17 Interaktionen requalifiziert.
 
+## D-017 · 2026-12-05 · Vintage-ModDB-Globalanalyse: Server-Filter, Low-Effort- und KI-Heuristik
+
+**Anforderung:** Globale Analyse der offiziellen Vintage ModDB — Server-Mods
+filtern, Low-Effort erkennen, AI-Mods kennzeichnen (auch ohne Tag).
+
+**Empirie (Live-Abruf, 9.946 Einträge):** `side` = both 8.087 / client 971 /
+server 888; 32 % ohne Logo; 18 % Summary < 40 Zeichen; Tag „Server-Specific“
+nur 147× (854 Server-Only ohne Tag, 113 getaggt aber nicht server) — Tag ist
+unbrauchbar als Filter. Von 120 neuesten Mods legen 16 KI-Nutzung im Text
+offen; kein „AI-generated“-Tag in der Taxonomie (211 Tags); „Entity Logic (AI)“
+= NPC-Logik, kein Generierungs-Hinweis.
+
+**Umsetzung (`src/services/mod-quality.ts`, rein & erklärbar):**
+- Server-Filterung über das autoritative `side`-Feld mit drei Scopes
+  (player / server-only / server-installable).
+- Low-Effort als erklärbarer Artefakt-Risiko-Score (Logo, Summary-/
+  Beschreibungslänge, Links, Releases, Reichweite mit 14-Tage-Grace);
+  UI-Label neutral „Wenig Pflegeinfos“, nie automatisches Ausblenden.
+- KI: Offenlegung als starkes Signal (Badge), Stil-Heuristik nur als
+  prüfungswürdiger Verdacht auf der Detailseite, nie als Faktum oder
+  Listen-Badge. Empfehlung: Autoren-Selbsterklärung statt Detektor.
+- Dokumentation: `docs/VINTAGE_MODDB_GLOBAL_ANALYSIS.md`. Tests:
+  `tests/mod-quality.test.ts` (12).
+
 ## D-017 · 2026-12-04 · Player Choice und Weighted Discovery
 
 **Produktentscheidung:** BMD-ADR-021 positioniert Player Choice als
