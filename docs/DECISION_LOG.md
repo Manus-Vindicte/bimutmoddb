@@ -548,3 +548,19 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 **Umsetzung:** `src/app/vintage-mods/[id]/page.tsx` Kopf wird zweispaltig (`lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]`): links Titel, Autor, Summary, Tags, Original-Link; rechts die kompakte `aside`-QA (Risiko-Badge, Fortschrittsbalken, Einzelgruende, Server-Einordnung, einklappbare Hinweise via `<details>`). Die separate QA-Sektion entfaellt. Auf Mobile stapelt sie unter dem Kopf.
 
 **Qualifikation:** Typecheck/Build gruen, 67/67 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; visuell in Dark/Light und 390 px geprueft.
+
+## D-032 - 2026-12-05 - Seitenableitung aus Text, Player-Choice-CTA und Home-Discovery-Reihen
+
+**Owner-Anforderungen:** Server-Filterung anpassen (Seite steckt oft im Subtext/Beschreibung); Player-Choice-Karte mit echten Beispielen und CTA "Gib deine Stimme ab"; Home umbauen (grosses Player Choice, Aufsteigend, Neue Releases, Updates).
+
+**Server-Filterung (`src/services/mod-quality.ts`, `vintage-moddb.ts`):**
+- `inferSideFromText` erkennt starke Formulierungen (server-only, install on the server, requires server, nur auf dem Server, serverseitig, client-only, client and server ...) und schwache Erwaehnungen (blosse "server-side"/"client-side"-Nennung) mit Belegstellen.
+- Negationen ("no server-side install required") und Klammer-Erwaehnungen ("(Server-side) mod") werden unterdrueckt (zwei Live-Faelle aus der echten ModDB).
+- `effectiveSide`: deklariertes Feld gilt, wird aber korrigiert - client+begruendete Server-Angabe -> server; both+nur bei starkem Server-Only; server wird nur bei starker Client-Only-Aussage zu client. Der Katalog filtert mit der effektiven Seite; die Detailseite zeigt deklariert/effektiv plus Belegzitate.
+- `trendingpoints` (offizieller Trend-Wert) vorhanden; `listVintageDiscoveryPool` liefert den vollstaendigen normalisierten Pool aus einer gecachten Listen-Antwort.
+
+**Player Choice (`player-choice-preview.tsx`):** grosser Kopf mit Titel und Direktlink, Ranking-Karte mit 4 Beispielen, CTA "Gib deine Stimme ab" auf /player-choice#rankings, Erfahrungen-Karte mit Verweis.
+
+**Home (`services/home-discovery.ts`, `ui/domain/home-discovery.tsx`):** drei abgeleitete Reihen - Aufsteigend (trendingpoints > 0), Neue Releases (juengstes lastreleased), Updates (etablierte Mods ueber Median-Downloads mit frischem Release). Jede Reihe nennt ihre Heuristik; keine erfundene Historie, da die API keine Erstellungs-/Aenderungszeiten liefert. Kompakte Kartenvariante im LiveModCard.
+
+**Qualifikation:** 81/81 Tests (8 Dateien), Typecheck/Build gruen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

@@ -59,6 +59,10 @@ export interface ModQualityAnalysis {
   flags: ModAnalysisFlag[];
   side: {
     declared: string;
+    inferred: InferredSide;
+    evidence: string[];
+    effective: string;
+    adjusted: boolean;
     isServerOnly: boolean;
     isClientOnly: boolean;
     playerVisible: boolean;
@@ -72,6 +76,139 @@ export interface ModQualityAnalysis {
 }
 
 const SERVER_TAG = "server-specific";
+
+export type InferredSide = "server" | "client" | "both" | null;
+
+export interface SideInference {
+  side: InferredSide;
+  /** "strong" = eindeutige Formulierung; "weak" = bloße Erwähnung der Seite. */
+  strength: "strong" | "weak" | "none";
+  /** Belegstellen aus dem Text (gekürzt), damit die Ableitung prüfbar bleibt. */
+  evidence: string[];
+}
+
+/**
+ * Leitet die Seite aus Subtext/Beschreibung ab (Owner-Anforderung D-032).
+ * Die ModDB hat kein verlässliches Feld dafür: Autoren schreiben es oft in die
+ * Kurzbeschreibung oder den Beschreibungstext. Starke Formulierungen zählen,
+ * bloße Erwähnung von "Server" (z. B. "Server-Admin-Panel") nicht.
+ */
+const SERVER_STRONG_PATTERNS: RegExp[] = [
+  /server[-\s]?only/i,
+  /only\s+(on\s+|for\s+|needs?\s+)?(the\s+|a\s+|your\s+)?server/i,
+  /nur\s+(auf\s+)?(dem\s+)?server/i,
+  /serverseitig/i,
+  /install(ed|s|ing)?\s+(it\s+|this\s+|the\s+mod\s+)?(on|to)\s+(the\s+|your\s+|a\s+)?(dedicated\s+)?server/i,
+  /(requires?|needs?)\s+(a\s+)?(dedicated\s+)?server/i,
+  /dedicated\s+server\s+(only|required|installation)/i,
+  /must\s+be\s+installed\s+on\s+(the\s+)?server/i,
+  /server\s+must\s+have/i,
+];
+const SERVER_WEAK_PATTERNS: RegExp[] = [
+  /server[-\s]?side(d)?/i,
+];
+const CLIENT_STRONG_PATTERNS: RegExp[] = [
+  /client[-\s]?only/i,
+  /only\s+(on\s+|for\s+)?(the\s+)?client/i,
+  /nur\s+(auf\s+)?(dem\s+)?client/i,
+  /clientseitig/i,
+  /no\s+server[-\s]?side/i,
+  /(without|no)\s+(a\s+)?server\s+(needed|required|installation|install)/i,
+  /server\s+(is\s+)?not\s+(needed|required)/i,
+];
+const CLIENT_WEAK_PATTERNS: RegExp[] = [
+  /client[-\s]?side(d)?/i,
+];
+const BOTH_PATTERNS: RegExp[] = [
+  /client\s*(and|&|\+|und)\s*server/i,
+  /both\s+(server\s+and\s+client|client\s+and\s+server|sides?)/i,
+  /server\s*(and|&|\+|und)\s*client/i,
+  /auf\s+server\s+und\s+client/i,
+];
+
+/**
+ * Unterdrückt Treffer, die das Gegenteil bedeuten: "no server-side install",
+ * "ohne Server" oder eine bloße Klammer-Erwähnung "(Server-side) mod".
+ */
+function isSuppressed(text: string, index: number, matchLength: number): boolean {
+  const before = text.slice(Math.max(0, index - 24), index).toLowerCase();
+  if (/\b(no|not|without|never|kein[e]?|ohne)\s*$/.test(before)) return true;
+  return text[index - 1] === "(" && text[index + matchLength] === ")";
+}
+
+function firstEvidence(text: string, patterns: RegExp[], skipSuppressed = false): string[] {
+  const found: string[] = [];
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (!match) continue;
+    const index = match.index ?? 0;
+    if (skipSuppressed && isSuppressed(text, index, match[0].length)) continue;
+    const start = Math.max(0, index - 40);
+    const snippet = text.slice(start, Math.min(text.length, index + match[0].length + 60)).replace(/\s+/g, " ").trim();
+    found.push(snippet);
+  }
+  return [...new Set(found)];
+}
+
+export function inferSideFromText(text: string): SideInference {
+  if (!text.trim()) return { side: null, strength: "none", evidence: [] };
+  const both = firstEvidence(text, BOTH_PATTERNS);
+  if (both.length) return { side: "both", strength: "strong", evidence: both.slice(0, 2) };
+  const serverStrong = firstEvidence(text, SERVER_STRONG_PATTERNS, true);
+  const clientStrong = firstEvidence(text, CLIENT_STRONG_PATTERNS);
+  // "client-side UI für Server-Mods" ist häufig; eine starke Server-Anforderung
+  // oder eine starke Client-Only-Aussage gewinnt gegen bloße Erwähnungen.
+  if (serverStrong.length && clientStrong.length) {
+    return { side: "both", strength: "strong", evidence: [...serverStrong, ...clientStrong].slice(0, 2) };
+  }
+  if (serverStrong.length) return { side: "server", strength: "strong", evidence: serverStrong.slice(0, 2) };
+  if (clientStrong.length) return { side: "client", strength: "strong", evidence: clientStrong.slice(0, 2) };
+  const serverWeak = firstEvidence(text, SERVER_WEAK_PATTERNS, true);
+  if (serverWeak.length) return { side: "server", strength: "weak", evidence: serverWeak.slice(0, 2) };
+  const clientWeak = firstEvidence(text, CLIENT_WEAK_PATTERNS);
+  if (clientWeak.length) return { side: "client", strength: "weak", evidence: clientWeak.slice(0, 2) };
+  return { side: null, strength: "none", evidence: [] };
+}
+
+export interface EffectiveSide {
+  declared: string;
+  inferred: InferredSide;
+  evidence: string[];
+  effective: string;
+  /** true, wenn der Text das deklarierte Feld korrigiert oder ergänzt. */
+  adjusted: boolean;
+}
+
+/**
+ * Effektive Seite für Filter und Anzeige: das deklarierte Feld gilt, solange
+ * der Text nicht klar widerspricht (bzw. es ergänzt).
+ * - declared "client" + Text "server"      -> server (auch schwacher Beleg)
+ * - declared "both"   + Text "server only" -> server (starker Beleg)
+ * - declared "server" + Text "client only" -> client (nur starker Beleg;
+ *   "client-side UI" allein lässt Server-Mods unangetastet)
+ */
+export function effectiveSide(declaredRaw: string, summary: string, description?: string): EffectiveSide {
+  const declared = declaredRaw.trim().toLowerCase() || "unknown";
+  const inference = inferSideFromText(`${summary}\n${description ?? ""}`);
+  const { side: inferred, strength } = inference;
+  let effective = declared;
+  if (inferred === "server") {
+    if (declared !== "server" && (strength === "strong" || declared === "client" || declared === "unknown")) {
+      effective = "server";
+    }
+  } else if (inferred === "client") {
+    if (strength === "strong" && (declared === "server" || declared === "both")) effective = "client";
+  } else if (inferred === "both" && (declared === "client" || declared === "server")) {
+    effective = "both";
+  }
+  return {
+    declared,
+    inferred,
+    evidence: effective !== declared ? inference.evidence : [],
+    effective,
+    adjusted: effective !== declared,
+  };
+}
 
 export function matchesSideScope(side: string, scope: SideScope): boolean {
   const s = side.trim().toLowerCase();
@@ -142,9 +279,10 @@ export function analyzeVintageMod(
     : "unauffaellig";
 
   /* ---- Seite / Server-Filterung ---- */
-  const declared = mod.side.trim().toLowerCase() || "unknown";
-  const isServerOnly = declared === "server";
-  const isClientOnly = declared === "client";
+  const sideInfo = effectiveSide(mod.side, summary, hasDetail ? text : undefined);
+  const declared = sideInfo.declared;
+  const isServerOnly = sideInfo.effective === "server";
+  const isClientOnly = sideInfo.effective === "client";
   const serverSpecificTag = mod.tags.some((t) => t.trim().toLowerCase() === SERVER_TAG);
 
   return {
@@ -153,10 +291,14 @@ export function analyzeVintageMod(
     flags,
     side: {
       declared,
+      inferred: sideInfo.inferred,
+      evidence: sideInfo.evidence,
+      effective: sideInfo.effective,
+      adjusted: sideInfo.adjusted,
       isServerOnly,
       isClientOnly,
-      playerVisible: matchesSideScope(declared, "player"),
-      serverInstallable: matchesSideScope(declared, "server-installable"),
+      playerVisible: matchesSideScope(sideInfo.effective, "player"),
+      serverInstallable: matchesSideScope(sideInfo.effective, "server-installable"),
       serverSpecificTag,
       tagConsistent: serverSpecificTag ? isServerOnly || declared === "both" : true,
     },

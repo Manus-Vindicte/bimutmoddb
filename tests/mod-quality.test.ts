@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeVintageMod, matchesSideScope, type VintageModForAnalysis } from "@/services/mod-quality";
+import { analyzeVintageMod, effectiveSide, inferSideFromText, matchesSideScope, type VintageModForAnalysis } from "@/services/mod-quality";
 
 const base: VintageModForAnalysis = {
   name: "Better Example",
@@ -76,6 +76,70 @@ describe("low-effort detection (explainable artifacts)", () => {
     const a = analyzeVintageMod(fresh, { now: new Date("2026-12-05T00:00:00Z") });
     expect(a.flags.map((f) => f.code)).not.toContain("no-follows");
     expect(a.effortBand).toBe("unauffaellig");
+  });
+});
+
+describe("side inference from text (D-032)", () => {
+  it("recognises server-only phrasing in the summary", () => {
+    const result = inferSideFromText("Server-side only. Install it on the server.");
+    expect(result.side).toBe("server");
+    expect(result.evidence.length).toBeGreaterThan(0);
+  });
+
+  it("recognises German server phrasing", () => {
+    expect(inferSideFromText("Nur auf dem Server nötig").side).toBe("server");
+    expect(inferSideFromText("Serverseitiges Feature").side).toBe("server");
+  });
+
+  it("recognises client-only and both", () => {
+    expect(inferSideFromText("Client-only mod, no server needed").side).toBe("client");
+    expect(inferSideFromText("Works on client and server").side).toBe("both");
+  });
+
+  it("a plain server mention does not flip the side", () => {
+    const result = effectiveSide("both", "Adds a server admin panel for your server");
+    expect(result.effective).toBe("both");
+    expect(result.adjusted).toBe(false);
+  });
+
+  it("corrects a client declaration when the text says server-side", () => {
+    const result = effectiveSide("client", "This is a server-side mod for multiplayer.");
+    expect(result.effective).toBe("server");
+    expect(result.adjusted).toBe(true);
+  });
+
+  it("corrects both to server when the text says server only", () => {
+    const result = effectiveSide("both", "Server only - install on your dedicated server.");
+    expect(result.effective).toBe("server");
+  });
+
+  it("keeps the declared server side when the description names a client UI", () => {
+    const result = effectiveSide("server", "Has a client-side settings UI, but runs on the server.");
+    expect(result.effective).toBe("server");
+  });
+
+  it("does not flip a client mod that says 'no server-side install required' (live case)", () => {
+    const result = effectiveSide("client", "Fork of Auto Map Markers - works with no server-side install required.");
+    expect(result.effective).toBe("client");
+    expect(result.adjusted).toBe(false);
+  });
+
+  it("ignores a parenthesised mention of a server-side companion (live case)", () => {
+    const result = effectiveSide("client", "Used to query server logs obtained through the Snoopy's Block Logger (Server-side) mod");
+    expect(result.effective).toBe("client");
+    expect(result.adjusted).toBe(false);
+  });
+
+  it("the analysis reports the effective side and its evidence", () => {
+    const analysis = analyzeVintageMod(
+      { ...base, side: "client", summary: "Server-side economy mod." },
+      { now: new Date("2026-12-05T00:00:00Z") },
+    );
+    expect(analysis.side.declared).toBe("client");
+    expect(analysis.side.effective).toBe("server");
+    expect(analysis.side.adjusted).toBe(true);
+    expect(analysis.side.isServerOnly).toBe(true);
+    expect(analysis.side.evidence.join(" ")).toContain("Server-side");
   });
 });
 

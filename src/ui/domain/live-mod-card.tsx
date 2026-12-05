@@ -24,9 +24,10 @@ type LoadState =
   | { phase: "error"; message: string }
   | { phase: "ready"; mod: VintageModDetail };
 
-export function LiveModCard({ mod }: { mod: VintageModSummary }) {
+export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSummary; variant?: "default" | "compact" }) {
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<LoadState>({ phase: "idle" });
+  const compact = variant === "compact";
   const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
   const firstTag = mod.tags.find((tag) => tag.trim());
 
@@ -63,7 +64,7 @@ export function LiveModCard({ mod }: { mod: VintageModSummary }) {
         >
           {/* Cover ohne Zuschnitt: ModDB-Logos kommen in 1.5:1 und 1:1 —
               scharfes Bild object-contain über unscharfem Blur-Backdrop. */}
-          <div className="relative h-56 shrink-0 overflow-hidden bg-surface-raised">
+          <div className={cx("relative shrink-0 overflow-hidden bg-surface-raised", compact ? "h-32" : "h-56")}>
             {mod.logoUrl ? (
               <>
                 <Image
@@ -97,13 +98,13 @@ export function LiveModCard({ mod }: { mod: VintageModSummary }) {
             </div>
           </div>
 
-          <div className="flex flex-1 flex-col p-pad-md pt-row-md">
+          <div className={cx("flex flex-1 flex-col", compact ? "p-pad-sm pt-2" : "p-pad-md pt-row-md")}>
             <p className="text-fluid-2xs font-medium uppercase tracking-wide text-ink-muted">von {mod.author}</p>
-            <h3 className="display-title mt-1 flex items-start gap-2 text-fluid-lg font-bold uppercase leading-[var(--lh-tight)] tracking-wide group-hover:text-accent">
+            <h3 className={cx("display-title mt-1 flex items-start gap-2 font-bold uppercase leading-[var(--lh-tight)] tracking-wide group-hover:text-accent", compact ? "text-fluid-sm" : "text-fluid-lg")}>
               <span className="min-w-0">{mod.name}</span>
-              <ChevronDown aria-hidden className="mt-1 size-4 shrink-0 -rotate-90 text-ink-muted" />
+              <ChevronDown aria-hidden className={cx("mt-1 size-4 shrink-0 -rotate-90 text-ink-muted", compact && "size-3.5")} />
             </h3>
-            <p className="mt-1.5 line-clamp-2 text-fluid-xs leading-relaxed text-ink-secondary">
+            <p className={cx("mt-1.5 leading-relaxed text-ink-secondary", compact ? "line-clamp-1 text-fluid-2xs" : "line-clamp-2 text-fluid-xs")}>
               {mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}
             </p>
             <QualityBadges mod={mod} />

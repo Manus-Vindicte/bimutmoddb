@@ -65,13 +65,22 @@ function QualityAnalysisCard({ mod }: { mod: VintageModDetail }) {
         <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
           <Badge tone={side.isServerOnly ? "warning" : "accent"}>{sideLabel}</Badge>
           {side.serverSpecificTag && <Badge tone="neutral">Tag: Server-Specific</Badge>}
+          {side.adjusted && <Badge tone="info">per Text korrigiert</Badge>}
         </p>
         <p className="mt-1.5 text-fluid-2xs leading-relaxed text-ink-muted">
-          Maßgeblich ist das <code className="font-mono">side</code>-Feld aus der modinfo.json ({side.declared}).
+          Deklariert: <code className="font-mono">{side.declared}</code> · effektiv: <code className="font-mono">{side.effective}</code>
+          {side.adjusted ? " (aus dem Text abgeleitet)" : ""}.
           {!side.tagConsistent
             ? " Der Tag „Server-Specific“ widerspricht dem side-Feld; das side-Feld gewinnt."
             : " Der Tag „Server-Specific“ ist nur ein Sekundärsignal."}
         </p>
+        {side.evidence.length > 0 ? (
+          <ul className="mt-1.5 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Belegstellen aus dem Text">
+            {side.evidence.map((snippet) => (
+              <li key={snippet} className="italic">„{snippet}…“</li>
+            ))}
+          </ul>
+        ) : null}
       </div>
 
       <details className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">

@@ -107,6 +107,29 @@ describe("Vintage ModDB read-only adapter", () => {
     }
   });
 
+  it("uses the summary text when the declared side hides a server mod (D-032)", async () => {
+    const misleading = { ...summary, modid: 9, side: "client", summary: "Server-side only economy mod. Install it on the server." };
+    const plainClient = { ...summary, modid: 10, side: "client", summary: "Adds a small HUD." };
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
+      statuscode: 200,
+      mods: [misleading, plainClient],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const playerList = await searchVintageMods("sidefilter", "trendingpoints");
+    const serverList = await searchVintageMods("sidefilter", "trendingpoints", "server");
+    const installable = await searchVintageMods("sidefilter", "trendingpoints", "installable");
+
+    expect(playerList.ok).toBe(true);
+    expect(serverList.ok).toBe(true);
+    expect(installable.ok).toBe(true);
+    if (playerList.ok && serverList.ok && installable.ok) {
+      expect(playerList.data.map((mod) => mod.id)).toEqual([10]);
+      expect(serverList.data.map((mod) => mod.id)).toEqual([9]);
+      expect(installable.data.map((mod) => mod.id)).toEqual([9]);
+    }
+  });
+
   it("loads a real ordered catalog without inventing a search term and caps the visible records", async () => {
     const mods = Array.from({ length: 45 }, (_, index) => ({ ...summary, modid: index + 1, name: `Live Mod ${index + 1}` }));
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ statuscode: 200, mods }), {

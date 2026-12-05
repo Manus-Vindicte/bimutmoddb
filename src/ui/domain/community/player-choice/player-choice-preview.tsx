@@ -1,48 +1,45 @@
 /**
- * Player-Choice-Vorschau (PT-BMD-004-A1): kompakter, server-renderter
- * Einstieg in die Community-Entdeckung auf der Startseite. Wiederverwendet
- * die bestehenden Read-Models und Projektkarten; die volle Funktionalität
- * bleibt auf /player-choice.
+ * Player-Choice-Vorschau (PT-BMD-004-A1, D-032): grosser Einstieg in die
+ * Community-Entdeckung auf der Startseite. Wiederverwendet die bestehenden
+ * Read-Models und Projektkarten; die volle Funktionalitaet bleibt auf
+ * /player-choice. Die CTA fuehrt zum Community-Ranking.
  */
-import type { ProjectSummary } from "@/contracts/project";
-import { Badge, Card } from "@/ui/primitives";
-import { ProjectCard } from "@/ui/domain/project-card";
 import Link from "next/link";
+import type { ProjectSummary } from "@/contracts/project";
+import { Badge, Card, buttonClass } from "@/ui/primitives";
+import { ProjectCard } from "@/ui/domain/project-card";
 import { ArrowRight, Quote } from "lucide-react";
 import { ASPECT_ICONS, SENTIMENT_META, type PlayerChoiceData } from "./player-choice-data";
 
 export function PlayerChoicePreview({ data, projects }: { data: PlayerChoiceData; projects: ProjectSummary[] }) {
   const ranking = data.rankings[0];
-  const topProjects = ranking?.items.slice(0, 3) ?? [];
+  const topProjects = ranking?.items.slice(0, 4) ?? [];
   const nameById = new Map(projects.map((project) => [project.id, project.name]));
   const experiences = data.experiences.slice(0, 3);
 
   return (
-    <section aria-labelledby="home-player-choice-title" className="mb-gap-card space-y-gap-card">
-      <header className="flex flex-wrap items-end justify-between gap-row-md">
+    <section aria-labelledby="home-player-choice-title" className="mb-gap-page space-y-gap-card">
+      <div className="flex flex-wrap items-end justify-between gap-row-md">
         <div>
-          <p className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Community-Entdeckung</p>
-          <h2 id="home-player-choice-title" className="display-title text-fluid-2xl font-bold leading-[var(--lh-tight)]">
+          <p className="text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">Community-Entdeckung</p>
+          <h2 id="home-player-choice-title" className="display-title mt-1 text-fluid-3xl font-bold leading-[var(--lh-tight)] sm:text-fluid-4xl">
             Player Choice
           </h2>
-          <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">
+          <p className="mt-2 max-w-2xl text-fluid-base text-ink-secondary">
             Empfehlungen aus dem, was Spieler:innen tatsächlich erleben — Community-Rankings und kuratierte Auswahl klar getrennt.
           </p>
         </div>
-        <Link
-          href="/player-choice"
-          className="inline-flex items-center gap-1.5 text-fluid-sm font-medium text-accent hover:underline"
-        >
-          Alle ansehen <ArrowRight className="size-4" aria-hidden />
+        <Link href="/player-choice" className={buttonClass("secondary", "md")}>
+          Zur Player Choice <ArrowRight className="size-4" aria-hidden />
         </Link>
-      </header>
+      </div>
 
       <div className="grid items-start gap-gap-card lg:grid-cols-3">
-        <Card className="glass-surface p-pad-md lg:col-span-2">
+        <Card className="glass-surface flex flex-col p-pad-md lg:col-span-2 lg:p-pad-lg">
           {ranking ? (
             <>
               <div className="mb-row-md flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-fluid-base font-bold">{ranking.title}</h3>
+                <h3 className="display-title text-fluid-xl font-bold">{ranking.title}</h3>
                 <Badge tone="accent">Community</Badge>
               </div>
               <ol className="grid list-none gap-row-md" aria-label={`${ranking.title}: Top-Projekte`}>
@@ -51,14 +48,23 @@ export function PlayerChoicePreview({ data, projects }: { data: PlayerChoiceData
                 ))}
               </ol>
               <p className="mt-row-md text-fluid-2xs text-ink-muted">{ranking.description}</p>
+              <div className="mt-row-lg flex flex-wrap items-center justify-between gap-row-md border-t border-border pt-row-md">
+                <p className="text-fluid-2xs text-ink-muted">Community-Ranking · fiktive Demo-Daten · Reihenfolge ohne Autorität</p>
+                <Link href="/player-choice#rankings" className={buttonClass("primary", "md")}>
+                  Gib deine Stimme ab <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </div>
             </>
           ) : (
             <p className="text-fluid-sm text-ink-muted">Keine Community-Rankings vorhanden.</p>
           )}
         </Card>
 
-        <Card className="glass-surface p-pad-md">
-          <h3 className="mb-row-md text-fluid-base font-bold">Frische Spielerfahrungen</h3>
+        <Card className="glass-surface flex flex-col p-pad-md">
+          <div className="mb-row-md flex items-center justify-between gap-2">
+            <h3 className="display-title text-fluid-xl font-bold">Frische Spielerfahrungen</h3>
+            <Badge tone="neutral">Reviews</Badge>
+          </div>
           <ul className="grid list-none gap-row-md">
             {experiences.map((experience) => {
               const meta = SENTIMENT_META[experience.sentiment];
@@ -80,6 +86,12 @@ export function PlayerChoicePreview({ data, projects }: { data: PlayerChoiceData
               );
             })}
           </ul>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-row-md">
+            <p className="text-fluid-2xs text-ink-muted">Positive und kritische Aspekte gleichwertig</p>
+            <Link href="/player-choice#erfahrungen" className="text-fluid-xs font-semibold text-accent hover:underline">
+              Erfahrungen ansehen →
+            </Link>
+          </div>
         </Card>
       </div>
     </section>

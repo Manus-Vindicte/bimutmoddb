@@ -1,4 +1,5 @@
 import { err, ok, type Result } from "@/contracts/common";
+import { effectiveSide, matchesSideScope } from "@/services/mod-quality";
 import {
   VintageModDetailResponseSchema,
   VintageModListResponseSchema,
@@ -230,7 +231,7 @@ async function getVintageModpacks(query: string | undefined, sort: VintageModSor
   return ok(normalized.data.filter((mod) => ["mod", "other"].includes(mod.kind.toLocaleLowerCase("en-US"))));
 }
 
-function normalizeListResponse(response: Result<unknown>): Result<VintageModSummary[]> {
+function normalizeListResponse(response: Result<unknown>, maxResults = MAX_RESULTS): Result<VintageModSummary[]> {
   if (!response.ok) return response;
 
   const parsed = VintageModListResponseSchema.safeParse(response.data);
@@ -239,14 +240,36 @@ function normalizeListResponse(response: Result<unknown>): Result<VintageModSumm
     return err("unavailable", `Die Vintage ModDB meldet Status ${parsed.data.statuscode}.`);
   }
 
-  return ok(parsed.data.mods.slice(0, MAX_RESULTS).map(normalizeSummary));
+  return ok(parsed.data.mods.slice(0, maxResults).map(normalizeSummary));
 }
 
+/**
+ * Vollständiger normalisierter Pool für abgeleitete Home-Read-Models
+ * (Aufsteigend / Neue Releases / Updates, D-032). Nutzt dieselbe gecachte
+ * Listen-Antwort wie der Katalog; es entsteht kein zusätzlicher Abruf, wenn
+ * derselbe Sort bereits geladen wurde.
+ */
+export async function listVintageDiscoveryPool(sort: VintageModSort = "trendingpoints"): Promise<Result<VintageModSummary[]>> {
+  const url = new URL(`${API_BASE}/mods`);
+  url.searchParams.set("orderby", sort);
+  url.searchParams.set("orderdirection", "desc");
+  const response = await getJson(url.toString(), MAX_LIST_RESPONSE_BYTES);
+  return normalizeListResponse(response, Number.MAX_SAFE_INTEGER);
+}
+
+/**
+ * Filtert nach effektiver Seite (D-032): deklariertes `side`-Feld, korrigiert
+ * durch starke Formulierungen in der Kurzbeschreibung ("server-only",
+ * "install on the server", "client and server", ...). Reine Erwähnung von
+ * "Server" genügt nicht.
+ */
 function filterBySideScope(mods: VintageModSummary[], scope: VintageSideScope): VintageModSummary[] {
-  const side = (mod: VintageModSummary) => mod.side.toLocaleLowerCase("en-US");
-  if (scope === "server") return mods.filter((mod) => side(mod) === "server");
-  if (scope === "installable") return mods.filter((mod) => ["server", "both", "universal"].includes(side(mod)));
-  return mods.filter((mod) => side(mod) !== "server");
+  return mods.filter((mod) => {
+    const { effective } = effectiveSide(mod.side, mod.summary);
+    if (scope === "server") return matchesSideScope(effective, "server-only");
+    if (scope === "installable") return matchesSideScope(effective, "server-installable");
+    return matchesSideScope(effective, "player");
+  });
 }
 
 /** Live-Moddetails; Beschreibung bleibt auf der Originalseite, Releases werden normalisiert. */
