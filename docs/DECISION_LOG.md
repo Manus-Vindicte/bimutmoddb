@@ -407,3 +407,25 @@ Cover — viele ModDB-Logos tragen eigene Texte, ein Overlay kollidiert damit.
 Cover ohne Overlay (nur Badges oben rechts), Autor/Titel/Beschreibung auf der
 Kartenfläche in Theme-Farben, Stats-Leiste theme-tauglich statt dunkler
 Hartkodierung. Gilt für ProjectCard und LiveModCard gleichermaßen.
+
+## D-025 · 2026-12-05 · Entklammern der Katalog- und Startseitenköpfe (Owner-Anmerkungen)
+
+**Owner-Richtung (Preview-Annotationen):** Die markierten Blöcke sind
+„unnötiger Ballast" und werden gelöscht.
+
+**Gelöscht:**
+- Startseite: Seitenkopf (Titel, Untertitel, How-it-works-/Gewichtungs-Buttons),
+  Player-Choice-Überschriftszeile, Live-Katalog-Sektionstitel. Inhalt startet
+  direkt mit den Karten. Screenreader-Struktur bleibt (sr-only h1/h2).
+- /modpacks und /collections: die je drei Erklär-Karten, der
+  „Bismut-Konzeptansicht"-Banner und der CatalogView-Header
+  (Entdecken-&Filtern-Titel, Gewichtungspopover, Projektzahl, CTA).
+- Eyebrow-Zeilen über den Seitentiteln (Modpacks, Kollektionen).
+
+**Konsequenzen:** Die Gewichts- und How-it-works-Komponenten bleiben im Code
+erhalten, werden auf diesen Seiten aber nicht mehr gerendert. Das
+Konzept-Fixure-Labeling (ADR-023) trägt künftig das globale Demo-Banner und
+die Demo-/Footer-Hinweise; die Seiten-Untertitel bleiben in der Seite.
+Builder-/Erstellen-CTAs bleiben über die Seitenköpfe erreichbar.
+
+**Reversibilität:** Hoch. Reine Entfernung von Präsentationsblöcken.

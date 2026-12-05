@@ -4,11 +4,10 @@
  * die bestehenden Read-Models und Projektkarten; die volle Funktionalität
  * bleibt auf /player-choice.
  */
-import Link from "next/link";
 import type { ProjectSummary } from "@/contracts/project";
 import { Badge, Card } from "@/ui/primitives";
 import { ProjectCard } from "@/ui/domain/project-card";
-import { ArrowUpRight, Quote } from "lucide-react";
+import { Quote } from "lucide-react";
 import { ASPECT_ICONS, SENTIMENT_META, type PlayerChoiceData } from "./player-choice-data";
 
 export function PlayerChoicePreview({ data, projects }: { data: PlayerChoiceData; projects: ProjectSummary[] }) {
@@ -19,18 +18,7 @@ export function PlayerChoicePreview({ data, projects }: { data: PlayerChoiceData
 
   return (
     <section aria-labelledby="home-player-choice-title" className="mb-gap-card">
-      <div className="mb-row-md flex flex-wrap items-end justify-between gap-row-md">
-        <div>
-          <p className="eyebrow">Community-Entdeckung</p>
-          <h2 id="home-player-choice-title" className="display-title text-fluid-2xl font-bold">Player Choice</h2>
-          <p className="mt-0.5 max-w-prose text-fluid-xs text-ink-secondary">
-            Empfehlungen aus geteilten Spielerfahrungen — Community-Rankings und redaktionelle Auswahl klar getrennt.
-          </p>
-        </div>
-        <Link href="/player-choice" className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">
-          Alle Empfehlungen und Rankings <ArrowUpRight className="size-3.5" aria-hidden />
-        </Link>
-      </div>
+      <h2 id="home-player-choice-title" className="sr-only">Player Choice</h2>
 
       <div className="grid items-start gap-gap-card lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
         <Card className="p-pad-md">

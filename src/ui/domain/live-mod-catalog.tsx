@@ -22,11 +22,13 @@ export async function LiveModCatalog({
   basePath = "/",
   title = "ModDB-Katalog",
   mode = "mods",
+  showHeading = true,
   query,
 }: {
   basePath?: string;
   title?: string;
   mode?: "mods" | "modpacks";
+  showHeading?: boolean;
   query: { q?: string; sort?: string; page?: string };
 }) {
   const isModpackCatalog = mode === "modpacks";
@@ -41,13 +43,15 @@ export async function LiveModCatalog({
 
   return (
     <div>
-      <SectionHeading
-        eyebrow={isModpackCatalog ? "Vintage ModDB · Tag „Modpack“" : "Vintage Story · echte Live-Mods"}
-        title={title}
-        sub={isModpackCatalog
-          ? "Offizielle Vintage-ModDB-Projekte, die den Tag „Modpack“ tragen. Diese Einträge sind keine Bismut-Packmanifeste."
-          : "Mod-Namen, Autoren, Logos und Kennzahlen kommen direkt aus der offiziellen Vintage Story ModDB. Die Liste wird fünf Minuten zwischengespeichert."}
-      />
+      {showHeading && (
+        <SectionHeading
+          eyebrow={isModpackCatalog ? "Vintage ModDB · Tag „Modpack“" : "Vintage Story · echte Live-Mods"}
+          title={title}
+          sub={isModpackCatalog
+            ? "Offizielle Vintage-ModDB-Projekte, die den Tag „Modpack“ tragen. Diese Einträge sind keine Bismut-Packmanifeste."
+            : "Mod-Namen, Autoren, Logos und Kennzahlen kommen direkt aus der offiziellen Vintage Story ModDB. Die Liste wird fünf Minuten zwischengespeichert."}
+        />
+      )}
 
       {isModpackCatalog && (
         <Card className="mb-gap-card flex flex-wrap items-center justify-between gap-row-md border-accent/30 p-pad-sm">
