@@ -28,7 +28,7 @@ export default async function ModsPage({ searchParams }: { searchParams: Promise
   }
   return (
     <PublicShell wide>
-      <LiveModCatalog basePath="/mods" title="Vintage Story Mods" query={query} />
+      <LiveModCatalog basePath="/mods" title="Vintage Story Mods" showHeading={false} query={query} />
     </PublicShell>
   );
 }

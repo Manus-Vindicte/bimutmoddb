@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { CatalogView, catalogMetadata, type CatalogQuery } from "@/ui/domain/catalog-view";
 import Link from "next/link";
 import { PublicShell } from "@/ui/shell/shells";
-import { ArrowRight } from "lucide-react";
-import { SectionHeading } from "@/ui/primitives";
 
 export const metadata: Metadata = catalogMetadata("modpack");
 
@@ -11,16 +9,6 @@ export default async function ModpacksPage({ searchParams }: { searchParams: Pro
   const query = await searchParams;
   return (
     <PublicShell wide>
-      <SectionHeading
-        title="Bismut Modpacks"
-        sub="ModDB-Mods werden mit Versionen, Spielversion, Pflicht- und optionalen Abhängigkeiten zu einem prüfbaren Paket zusammengestellt."
-        action={
-          <Link href="/workspace/modpacks" className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-fluid-sm font-semibold text-accent-ink hover:brightness-105">
-            Builder öffnen <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        }
-      />
-
       <CatalogView
         basePath="/modpacks"
         query={query}

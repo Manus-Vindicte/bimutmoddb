@@ -564,3 +564,11 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 **Home (`services/home-discovery.ts`, `ui/domain/home-discovery.tsx`):** drei abgeleitete Reihen - Aufsteigend (trendingpoints > 0), Neue Releases (juengstes lastreleased), Updates (etablierte Mods ueber Median-Downloads mit frischem Release). Jede Reihe nennt ihre Heuristik; keine erfundene Historie, da die API keine Erstellungs-/Aenderungszeiten liefert. Kompakte Kartenvariante im LiveModCard.
 
 **Qualifikation:** 81/81 Tests (8 Dateien), Typecheck/Build gruen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-033 - 2026-12-05 - Kopfzeilen der Katalogseiten entfernt
+
+**Owner-Anmerkung (Preview-Annotationen):** Die Kopfbloecke auf /mods (auch ?side=server), /modpacks und /collections loeschen.
+
+**Umsetzung:** /mods rendert den Live-Katalog mit `showHeading={false}`; auf /modpacks und /collections entfallen die `SectionHeading`-Bloecke (inkl. der darin enthaltenen CTA-Buttons "Builder oeffnen" / "Kollektion erstellen"). Die zugehoerigen Ziele bleiben ueber die Navigation (/workspace/modpacks, /workspace/collections) erreichbar. Keine Aenderung an Filterleiste oder Karten.
+
+**Qualifikation:** Typecheck/Build gruen, 81/81 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; HTML-Pruefung bestaetigt das Fehlen der vier Kopftexte.
