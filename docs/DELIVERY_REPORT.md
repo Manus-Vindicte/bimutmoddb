@@ -165,3 +165,21 @@ Q7).
   analytics are outside this demo. Vintage ModDB catalog search/detail is
   read-only. See `docs/DEPLOYMENT_READINESS.md` and the current qualification
   addendum.
+
+## Creator package intake and GitHub delivery — 2026-12-05
+
+- The Creator Hub now provides `/studio/ingest`: select or drop a ZIP/DLL up to
+  100 MB, validate its type and size, calculate SHA-256, store the package in
+  this browser's IndexedDB, and create a persistent local Mod draft. It does
+  not upload or publish the package to a server or public catalog.
+- `pnpm typecheck`, `pnpm test` (52/52), and `pnpm build` (49 routes) passed;
+  route qualification passed 49/49. The intake browser qualification passed
+  at desktop and mobile widths, including persistence after reload. Screenshots
+  and the run summary are in `evidence/creator-mod-intake/`.
+- The original `bismutdb` remote announced SHA-256 and could not accept this
+  SHA-1 history. The user supplied `https://github.com/Manus-Vindicte/bimutmoddb.git`,
+  which announced SHA-1 and was empty at push time. `main` was pushed and
+  verified at `1721332b0133433cc284fbb5563ecf1d1c43cedc` before this report
+  update; the report update is pushed separately.
+- No public website deployment was performed. Hosting remains under the
+  user's deployment decision.
