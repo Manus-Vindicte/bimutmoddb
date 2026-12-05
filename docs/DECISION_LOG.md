@@ -378,3 +378,22 @@ darunter; Ranking-Erklärung nur noch über „How it works".
 
 **Reversibilität:** Hoch. Nur Layout/Präsentation; Datenintegration und
 Ranking-Formel unverändert.
+
+## D-024 · 2026-12-05 · Mod-Card bildfüllend (Owner-Referenz)
+
+**Owner-Richtung:** Mod-Karten in Richtung der Referenz umstellen — Cover dominiert,
+Text auf dem Bild, kompakte Stats-Leiste unten.
+
+**Entscheidung:**
+- `ProjectCard` (Standard/Featured): Cover füllt die Karte (neue
+  `fullbleed`-Variante von `ProjectCover`), Autor/Team als Eyebrow, Titel in
+  Display-Schrift mit Versalien, Kurzbeschreibung als Overlay mit
+  Lesbarkeits-Gradient, Kind-/Redaktions-Badge oben rechts.
+- Stats-Leiste unten: erste Kategorie als Chip, Downloads, Reviews,
+  Positiv-Anteil als Akzent-Pill („Neu" bei Cold Start), Spielversion rechts.
+- Popularitäts-Herleitung (D-008) bleibt als Tooltip auf der Leiste; der
+  permanente Balken entfällt auf der Grid-Karte (Liste/Detail behalten ihn).
+- Compact- und List-Variante unverändert; Live-ModDB-Karten (fremde Daten,
+  ADR-022) folgen bewusst nicht dem Fixture-Design.
+
+**Reversibilität:** Hoch. Reine Präsentation, keine Contract-Änderung.

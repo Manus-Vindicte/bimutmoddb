@@ -21,12 +21,18 @@ export function ProjectCover({
 }: {
   hue: number;
   label: string;
-  variant?: "standard" | "featured" | "compact";
+  variant?: "standard" | "featured" | "compact" | "fullbleed";
   missing?: boolean;
 }) {
   const h = ((hue % 360) + 360) % 360;
   const id = `cov-${h}-${variant}-${uidHash(label)}`;
-  const heightCls = variant === "compact" ? "h-16" : variant === "featured" ? "h-48" : "h-40";
+  const heightCls = variant === "compact"
+    ? "h-16"
+    : variant === "featured"
+      ? "h-48"
+      : variant === "fullbleed"
+        ? "absolute inset-0 h-full w-full"
+        : "h-40";
 
   if (missing) {
     return (
@@ -37,7 +43,7 @@ export function ProjectCover({
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-md ${heightCls}`}>
+    <div className={`relative overflow-hidden ${variant === "fullbleed" ? "" : "rounded-md"} ${heightCls}`}>
       <svg
         viewBox="0 0 320 180"
         role="img"
