@@ -1,0 +1,15 @@
+{
+  "base": "http://localhost:20020",
+  "source": "Official Vintage Story ModDB public API (read-only)",
+  "homepageLiveCardCount": 12,
+  "firstMod": "Seraph's Calendar",
+  "searchQuery": "VSHUD",
+  "communityFixtureCatalogClearlyLabeled": true,
+  "screenshots": [
+    "live-catalog-desktop.png (1280x900)",
+    "live-catalog-mobile.png (390x844)"
+  ],
+  "horizontalOverflow": false,
+  "browserErrors": [],
+  "pass": true
+}

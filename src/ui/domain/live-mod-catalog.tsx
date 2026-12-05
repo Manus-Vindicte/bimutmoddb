@@ -1,0 +1,176 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, Download, Flame, Search, Users } from "lucide-react";
+import { listVintageMods, searchVintageMods, type VintageModSort } from "@/services/vintage-moddb";
+import type { VintageModSummary } from "@/contracts/vintage-moddb";
+import { Badge, Card, SectionHeading, cx } from "@/ui/primitives";
+
+const SORTS: { value: VintageModSort; label: string }[] = [
+  { value: "trendingpoints", label: "Gerade im Trend" },
+  { value: "downloads", label: "Meiste Downloads" },
+  { value: "lastreleased", label: "Neueste Releases" },
+];
+const PAGE_SIZE = 12;
+
+export async function LiveModCatalog({
+  basePath = "/",
+  title = "ModDB-Katalog",
+  query,
+}: {
+  basePath?: string;
+  title?: string;
+  query: { q?: string; sort?: string; page?: string };
+}) {
+  const search = (query.q ?? "").trim();
+  const sort = SORTS.some((option) => option.value === query.sort)
+    ? query.sort as VintageModSort
+    : "trendingpoints";
+  const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  const result = search.length > 0
+    ? await searchVintageMods(search, sort)
+    : await listVintageMods(sort);
+
+  return (
+    <div>
+      <SectionHeading
+        eyebrow="Vintage Story · echte Live-Mods"
+        title={title}
+        sub="Mod-Namen, Autoren, Logos und Kennzahlen kommen direkt aus der offiziellen Vintage Story ModDB. Die Liste wird fünf Minuten zwischengespeichert."
+      />
+
+      <Card className="mb-gap-card p-pad-md">
+        <form action={basePath} method="get" className="flex flex-col gap-row-md sm:flex-row">
+          <label htmlFor="live-mod-search" className="sr-only">Mods durchsuchen</label>
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+            <input id="live-mod-search" name="q" type="search" minLength={2} maxLength={100} defaultValue={search}
+              placeholder="Echte Mods suchen …" className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
+            <input type="hidden" name="sort" value={sort} />
+          </div>
+          <button type="submit" className="rounded-lg bg-accent px-4 py-2.5 text-fluid-sm font-semibold text-accent-ink hover:brightness-105">Live suchen</button>
+        </form>
+        <div className="mt-row-md flex flex-wrap items-center justify-between gap-row-md">
+          <p className="text-fluid-xs text-ink-muted">Offizieller Read-only-Katalog · keine erfundenen Community-Wertungen</p>
+          <Link href="/mods?source=community" className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">Bismut-Community-Demo ansehen</Link>
+        </div>
+      </Card>
+
+      <div className="mb-row-lg flex flex-wrap items-center gap-row-sm" aria-label="Live-Katalog sortieren">
+        {SORTS.map((option) => (
+          <Link key={option.value} href={makeHref(basePath, query, { sort: option.value, page: undefined })}
+            aria-current={sort === option.value ? "page" : undefined}
+            className={cx("rounded-full border px-3 py-1.5 text-fluid-xs transition-colors", sort === option.value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+            {option.label}
+          </Link>
+        ))}
+      </div>
+
+      {!result.ok ? (
+        <Card className="border-warning/40 p-pad-md">
+          <h2 className="text-fluid-lg font-semibold">Live-Mods gerade nicht erreichbar</h2>
+          <p className="mt-row-sm text-fluid-sm text-ink-secondary">{result.error.message}</p>
+          <p className="mt-row-sm text-fluid-xs text-ink-muted">Wir zeigen hier absichtlich keine Demo-Projekte als echte Mods an.</p>
+          <a href="https://mods.vintagestory.at/mods" target="_blank" rel="noreferrer" className="mt-row-md inline-flex items-center gap-1 text-fluid-sm font-semibold text-accent hover:underline">Offizielle ModDB öffnen <ArrowUpRight className="size-4" aria-hidden /></a>
+        </Card>
+      ) : result.data.length === 0 ? (
+        <Card className="p-pad-md">
+          <h2 className="text-fluid-lg font-semibold">Keine Live-Treffer</h2>
+          <p className="mt-row-sm text-fluid-sm text-ink-secondary">Für „{search}“ wurden keine Mods gefunden.</p>
+        </Card>
+      ) : (
+        <LiveResults mods={result.data} search={search} sort={sort} basePath={basePath} query={query} page={page} />
+      )}
+    </div>
+  );
+}
+
+function LiveResults({ mods, search, sort, basePath, query, page }: {
+  mods: VintageModSummary[];
+  search: string;
+  sort: VintageModSort;
+  basePath: string;
+  query: { q?: string; sort?: string; page?: string };
+  page: number;
+}) {
+  const pages = Math.max(1, Math.ceil(mods.length / PAGE_SIZE));
+  const safePage = Math.min(page, pages);
+  const visible = mods.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const sortLabel = SORTS.find((option) => option.value === sort)?.label ?? SORTS[0].label;
+
+  return (
+    <section aria-labelledby="live-mod-results">
+      <div className="mb-row-lg flex flex-wrap items-end justify-between gap-row-md">
+        <div>
+          <p className="eyebrow">Quelle: Vintage Story ModDB · Live</p>
+          <h2 id="live-mod-results" className="display-title text-fluid-2xl font-bold">
+            {search ? `Treffer für „${search}“` : "Echte Mods entdecken"}
+          </h2>
+        </div>
+        <Badge tone="success">{mods.length === 40 ? "Top 40" : `${mods.length} Mods`} · {sortLabel}</Badge>
+      </div>
+
+      <ul className="grid gap-gap-card sm:grid-cols-2 xl:grid-cols-3">
+        {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} />)}
+      </ul>
+
+      {pages > 1 && (
+        <nav className="mt-gap-card flex items-center justify-center gap-row-md" aria-label="Live-Mod-Seiten">
+          {safePage > 1 && <Link className="rounded-lg border border-border px-3 py-2 text-fluid-sm hover:bg-surface-raised" href={makeHref(basePath, query, { page: String(safePage - 1) })}>Zurück</Link>}
+          <span className="text-fluid-xs text-ink-muted">Seite {safePage} von {pages} · Top 40 Ergebnisse</span>
+          {safePage < pages && <Link className="rounded-lg border border-border px-3 py-2 text-fluid-sm hover:bg-surface-raised" href={makeHref(basePath, query, { page: String(safePage + 1) })}>Weiter</Link>}
+        </nav>
+      )}
+    </section>
+  );
+}
+
+function LiveModCard({ mod }: { mod: VintageModSummary }) {
+  const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
+  return (
+    <li className="min-w-0 list-none">
+      <Card className="flex h-full flex-col overflow-hidden border-t-4 border-t-accent">
+        <div className="flex items-center gap-row-md border-b border-border bg-surface-raised/50 p-pad-sm">
+          <div className="relative size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-surface">
+            {mod.logoUrl ? (
+              <Image src={mod.logoUrl} alt={`Logo von ${mod.name}`} fill sizes="56px" unoptimized className="object-cover" />
+            ) : (
+              <span className="grid size-full place-items-center bg-gradient-to-br from-accent/25 to-surface text-xl font-bold text-accent" aria-hidden>{mod.name.slice(0, 1).toUpperCase()}</span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="line-clamp-2 text-fluid-base font-bold leading-tight">{mod.name}</h3>
+            <p className="mt-0.5 truncate text-fluid-xs text-ink-muted">von {mod.author}</p>
+          </div>
+          <Badge tone="accent">Live</Badge>
+        </div>
+        <div className="flex flex-1 flex-col p-pad-md">
+          <p className="line-clamp-3 flex-1 text-fluid-sm leading-relaxed text-ink-secondary">{mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}</p>
+          <div className="mt-row-md flex flex-wrap gap-1.5">
+            {mod.tags.filter((tag) => tag.trim()).slice(0, 4).map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
+            {mod.tags.every((tag) => !tag.trim()) && <span className="text-fluid-2xs text-ink-muted">Keine Tags hinterlegt</span>}
+          </div>
+          <div className="mt-row-lg flex flex-wrap items-center gap-x-row-md gap-y-row-sm border-t border-border pt-row-md text-fluid-xs text-ink-muted">
+            <span className="inline-flex items-center gap-1"><Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")}</span>
+            <span className="inline-flex items-center gap-1"><Users className="size-3.5" aria-hidden />{mod.follows.toLocaleString("de-DE")}</span>
+            <span className="ml-auto inline-flex items-center gap-1"><Flame className="size-3.5 text-ore" aria-hidden />{mod.trendingPoints}</span>
+            <span className="w-full text-right text-fluid-2xs">Release: {released} · {mod.side}</span>
+          </div>
+          <div className="mt-row-md flex flex-wrap items-center justify-between gap-row-sm">
+            <Link href={`/vintage-mods/${mod.id}`} className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">Moddetails <ArrowUpRight className="size-3.5" aria-hidden /></Link>
+            <a href={mod.originalUrl} target="_blank" rel="noreferrer" className="text-fluid-2xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">Original-ModDB</a>
+          </div>
+        </div>
+      </Card>
+    </li>
+  );
+}
+
+function makeHref(basePath: string, query: { q?: string; sort?: string; page?: string }, patch: { q?: string; sort?: string; page?: string | undefined }) {
+  const values = { ...query, ...patch };
+  const params = new URLSearchParams();
+  if (values.q) params.set("q", values.q);
+  if (values.sort) params.set("sort", values.sort);
+  if (values.page && values.page !== "1") params.set("page", values.page);
+  const search = params.toString();
+  return search ? `${basePath}?${search}` : basePath;
+}

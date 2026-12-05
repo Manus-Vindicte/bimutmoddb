@@ -28,6 +28,7 @@ export interface CatalogQuery {
   sort?: string;
   page?: string;
   view?: string;
+  source?: string;
 }
 
 const SORTS: { key: SortKey; label: string }[] = [
@@ -111,6 +112,11 @@ export function CatalogView({
 
   return (
     <div>
+      {(kind === "modpack" || kind === "collection") && (
+        <div className="mb-row-lg rounded-lg border border-warning/30 bg-warning-soft/30 p-pad-sm text-fluid-xs text-ink-secondary">
+          Diese Modpack- und Kollektionseinträge sind Bismut-Beispieldaten. Die Vintage Story ModDB stellt für diese Ansicht keine Live-Datenquelle bereit.
+        </div>
+      )}
       {!showHeader && <h1 className="sr-only">{title}</h1>}
       {showHeader && (
         <header className={cx("animate-reveal relative mb-gap-card overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]", kind ? "p-pad-sm" : "p-pad-md")}>

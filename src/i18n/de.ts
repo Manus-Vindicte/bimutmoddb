@@ -21,7 +21,7 @@ export const de = {
   "nav.menu": "Menü",
 
   // Demo
-  "demo.banner": "Konzept-Demo · alle Daten fiktiv · kein öffentlicher Release",
+  "demo.banner": "Konzept-Demo · Bismut-Abläufe simuliert · Moddaten live/read-only",
   "demo.reset": "Demo zurücksetzen",
   "demo.resetConfirm": "Demo-State zurücksetzen? Alle getätigten Änderungen verschwinden.",
   "demo.simulated": "Simulation",

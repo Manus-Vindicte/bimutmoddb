@@ -183,3 +183,27 @@ Q7).
   update; the report update is pushed separately.
 - No public website deployment was performed. Hosting remains under the
   user's deployment decision.
+
+## Real Vintage Story mod discovery — 2026-12-05
+
+- The homepage and `/mods` now show actual records from the official Vintage
+  Story ModDB API, including upstream names, authors, logos, tags, downloads,
+  follows, trend points and release dates. Sorting uses the upstream trend,
+  downloads or last-release order. Search and detail links stay read-only.
+- The official API documents `/api/mods` and its order fields in the
+  [Vintage Story ModDB API reference](https://github.com/anegostudios/vsmoddb/blob/master/README.md).
+  Logo hosts are allowlisted for server image optimization. No fallback turns
+  fixtures into live results when the upstream source is unavailable.
+- Bismut community ratings remain illustrative; the old filtered mod catalog
+  is explicitly labeled under `?source=community`. Modpack and collection
+  entries are labeled as examples because the upstream source does not provide
+  those Bismut-specific catalogs. The demo banner now distinguishes live mod
+  data from simulated Bismut flows.
+- `pnpm test` passed 55/55, `pnpm typecheck` passed, `pnpm build` generated 49
+  routes, route smoke passed 49/49, and core interactions passed 17/17.
+  `pnpm qualify:live-catalog -- http://localhost:20020` verified 12 real cards,
+  VSHUD live search, clear source labeling, and responsive desktop/mobile
+  screenshots under `evidence/live-mod-catalog/`.
+- Large catalog responses bypass Next.js Data Cache and use a bounded, five-
+  minute process-local cache. Official CDN images are allowlisted and served
+  directly so animated logos do not hit the image optimizer.

@@ -27,7 +27,7 @@ const VIEWPORTS = [
 const ROUTES = [
   { path: "/", key: "home" },
   { path: "/mods", key: "catalog" },
-  { path: "/mods?category=licht&sort=downloads", key: "catalog-filtered" },
+  { path: "/mods?source=community&category=licht&sort=downloads", key: "catalog-filtered" },
   { path: "/mods/grubenlampe-plus?tab=overview", key: "project-overview" },
   { path: "/mods/grubenlampe-plus?tab=reviews", key: "project-reviews" },
   { path: "/modpacks/neuanfang-ueberlebenspaket?tab=versions", key: "pack-versions" },

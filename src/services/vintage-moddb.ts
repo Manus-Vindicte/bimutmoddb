@@ -11,9 +11,17 @@ const OFFICIAL_BASE = "https://mods.vintagestory.at";
 const REQUEST_TIMEOUT_MS = 8_000;
 const CACHE_SECONDS = 300;
 const MAX_RESPONSE_BYTES = 2_000_000;
+const MAX_LIST_RESPONSE_BYTES = 6_000_000;
 const MAX_DESCRIPTION_CHARS = 12_000;
 const MAX_SEARCH_LENGTH = 100;
 const MAX_RESULTS = 40;
+const MAX_CACHE_ENTRIES = 8;
+export type VintageModSort = "trendingpoints" | "downloads" | "lastreleased";
+
+// The public list response is about 6 MB, beyond Next.js' 2 MB Data Cache cap.
+// Keep a small process-local TTL cache instead of asking the framework cache
+// to persist a payload it explicitly refuses to store.
+const responseCache = new Map<string, { expiresAt: number; data: unknown }>();
 
 function officialModUrl(alias: string | null, id: number): string {
   const safeAlias = alias && /^[a-zA-Z0-9._-]+$/.test(alias) ? alias : String(id);
@@ -31,7 +39,7 @@ function normalizeSummary(raw: ReturnType<typeof VintageModListResponseSchema.pa
     identifiers: raw.modidstrs,
     side: raw.side,
     kind: raw.type,
-    logoUrl: raw.logo ?? null,
+    logoUrl: safeLogoUrl(raw.logo ?? null),
     downloads: raw.downloads,
     follows: raw.follows,
     trendingPoints: raw.trendingpoints,
@@ -40,6 +48,18 @@ function normalizeSummary(raw: ReturnType<typeof VintageModListResponseSchema.pa
     lastReleased: raw.lastreleased ?? null,
     originalUrl: officialModUrl(raw.urlalias ?? null, raw.modid),
   };
+}
+
+function safeLogoUrl(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && ["moddbcdn.vintagestory.at", "mods.vintagestory.at"].includes(url.hostname)
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 function addSafeLink(links: VintageModDetail["links"], label: string, value: string | null | undefined) {
@@ -82,28 +102,38 @@ function htmlToPlainText(html: string): string {
   return text.slice(0, MAX_DESCRIPTION_CHARS);
 }
 
-async function getJson(url: string): Promise<Result<unknown>> {
+async function getJson(url: string, maxResponseBytes = MAX_RESPONSE_BYTES): Promise<Result<unknown>> {
+  const cached = responseCache.get(url);
+  if (cached && cached.expiresAt > Date.now()) return ok(cached.data);
+  if (cached) responseCache.delete(url);
+
   try {
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      cache: "force-cache",
-      next: { revalidate: CACHE_SECONDS },
+      cache: "no-store",
     });
 
     if (!response.ok) {
       return err(response.status === 404 ? "not_found" : "unavailable", `Vintage ModDB antwortet mit HTTP ${response.status}.`);
     }
     const announcedLength = Number(response.headers.get("content-length"));
-    if (Number.isFinite(announcedLength) && announcedLength > MAX_RESPONSE_BYTES) {
+    if (Number.isFinite(announcedLength) && announcedLength > maxResponseBytes) {
       return err("unavailable", "Die Vintage ModDB-Antwort überschreitet das Größenlimit.");
     }
     const body = await response.text();
-    if (new TextEncoder().encode(body).byteLength > MAX_RESPONSE_BYTES) {
+    if (new TextEncoder().encode(body).byteLength > maxResponseBytes) {
       return err("unavailable", "Die Vintage ModDB-Antwort überschreitet das Größenlimit.");
     }
     try {
-      return ok(JSON.parse(body) as unknown);
+      const data = JSON.parse(body) as unknown;
+      responseCache.set(url, { expiresAt: Date.now() + CACHE_SECONDS * 1000, data });
+      while (responseCache.size > MAX_CACHE_ENTRIES) {
+        const oldestKey = responseCache.keys().next().value;
+        if (oldestKey === undefined) break;
+        responseCache.delete(oldestKey);
+      }
+      return ok(data);
     } catch {
       return err("unknown", "Die Vintage ModDB lieferte kein gültiges JSON.");
     }
@@ -115,8 +145,17 @@ async function getJson(url: string): Promise<Result<unknown>> {
   }
 }
 
+/** Live-Liste der offiziellen ModDB, nach einem öffentlichen Ranking-Signal sortiert. */
+export async function listVintageMods(sort: VintageModSort = "trendingpoints"): Promise<Result<VintageModSummary[]>> {
+  const url = new URL(`${API_BASE}/mods`);
+  url.searchParams.set("orderby", sort);
+  url.searchParams.set("orderdirection", "desc");
+  const response = await getJson(url.toString(), MAX_LIST_RESPONSE_BYTES);
+  return normalizeListResponse(response);
+}
+
 /** Live-Suche über den offiziellen, öffentlichen V1-GET-Endpunkt. */
-export async function searchVintageMods(query: string): Promise<Result<VintageModSummary[]>> {
+export async function searchVintageMods(query: string, sort: VintageModSort = "trendingpoints"): Promise<Result<VintageModSummary[]>> {
   const normalizedQuery = query.trim().replace(/\s+/g, " ");
   if (normalizedQuery.length < 2 || normalizedQuery.length > MAX_SEARCH_LENGTH) {
     return err("validation", "Gib mindestens 2 und höchstens 100 Zeichen für die Suche ein.");
@@ -124,9 +163,14 @@ export async function searchVintageMods(query: string): Promise<Result<VintageMo
 
   const url = new URL(`${API_BASE}/mods`);
   url.searchParams.set("text", normalizedQuery);
-  url.searchParams.set("orderby", "trendingpoints");
+  url.searchParams.set("orderby", sort);
   url.searchParams.set("orderdirection", "desc");
   const response = await getJson(url.toString());
+
+  return normalizeListResponse(response);
+}
+
+function normalizeListResponse(response: Result<unknown>): Result<VintageModSummary[]> {
   if (!response.ok) return response;
 
   const parsed = VintageModListResponseSchema.safeParse(response.data);

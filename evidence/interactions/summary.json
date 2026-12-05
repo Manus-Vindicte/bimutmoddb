@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:20020",
-  "at": "2026-12-05T01:09:31.429Z",
+  "at": "2026-12-05T02:25:24.467Z",
   "results": [
     {
       "name": "demo: Reset erreichbar & Banner sichtbar",
@@ -10,7 +10,7 @@
     {
       "name": "catalog: Filter setzt URL-Parameter (teilbar)",
       "pass": true,
-      "detail": "http://localhost:20020/mods?category=licht"
+      "detail": "http://localhost:20020/mods?source=community&category=licht"
     },
     {
       "name": "catalog: Deep-Link direkt adressierbar",
@@ -83,7 +83,7 @@
       "detail": ""
     },
     {
-      "name": "boundary: keine externen Netzwerkaufrufe",
+      "name": "boundary: offizielle Vintage-ModDB-Hosts begrenzt",
       "pass": true,
       "detail": ""
     }

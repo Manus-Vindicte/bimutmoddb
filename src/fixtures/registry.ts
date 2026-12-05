@@ -3,7 +3,7 @@
  * Alle Fixtures sind deterministisch, eindeutig fiktiv und mit DEMO-Kennzeichnung.
  */
 export const FIXTURE_REVISION = "fr-2026-12-04-a2";
-export const DEMO_LABEL = "Konzept-Demo · alle Daten fiktiv";
+export const DEMO_LABEL = "Konzept-Demo · Bismut-Abläufe simuliert · Moddaten live";
 
 export {
   FIXTURE_USERS, FIXTURE_TEAMS, hueFromSlug,

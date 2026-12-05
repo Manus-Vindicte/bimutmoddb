@@ -21,7 +21,7 @@ export const en: Dictionary = {
   "nav.srMain": "Main navigation",
   "nav.menu": "Menu",
 
-  "demo.banner": "Concept demo · all data fictional · no public release",
+  "demo.banner": "Concept demo · Bismut flows simulated · mods live/read-only",
   "demo.reset": "Reset demo",
   "demo.resetConfirm": "Reset demo state? All changes you made will disappear.",
   "demo.simulated": "simulated",

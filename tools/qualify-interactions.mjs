@@ -25,22 +25,22 @@ const step = async (n, fn) => {
 /* 1 — Demo-Reset & Basisnavigation */
 await step("demo: Reset erreichbar & Banner sichtbar", async () => {
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
-  const banner = await page.locator("text=alle Daten fiktiv").first().count();
+  const banner = await page.locator("text=Bismut-Abläufe simuliert").first().count();
   check("demo: Reset erreichbar & Banner sichtbar", banner > 0);
 });
 
 /* 2 — Katalogfilter ändern URL */
 await step("catalog: Filter setzt URL-Parameter (teilbar)", async () => {
-  await page.goto(BASE + "/mods", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/mods?source=community", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: /Licht & Stimmung/ }).first().click();
-  await page.waitForURL("**/mods?category=licht", { timeout: 10000 });
+  await page.waitForURL(/category=licht/, { timeout: 10000 });
   const url = page.url();
-  check("catalog: Filter setzt URL-Parameter (teilbar)", url.includes("category=licht"), url);
+  check("catalog: Filter setzt URL-Parameter (teilbar)", new URL(url).searchParams.get("category") === "licht", url);
 });
 
 /* 3 — Deep-Link + Reload + Back */
 await step("catalog: Deep-Link direkt adressierbar", async () => {
-  await page.goto(BASE + "/mods?category=licht&sort=downloads&view=list", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/mods?source=community&category=licht&sort=downloads&view=list", { waitUntil: "networkidle" });
   const active = await page.locator('a[aria-pressed="true"]').count();
   check("catalog: Deep-Link direkt adressierbar", active >= 3);
 });
@@ -164,18 +164,20 @@ await step("demo: Reset setzt State zurück", async () => {
   check("demo: Reset setzt State zurück", conflict > 0);
 });
 
-/* 15 — keine externen Requests außer localhost */
-await step("boundary: keine externen Netzwerkaufrufe", async () => {
+/* 15 — nur die offiziellen Live-ModDB-Quellen dürfen direkt laden */
+await step("boundary: offizielle Vintage-ModDB-Hosts begrenzt", async () => {
   const externals = [];
   const p2 = await ctx.newPage();
   p2.on("request", (r) => {
     const u = new URL(r.url());
-    if (!u.hostname.includes("localhost") && !u.hostname.includes("127.0.0.1") && !u.hostname.includes("adguard") && !u.hostname.startsWith("local.")) externals.push(u.hostname);
+    const local = u.hostname.includes("localhost") || u.hostname.includes("127.0.0.1") || u.hostname === "::1" || u.hostname === "local.adguard.org";
+    const official = ["mods.vintagestory.at", "moddbcdn.vintagestory.at"].includes(u.hostname);
+    if (!local && !official) externals.push(u.hostname);
   });
   await p2.goto(BASE + "/", { waitUntil: "networkidle" });
   await p2.goto(BASE + "/mods/grubenlampe-plus", { waitUntil: "networkidle" });
   await p2.close();
-  check("boundary: keine externen Netzwerkaufrufe", externals.length === 0, externals.join(","));
+  check("boundary: offizielle Vintage-ModDB-Hosts begrenzt", externals.length === 0, externals.join(","));
 });
 
 await browser.close();

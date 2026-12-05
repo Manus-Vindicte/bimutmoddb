@@ -4,25 +4,25 @@ Der kanonische Q20-Route-Registry war nicht verfügbar (D-001). Diese Registry
 ist eine vorläufige Ableitung aus PT-BMD-001 (Waves 2–3) und der
 Read-only-Referenz. Spätere Owner-Entscheidungen haben Vorrang.
 
-Status: ✅ implementiert · Demo-Interaktionen; Vintage ModDB ist für Katalogsuche/-details read-only live angebunden.
+Status: ✅ implementiert · `/` und `/mods` zeigen echte Vintage-ModDB-Einträge read-only; Bismut-Community-Funktionen und Modpack-/Kollektionsbeispiele sind Demo-Daten.
 
 ## Public Website (Wave 2)
 
 | Route | Layout-Familie | Zweck | Interaktionen |
 |---|---|---|---|
-| `/` | PublicShell | ModDB-Katalog als Landingpage für Mods, Modpacks und Kollektionen | Suche, Filter, Sortierung, Grid/List, Pagination, teilbare URLs |
+| `/` | PublicShell | Live-ModDB-Katalog als Startseite mit echten Vintage Story Mods | Live-Suche, Trend/Downloads/Release-Sortierung, Pagination, echte Detail- und Original-Links |
 | `/how-it-works` | PublicShell | Getrennte Produkterklärung mit Player Choice und Weighted Discovery | Empfehlungen öffnen, Presets und persönliche Gewichtung einstellen |
-| `/mods` | PublicShell | Mod-Katalog: Filter (Kategorien, Tags, Loader, GV, Include/Exclude), Sortierung, Grid/List, Pagination | URL-Filter, teilbar |
+| `/mods` | PublicShell | Echte Mods direkt aus der offiziellen Vintage Story ModDB; `?source=community` öffnet die beschriftete Bismut-Beispielansicht | Live-Suche und Sortierung; Community-Demo-Filter sind URL-teilbar |
 | `/mods/[slug]` | PublicShell | Mod-Detail: Overview/Versions/Gallery/Reviews/Deps/Intelligence/Sources | Library-Toggle, Download-Sim, Review (+1, Gründe-Pflicht, Antwort), Notes, Meldung |
-| `/modpacks` | PublicShell | Modpack-Katalog | wie `/mods` |
+| `/modpacks` | PublicShell | Bismut-Modpack-Beispielkatalog; Einträge sind sichtbar als Demo gekennzeichnet | Filter, Sortierung, Grid/List |
 | `/modpacks/[slug]` | PublicShell | Modpack-Detail + Enthält-Liste | wie Mod-Detail |
-| `/collections` | PublicShell | Öffentliche Kollektionen | wie `/mods` |
+| `/collections` | PublicShell | Bismut-Kollektionsbeispiele; Einträge sind sichtbar als Demo gekennzeichnet | Filter, Sortierung, Grid/List |
 | `/collections/[slug]` | PublicShell | Kollektions-Detail | wie Mod-Detail |
 | `/player-choice` | PublicShell | Community-Discovery mit strukturierten Spielerfahrungen, Trade-offs, getrennten redaktionellen Empfehlungen und Community-Rankings | Perspektive/Ranking wählen, Gewichtungen setzen, Projekte öffnen |
 | `/search` | PublicShell | Globale Suche (Projekte/Personen/Teams) | Header-Suche mit Vorschlägen |
 | `/u/[handle]` | PublicShell | Öffentliches Nutzerprofil | Follow |
 | `/creators/[handle]` | PublicShell | Creator-Profil: Stats, Trust, verknüpfte Dienste, öffentliche Evidence | Follow, Evidence-Deep-Links |
-| `/vintage-mods` | PublicShell | Read-only Live-Suche im offiziellen Vintage ModDB V1-Katalog | GET-Suche, Moddetails öffnen |
+| `/vintage-mods` | PublicShell | Offizieller Vintage-ModDB-Live-Katalog mit Trendliste und Suche | GET-Live-Liste, Suche, Sortierung, Moddetails öffnen |
 | `/vintage-mods/[id]` | PublicShell | Normalisierte Live-Moddetails und Releases | Originalseite und sichere Projektlinks öffnen |
 | `/teams/[slug]` | PublicShell | Öffentliches Teamprofil (Mitglieder, Projekte) | Navigation |
 | `/evidence/[id]` | PublicShell | Öffentliche Evidence-Detailseite (illustrativ) | Navigation |

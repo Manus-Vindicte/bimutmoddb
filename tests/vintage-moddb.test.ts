@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getVintageMod, searchVintageMods } from "@/services/vintage-moddb";
+import { getVintageMod, listVintageMods, searchVintageMods } from "@/services/vintage-moddb";
 
 const summary = {
   modid: 42,
@@ -11,7 +11,7 @@ const summary = {
   modidstrs: ["testmod"],
   side: "Both",
   type: "mod",
-  logo: null,
+  logo: "https://moddbcdn.vintagestory.at/test-logo.png",
   downloads: 123,
   follows: 12,
   trendingpoints: 8,
@@ -77,6 +77,7 @@ describe("Vintage ModDB read-only adapter", () => {
         name: "Test Mod",
         author: "Test Author",
         identifiers: ["testmod"],
+        logoUrl: "https://moddbcdn.vintagestory.at/test-logo.png",
         originalUrl: "https://mods.vintagestory.at/show/mod/test-mod",
       });
     }
@@ -84,6 +85,56 @@ describe("Vintage ModDB read-only adapter", () => {
     expect(requestedUrl.protocol).toBe("https:");
     expect(requestedUrl.searchParams.get("text")).toBe("test mod");
     expect(requestedUrl.searchParams.get("orderby")).toBe("trendingpoints");
+  });
+
+  it("loads a real ordered catalog without inventing a search term and caps the visible records", async () => {
+    const mods = Array.from({ length: 45 }, (_, index) => ({ ...summary, modid: index + 1, name: `Live Mod ${index + 1}` }));
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ statuscode: 200, mods }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await listVintageMods("downloads");
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data).toHaveLength(40);
+      expect(result.data[0].name).toBe("Live Mod 1");
+    }
+    const requestedUrl = new URL(fetchMock.mock.calls[0][0] as string);
+    expect(requestedUrl.searchParams.has("text")).toBe(false);
+    expect(requestedUrl.searchParams.get("orderby")).toBe("downloads");
+    expect(requestedUrl.searchParams.get("orderdirection")).toBe("desc");
+  });
+
+  it("keeps the large list out of Next's Data Cache and reuses the bounded process cache", async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ statuscode: 200, mods: [summary] }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const first = await listVintageMods("lastreleased");
+    const second = await listVintageMods("lastreleased");
+
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][1]?.cache).toBe("no-store");
+  });
+
+  it("does not expose untrusted upstream logo hosts", async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ statuscode: 200, mods: [{ ...summary, logo: "https://example.invalid/logo.png" }] }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await listVintageMods();
+
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.data[0].logoUrl).toBeNull();
   });
 
   it("orders release records newest-first and drops unsafe project links", async () => {

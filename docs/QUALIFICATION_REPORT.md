@@ -105,17 +105,19 @@ can change when upstream records change.
 | Gate | Evidence | Result |
 |---|---|---|
 | Frozen dependency install | `pnpm install --frozen-lockfile` → exit 0; lockfile unchanged | **PASS** |
-| Tests/typecheck/build | `pnpm test` 52/52; `pnpm typecheck` exit 0; `pnpm build` exit 0, 49 routes | **PASS** |
+| Tests/typecheck/build | `pnpm test` 55/55; `pnpm typecheck` exit 0; `pnpm build` exit 0, 49 routes | **PASS** |
 | Host port behavior | `pnpm start` with `PORT=20020` started at `http://localhost:20020`; port preflight returned `PORT-REGISTRY-READ-CONFIRMED` | **PASS** |
 | Built route smoke | `pnpm qualify:routes -- http://localhost:20020` exercised 49/49 routes with HTTP 200, a `<main>` landmark, and no browser errors | **PASS** |
 | Creator package intake | `pnpm qualify:mod-intake -- http://localhost:20020` selected a ZIP, validated it, displayed SHA-256, stored its blob in IndexedDB, created a draft, confirmed both package and draft survived reload, and captured 1280×900/390×844 screenshots in `evidence/creator-mod-intake/` | **PASS** |
+| Real live mod catalog | `pnpm qualify:live-catalog -- http://localhost:20020` rendered 12 official records on `/`, found live VSHUD results, confirmed the community fixtures are labeled, and captured 1280×900/390×844 screenshots in `evidence/live-mod-catalog/` | **PASS** |
 | Interactive flows | `node tools/qualify-interactions.mjs http://localhost:20020` → 17/17; moderator demo persona is absent and admin actions fail closed | **PASS** |
-| Responsive display | 230 screenshots, 9 viewport sizes, Light/Dark, 0 horizontal overflow findings and 0 browser/console errors | **PASS** |
+| Responsive display | Existing app matrix: 230 screenshots across 9 viewport sizes, Light/Dark, 0 overflow and browser-error findings; updated live catalog: current 1280×900 and 390×844 screenshots, 0 overflow and browser errors | **PASS** |
 | Player Choice / How it works | 24 screenshots and 7/7 interactions, including separated catalog landing and How-it-works route | **PASS** |
 | Keyboard/focus | `node tools/qualify-keyboard.mjs http://localhost:20020` → skip link first, 10 distinct focus stops, visible focus indicator | **PASS** |
 
 The host-ready runtime is a Node.js server using the host-provided `PORT`.
 Public hosting was not selected or performed. This release candidate remains a
-conceptual preview: only Vintage ModDB catalog reads use real upstream data;
-authentication, accounts, publishing, workspace writes, moderation, and
-analytics are simulated. See `docs/DEPLOYMENT_READINESS.md`.
+conceptual preview: the homepage and Mods catalog use actual read-only Vintage
+ModDB records; authentication, Bismut ratings, accounts, publishing, workspace
+writes, moderation, modpacks, collections, and analytics remain simulated.
+See `docs/DEPLOYMENT_READINESS.md`.

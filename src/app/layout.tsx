@@ -7,7 +7,7 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 
 export const metadata: Metadata = {
   title: { default: "Bismut ModDB — Konzept-Demo", template: "%s · Bismut ModDB Demo" },
-  description: "Konzeptuelle Modding-Plattform-Demo (V0.1). Alle Daten fiktiv, lokal, ohne Backend.",
+  description: "Bismut ModDB Konzept-Frontend mit echten, read-only Vintage Story ModDB-Einträgen und lokal simulierten Community-Funktionen.",
   robots: { index: false, follow: false },
 };
 

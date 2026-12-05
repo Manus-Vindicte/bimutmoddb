@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "qualify:routes": "node tools/qualify-routes.mjs",
-    "qualify:mod-intake": "node tools/qualify-mod-intake.mjs"
+    "qualify:mod-intake": "node tools/qualify-mod-intake.mjs",
+    "qualify:live-catalog": "node tools/qualify-live-mod-catalog.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",

@@ -4,21 +4,7 @@
   "passCount": 49,
   "results": [
     {
-      "route": "/admin/moderation",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/admin",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/admin/appeals",
+      "route": "/account",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -32,21 +18,21 @@
       "pass": true
     },
     {
-      "route": "/account",
+      "route": "/admin/appeals",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/admin/reports",
+      "route": "/admin",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/admin/security",
+      "route": "/admin/moderation",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -60,14 +46,21 @@
       "pass": true
     },
     {
-      "route": "/collections/beleuchtung-stimmung",
+      "route": "/admin/security",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/creators/steinmetzin",
+      "route": "/admin/reports",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/collections/beleuchtung-stimmung",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -88,14 +81,14 @@
       "pass": true
     },
     {
-      "route": "/login",
+      "route": "/creators/steinmetzin",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/evidence/ev5",
+      "route": "/login",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -109,7 +102,28 @@
       "pass": true
     },
     {
+      "route": "/evidence/ev5",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/settings",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/mods/grubenlampe-plus",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/analytics",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -130,48 +144,6 @@
       "pass": true
     },
     {
-      "route": "/studio/analytics",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/feedback",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/settings",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/integrations",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/teams/grubenlicht-kollektiv",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/studio/drafts/d1",
       "status": 200,
       "hasMain": true,
@@ -186,6 +158,34 @@
       "pass": true
     },
     {
+      "route": "/studio/feedback",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/integrations",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/teams/grubenlicht-kollektiv",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/studio/releases/r3",
       "status": 200,
       "hasMain": true,
@@ -193,14 +193,14 @@
       "pass": true
     },
     {
-      "route": "/studio/releases",
+      "route": "/studio/teams",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/studio/teams",
+      "route": "/studio/releases",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -221,13 +221,6 @@
       "pass": true
     },
     {
-      "route": "/workspace/collections",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/workspace/following",
       "status": 200,
       "hasMain": true,
@@ -235,7 +228,7 @@
       "pass": true
     },
     {
-      "route": "/workspace/modpacks",
+      "route": "/workspace/collections",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -249,7 +242,7 @@
       "pass": true
     },
     {
-      "route": "/workspace",
+      "route": "/workspace/modpacks",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -263,6 +256,13 @@
       "pass": true
     },
     {
+      "route": "/workspace",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/about",
       "status": 200,
       "hasMain": true,
@@ -270,7 +270,7 @@
       "pass": true
     },
     {
-      "route": "/how-it-works",
+      "route": "/collections",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -278,6 +278,13 @@
     },
     {
       "route": "/demo",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/how-it-works",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -305,13 +312,6 @@
       "pass": true
     },
     {
-      "route": "/collections",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/player-choice",
       "status": 200,
       "hasMain": true,
@@ -326,13 +326,6 @@
       "pass": true
     },
     {
-      "route": "/vintage-mods/12",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/vintage-mods",
       "status": 200,
       "hasMain": true,
@@ -341,6 +334,13 @@
     },
     {
       "route": "/terms",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/vintage-mods/12",
       "status": 200,
       "hasMain": true,
       "errors": [],
