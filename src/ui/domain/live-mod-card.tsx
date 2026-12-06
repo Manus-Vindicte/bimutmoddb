@@ -222,21 +222,31 @@ function MiniModDetail({ mod }: { mod: VintageModDetail }) {
 }
 
 /**
- * Transparenz-Badges aus der Qualitätsanalyse (D-027). Nur starke, erklärbare
- * Signale auf der Karte: ein Bündel fehlender Pflegeartefakte als
- * "Wenig Pflegeinfos" mit Tooltip der Einzelgründe. KI-Kennzeichnung erfolgt
- * ausschließlich über die Community-Tags der ModDB (D-028).
- * Der Slot hat immer dieselbe Höhe, damit Karten mit und ohne Badge gleich
- * groß bleiben (D-035).
+ * Bewertungs-Badges aus der Qualitätsanalyse (D-027, erweitert durch D-037):
+ * Die ModDB liefert keine eigene Sterne-Bewertung, deshalb zeigen wir
+ * transparent das Risiko fehlender Pflegeartefakte (0–100) mit erklärendem
+ * Tooltip. Der Slot hat immer dieselbe Höhe, damit alle Karten gleich groß
+ * bleiben; ein Zeilenumbruch wird verhindert.
  */
 function QualityBadges({ mod }: { mod: VintageModSummary }) {
   const analysis = analyzeVintageMod(mod);
-  const flagged = analysis.effortBand === "low-effort-verdacht";
+  const tone = analysis.effortBand === "low-effort-verdacht"
+    ? "danger"
+    : analysis.effortBand === "auffallend"
+      ? "warning"
+      : analysis.effortBand === "unauffaellig"
+        ? "success"
+        : "neutral";
+  const flagTitles = analysis.flags.map((f) => f.label).join("; ");
+
   return (
-    <div className="mt-2 flex min-h-6 flex-wrap gap-1.5">
-      {flagged && (
-        <Badge tone="warning" title={analysis.flags.map((f) => f.label).join("; ")}>
-          Wenig Pflegeinfos
+    <div className="mt-2 flex min-h-6 flex-nowrap items-center gap-1.5 overflow-hidden">
+      <Badge tone={tone} title={flagTitles || "Keine auffälligen Signale fehlender Pflegeartefakte."}>
+        {analysis.effortBand === "unknown" ? "Keine Bewertung" : `Risiko ${analysis.effortRisk}/100`}
+      </Badge>
+      {analysis.flags.length > 0 && (
+        <Badge tone="neutral" title={flagTitles}>
+          {analysis.flags.length} {analysis.flags.length === 1 ? "Hinweis" : "Hinweise"}
         </Badge>
       )}
     </div>

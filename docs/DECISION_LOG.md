@@ -613,3 +613,17 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 - `weighted-discovery.tsx`: Prozent-Anzeigen (Split-Badge, Community-Prozent am Regler) erscheinen erst nach Abgabe; die oeffentliche Ranking-Erklaerung bleibt unveraendert sichtbar.
 
 **Qualifikation:** Playwright-Messung in 390/768/1280/1920: je 12 Karten exakt gleich hoch, Fusszeilen buendig, Bildverhaeltnis 1.5 => PASS. Typecheck/Build gruen, 81/81 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-037 - 2026-12-06 - Bewertungs-Badges auf den Mod-Karten
+
+**Owner-Annotation:** "zeige in diesen bereich bewertungen" - im reservierten Badge-Slot der Mod-Karte (unter der Kurzbeschreibung).
+
+**Kontext:** Die Vintage ModDB liefert keine eigene Sterne-/Community-Bewertung in der API. Erfunden werden keine Bewertungen (D-028). Verfuegbar ist die transparente Qualitaetsanalyse aus D-027 (fehlende Pflegeartefakte, 0-100).
+
+**Umsetzung (`live-mod-card.tsx`, `QualityBadges`):**
+- Immer sichtbar: Badge mit `Risiko {n}/100` (Tooltip nennt die Einzelgruende). Farbe nach Stufe: success (<25), warning (25-44), danger (>=45), neutral (unbekannt).
+- Zusaetzlich bei Auffaelligkeiten: `{n} Hinweise` bzw. `1 Hinweis` mit demselben Tooltip.
+- Einzeilig ohne Umbruch (`flex-nowrap`), damit der feste Slot (D-035) nicht waechst.
+- Das bisherige reine "Wenig Pflegeinfos"-Badge wird dadurch ersetzt; die Detailseite behaelt ihre ausfuehrliche Analyse.
+
+**Qualifikation:** Typecheck/Build gruen, 81/81 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; Home-Screenshot bestaetigt die Badges auf den Discovery-Karten.
