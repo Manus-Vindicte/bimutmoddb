@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 export default async function VintageModpacksPage({ searchParams }: {
-  searchParams: Promise<{ q?: string; sort?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; sort?: string; page?: string; view?: string }>;
 }) {
   const query = await searchParams;
   return (

@@ -33,6 +33,8 @@ export interface VintageModForAnalysis {
   releaseCount?: number;
   /** Nur auf der Detailseite verfügbar (Labels genügen). */
   linkLabels?: string[];
+  /** Nur auf der Detailseite verfügbar: Anzahl weiterer Medien/Screenshots. */
+  screenshotCount?: number;
 }
 
 export interface ModAnalysisContext {
@@ -44,6 +46,8 @@ export interface ModAnalysisContext {
   now?: Date;
   /** Ergebnis des Git-Preflights fuer den Quellcode-Link (nur Detailseite). */
   git?: GitActivitySignal | null;
+  /** Bewertungen aus unserem eigenen System (nur wo vorhanden, z. B. Bismut-Reviews). */
+  communityRating?: { positive: number; negative: number } | null;
 }
 
 export interface ModAnalysisFlag {
@@ -68,6 +72,28 @@ export interface GitActivitySignal {
 }
 
 export type ReliabilityBand = "hoch" | "mittel" | "niedrig" | "unknown";
+
+/** Ein gewichteter Teil-Score; score null = für diesen Mod nicht verfügbar. */
+export interface QualityPart {
+  key: string;
+  label: string;
+  weight: number;
+  score: number | null;
+}
+
+/** Qualität des Veroeffentlichungsbeitrags (D-042): 25% Profilbild, 25% Medien, 50% Inhalt. */
+export interface PublicationQuality {
+  score: number;
+  parts: QualityPart[];
+}
+
+/** Community-Qualitaet (D-042): 15% Interaktionen, 15% Follows, 15% Downloads, 55% Bewertungen. */
+export interface CommunityQuality {
+  score: number;
+  parts: QualityPart[];
+  /** false, wenn unser System fuer diesen Mod keine Bewertungen hat (Anteil entfaellt). */
+  ratingAvailable: boolean;
+}
 
 /** Zuverlaessigkeit (D-038): eigene Kennzahl, getrennt vom Pflege-Risiko. */
 export interface ModReliability {
@@ -103,6 +129,10 @@ export interface ModQualityAnalysis {
   detailComplete: boolean;
   /** Eigene Zuverlaessigkeits-Kennzahl (Quellcode-Link + Git-Aktivitaet). */
   reliability: ModReliability;
+  /** Qualitaet des Veroeffentlichungsbeitrags (Profilbild, Medien, Inhalt). */
+  publicationQuality: PublicationQuality;
+  /** Community-Qualitaet aus Interaktionen, Follows, Downloads und Bewertungen. */
+  communityQuality: CommunityQuality;
 }
 
 const SERVER_TAG = "server-specific";
@@ -257,6 +287,88 @@ function ageDays(lastReleased: string | null, now: Date): number | null {
   return Math.max(0, (now.getTime() - t) / 86_400_000);
 }
 
+/* ---- Qualitaets-Kennzahlen (D-042) ---- */
+
+/**
+ * Schwellwerte aus dem Live-Bestand der ModDB (2026-12-06, 9.791 Mods):
+ * Median (p50), 90. Perzentil (p90) und Maximum je Kennzahl. Die
+ * Normalisierung ist stueckweise linear (p50 = 50, p90 = 90, Maximum = 100).
+ */
+export const COMMUNITY_THRESHOLDS = {
+  downloads: { p50: 942, p90: 13_365, max: 1_263_482 },
+  follows: { p50: 22, p90: 233, max: 8_720 },
+  comments: { p50: 5, p90: 50, max: 2_530 },
+} as const;
+
+function normalizeMetric(value: number, t: { p50: number; p90: number; max: number }): number {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  if (value <= t.p50) return Math.round((50 * value) / t.p50);
+  if (value <= t.p90) return Math.round(50 + (40 * (value - t.p50)) / (t.p90 - t.p50));
+  return Math.round(90 + (10 * Math.min(1, (value - t.p90) / Math.max(1, t.max - t.p90))));
+}
+
+/** Gewichteter Mittelwert; nicht verfuegbare Teile werden renormalisiert. */
+function weightedScore(parts: QualityPart[]): number {
+  const available = parts.filter((part) => part.score !== null);
+  const totalWeight = available.reduce((sum, part) => sum + part.weight, 0);
+  if (totalWeight === 0) return 0;
+  const sum = available.reduce((acc, part) => acc + part.weight * (part.score ?? 0), 0);
+  return Math.round(sum / totalWeight);
+}
+
+/** 25% Profilbild + 25% weitere Medien + 50% Inhalt (Beschreibung, Links, Meta). */
+export function publicationQuality(mod: VintageModForAnalysis, hasDetail: boolean, text: string, summary: string): PublicationQuality {
+  const parts: QualityPart[] = [
+    { key: "logo", label: "Profilbild/Logo", weight: 25, score: mod.logoUrl ? 100 : 0 },
+  ];
+  if (mod.screenshotCount !== undefined) {
+    const count = mod.screenshotCount;
+    parts.push({ key: "media", label: "Weitere Medien", weight: 25, score: count === 0 ? 0 : count === 1 ? 40 : count === 2 ? 70 : 100 });
+  } else {
+    parts.push({ key: "media", label: "Weitere Medien", weight: 25, score: null });
+  }
+  parts.push({
+    key: "description", label: "Beschreibung", weight: 20,
+    score: hasDetail ? (text.length === 0 ? 0 : text.length < 200 ? 40 : text.length < 500 ? 70 : 100) : null,
+  });
+  if (hasDetail) {
+    const labels = new Set((mod.linkLabels ?? []).map((label) => label.toLowerCase()));
+    let linkScore = 0;
+    if (labels.has("quellcode")) linkScore += 40;
+    if (labels.has("wiki") || labels.has("projektseite") || labels.has("homepage")) linkScore += 30;
+    if (labels.has("issue-tracker")) linkScore += 30;
+    parts.push({ key: "links", label: "Links", weight: 15, score: Math.min(100, linkScore) });
+  } else {
+    parts.push({ key: "links", label: "Links", weight: 15, score: null });
+  }
+  const metaSignals = [
+    summary.length >= 40 ? 100 : summary.length > 0 ? 50 : 0,
+    mod.tags.length >= 2 ? 100 : mod.tags.length === 1 ? 50 : 0,
+  ];
+  if (hasDetail) metaSignals.push((mod.releaseCount ?? 0) >= 2 ? 100 : 0);
+  parts.push({ key: "meta", label: "Metadaten", weight: 15, score: Math.round(metaSignals.reduce((a, b) => a + b, 0) / metaSignals.length) });
+  return { score: weightedScore(parts), parts };
+}
+
+/** 15% Interaktionen + 15% Follows + 15% Downloads + 55% Bewertungen (falls vorhanden). */
+export function communityQuality(mod: VintageModForAnalysis, rating: { positive: number; negative: number } | null): CommunityQuality {
+  const parts: QualityPart[] = [
+    { key: "interactions", label: "Interaktionen", weight: 15, score: normalizeMetric(mod.commentCount, COMMUNITY_THRESHOLDS.comments) },
+    { key: "follows", label: "Follows", weight: 15, score: normalizeMetric(mod.follows, COMMUNITY_THRESHOLDS.follows) },
+    { key: "downloads", label: "Downloads", weight: 15, score: normalizeMetric(mod.downloads, COMMUNITY_THRESHOLDS.downloads) },
+  ];
+  // Negative Bewertungen wiegen 1.5-fach: eine schlechte Erfahrung zaehlt mehr
+  // als eine gute, damit der Score nicht durch viele neutrale Positiv-Klicks steigt.
+  const positive = Math.max(0, rating?.positive ?? 0);
+  const negative = Math.max(0, rating?.negative ?? 0);
+  const ratingTotal = positive + 1.5 * negative;
+  parts.push({
+    key: "rating", label: "Community-Bewertung", weight: 55,
+    score: rating && ratingTotal > 0 ? Math.round((100 * positive) / ratingTotal) : null,
+  });
+  return { score: weightedScore(parts), parts, ratingAvailable: Boolean(rating && ratingTotal > 0) };
+}
+
 export function analyzeVintageMod(
   mod: VintageModForAnalysis,
   context: ModAnalysisContext = {},
@@ -337,6 +449,10 @@ export function analyzeVintageMod(
     reliability = { score, band, hasSourceLink, git, factors };
   }
 
+  /* ---- Veroeffentlichungs- und Community-Qualitaet (D-042) ---- */
+  const publication = publicationQuality(mod, hasDetail, text, summary);
+  const community = communityQuality(mod, context.communityRating ?? null);
+
   /* ---- Seite / Server-Filterung ---- */
   const sideInfo = effectiveSide(mod.side, summary, hasDetail ? text : undefined);
   const declared = sideInfo.declared;
@@ -363,6 +479,8 @@ export function analyzeVintageMod(
     },
     detailComplete: hasDetail,
     reliability,
+    publicationQuality: publication,
+    communityQuality: community,
   };
 }
 

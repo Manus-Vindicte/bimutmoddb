@@ -24,10 +24,11 @@ type LoadState =
   | { phase: "error"; message: string }
   | { phase: "ready"; mod: VintageModDetail };
 
-export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSummary; variant?: "default" | "compact" }) {
+export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSummary; variant?: "default" | "compact" | "row" }) {
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<LoadState>({ phase: "idle" });
   const compact = variant === "compact";
+  const row = variant === "row";
   const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
   const firstTag = mod.tags.find((tag) => tag.trim());
 
@@ -60,14 +61,14 @@ export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSumma
           onClick={openModal}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-none"
+          className={cx("flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-none", row && "sm:flex-row sm:items-stretch")}
         >
           {/* Cover ohne Zuschnitt: Die ModDB verlangt Logos mit 480×320 oder
               480×480 px (max. 1920×1080, png/jpg/gif/webp, 2 MB); Legacy-Logos
               können beliebige Maße haben. Deshalb die kanonische 3:2-Fläche und
               object-contain statt Beschnitt: 480×320 füllt exakt, 480×480 und
               Legacy werden seitlich durch den unscharfen Backdrop ergänzt. */}
-          <div className="relative aspect-[3/2] w-full shrink-0 overflow-hidden bg-surface-raised">
+          <div className={cx("relative aspect-[3/2] w-full shrink-0 overflow-hidden bg-surface-raised", row && "sm:w-56")}>
             {mod.logoUrl ? (
               <>
                 <Image
@@ -120,7 +121,9 @@ export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSumma
           <span className="ml-auto inline-flex items-center gap-1 tabular-nums"><Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")}</span>
           <span className="inline-flex items-center gap-1 tabular-nums" title="Follows"><UsersRound className="size-3.5" aria-hidden />{mod.follows.toLocaleString("de-DE")}</span>
           <span className="inline-flex items-center gap-1 tabular-nums" title="Kommentare"><MessageSquare className="size-3.5" aria-hidden />{mod.commentCount}</span>
-          <a href={mod.originalUrl} target="_blank" rel="noreferrer" title={released} className="underline-offset-2 hover:text-accent hover:underline">Original ↗</a>
+          {mod.originalUrl && (
+            <a href={mod.originalUrl} target="_blank" rel="noreferrer" title={released} className="underline-offset-2 hover:text-accent hover:underline">Original ↗</a>
+          )}
         </div>
       </Card>
 
@@ -194,10 +197,12 @@ function MiniModDetail({ mod }: { mod: VintageModDetail }) {
                     <a href={release.fileUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-2xs font-semibold text-accent hover:underline">
                       Direkt herunterladen ↘
                     </a>
-                  ) : (
+                  ) : mod.originalUrl ? (
                     <a href={mod.originalUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-2xs font-semibold text-accent hover:underline">
                       Download auf der ModDB ↗
                     </a>
+                  ) : (
+                    <span className="text-fluid-2xs text-ink-muted">Kein Download-Link hinterlegt</span>
                   )}
                 </div>
               </li>
@@ -222,33 +227,26 @@ function MiniModDetail({ mod }: { mod: VintageModDetail }) {
 }
 
 /**
- * Bewertungs-Badges aus der Qualitätsanalyse (D-027, erweitert durch D-037):
- * Die ModDB liefert keine eigene Sterne-Bewertung, deshalb zeigen wir
- * transparent das Risiko fehlender Pflegeartefakte (0–100) mit erklärendem
- * Tooltip. Der Slot hat immer dieselbe Höhe, damit alle Karten gleich groß
- * bleiben; ein Zeilenumbruch wird verhindert.
+ * Qualitaets-Badges (D-042): links die Qualitaet des Veroeffentlichungs-
+ * beitrags (Profilbild, Medien, Inhalt), rechts die Community-Qualitaet
+ * (Interaktionen, Follows, Downloads, Bewertungen). Beide mit erklaerendem
+ * Tooltip; der Slot hat immer dieselbe Hoehe (D-035).
  */
 function QualityBadges({ mod }: { mod: VintageModSummary }) {
   const analysis = analyzeVintageMod(mod);
-  const tone = analysis.effortBand === "low-effort-verdacht"
-    ? "danger"
-    : analysis.effortBand === "auffallend"
-      ? "warning"
-      : analysis.effortBand === "unauffaellig"
-        ? "success"
-        : "neutral";
-  const flagTitles = analysis.flags.map((f) => f.detail).join("; ");
+  const publication = analysis.publicationQuality;
+  const community = analysis.communityQuality;
+  const publicationTitle = publication.parts
+    .map((part) => `${part.label}: ${part.score === null ? "keine Daten" : `${Math.round(part.score)}/${part.weight}`}`)
+    .join("; ");
+  const communityTitle = community.parts
+    .map((part) => `${part.label} (${part.weight}%): ${part.score === null ? "keine Bewertung" : Math.round(part.score)}`)
+    .join("; ");
 
   return (
     <div className="mt-2 flex min-h-6 flex-nowrap items-center gap-1.5 overflow-hidden">
-      <Badge tone={tone} title={flagTitles || "Keine auffälligen Signale fehlender Pflegeartefakte."}>
-        {analysis.effortBand === "unknown" ? "Keine Bewertung" : `Qualität ${100 - analysis.effortRisk}/100`}
-      </Badge>
-      {analysis.flags.length > 0 && (
-        <Badge tone="neutral" title={flagTitles}>
-          {analysis.flags.length} {analysis.flags.length === 1 ? "Hinweis" : "Hinweise"}
-        </Badge>
-      )}
+      <Badge tone="accent" title={publicationTitle}>Qualität {publication.score}/100</Badge>
+      <Badge tone="info" title={communityTitle}>Community {community.score}</Badge>
     </div>
   );
 }

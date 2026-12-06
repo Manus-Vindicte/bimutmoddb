@@ -53,6 +53,7 @@ export const VintageModDetailSchema = VintageModSummarySchema.extend({
   issuetrackerurl: nullableText,
   wikiurl: nullableText,
   releases: z.array(VintageModReleaseSchema).optional().default([]),
+  screenshots: z.array(z.unknown()).optional().default([]),
 }).passthrough();
 
 export const VintageModDetailResponseSchema = z.object({
@@ -77,7 +78,8 @@ export type VintageModSummary = {
   commentCount: number;
   tags: string[];
   lastReleased: string | null;
-  originalUrl: string;
+  /** Kanonische ModDB-Seite; null, wenn die ModDB keinen oeffentlichen Alias hat. */
+  originalUrl: string | null;
 };
 
 export type VintageModRelease = {
@@ -92,6 +94,8 @@ export type VintageModRelease = {
 export type VintageModDetail = VintageModSummary & {
   /** Asset-Owner aus der API plus Co-Autoren von der ModDB-Seite (D-039). */
   authors: string[];
+  /** Anzahl weiterer Medien auf der ModDB-Seite (Screenshots). */
+  screenshotCount: number;
   descriptionText: string;
   releases: VintageModRelease[];
   links: { label: string; url: string }[];

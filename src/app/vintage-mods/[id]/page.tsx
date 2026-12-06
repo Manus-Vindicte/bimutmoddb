@@ -32,8 +32,9 @@ function QualityAnalysisCard({ mod, git }: { mod: VintageModDetail; git: GitActi
     descriptionText: mod.descriptionText,
     releaseCount: mod.releases.length,
     linkLabels: mod.links.map((link) => link.label),
+    screenshotCount: mod.screenshotCount,
   }, { git });
-  const { side, reliability } = analysis;
+  const { side, reliability, publicationQuality: publication, communityQuality: community } = analysis;
   const sideLabel = side.isServerOnly ? "Nur auf dem Server" : side.isClientOnly ? "Nur auf dem Client" : "Client + Server";
   return (
     <aside
@@ -44,37 +45,37 @@ function QualityAnalysisCard({ mod, git }: { mod: VintageModDetail; git: GitActi
         <h2 id="vintage-analysis-heading" className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">
           Qualitätsanalyse
         </h2>
-        <Badge tone={analysis.effortBand === "low-effort-verdacht" ? "warning" : "neutral"}>
-          Qualität {100 - analysis.effortRisk}/100
-        </Badge>
+        <Badge tone="accent">Qualität {publication.score}/100</Badge>
       </div>
-      <div className="mt-2"><ProgressBar value={100 - analysis.effortRisk} label="Vorhandene Pflegeartefakte (Qualität)" /></div>
-      <p className="mt-2 text-fluid-xs leading-relaxed text-ink-secondary">
-        {analysis.effortBand === "low-effort-verdacht" && "Auffällig wenige Pflegeartefakte."}
-        {analysis.effortBand === "auffallend" && "Einige Pflegeartefakte fehlen."}
-        {analysis.effortBand === "unauffaellig" && "Kein auffälliges Muster fehlender Pflegeartefakte."}
-        {analysis.effortBand === "unknown" && "Zu wenige Daten für eine Einschätzung."}
-      </p>
-      {analysis.flags.length > 0 && (
-        <div className="mt-1.5">
-          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Punkte für fehlende Pflegeartefakte</p>
-          <ul className="mt-0.5 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Fehlende Pflegeartefakte im Einzelnen">
-            {analysis.flags.map((flag) => (
-              <li key={flag.code}>
-                · <span className="text-ink-secondary">{flag.label}</span> <strong className="tabular-nums">+{flag.weight}</strong>
-                <span className="text-ink-muted/80"> – {flag.detail}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="mt-2"><ProgressBar value={publication.score} label="Qualität des Veröffentlichungsbeitrags" /></div>
+      <p className="mt-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Veröffentlichungsbeitrag · 25% Profilbild · 25% Medien · 50% Inhalt</p>
+      <ul className="mt-0.5 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Teilwerte der Veröffentlichungsqualität">
+        {publication.parts.map((part) => (
+          <li key={part.key}>· {part.label}: {part.score === null ? "keine Daten" : `${Math.round(part.score)}/${part.weight}`}</li>
+        ))}
+      </ul>
 
       <div className="mt-row-md border-t border-border pt-row-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Zuverlässigkeit</p>
-          <Badge tone={reliability.band === "hoch" ? "success" : reliability.band === "mittel" ? "warning" : reliability.band === "niedrig" ? "danger" : "neutral"}>
-            {reliability.score === null ? "Keine Daten" : `${reliability.score}/100 · ${reliability.band}`}
-          </Badge>
+          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Community-Qualität</p>
+          <Badge tone="info">Community {community.score}/100</Badge>
+        </div>
+        <ul className="mt-1 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Teilwerte der Community-Qualität">
+          {community.parts.map((part) => (
+            <li key={part.key}>· {part.label} ({part.weight}%): {part.score === null ? "keine Bewertung in unserem System" : Math.round(part.score)}</li>
+          ))}
+        </ul>
+        <p className="mt-1 text-fluid-2xs leading-relaxed text-ink-muted">
+          {community.ratingAvailable
+            ? "Bewertungen aus unserem System, negative zählen 1,5-fach; Reichweite-Signale sind an Live-Perzentilen (p50/p90) normalisiert."
+            : "Keine Bewertungen in unserem System – der 55%-Anteil entfällt, die übrigen Signale werden renormalisiert. Reichweite-Signale sind an Live-Perzentilen (p50/p90) normalisiert."}
+        </p>
+      </div>
+
+      <div className="mt-row-md border-t border-border pt-row-md">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Zuverlässigkeit (neutral)</p>
+          <Badge tone="neutral">Info</Badge>
         </div>
         {reliability.factors.length > 0 && (
           <ul className="mt-1.5 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Begründung der Zuverlässigkeit">
@@ -88,7 +89,7 @@ function QualityAnalysisCard({ mod, git }: { mod: VintageModDetail; git: GitActi
           </p>
         )}
         <p className="mt-1.5 text-fluid-2xs leading-relaxed text-ink-muted">
-          Getrennt vom Pflege-Risiko: Quellcode-Link und Aktivität des Git-Repos (read-only Preflight, keine Inhaltsbewertung).
+          Nur Information: Quellcode-Link und Aktivität des Git-Repos (read-only Preflight). Fließt nicht positiv oder negativ in die Qualität ein.
         </p>
       </div>
 
@@ -114,6 +115,15 @@ function QualityAnalysisCard({ mod, git }: { mod: VintageModDetail; git: GitActi
           </ul>
         ) : null}
       </div>
+
+      <details className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
+        <summary className="cursor-pointer select-none hover:text-ink">Pflegehinweise ({analysis.flags.length}) · Pflege-Risiko {analysis.effortRisk}/100</summary>
+        <ul className="mt-1 space-y-0.5" aria-label="Fehlende Pflegeartefakte im Einzelnen">
+          {analysis.flags.map((flag) => (
+            <li key={flag.code}>· {flag.label} <strong className="tabular-nums">+{flag.weight}</strong> – {flag.detail}</li>
+          ))}
+        </ul>
+      </details>
 
       <details className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
         <summary className="cursor-pointer select-none hover:text-ink">Hinweise zur Einordnung</summary>
@@ -159,7 +169,11 @@ export default async function VintageModDetailPage({ params }: { params: Promise
                 <div className="mt-row-lg flex flex-wrap gap-2">
                   {result.data.tags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
                 </div>
-                <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="mt-row-lg inline-flex rounded-lg border border-border-strong px-3.5 py-2 text-fluid-sm font-semibold hover:bg-surface-raised">Original bei ModDB öffnen ↗</a>
+                {result.data.originalUrl ? (
+                  <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="mt-row-lg inline-flex rounded-lg border border-border-strong px-3.5 py-2 text-fluid-sm font-semibold hover:bg-surface-raised">Original bei ModDB öffnen ↗</a>
+                ) : (
+                  <p className="mt-row-lg text-fluid-xs text-ink-muted">Für diesen Eintrag gibt es keine öffentliche ModDB-Seite.</p>
+                )}
               </div>
               <QualityAnalysisCard mod={result.data} git={git} />
             </div>
@@ -172,7 +186,8 @@ export default async function VintageModDetailPage({ params }: { params: Promise
                 <p className="whitespace-pre-line text-fluid-sm leading-relaxed text-ink-secondary">{result.data.descriptionText}</p>
                 {result.data.originalDescriptionAvailable && (
                   <p className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
-                    Textauszug aus der Originalbeschreibung; Formatierung wurde entfernt. Die vollständige Beschreibung findest du auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a>.
+                    Textauszug aus der Originalbeschreibung; Formatierung wurde entfernt. Die vollständige Beschreibung findest du
+                    {result.data.originalUrl ? <> auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a></> : " auf der ModDB (keine öffentliche Seite verlinkt)"}.
                   </p>
                 )}
               </Card>
@@ -196,8 +211,10 @@ export default async function VintageModDetailPage({ params }: { params: Promise
                           <a href={release.fileUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">
                             Direkt herunterladen ↘ <span className="font-normal text-ink-muted">({release.fileName ?? "offizielle CDN-Datei"})</span>
                           </a>
-                        ) : (
+                        ) : result.data.originalUrl ? (
                           <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-xs font-semibold text-accent hover:underline">Download auf der ModDB-Seite ↗</a>
+                        ) : (
+                          <span className="text-fluid-xs text-ink-muted">Kein Download-Link hinterlegt</span>
                         )}
                         <p className="mt-1 text-fluid-2xs text-ink-muted">Direkter Tief-Link zur offiziellen ModDB-Quelle; Bismut hostet und verändert keine Dateien.</p>
                       </div>

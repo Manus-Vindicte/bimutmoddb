@@ -120,6 +120,24 @@ describe("reliability (D-038: source link + git preflight)", () => {
   });
 });
 
+describe("publication and community quality (D-042)", () => {
+  it("splits publication quality into profile image, media and content", () => {
+    const a = analyzeVintageMod(base);
+    expect(a.publicationQuality.parts.map((part) => part.key)).toEqual(["logo", "media", "description", "links", "meta"]);
+    expect(a.publicationQuality.score).toBeGreaterThan(0);
+    // Ohne unsere eigenen Bewertungen entfaellt der 55%-Anteil.
+    expect(a.communityQuality.ratingAvailable).toBe(false);
+    expect(a.communityQuality.parts.find((part) => part.key === "rating")?.score).toBeNull();
+  });
+
+  it("uses our own community ratings when they exist, weighting negatives 1.5x", () => {
+    const rated = analyzeVintageMod(base, { communityRating: { positive: 8, negative: 2 } });
+    expect(rated.communityQuality.ratingAvailable).toBe(true);
+    const rating = rated.communityQuality.parts.find((part) => part.key === "rating");
+    expect(rating?.score).toBe(Math.round((100 * 8) / (8 + 1.5 * 2)));
+  });
+});
+
 describe("side inference from text (D-032)", () => {
   it("recognises server-only phrasing in the summary", () => {
     const result = inferSideFromText("Server-side only. Install it on the server.");

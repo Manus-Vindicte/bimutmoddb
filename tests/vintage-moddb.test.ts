@@ -78,7 +78,7 @@ describe("Vintage ModDB read-only adapter", () => {
         author: "Test Author",
         identifiers: ["testmod"],
         logoUrl: "https://moddbcdn.vintagestory.at/test-logo.png",
-        originalUrl: "https://mods.vintagestory.at/show/mod/test-mod",
+        originalUrl: "https://mods.vintagestory.at/test-mod",
       });
     }
     const requestedUrl = new URL(fetchMock.mock.calls[0][0] as string);
@@ -288,5 +288,22 @@ describe("mod page author parsing (D-039)", () => {
   it("returns an empty list when the block is missing", async () => {
     const { parseModPageAuthors } = await import("@/services/vintage-moddb");
     expect(parseModPageAuthors("<html><body>kein infobox</body></html>")).toEqual([]);
+  });
+});
+
+describe("canonical original URL (D-043)", () => {
+  it("uses the canonical /{alias} page and returns null without an alias", async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
+      statuscode: 200,
+      mods: [summary, { ...summary, modid: 43, urlalias: null }],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await searchVintageMods("test");
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data[0].originalUrl).toBe("https://mods.vintagestory.at/test-mod");
+      expect(result.data[1].originalUrl).toBeNull();
+    }
   });
 });

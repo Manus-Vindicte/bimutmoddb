@@ -30,7 +30,7 @@ export async function LiveModCatalog({
   title?: string;
   mode?: "mods" | "modpacks";
   showHeading?: boolean;
-  query: { q?: string; sort?: string; page?: string; side?: string };
+  query: { q?: string; sort?: string; page?: string; side?: string; view?: string };
 }) {
   const isModpackCatalog = mode === "modpacks";
   const search = (query.q ?? "").trim();
@@ -38,6 +38,8 @@ export async function LiveModCatalog({
     ? query.sort as VintageModSort
     : "trendingpoints";
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
+  // Ansicht: 4 Karten (Standard), 8 Karten oder Liste.
+  const view = query.view === "8" ? "8" : query.view === "list" ? "list" : "4";
   // Server-Mods leben im eigenen Scope; der Hauptkatalog zeigt sie nicht.
   // "installable" = alles, was ein Server tatsächlich installieren kann
   // (server-only + both) — für Server-Betreiber die praktisch relevante Liste.
@@ -116,6 +118,17 @@ export async function LiveModCatalog({
                 {isModpackCatalog ? "Bismut-Modpacks ansehen" : "Bismut-Community-Demo ansehen"}
               </Link>
             </div>
+
+            <div className="mt-row-md flex flex-wrap items-center gap-row-sm border-t border-border pt-row-md" aria-label="Ansicht">
+              <span className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Ansicht</span>
+              {([["4", "4er-Grid"], ["8", "8er-Grid"], ["list", "Liste"]] as const).map(([value, label]) => (
+                <Link key={value} href={makeHref(basePath, query, { view: value === "4" ? undefined : value, page: undefined })}
+                  aria-current={view === value ? "page" : undefined}
+                  className={cx("rounded-full border px-3 py-1.5 text-fluid-xs transition-colors", view === value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                  {label}
+                </Link>
+              ))}
+            </div>
           </Card>
         </aside>
 
@@ -139,7 +152,7 @@ export async function LiveModCatalog({
               </p>
             </Card>
           ) : (
-            <LiveResults mods={result.data} search={search} basePath={basePath} query={query} page={page} isModpackCatalog={isModpackCatalog} sideScope={sideScope} />
+            <LiveResults mods={result.data} search={search} basePath={basePath} query={query} page={page} isModpackCatalog={isModpackCatalog} sideScope={sideScope} view={view} />
           )}
         </div>
       </div>
@@ -147,18 +160,24 @@ export async function LiveModCatalog({
   );
 }
 
-function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, sideScope }: {
+function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, sideScope, view }: {
   mods: VintageModSummary[];
   search: string;
   basePath: string;
-  query: { q?: string; sort?: string; page?: string; side?: string };
+  query: { q?: string; sort?: string; page?: string; side?: string; view?: string };
   page: number;
   isModpackCatalog: boolean;
   sideScope: VintageSideScope;
+  view: "4" | "8" | "list";
 }) {
   const pages = Math.max(1, Math.ceil(mods.length / PAGE_SIZE));
   const safePage = Math.min(page, pages);
   const visible = mods.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const gridClass = view === "list"
+    ? "grid grid-cols-1 gap-gap-card"
+    : view === "8"
+      ? "grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(170px,1fr))] 2xl:grid-cols-8"
+      : "grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(300px,1fr))]";
   const resultsLabel = search
     ? `Treffer für „${search}“`
     : isModpackCatalog
@@ -171,8 +190,8 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
 
   return (
     <section aria-label={resultsLabel}>
-      <ul className="grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(220px,1fr))] 2xl:grid-cols-6">
-        {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} />)}
+      <ul className={gridClass}>
+        {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} variant={view === "list" ? "row" : "default"} />)}
       </ul>
 
       {pages > 1 && (
@@ -186,13 +205,14 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
   );
 }
 
-function makeHref(basePath: string, query: { q?: string; sort?: string; page?: string; side?: string }, patch: { q?: string; sort?: string; page?: string | undefined; side?: string | undefined }) {
+function makeHref(basePath: string, query: { q?: string; sort?: string; page?: string; side?: string; view?: string }, patch: { q?: string; sort?: string; page?: string | undefined; side?: string | undefined; view?: string | undefined }) {
   const values = { ...query, ...patch };
   const params = new URLSearchParams();
   if (values.q) params.set("q", values.q);
   if (values.sort) params.set("sort", values.sort);
   if (values.page && values.page !== "1") params.set("page", values.page);
   if (values.side === "server" || values.side === "installable") params.set("side", values.side);
+  if (values.view === "8" || values.view === "list") params.set("view", values.view);
   const search = params.toString();
   return search ? `${basePath}?${search}` : basePath;
 }

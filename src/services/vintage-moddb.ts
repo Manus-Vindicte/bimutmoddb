@@ -28,9 +28,14 @@ export type VintageSideScope = "player" | "server" | "installable";
 // to persist a payload it explicitly refuses to store.
 const responseCache = new Map<string, { expiresAt: number; data: unknown }>();
 
-function officialModUrl(alias: string | null, id: number): string {
-  const safeAlias = alias && /^[a-zA-Z0-9._-]+$/.test(alias) ? alias : String(id);
-  return `${OFFICIAL_BASE}/show/mod/${encodeURIComponent(safeAlias)}`;
+/**
+ * Kanonische ModDB-Seite ist `/{alias}` (D-043). Die fruehere Route
+ * `/show/mod/{alias|id}` liefert heute 404 und kann fuer alte Aliase auf einen
+ * falschen Mod zeigen. Ohne Alias gibt es keine oeffentliche Seite (null).
+ */
+function officialModUrl(alias: string | null): string | null {
+  if (!alias || !/^[a-zA-Z0-9._-]+$/.test(alias)) return null;
+  return `${OFFICIAL_BASE}/${encodeURIComponent(alias)}`;
 }
 
 function normalizeSummary(raw: ReturnType<typeof VintageModListResponseSchema.parse>["mods"][number]): VintageModSummary {
@@ -51,7 +56,7 @@ function normalizeSummary(raw: ReturnType<typeof VintageModListResponseSchema.pa
     commentCount: raw.comments,
     tags: raw.tags,
     lastReleased: raw.lastreleased ?? null,
-    originalUrl: officialModUrl(raw.urlalias ?? null, raw.modid),
+    originalUrl: officialModUrl(raw.urlalias ?? null),
   };
 }
 
@@ -345,7 +350,7 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
 
   const raw = parsed.data.mod;
   const summary = normalizeSummary(raw);
-  const pageAuthors = await getModPageAuthors(summary.originalUrl);
+  const pageAuthors = summary.originalUrl ? await getModPageAuthors(summary.originalUrl) : [];
   const authors = [...new Set([summary.author, ...pageAuthors].map((name) => name.trim()).filter(Boolean))];
   const descriptionText = htmlToPlainText(raw.text);
   if (!summary.summary && descriptionText) {
@@ -360,6 +365,7 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
   return ok({
     ...summary,
     authors,
+    screenshotCount: raw.screenshots.length,
     descriptionText,
     releases: [...raw.releases]
       .sort((a, b) => b.releaseid - a.releaseid)

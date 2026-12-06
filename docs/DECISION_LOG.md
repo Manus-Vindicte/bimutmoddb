@@ -677,3 +677,27 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - Die 8-Spalten-Regel aus D-040 ist damit ersetzt.
 
 **Qualifikation:** Typecheck/Build gruen, 91/91 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; HTML-Pruefung bestaetigt Aside "Filter und Suche", 6er-Grid und 12x "Qualitaet" ohne "Risiko".
+
+## D-042 - 2026-12-06 - Qualitaet des Veroeffentlichungsbeitrags, Community-Qualitaet, Ansicht 4/8/Liste
+
+**Owner-Anforderungen:** 4 Karten pro Zeile; Ansicht-Umschalter Grid 4 / Grid 8 / Liste; Qualitaetsauswertung als interne "Qualitaet von Veroeffentlichungsbeitrag" (25% Profilbild, 25% andere Medien, Rest Beschreibung/Links/Meta); Zuverlaessigkeit bleibt im Profil, aber neutral; Community-Gewicht wird sichtbares Qualitaetsmerkmal (15% Interaktionen, 15% Follows, 15% Downloads, 55% Community-Bewertungen, negative/positive Bewertungen extra gewichtet); Schwellwerte aus den Daten.
+
+**Umsetzung:**
+- `mod-quality.ts`: `publicationQuality` (25% Profilbild/Logo, 25% weitere Medien/Screenshots, 50% Inhalt: Beschreibung 20, Links 15, Metadaten 15) und `communityQuality` (15/15/15/55). Fehlende Teile (z. B. Medien oder Bewertungen auf der Listen-API) werden renormalisiert, nicht als 0 gewertet.
+- Bewertungen kommen nur aus unserem eigenen System (Reviews); negative zaehlen 1,5-fach: `100 * positiv / (positiv + 1.5 * negativ)`. Live-ModDB-Mods haben keine Bewertung, daher entfaellt der 55%-Anteil dort.
+- `COMMUNITY_THRESHOLDS` aus dem Live-Bestand (2026-12-06, 9.791 Mods): Downloads p50 942 / p90 13.365, Follows 22 / 233, Kommentare 5 / 50; Normalisierung stueckweise linear (p50 = 50, p90 = 90, Maximum = 100).
+- Karte: Badges "Qualitaet X/100" und "Community Y" mit Tooltip-Aufschluesselung. Detailseite: Abschnitte fuer Veroeffentlichungsbeitrag, Community-Qualitaet, neutrale Zuverlaessigkeit (ohne Score/Band) und aufklappbare Pflegehinweise.
+- Ansicht-Umschalter im Filter-Panel (`?view=4|8|list`); Standard 4 Spalten (bei 1920 px mit Sidebar), Liste nutzt die neue horizontale Kartenvariante.
+- Vintage Story Mod Auth (fuer echte Interaktionen und Creator Hub) ist als spaetere Integration vorgemerkt, nicht implementiert.
+
+**Qualifikation:** Typecheck/Build gruen, 94/94 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-043 - 2026-12-06 - Kanonische ModDB-Original-URL
+
+**Owner-Meldung:** "Original bei ModDB oeffnen schickt uns oft zu falschen mod".
+
+**Ursache:** Wir bauten Links als `/show/mod/{alias|id}`. Diese Route ist heute tot (404) bzw. kann fuer alte Aliase auf einen anderen Mod zeigen; die ModDB selbst verlinkt `/{alias}`.
+
+**Umsetzung:** `officialModUrl` liefert nur noch `https://mods.vintagestory.at/{alias}` und `null`, wenn kein Alias existiert (Eintraege ohne oeffentliche Seite). Alle UI-Stellen (Karte, Mini-Ansicht, Detailseite, Download-Fallback) behandeln `null`: kein kaputter Link, stattdessen ein neutraler Hinweis. Der Autoren-Scrape laeuft nur noch mit vorhandener Original-URL.
+
+**Qualifikation:** Test auf kanonische URL und null-Fall; Live-Pruefung: Detail 1783 verlinkt /configlib (4x, 0x show/mod), Detail 88 ohne Alias zeigt den Hinweis.
