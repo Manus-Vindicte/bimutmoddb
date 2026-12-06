@@ -45,10 +45,10 @@ function QualityAnalysisCard({ mod, git }: { mod: VintageModDetail; git: GitActi
           Qualitätsanalyse
         </h2>
         <Badge tone={analysis.effortBand === "low-effort-verdacht" ? "warning" : "neutral"}>
-          Risiko {analysis.effortRisk}/100
+          Qualität {100 - analysis.effortRisk}/100
         </Badge>
       </div>
-      <div className="mt-2"><ProgressBar value={analysis.effortRisk} label="Anteil fehlender Pflegeartefakte" /></div>
+      <div className="mt-2"><ProgressBar value={100 - analysis.effortRisk} label="Vorhandene Pflegeartefakte (Qualität)" /></div>
       <p className="mt-2 text-fluid-xs leading-relaxed text-ink-secondary">
         {analysis.effortBand === "low-effort-verdacht" && "Auffällig wenige Pflegeartefakte."}
         {analysis.effortBand === "auffallend" && "Einige Pflegeartefakte fehlen."}

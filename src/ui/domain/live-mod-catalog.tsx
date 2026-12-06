@@ -165,7 +165,7 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
 
   return (
     <section aria-label={resultsLabel}>
-      <ul className="grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
+      <ul className="grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(300px,1fr))] 2xl:grid-cols-8">
         {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} />)}
       </ul>
 

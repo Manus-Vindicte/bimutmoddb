@@ -525,7 +525,8 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 
 **Owner-Anforderung:** Klick auf eine Mod-Karte soll die Mod direkt in der Karte aufklappen statt zu navigieren.
 
-**Umsetzung:** src/ui/domain/live-mod-card.tsx (Client-Komponente) mit <button aria-expanded aria-controls> um Cover/Titel/Summary; das Panel (ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/app/api/vintage-mod/[id]/route.ts (nutzt den gecachten ModDB-Adapter, 5-Minuten-Cache, Groessenlimit) und zeigt Beschreibung (scrollbar), Community-Tags, die neuesten Releases mit CDN-Tiefenlinks sowie Projektlinks. Die vollstaendige Detailseite bleibt ueber 'Alle Details' erreichbar. Erneutes Klicken klappt zu; der Ladezustand wird clientseitig nur einmal abgerufen.
+**Umsetzung:** src/ui/domain/live-mod-card.tsx (Client-Komponente) mit <button aria-expanded aria-controls> um Cover/Titel/Summary; das Panel (
+ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/app/api/vintage-mod/[id]/route.ts (nutzt den gecachten ModDB-Adapter, 5-Minuten-Cache, Groessenlimit) und zeigt Beschreibung (scrollbar), Community-Tags, die neuesten Releases mit CDN-Tiefenlinks sowie Projektlinks. Die vollstaendige Detailseite bleibt ueber 'Alle Details' erreichbar. Erneutes Klicken klappt zu; der Ladezustand wird clientseitig nur einmal abgerufen.
 
 **Grenzen:** Der Browser spricht ausschliesslich mit dem eigenen Server; keine Schreibzugriffe, kein Hosting von Dateien. Qualifikation: 67/67 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS (Enter toggelt).
 
@@ -655,3 +656,13 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 **Untersuchung (Top-300-Scope):** 300 Mods, 41 ohne oeffentliche Seite, 77 mit mehreren Autoren: 49 mit 2, 18 mit 3, 4 mit 4, 3 mit 5, 1 mit 6, 2 mit 7 Autoren. Maltiez erreicht 3,28 Mio. Downloads (Platz 2), obwohl er als Owner in den Top 300 gar nicht auftaucht; VSCustodian liegt gleichauf. Volle Gutschrift zaehlt ein Mod bei jedem Autor, ist also eine Credit-Rangliste, keine eindeutige Spielerzahl.
 
 **Qualifikation:** Typecheck/Build gruen, 91/91 Tests (10 Dateien, inkl. Parser- und Aggregations-Tests), 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-040 - 2026-12-06 - Risiko heisst Qualitaet, 8 Mods pro Zeile im Katalog
+
+**Owner-Anforderung:** "Risiko sollten wir in Qualität umbenennen" und "Lass uns 8 Mods per Zeile anzeigen" (Katalog-Grid).
+
+**Umsetzung:**
+- Mod-Karte und Detail-Analyse zeigen statt "Risiko {effortRisk}/100" jetzt "Qualität {100 - effortRisk}/100": gleiche Analyse, umgedreht dargestellt, damit ein hoeherer Wert besser bedeutet. Die Fortschrittsanzeige der Detailseite zeigt entsprechend vorhandene Pflegeartefakte.
+- Katalog-Grid: ab 2xl (1536 px) acht Spalten (`2xl:grid-cols-8`), darunter weiter automatisch gefuellte Spalten ab 300 px Mindestbreite.
+
+**Qualifikation:** Typecheck/Build gruen, 91/91 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

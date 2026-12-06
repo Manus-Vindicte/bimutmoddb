@@ -242,7 +242,7 @@ function QualityBadges({ mod }: { mod: VintageModSummary }) {
   return (
     <div className="mt-2 flex min-h-6 flex-nowrap items-center gap-1.5 overflow-hidden">
       <Badge tone={tone} title={flagTitles || "Keine auffälligen Signale fehlender Pflegeartefakte."}>
-        {analysis.effortBand === "unknown" ? "Keine Bewertung" : `Risiko ${analysis.effortRisk}/100`}
+        {analysis.effortBand === "unknown" ? "Keine Bewertung" : `Qualität ${100 - analysis.effortRisk}/100`}
       </Badge>
       {analysis.flags.length > 0 && (
         <Badge tone="neutral" title={flagTitles}>
