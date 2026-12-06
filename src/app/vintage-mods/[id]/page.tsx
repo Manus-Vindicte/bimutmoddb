@@ -154,7 +154,7 @@ export default async function VintageModDetailPage({ params }: { params: Promise
               <div className="min-w-0">
                 <p className="eyebrow">Vintage Story ModDB · Live-Datensatz #{result.data.id}</p>
                 <h1 className="display-title mt-1 text-fluid-3xl font-bold">{result.data.name}</h1>
-                <p className="mt-1 text-fluid-sm text-ink-muted">von {result.data.author} · {result.data.side} · {result.data.kind}</p>
+                <p className="mt-1 text-fluid-sm text-ink-muted">von {result.data.authors.join(", ")} · {result.data.side} · {result.data.kind}</p>
                 <p className="mt-row-lg max-w-prose text-fluid-base text-ink-secondary">{result.data.summary || "Keine Kurzbeschreibung hinterlegt."}</p>
                 <div className="mt-row-lg flex flex-wrap gap-2">
                   {result.data.tags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}

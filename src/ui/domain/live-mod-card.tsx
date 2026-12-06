@@ -128,7 +128,7 @@ export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSumma
         <div className="space-y-row-lg pt-row-sm">
           <div className="flex flex-wrap items-center gap-2 text-fluid-xs text-ink-muted">
             <Badge tone="accent">Mini-Ansicht</Badge>
-            <span>von {mod.author}</span>
+            <span>von {detail.phase === "ready" ? detail.mod.authors.join(", ") : mod.author}</span>
             <span aria-hidden>·</span>
             <span>{mod.side}</span>
             {mod.tags.slice(0, 3).map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}

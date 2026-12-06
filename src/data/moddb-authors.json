@@ -1,0 +1,3179 @@
+{
+  "generatedAt": "2026-12-06T19:07:13.756Z",
+  "source": "https://mods.vintagestory.at/api/mods + Authors-Block der Modseiten",
+  "coverage": {
+    "selection": "Top 300 Mods nach Downloads",
+    "scrapedMods": 300,
+    "noPublicPage": 41,
+    "withCoAuthors": 77
+  },
+  "mods": [
+    {
+      "id": 792,
+      "name": "BetterRuins",
+      "apiAuthor": "NiclAss",
+      "downloads": 1263303,
+      "authors": [
+        "NiclAss",
+        "Bellcross",
+        "Sirayne",
+        "Dampus",
+        "yapludepatte",
+        "ifoz",
+        "Femur"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/betterruins"
+    },
+    {
+      "id": 890,
+      "name": "Carry On",
+      "apiAuthor": "NerdScurvy",
+      "downloads": 1147295,
+      "authors": [
+        "NerdScurvy"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/carryon"
+    },
+    {
+      "id": 322,
+      "name": "Primitive Survival",
+      "apiAuthor": "SpearAndFang",
+      "downloads": 1029138,
+      "authors": [
+        "SpearAndFang"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/primitivesurvival"
+    },
+    {
+      "id": 3805,
+      "name": "Overhaul lib",
+      "apiAuthor": "VSCustodian",
+      "downloads": 905226,
+      "authors": [
+        "VSCustodian",
+        "Maltiez"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/overhaullib"
+    },
+    {
+      "id": 604,
+      "name": "QP's Chisel Tools",
+      "apiAuthor": "QPTech",
+      "downloads": 886618,
+      "authors": [
+        "QPTech"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/chiseltools"
+    },
+    {
+      "id": 843,
+      "name": "A Culinary Artillery 2.0.0-dev.32",
+      "apiAuthor": "l33tmaan",
+      "downloads": 847670,
+      "authors": [
+        "l33tmaan",
+        "Pursec"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/aculinaryartillery"
+    },
+    {
+      "id": 16,
+      "name": "Expanded Foods: Core 2.0.0-dev.18",
+      "apiAuthor": "l33tmaan",
+      "downloads": 822721,
+      "authors": [
+        "l33tmaan",
+        "Pursec"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/expandedfoods"
+    },
+    {
+      "id": 1745,
+      "name": "ImGui",
+      "apiAuthor": "VSCustodian",
+      "downloads": 761195,
+      "authors": [
+        "VSCustodian",
+        "Maltiez"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/imgui"
+    },
+    {
+      "id": 1783,
+      "name": "Config lib",
+      "apiAuthor": "VSCustodian",
+      "downloads": 734253,
+      "authors": [
+        "VSCustodian",
+        "Maltiez",
+        "TheInsanityGod"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/configlib"
+    },
+    {
+      "id": 1505,
+      "name": "Butchering",
+      "apiAuthor": "CaptainOats",
+      "downloads": 701772,
+      "authors": [
+        "CaptainOats"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/butchering"
+    },
+    {
+      "id": 2383,
+      "name": "Food Shelves",
+      "apiAuthor": "SONZINA",
+      "downloads": 689407,
+      "authors": [
+        "SONZINA"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/foodshelves"
+    },
+    {
+      "id": 1065,
+      "name": "Common Lib",
+      "apiAuthor": "DArkHekRoMaNT",
+      "downloads": 636213,
+      "authors": [
+        "DArkHekRoMaNT"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/commonlib"
+    },
+    {
+      "id": 354,
+      "name": "From Golden Combs",
+      "apiAuthor": "Vinter_Nacht",
+      "downloads": 607427,
+      "authors": [
+        "Vinter_Nacht",
+        "Huldra_Nacht"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/fromgoldencombs"
+    },
+    {
+      "id": 496,
+      "name": "Expanded Matter",
+      "apiAuthor": "Tels",
+      "downloads": 606214,
+      "authors": [
+        "Tels",
+        "Phiwa"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/em"
+    },
+    {
+      "id": 175,
+      "name": "Alchemy",
+      "apiAuthor": "llama3013",
+      "downloads": 575509,
+      "authors": [
+        "llama3013"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/alchemy"
+    },
+    {
+      "id": 399,
+      "name": "Pet AI",
+      "apiAuthor": "Gerste",
+      "downloads": 558016,
+      "authors": [
+        "Gerste"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/petai"
+    },
+    {
+      "id": 1344,
+      "name": "Millwright",
+      "apiAuthor": "SpearAndFang",
+      "downloads": 556100,
+      "authors": [
+        "SpearAndFang"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/millwright"
+    },
+    {
+      "id": 3910,
+      "name": "Player Model lib",
+      "apiAuthor": "VSCustodian",
+      "downloads": 547817,
+      "authors": [
+        "VSCustodian",
+        "Maltiez",
+        "Caliber"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/playermodellib"
+    },
+    {
+      "id": 4517,
+      "name": "Attribute Rendering Library",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 527934,
+      "authors": [
+        "DanaCraluminum",
+        "Moby_",
+        "nanotect",
+        "jayu",
+        "SaltyWater",
+        "TheInsanityGod",
+        "BowlSoldier"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/attributerenderinglibrary"
+    },
+    {
+      "id": 306,
+      "name": "Animal cages",
+      "apiAuthor": "Gerste",
+      "downloads": 509342,
+      "authors": [
+        "Gerste",
+        "unHallowed"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/animalcages"
+    },
+    {
+      "id": 1749,
+      "name": "Rivers",
+      "apiAuthor": "sneezerstein",
+      "downloads": 482705,
+      "authors": [
+        "sneezerstein"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/rivers"
+    },
+    {
+      "id": 1163,
+      "name": "Stone Bake Oven",
+      "apiAuthor": "CaptainOats",
+      "downloads": 480317,
+      "authors": [
+        "CaptainOats"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/stonebakeoven"
+    },
+    {
+      "id": 51,
+      "name": "Player Corpse",
+      "apiAuthor": "DArkHekRoMaNT",
+      "downloads": 476628,
+      "authors": [
+        "DArkHekRoMaNT"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/playercorpse"
+    },
+    {
+      "id": 395,
+      "name": "Stone Quarry",
+      "apiAuthor": "DArkHekRoMaNT",
+      "downloads": 457329,
+      "authors": [
+        "DArkHekRoMaNT"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/stonequarry"
+    },
+    {
+      "id": 1371,
+      "name": "RP Voice Chat",
+      "apiAuthor": "Ridderrasmus",
+      "downloads": 427758,
+      "authors": [
+        "Ridderrasmus",
+        "Purplep_",
+        "RodinPandarex"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/rpvoicechat"
+    },
+    {
+      "id": 1324,
+      "name": "ProspectTogether",
+      "apiAuthor": "Wooza",
+      "downloads": 422795,
+      "authors": [
+        "Wooza"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/prospecttogether"
+    },
+    {
+      "id": 88,
+      "name": "XSkills",
+      "apiAuthor": "Xandu",
+      "downloads": 419294,
+      "authors": [
+        "Xandu"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/88",
+      "noPublicPage": true
+    },
+    {
+      "id": 383,
+      "name": "Wolf Taming",
+      "apiAuthor": "Gerste",
+      "downloads": 403038,
+      "authors": [
+        "Gerste"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/wolftaming"
+    },
+    {
+      "id": 87,
+      "name": "XLib",
+      "apiAuthor": "Xandu",
+      "downloads": 397852,
+      "authors": [
+        "Xandu"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/87"
+    },
+    {
+      "id": 4286,
+      "name": "Purposeful Storage",
+      "apiAuthor": "SONZINA",
+      "downloads": 388243,
+      "authors": [
+        "SONZINA"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/purposefulstorage"
+    },
+    {
+      "id": 1624,
+      "name": "Tailor's Delight",
+      "apiAuthor": "Tels",
+      "downloads": 372869,
+      "authors": [
+        "Tels",
+        "Phiwa"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/tailorsdelight"
+    },
+    {
+      "id": 5069,
+      "name": "Blood Trail",
+      "apiAuthor": "Aylor",
+      "downloads": 369125,
+      "authors": [
+        "Aylor"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/bloodtrail"
+    },
+    {
+      "id": 2655,
+      "name": "Smithing Plus",
+      "apiAuthor": "jayu",
+      "downloads": 362350,
+      "authors": [
+        "jayu"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/smithingplus"
+    },
+    {
+      "id": 2247,
+      "name": "BedSpawn",
+      "apiAuthor": "ilan",
+      "downloads": 352434,
+      "authors": [
+        "ilan"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/bedspawn"
+    },
+    {
+      "id": 5036,
+      "name": "VS Roofing Mod",
+      "apiAuthor": "tui_smuggler",
+      "downloads": 350744,
+      "authors": [
+        "tui_smuggler"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/vsroofing"
+    },
+    {
+      "id": 1087,
+      "name": "Better Firepit",
+      "apiAuthor": "Jameh",
+      "downloads": 340451,
+      "authors": [
+        "Jameh"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/betterfirepit"
+    },
+    {
+      "id": 253,
+      "name": "Auto Map Markers",
+      "apiAuthor": "egocarib",
+      "downloads": 338588,
+      "authors": [
+        "egocarib"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/automapmarkers"
+    },
+    {
+      "id": 2282,
+      "name": "Hydrate or Diedrate",
+      "apiAuthor": "Chronolegionaire",
+      "downloads": 336000,
+      "authors": [
+        "Chronolegionaire",
+        "TheInsanityGod"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/hydrateordiedrate"
+    },
+    {
+      "id": 7185,
+      "name": "JSON Patches lib",
+      "apiAuthor": "VSCustodian",
+      "downloads": 328189,
+      "authors": [
+        "VSCustodian",
+        "Maltiez"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/jsonpatcheslib"
+    },
+    {
+      "id": 821,
+      "name": "Knapster",
+      "apiAuthor": "Apache",
+      "downloads": 326466,
+      "authors": [
+        "Apache"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/knapster"
+    },
+    {
+      "id": 117,
+      "name": "Bricklayers",
+      "apiAuthor": "Tels",
+      "downloads": 323514,
+      "authors": [
+        "Tels",
+        "Phiwa"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/bricklayers"
+    },
+    {
+      "id": 4254,
+      "name": "Jaunt: Entity Movement System",
+      "apiAuthor": "Shintharo12",
+      "downloads": 320967,
+      "authors": [
+        "Shintharo12",
+        "sekelsta",
+        "Freakyuser396",
+        "safwyl",
+        "Roscati",
+        "dinolord919"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/jaunt"
+    },
+    {
+      "id": 1580,
+      "name": "Vinconomy - A Vintage Story Economy Mod",
+      "apiAuthor": "SeveredSkullz",
+      "downloads": 295278,
+      "authors": [
+        "SeveredSkullz"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/vinconomy"
+    },
+    {
+      "id": 1174,
+      "name": "Wild Farming - Revival",
+      "apiAuthor": "Roscati",
+      "downloads": 293892,
+      "authors": [
+        "Roscati",
+        "dinolord919",
+        "Danzerfaust"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/wildfarmingrevival"
+    },
+    {
+      "id": 1032,
+      "name": "Ancient Dungeons (Th3Dungeon)",
+      "apiAuthor": "Th3Dilli",
+      "downloads": 293821,
+      "authors": [
+        "Th3Dilli",
+        "NiclAss"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/thedungeon"
+    },
+    {
+      "id": 3539,
+      "name": "Cartwright´s Caravan",
+      "apiAuthor": "Freakyuser396",
+      "downloads": 281475,
+      "authors": [
+        "Freakyuser396"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/cartwrightscaravan"
+    },
+    {
+      "id": 2347,
+      "name": "Terra Prety",
+      "apiAuthor": "Nephelangelo",
+      "downloads": 277406,
+      "authors": [
+        "Nephelangelo",
+        "Algernon",
+        "JonR",
+        "Darkluke1111"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/terraprety"
+    },
+    {
+      "id": 4591,
+      "name": "Real Smoke",
+      "apiAuthor": "XyrVexus",
+      "downloads": 276293,
+      "authors": [
+        "XyrVexus"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/realsmoke"
+    },
+    {
+      "id": 3905,
+      "name": "Tankards, Goblets and More!",
+      "apiAuthor": "Emblazing",
+      "downloads": 275137,
+      "authors": [
+        "Emblazing"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/tankardsandgoblets"
+    },
+    {
+      "id": 400,
+      "name": "Cats",
+      "apiAuthor": "Gerste",
+      "downloads": 273228,
+      "authors": [
+        "Gerste"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/cats"
+    },
+    {
+      "id": 4069,
+      "name": "Genelib",
+      "apiAuthor": "sekelsta",
+      "downloads": 272932,
+      "authors": [
+        "sekelsta"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/genelib"
+    },
+    {
+      "id": 1125,
+      "name": "Fauna of the Stone Age: Pantherinae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 272882,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/pantherinae"
+    },
+    {
+      "id": 5845,
+      "name": "Adventurer's Walking Stick",
+      "apiAuthor": "JeanPierre",
+      "downloads": 271245,
+      "authors": [
+        "JeanPierre"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/5845",
+      "noPublicPage": true
+    },
+    {
+      "id": 1254,
+      "name": "Fauna of the Stone Age: Capreolinae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 271202,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/capreolinae"
+    },
+    {
+      "id": 4313,
+      "name": "Shelf Obsessed",
+      "apiAuthor": "unHallowed",
+      "downloads": 266673,
+      "authors": [
+        "unHallowed"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/shelfobsessed"
+    },
+    {
+      "id": 1290,
+      "name": "Rustbound Magic",
+      "apiAuthor": "Vies",
+      "downloads": 261202,
+      "authors": [
+        "Vies"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/rustboundmagic"
+    },
+    {
+      "id": 876,
+      "name": "Tabletop Games",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 258888,
+      "authors": [
+        "DanaCraluminum",
+        "Moby_"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/tabletopgames"
+    },
+    {
+      "id": 3802,
+      "name": "Farseer",
+      "apiAuthor": "badgerson",
+      "downloads": 256528,
+      "authors": [
+        "badgerson"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/3802",
+      "noPublicPage": true
+    },
+    {
+      "id": 636,
+      "name": "Sortable Storage",
+      "apiAuthor": "SpearAndFang",
+      "downloads": 253819,
+      "authors": [
+        "SpearAndFang"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/sortablestorage"
+    },
+    {
+      "id": 1602,
+      "name": "Herbarium",
+      "apiAuthor": "gabb",
+      "downloads": 253588,
+      "authors": [
+        "gabb",
+        "pizza2004"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/herbarium"
+    },
+    {
+      "id": 2498,
+      "name": "Notice Board",
+      "apiAuthor": "propaneko",
+      "downloads": 248581,
+      "authors": [
+        "propaneko"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/noticeboard"
+    },
+    {
+      "id": 1438,
+      "name": "Fauna of the Stone Age: Caninae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 247830,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/caninae"
+    },
+    {
+      "id": 2447,
+      "name": "Wool 🙵 More",
+      "apiAuthor": "Tels",
+      "downloads": 241354,
+      "authors": [
+        "Tels",
+        "Phiwa"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/wool"
+    },
+    {
+      "id": 8401,
+      "name": "Overhaul lib legacy compatibility",
+      "apiAuthor": "Alodh",
+      "downloads": 240827,
+      "authors": [
+        "Alodh"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/overhaulliblegacycompat"
+    },
+    {
+      "id": 3752,
+      "name": "Toolsmith",
+      "apiAuthor": "JonR",
+      "downloads": 239294,
+      "authors": [
+        "JonR"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/toolsmith"
+    },
+    {
+      "id": 7605,
+      "name": "xSkills Fork",
+      "apiAuthor": "RazorBlade23",
+      "downloads": 238754,
+      "authors": [
+        "RazorBlade23"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/7605",
+      "noPublicPage": true
+    },
+    {
+      "id": 641,
+      "name": "Coinage",
+      "apiAuthor": "Xel",
+      "downloads": 238616,
+      "authors": [
+        "Xel"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/coinage"
+    },
+    {
+      "id": 586,
+      "name": "VS Village",
+      "apiAuthor": "Gerste",
+      "downloads": 237034,
+      "authors": [
+        "Gerste",
+        "Kareener",
+        "MiraLeaps"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/vsvillage"
+    },
+    {
+      "id": 1183,
+      "name": "BetterTraders",
+      "apiAuthor": "NiclAss",
+      "downloads": 233220,
+      "authors": [
+        "NiclAss"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/bettertraders"
+    },
+    {
+      "id": 7286,
+      "name": "Algernon's Watersheds",
+      "apiAuthor": "Algernon",
+      "downloads": 231542,
+      "authors": [
+        "Algernon"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/algernonswatersheds"
+    },
+    {
+      "id": 2189,
+      "name": "Dressmakers",
+      "apiAuthor": "Tels",
+      "downloads": 229238,
+      "authors": [
+        "Tels",
+        "Phiwa"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/dressmakers"
+    },
+    {
+      "id": 4321,
+      "name": "Forgotten Armory: Greenwich style",
+      "apiAuthor": "AladarCZ",
+      "downloads": 226465,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/4321",
+      "noPublicPage": true
+    },
+    {
+      "id": 5625,
+      "name": "Footprints",
+      "apiAuthor": "Aylor",
+      "downloads": 226455,
+      "authors": [
+        "Aylor",
+        "Lalijara"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/footprints"
+    },
+    {
+      "id": 167,
+      "name": "Instruments",
+      "apiAuthor": "Quacksol",
+      "downloads": 220525,
+      "authors": [
+        "Quacksol"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/167",
+      "noPublicPage": true
+    },
+    {
+      "id": 265,
+      "name": "More Piles",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 217608,
+      "authors": [
+        "DanaCraluminum"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/morepiles"
+    },
+    {
+      "id": 3103,
+      "name": "Fauna of the Stone Age: Bovinae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 216378,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/bovinae"
+    },
+    {
+      "id": 562,
+      "name": "Dana Tweaks",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 214230,
+      "authors": [
+        "DanaCraluminum",
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/danatweaks"
+    },
+    {
+      "id": 7618,
+      "name": "xLib Fork",
+      "apiAuthor": "RazorBlade23",
+      "downloads": 212116,
+      "authors": [
+        "RazorBlade23"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/7618",
+      "noPublicPage": true
+    },
+    {
+      "id": 2989,
+      "name": "Fauna of the Stone Age: Elephantidae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 211812,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/elephantidae"
+    },
+    {
+      "id": 1900,
+      "name": "Fauna of the Stone Age: Machairodontinae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 211163,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/machairodontinae"
+    },
+    {
+      "id": 1606,
+      "name": "Wildcraft: Fruits and Nuts",
+      "apiAuthor": "gabb",
+      "downloads": 208677,
+      "authors": [
+        "gabb",
+        "LedyanayaSonya"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/wildcraftfruit"
+    },
+    {
+      "id": 4415,
+      "name": "Forgotten Armory: Templar Style",
+      "apiAuthor": "AladarCZ",
+      "downloads": 206133,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/4415",
+      "noPublicPage": true
+    },
+    {
+      "id": 4343,
+      "name": "Chiseled Block Retention",
+      "apiAuthor": "Rythillian",
+      "downloads": 205494,
+      "authors": [
+        "Rythillian"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/cbr"
+    },
+    {
+      "id": 2527,
+      "name": "ShearLib",
+      "apiAuthor": "Tels",
+      "downloads": 202313,
+      "authors": [
+        "Tels",
+        "Phiwa"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/shearlib"
+    },
+    {
+      "id": 673,
+      "name": "Translocator Engineering - Redux",
+      "apiAuthor": "SpearAndFang",
+      "downloads": 197858,
+      "authors": [
+        "SpearAndFang"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/translocatorengineeringredux"
+    },
+    {
+      "id": 1463,
+      "name": "Vanity",
+      "apiAuthor": "Darkbrook",
+      "downloads": 194838,
+      "authors": [
+        "Darkbrook"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/vanity"
+    },
+    {
+      "id": 2130,
+      "name": "Fauna of the Stone Age: Rhinocerotidae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 194701,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/rhinocerotidae"
+    },
+    {
+      "id": 2019,
+      "name": "Fauna of the Stone Age: Sirenia",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 194398,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/sirenia"
+    },
+    {
+      "id": 1381,
+      "name": "Extra Info",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 193665,
+      "authors": [
+        "DanaCraluminum",
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/extrainfo"
+    },
+    {
+      "id": 4326,
+      "name": "Forgotten Armory: Gothic style",
+      "apiAuthor": "AladarCZ",
+      "downloads": 193109,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/4326",
+      "noPublicPage": true
+    },
+    {
+      "id": 903,
+      "name": "Plains and Valleys",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 192428,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/plainsandvalleys"
+    },
+    {
+      "id": 5327,
+      "name": "Aldi's Classes",
+      "apiAuthor": "Aldi",
+      "downloads": 191817,
+      "authors": [
+        "Aldi"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/aldiclasses"
+    },
+    {
+      "id": 2356,
+      "name": "Molds",
+      "apiAuthor": "MrFlame",
+      "downloads": 190085,
+      "authors": [
+        "MrFlame",
+        "Electrified"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/molds"
+    },
+    {
+      "id": 1574,
+      "name": "Pipeleaf",
+      "apiAuthor": "fiacre",
+      "downloads": 188583,
+      "authors": [
+        "fiacre"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/pipeleaf"
+    },
+    {
+      "id": 2139,
+      "name": "Kevins Furniture",
+      "apiAuthor": "ZeroCrag",
+      "downloads": 186130,
+      "authors": [
+        "ZeroCrag"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/kevinsfurniture"
+    },
+    {
+      "id": 5814,
+      "name": "Immersive Fibercraft",
+      "apiAuthor": "HeadPilgrim",
+      "downloads": 184021,
+      "authors": [
+        "HeadPilgrim"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/5814",
+      "noPublicPage": true
+    },
+    {
+      "id": 4193,
+      "name": "Salty & Proto's Temporal Symphony",
+      "apiAuthor": "prototype464",
+      "downloads": 181403,
+      "authors": [
+        "prototype464",
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/temporalsymphony"
+    },
+    {
+      "id": 4616,
+      "name": "Racial Equality (Visual)",
+      "apiAuthor": "Tomoyuki",
+      "downloads": 180874,
+      "authors": [
+        "Tomoyuki"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/racialequality"
+    },
+    {
+      "id": 642,
+      "name": "Hanging Oil Lamps",
+      "apiAuthor": "Lodeclaw",
+      "downloads": 180664,
+      "authors": [
+        "Lodeclaw"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/hangingoillamps"
+    },
+    {
+      "id": 2066,
+      "name": "Fauna of the Stone Age: Casuariidae Plus",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 180147,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/casuariidae"
+    },
+    {
+      "id": 978,
+      "name": "Simple Pottery Wheel",
+      "apiAuthor": "Voltage",
+      "downloads": 178953,
+      "authors": [
+        "Voltage"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/978"
+    },
+    {
+      "id": 250,
+      "name": "Ancient Tools",
+      "apiAuthor": "Taska",
+      "downloads": 177449,
+      "authors": [
+        "Taska"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/ancienttools"
+    },
+    {
+      "id": 4814,
+      "name": "Kobold Player Model Redux",
+      "apiAuthor": "Caliber",
+      "downloads": 176177,
+      "authors": [
+        "Caliber"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/koboldrdx"
+    },
+    {
+      "id": 4916,
+      "name": "BetterEr Prospecting",
+      "apiAuthor": "KnewOne",
+      "downloads": 176173,
+      "authors": [
+        "KnewOne"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/bettererprospecting"
+    },
+    {
+      "id": 4165,
+      "name": "[Legacy] Equus: Wild Horses",
+      "apiAuthor": "Shintharo12",
+      "downloads": 174145,
+      "authors": [
+        "Shintharo12",
+        "sekelsta",
+        "Freakyuser396",
+        "safwyl"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/equus"
+    },
+    {
+      "id": 4105,
+      "name": "Wind Chimes",
+      "apiAuthor": "xXx_Ape_xXx",
+      "downloads": 172803,
+      "authors": [
+        "xXx_Ape_xXx"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/windchimes"
+    },
+    {
+      "id": 3089,
+      "name": "Medieval expansion patch ",
+      "apiAuthor": "Elocrypt",
+      "downloads": 169582,
+      "authors": [
+        "Elocrypt"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/medievalexpansionpatch"
+    },
+    {
+      "id": 2003,
+      "name": "Ancient Armory",
+      "apiAuthor": "Medvhe",
+      "downloads": 168779,
+      "authors": [
+        "Medvhe"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/ancientarmory"
+    },
+    {
+      "id": 4635,
+      "name": "Forgotten Armory: Landsknechts",
+      "apiAuthor": "AladarCZ",
+      "downloads": 167925,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/4635",
+      "noPublicPage": true
+    },
+    {
+      "id": 967,
+      "name": "Feverstone Wilds",
+      "apiAuthor": "Verlia",
+      "downloads": 165152,
+      "authors": [
+        "Verlia",
+        "Ahrondus"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/feverstonewilds"
+    },
+    {
+      "id": 2689,
+      "name": "All Classes",
+      "apiAuthor": "DejFidOFF",
+      "downloads": 164447,
+      "authors": [
+        "DejFidOFF"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/allclasses"
+    },
+    {
+      "id": 2788,
+      "name": "HUD Clock",
+      "apiAuthor": "Elocrypt",
+      "downloads": 164447,
+      "authors": [
+        "Elocrypt"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/hudclock"
+    },
+    {
+      "id": 5754,
+      "name": "Forgotten Armory: Viking Style",
+      "apiAuthor": "AladarCZ",
+      "downloads": 163070,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/5754",
+      "noPublicPage": true
+    },
+    {
+      "id": 5062,
+      "name": "Forgotten Armory: Chinese Dynasties",
+      "apiAuthor": "AladarCZ",
+      "downloads": 160256,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/5062",
+      "noPublicPage": true
+    },
+    {
+      "id": 62,
+      "name": "Better Crates",
+      "apiAuthor": "Dauron",
+      "downloads": 156198,
+      "authors": [
+        "Dauron"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/62",
+      "noPublicPage": true
+    },
+    {
+      "id": 4543,
+      "name": "Draconis",
+      "apiAuthor": "Shintharo12",
+      "downloads": 156147,
+      "authors": [
+        "Shintharo12",
+        "sekelsta",
+        "Freakyuser396",
+        "safwyl",
+        "PureWinter"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/draconis"
+    },
+    {
+      "id": 292,
+      "name": "Spyglass",
+      "apiAuthor": "Fuami",
+      "downloads": 154129,
+      "authors": [
+        "Fuami"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/spyglass"
+    },
+    {
+      "id": 8044,
+      "name": "Shipwright",
+      "apiAuthor": "Freakyuser396",
+      "downloads": 153902,
+      "authors": [
+        "Freakyuser396",
+        "Pal_5000",
+        "RIVVION",
+        "Shintharo12"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/shipwright"
+    },
+    {
+      "id": 560,
+      "name": "The Critters Pack",
+      "apiAuthor": "Chiappo",
+      "downloads": 153753,
+      "authors": [
+        "Chiappo"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/560",
+      "noPublicPage": true
+    },
+    {
+      "id": 1345,
+      "name": "Wooden Fortifications",
+      "apiAuthor": "Janooba",
+      "downloads": 151279,
+      "authors": [
+        "Janooba"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/woodfortifications"
+    },
+    {
+      "id": 1074,
+      "name": "C&N Jewelry",
+      "apiAuthor": "KenigVovan",
+      "downloads": 150921,
+      "authors": [
+        "KenigVovan"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/canjewelry"
+    },
+    {
+      "id": 2488,
+      "name": "More Lanterns",
+      "apiAuthor": "xXx_Ape_xXx",
+      "downloads": 149415,
+      "authors": [
+        "xXx_Ape_xXx"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/apelanterns"
+    },
+    {
+      "id": 8415,
+      "name": "Combat Overhaul Fork",
+      "apiAuthor": "Alodh",
+      "downloads": 149369,
+      "authors": [
+        "Alodh"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/combatoverhaulforked"
+    },
+    {
+      "id": 98,
+      "name": "Medieval expansion",
+      "apiAuthor": "Rhonen",
+      "downloads": 148657,
+      "authors": [
+        "Rhonen"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/98"
+    },
+    {
+      "id": 99,
+      "name": "Simple HUD Clock",
+      "apiAuthor": "Rhonen",
+      "downloads": 148490,
+      "authors": [
+        "Rhonen"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/99",
+      "noPublicPage": true
+    },
+    {
+      "id": 3369,
+      "name": "Envelopes",
+      "apiAuthor": "SiiMeR",
+      "downloads": 147386,
+      "authors": [
+        "SiiMeR"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/envelopes"
+    },
+    {
+      "id": 3698,
+      "name": "Substrate",
+      "apiAuthor": "queerty",
+      "downloads": 146854,
+      "authors": [
+        "queerty",
+        "MrFlame",
+        "Averixus"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/substrate"
+    },
+    {
+      "id": 551,
+      "name": "More Animals",
+      "apiAuthor": "Catasteroid",
+      "downloads": 146528,
+      "authors": [
+        "Catasteroid",
+        "sekelsta"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/moreanimals"
+    },
+    {
+      "id": 2195,
+      "name": "Fauna of the Stone Age: Dinornithiformes Plus",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 146010,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/dinornithidae"
+    },
+    {
+      "id": 5283,
+      "name": "Forgotten Armory: Hussar style",
+      "apiAuthor": "AladarCZ",
+      "downloads": 145976,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/5283",
+      "noPublicPage": true
+    },
+    {
+      "id": 1186,
+      "name": "Block Overlay",
+      "apiAuthor": "Xel",
+      "downloads": 145676,
+      "authors": [
+        "Xel"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/xray"
+    },
+    {
+      "id": 640,
+      "name": "The Basics - Roleplay (RP) Proximity Chat and more!",
+      "apiAuthor": "BASIC",
+      "downloads": 143024,
+      "authors": [
+        "BASIC"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/thebasics"
+    },
+    {
+      "id": 3424,
+      "name": "Fauna of the Stone Age: Cervinae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 142840,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/cervinae"
+    },
+    {
+      "id": 1841,
+      "name": "Status Hud Continued",
+      "apiAuthor": "Gravydigger",
+      "downloads": 142601,
+      "authors": [
+        "Gravydigger"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/statushudcont"
+    },
+    {
+      "id": 1036,
+      "name": "A Wearable Light",
+      "apiAuthor": "misterandydandy",
+      "downloads": 141500,
+      "authors": [
+        "misterandydandy"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/1036",
+      "noPublicPage": true
+    },
+    {
+      "id": 8279,
+      "name": "Stone Quarry Standalone Repack",
+      "apiAuthor": "fipil",
+      "downloads": 141152,
+      "authors": [
+        "fipil"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/stonequarystandalonerepack"
+    },
+    {
+      "id": 8402,
+      "name": "Firearms fork",
+      "apiAuthor": "Alodh",
+      "downloads": 139419,
+      "authors": [
+        "Alodh"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/firearmsfork"
+    },
+    {
+      "id": 5658,
+      "name": "Extra Firearms [FORK]",
+      "apiAuthor": "manny59",
+      "downloads": 138322,
+      "authors": [
+        "manny59"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/5658"
+    },
+    {
+      "id": 2374,
+      "name": "Long term food",
+      "apiAuthor": "MrFlame",
+      "downloads": 136229,
+      "authors": [
+        "MrFlame"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/longtermfood"
+    },
+    {
+      "id": 1666,
+      "name": "Floral Zones: Caribbean Region",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 136088,
+      "authors": [
+        "Tentharchitect",
+        "Flish"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/floralzonescaribbeanregion"
+    },
+    {
+      "id": 2150,
+      "name": "Fauna of the Stone Age: Manidae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 135922,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/manidae"
+    },
+    {
+      "id": 443,
+      "name": "Zoom Button - Reborn",
+      "apiAuthor": "SpearAndFang",
+      "downloads": 135041,
+      "authors": [
+        "SpearAndFang",
+        "Furio"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/zoombutton"
+    },
+    {
+      "id": 2648,
+      "name": "Real Grapes",
+      "apiAuthor": "xXx_Ape_xXx",
+      "downloads": 134477,
+      "authors": [
+        "xXx_Ape_xXx"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/realgrapes"
+    },
+    {
+      "id": 2811,
+      "name": "Fauna of the Stone Age: Felinae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 133879,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/felinae"
+    },
+    {
+      "id": 2711,
+      "name": "Fauna of the Stone Age: Spheniscidae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 133505,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/spheniscidae"
+    },
+    {
+      "id": 4837,
+      "name": "Salty´s Movement: Crawl & Dive",
+      "apiAuthor": "SaltyWater",
+      "downloads": 132633,
+      "authors": [
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/crawlanddive"
+    },
+    {
+      "id": 4217,
+      "name": "Billposting",
+      "apiAuthor": "Moby_",
+      "downloads": 129641,
+      "authors": [
+        "Moby_"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/billposting"
+    },
+    {
+      "id": 4443,
+      "name": "SlowTox",
+      "apiAuthor": "XyrVexus",
+      "downloads": 129440,
+      "authors": [
+        "XyrVexus"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/slowtox"
+    },
+    {
+      "id": 1570,
+      "name": "Floral Zones: Cape Region",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 128801,
+      "authors": [
+        "Tentharchitect",
+        "Flish"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/floralzonescaperegion"
+    },
+    {
+      "id": 4696,
+      "name": "Salty´s Movement: Catch Ledge",
+      "apiAuthor": "SaltyWater",
+      "downloads": 128450,
+      "authors": [
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/catchledge"
+    },
+    {
+      "id": 3692,
+      "name": "Electrical Progressive: Basics",
+      "apiAuthor": "tehtelev",
+      "downloads": 128432,
+      "authors": [
+        "tehtelev",
+        "Kotl",
+        "Auto_Yoba"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/electricalprogressivebasics"
+    },
+    {
+      "id": 1077,
+      "name": "Joy of Sailing",
+      "apiAuthor": "Moby_",
+      "downloads": 128238,
+      "authors": [
+        "Moby_",
+        "chrisunfocused"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/joyofsailing"
+    },
+    {
+      "id": 1842,
+      "name": "One-Roof",
+      "apiAuthor": "tui_smuggler",
+      "downloads": 128068,
+      "authors": [
+        "tui_smuggler"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/oneroof"
+    },
+    {
+      "id": 2081,
+      "name": "Floral Zones: East Asiatic Region",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 127306,
+      "authors": [
+        "Tentharchitect",
+        "Flish"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/floralzoneseastasiaticregion"
+    },
+    {
+      "id": 2216,
+      "name": "KRPG Enchantment",
+      "apiAuthor": "BloodThunder",
+      "downloads": 126978,
+      "authors": [
+        "BloodThunder"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/krpgenchantment"
+    },
+    {
+      "id": 1989,
+      "name": "Floral Zones: Central Australian Region",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 126423,
+      "authors": [
+        "Tentharchitect",
+        "Flish"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/floralzonescentralaustralianregion"
+    },
+    {
+      "id": 686,
+      "name": "Buzzwords",
+      "apiAuthor": "SpearAndFang",
+      "downloads": 126419,
+      "authors": [
+        "SpearAndFang"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/buzzwords"
+    },
+    {
+      "id": 2779,
+      "name": "Floral Zones: Mediterranean Region",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 126153,
+      "authors": [
+        "Tentharchitect",
+        "Flish"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/floralzonesmediterraneanregion"
+    },
+    {
+      "id": 3691,
+      "name": "Electrical Progressive: Core",
+      "apiAuthor": "tehtelev",
+      "downloads": 125681,
+      "authors": [
+        "tehtelev",
+        "Kotl",
+        "Auto_Yoba"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/electricalprogressivecore"
+    },
+    {
+      "id": 1635,
+      "name": "Decor Bazaar",
+      "apiAuthor": "waterdrinker",
+      "downloads": 125109,
+      "authors": [
+        "waterdrinker",
+        "Feidry",
+        "Drex_"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/decorbazaar"
+    },
+    {
+      "id": 4687,
+      "name": "CarryOnLib",
+      "apiAuthor": "NerdScurvy",
+      "downloads": 123737,
+      "authors": [
+        "NerdScurvy"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/carryonlib"
+    },
+    {
+      "id": 3693,
+      "name": "Electrical Progressive: QOL",
+      "apiAuthor": "tehtelev",
+      "downloads": 123509,
+      "authors": [
+        "tehtelev",
+        "Kotl",
+        "Auto_Yoba"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/electricalprogressiveqol"
+    },
+    {
+      "id": 2180,
+      "name": "Floral Zones: Neozeylandic Region",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 122182,
+      "authors": [
+        "Tentharchitect",
+        "Flish"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/floralzonesneozeylandicregion"
+    },
+    {
+      "id": 8416,
+      "name": "Armory Fork",
+      "apiAuthor": "Alodh",
+      "downloads": 122035,
+      "authors": [
+        "Alodh"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/armoryfork"
+    },
+    {
+      "id": 4257,
+      "name": "Darce's Drifters Redone",
+      "apiAuthor": "Xozkov",
+      "downloads": 119884,
+      "authors": [
+        "Xozkov"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/darcesdriftersredone"
+    },
+    {
+      "id": 9270,
+      "name": "Expanded Foods: Meals Module 1.0.0-dev.9",
+      "apiAuthor": "l33tmaan",
+      "downloads": 119381,
+      "authors": [
+        "l33tmaan"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/efmealsmodule"
+    },
+    {
+      "id": 4842,
+      "name": "Heraldry : Core",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 118294,
+      "authors": [
+        "DanaCraluminum",
+        "Moby_",
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/heraldry"
+    },
+    {
+      "id": 1518,
+      "name": "Geology Additions ",
+      "apiAuthor": "small_fern",
+      "downloads": 117377,
+      "authors": [
+        "small_fern",
+        "Catasteroid"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/geologyaddons"
+    },
+    {
+      "id": 1856,
+      "name": "Wildcraft: Trees and Shrubs",
+      "apiAuthor": "gabb",
+      "downloads": 116991,
+      "authors": [
+        "gabb",
+        "LedyanayaSonya"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/wildcrafttree"
+    },
+    {
+      "id": 5174,
+      "name": "Regalia",
+      "apiAuthor": "Chiruda",
+      "downloads": 116868,
+      "authors": [
+        "Chiruda"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/regalia"
+    },
+    {
+      "id": 6459,
+      "name": "Place On Slabs",
+      "apiAuthor": "BeloMaximka",
+      "downloads": 116088,
+      "authors": [
+        "BeloMaximka"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/6459",
+      "noPublicPage": true
+    },
+    {
+      "id": 4598,
+      "name": "Scaffolding",
+      "apiAuthor": "123Gurkensalat",
+      "downloads": 112952,
+      "authors": [
+        "123Gurkensalat"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/scafolding"
+    },
+    {
+      "id": 3912,
+      "name": "Metal Cooking Pots",
+      "apiAuthor": "Yoldovahkriid",
+      "downloads": 112516,
+      "authors": [
+        "Yoldovahkriid"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/metalpots"
+    },
+    {
+      "id": 1049,
+      "name": "Scarecrow",
+      "apiAuthor": "Mandikor",
+      "downloads": 111658,
+      "authors": [
+        "Mandikor"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/scarecrow"
+    },
+    {
+      "id": 540,
+      "name": "Feverstone's Horses",
+      "apiAuthor": "Ahrondus",
+      "downloads": 110946,
+      "authors": [
+        "Ahrondus",
+        "Verlia"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/feverstonehorses"
+    },
+    {
+      "id": 6787,
+      "name": "Salty´s TerraTag",
+      "apiAuthor": "SaltyWater",
+      "downloads": 110301,
+      "authors": [
+        "SaltyWater",
+        "Neptaris"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/terratag"
+    },
+    {
+      "id": 3792,
+      "name": "Floral Zones: Cosmopolitan Region",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 110198,
+      "authors": [
+        "Tentharchitect",
+        "Flish"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/floralzonescosmopolitanregion"
+    },
+    {
+      "id": 3214,
+      "name": "Antlers & horns",
+      "apiAuthor": "Aillun",
+      "downloads": 108654,
+      "authors": [
+        "Aillun",
+        "Kyokui"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/antlershorns"
+    },
+    {
+      "id": 5147,
+      "name": "Heraldry : Banners",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 107892,
+      "authors": [
+        "DanaCraluminum",
+        "Moby_",
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/heraldrybanners"
+    },
+    {
+      "id": 38,
+      "name": "Meteoric Expansion",
+      "apiAuthor": "Taska",
+      "downloads": 105958,
+      "authors": [
+        "Taska"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/38"
+    },
+    {
+      "id": 5455,
+      "name": "Material Needs",
+      "apiAuthor": "Nephelangelo",
+      "downloads": 103192,
+      "authors": [
+        "Nephelangelo"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/materialneeds"
+    },
+    {
+      "id": 8403,
+      "name": "Crossbows Fork",
+      "apiAuthor": "Alodh",
+      "downloads": 102644,
+      "authors": [
+        "Alodh"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/crossbowsfork"
+    },
+    {
+      "id": 363,
+      "name": "Vanilla Variants",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 102642,
+      "authors": [
+        "DanaCraluminum"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/vanvar"
+    },
+    {
+      "id": 1407,
+      "name": "Temporal gears stack",
+      "apiAuthor": "Guimoute",
+      "downloads": 101510,
+      "authors": [
+        "Guimoute"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/temporalgearsstack"
+    },
+    {
+      "id": 3048,
+      "name": "Fauna of the Stone Age: Vombatidae Plus",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 100924,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/vombatidae"
+    },
+    {
+      "id": 7256,
+      "name": "Wanderer's Sketchbook",
+      "apiAuthor": "JeanPierre",
+      "downloads": 100749,
+      "authors": [
+        "JeanPierre"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/7256"
+    },
+    {
+      "id": 2947,
+      "name": "Auto Config Lib",
+      "apiAuthor": "TheInsanityGod",
+      "downloads": 100498,
+      "authors": [
+        "TheInsanityGod"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/autoconfiglib"
+    },
+    {
+      "id": 5723,
+      "name": "Lupines",
+      "apiAuthor": "Dexapnow",
+      "downloads": 100219,
+      "authors": [
+        "Dexapnow"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/lupines"
+    },
+    {
+      "id": 8244,
+      "name": "CommonLib-Forked",
+      "apiAuthor": "sknnr",
+      "downloads": 99399,
+      "authors": [
+        "sknnr"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/commonlibforked"
+    },
+    {
+      "id": 6495,
+      "name": "Playerlist Revived",
+      "apiAuthor": "AzoraHusky",
+      "downloads": 99246,
+      "authors": [
+        "AzoraHusky"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/6495",
+      "noPublicPage": true
+    },
+    {
+      "id": 8410,
+      "name": "Quivers and Sheaths Fork",
+      "apiAuthor": "Alodh",
+      "downloads": 99059,
+      "authors": [
+        "Alodh"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/quiversfork"
+    },
+    {
+      "id": 3380,
+      "name": "VS AIRSHIP MOD",
+      "apiAuthor": "RIVVION",
+      "downloads": 99024,
+      "authors": [
+        "RIVVION",
+        "Pal_5000",
+        "Freakyuser396",
+        "TygrysT",
+        "DarthSack"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/vsairshipmod"
+    },
+    {
+      "id": 8235,
+      "name": "Emotes",
+      "apiAuthor": "SiiMeR",
+      "downloads": 98875,
+      "authors": [
+        "SiiMeR",
+        "W4RD0"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/emotes"
+    },
+    {
+      "id": 130,
+      "name": "Braziers",
+      "apiAuthor": "Jozhin_z_bazhin",
+      "downloads": 98751,
+      "authors": [
+        "Jozhin_z_bazhin"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/braziers"
+    },
+    {
+      "id": 6520,
+      "name": "Forgotten Armory: Varangian Style",
+      "apiAuthor": "AladarCZ",
+      "downloads": 98680,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/6520",
+      "noPublicPage": true
+    },
+    {
+      "id": 3028,
+      "name": "Instruments QuackPack",
+      "apiAuthor": "Quacksol",
+      "downloads": 98331,
+      "authors": [
+        "Quacksol"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/3028",
+      "noPublicPage": true
+    },
+    {
+      "id": 2773,
+      "name": "Salty´s Manual: Quenching (In game since 1.22)",
+      "apiAuthor": "SaltyWater",
+      "downloads": 97958,
+      "authors": [
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/manualquenching"
+    },
+    {
+      "id": 9585,
+      "name": "Expanded Foods: Chef's Tricks 1.0.0-dev.6",
+      "apiAuthor": "l33tmaan",
+      "downloads": 97670,
+      "authors": [
+        "l33tmaan"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/efchefstricks"
+    },
+    {
+      "id": 3853,
+      "name": "Fauna of the Stone Age: Iniidae Plus",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 97381,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/iniidae"
+    },
+    {
+      "id": 573,
+      "name": "Juicy Ores [Finished]",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 95894,
+      "authors": [
+        "DanaCraluminum"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/juicyores"
+    },
+    {
+      "id": 4054,
+      "name": "Fauna of the Stone Age: Chelonioidea",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 95324,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/chelonioidea"
+    },
+    {
+      "id": 667,
+      "name": "Fox Taming",
+      "apiAuthor": "Xel",
+      "downloads": 94373,
+      "authors": [
+        "Xel"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/fox"
+    },
+    {
+      "id": 2983,
+      "name": "Goblin ears (and friends)",
+      "apiAuthor": "Aillun",
+      "downloads": 92862,
+      "authors": [
+        "Aillun"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/goblinears"
+    },
+    {
+      "id": 1213,
+      "name": "FairPlayGuardian",
+      "apiAuthor": "Th3Dilli",
+      "downloads": 92404,
+      "authors": [
+        "Th3Dilli"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/fairplayguardian"
+    },
+    {
+      "id": 3334,
+      "name": "Fauna of the Stone Age: Viverridae Plus",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 91130,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/viverridae"
+    },
+    {
+      "id": 5310,
+      "name": "Medieval Architecture",
+      "apiAuthor": "ChaosPrinzessin",
+      "downloads": 88480,
+      "authors": [
+        "ChaosPrinzessin"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/5310",
+      "noPublicPage": true
+    },
+    {
+      "id": 49,
+      "name": "Helve Hammer Extensions",
+      "apiAuthor": "DArkHekRoMaNT",
+      "downloads": 87382,
+      "authors": [
+        "DArkHekRoMaNT"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/helvehammerext"
+    },
+    {
+      "id": 5995,
+      "name": "Clothier's Heirlooms",
+      "apiAuthor": "RIVVION",
+      "downloads": 86756,
+      "authors": [
+        "RIVVION",
+        "Pal_5000",
+        "Freakyuser396",
+        "TygrysT",
+        "DarthSack"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/clothiersheirlooms"
+    },
+    {
+      "id": 3142,
+      "name": "Fauna of the Stone Age: Meiolaniidae",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 86393,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/meiolaniidae"
+    },
+    {
+      "id": 1520,
+      "name": "Storage Options",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 86295,
+      "authors": [
+        "DanaCraluminum"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/storageoptions"
+    },
+    {
+      "id": 529,
+      "name": "Composter [Finished]",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 86166,
+      "authors": [
+        "DanaCraluminum"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/composter"
+    },
+    {
+      "id": 5751,
+      "name": "Terrain Slabs",
+      "apiAuthor": "BeloMaximka",
+      "downloads": 85578,
+      "authors": [
+        "BeloMaximka"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/terrainslabs"
+    },
+    {
+      "id": 2005,
+      "name": "Kanahaku`s  (Not Only) Spear Expansion",
+      "apiAuthor": "Kanahaku",
+      "downloads": 85549,
+      "authors": [
+        "Kanahaku"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/2005",
+      "noPublicPage": true
+    },
+    {
+      "id": 460,
+      "name": "Blacksmith name",
+      "apiAuthor": "KenigVovan",
+      "downloads": 84754,
+      "authors": [
+        "KenigVovan"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/460",
+      "noPublicPage": true
+    },
+    {
+      "id": 728,
+      "name": "VS Quest",
+      "apiAuthor": "Gerste",
+      "downloads": 83860,
+      "authors": [
+        "Gerste",
+        "Psyloh"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/vsquest"
+    },
+    {
+      "id": 4006,
+      "name": "Diverse Diets",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 83628,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/diversediets"
+    },
+    {
+      "id": 4748,
+      "name": "Rubberbandaid",
+      "apiAuthor": "Chronolegionaire",
+      "downloads": 83024,
+      "authors": [
+        "Chronolegionaire"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/4748",
+      "noPublicPage": true
+    },
+    {
+      "id": 2203,
+      "name": "Banners [OBSOLETE BY ANOTHER MOD]",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 82340,
+      "authors": [
+        "DanaCraluminum",
+        "Moby_"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/danaflags"
+    },
+    {
+      "id": 6340,
+      "name": "Material Needs: Geology",
+      "apiAuthor": "Nephelangelo",
+      "downloads": 80955,
+      "authors": [
+        "Nephelangelo"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/materialneedsgeology"
+    },
+    {
+      "id": 1869,
+      "name": "Cartographer",
+      "apiAuthor": "Hedede",
+      "downloads": 80573,
+      "authors": [
+        "Hedede"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/nbcartographer"
+    },
+    {
+      "id": 5277,
+      "name": "Equus: Tack and Equipment",
+      "apiAuthor": "Freakyuser396",
+      "downloads": 80328,
+      "authors": [
+        "Freakyuser396",
+        "sekelsta",
+        "Shintharo12"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/tackandequipment"
+    },
+    {
+      "id": 4823,
+      "name": "Heraldry : Capes",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 80303,
+      "authors": [
+        "DanaCraluminum",
+        "Moby_",
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/capes"
+    },
+    {
+      "id": 1072,
+      "name": "Mannequin",
+      "apiAuthor": "misterandydandy",
+      "downloads": 78178,
+      "authors": [
+        "misterandydandy"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/1072",
+      "noPublicPage": true
+    },
+    {
+      "id": 2316,
+      "name": "Salt and Sands",
+      "apiAuthor": "Catasteroid",
+      "downloads": 77954,
+      "authors": [
+        "Catasteroid",
+        "sekelsta",
+        "Valkyrja"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/saltandsands"
+    },
+    {
+      "id": 4815,
+      "name": "Valkyrja's Hair Styler",
+      "apiAuthor": "Valkyrja",
+      "downloads": 76758,
+      "authors": [
+        "Valkyrja"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/valkyrjahair"
+    },
+    {
+      "id": 3927,
+      "name": "Vanilla armory",
+      "apiAuthor": "WolfWarrior",
+      "downloads": 76690,
+      "authors": [
+        "WolfWarrior"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/3927",
+      "noPublicPage": true
+    },
+    {
+      "id": 3803,
+      "name": "Blackguard Additions",
+      "apiAuthor": "Irakonul",
+      "downloads": 75701,
+      "authors": [
+        "Irakonul"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/3803"
+    },
+    {
+      "id": 6196,
+      "name": "Eternal Stew",
+      "apiAuthor": "Paxus",
+      "downloads": 75500,
+      "authors": [
+        "Paxus",
+        "unHallowed"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/eternalstew"
+    },
+    {
+      "id": 4479,
+      "name": "Charlotte & Tassa's clothes",
+      "apiAuthor": "Aillun",
+      "downloads": 75277,
+      "authors": [
+        "Aillun",
+        "Tassa"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/charlottesclothes"
+    },
+    {
+      "id": 5967,
+      "name": "Elk Variants",
+      "apiAuthor": "SiiMeR",
+      "downloads": 75184,
+      "authors": [
+        "SiiMeR"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/elkvariants"
+    },
+    {
+      "id": 128,
+      "name": "Xandus Inventory Tweaks",
+      "apiAuthor": "Xandu",
+      "downloads": 74615,
+      "authors": [
+        "Xandu"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/128",
+      "noPublicPage": true
+    },
+    {
+      "id": 4042,
+      "name": "Entity Nametags",
+      "apiAuthor": "SiiMeR",
+      "downloads": 73913,
+      "authors": [
+        "SiiMeR",
+        "Zaedin"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/entitynametags"
+    },
+    {
+      "id": 2813,
+      "name": "Firewood to sticks",
+      "apiAuthor": "Akhates",
+      "downloads": 73883,
+      "authors": [
+        "Akhates"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/2813",
+      "noPublicPage": true
+    },
+    {
+      "id": 647,
+      "name": "More Torch Holders",
+      "apiAuthor": "Lodeclaw",
+      "downloads": 72919,
+      "authors": [
+        "Lodeclaw"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/moretorchholders"
+    },
+    {
+      "id": 2471,
+      "name": "Gourmand",
+      "apiAuthor": "bluelightning32",
+      "downloads": 72843,
+      "authors": [
+        "bluelightning32"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/2471",
+      "noPublicPage": true
+    },
+    {
+      "id": 111,
+      "name": "(Old, do not use) Wildcraft v1.6.6",
+      "apiAuthor": "gabb",
+      "downloads": 72745,
+      "authors": [
+        "gabb"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/wildcraft"
+    },
+    {
+      "id": 950,
+      "name": "C&N Market",
+      "apiAuthor": "KenigVovan",
+      "downloads": 72359,
+      "authors": [
+        "KenigVovan"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/canmarket"
+    },
+    {
+      "id": 7686,
+      "name": "Chonky Vessels",
+      "apiAuthor": "Elf",
+      "downloads": 72348,
+      "authors": [
+        "Elf"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/7686",
+      "noPublicPage": true
+    },
+    {
+      "id": 2746,
+      "name": "Better Loot",
+      "apiAuthor": "DejFidOFF",
+      "downloads": 72180,
+      "authors": [
+        "DejFidOFF"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/betterloot"
+    },
+    {
+      "id": 100,
+      "name": "Workbench expansion",
+      "apiAuthor": "Rhonen",
+      "downloads": 71731,
+      "authors": [
+        "Rhonen"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/100"
+    },
+    {
+      "id": 2089,
+      "name": "Level UP",
+      "apiAuthor": "BoboDev",
+      "downloads": 71249,
+      "authors": [
+        "BoboDev"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/levelup"
+    },
+    {
+      "id": 3934,
+      "name": "Interesting Ore Gen",
+      "apiAuthor": "RosstheGreat",
+      "downloads": 70474,
+      "authors": [
+        "RosstheGreat"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/interestingoregen"
+    },
+    {
+      "id": 7736,
+      "name": "Portcullis, Drawbridges and stuff",
+      "apiAuthor": "Bannta",
+      "downloads": 70418,
+      "authors": [
+        "Bannta"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/portcullis"
+    },
+    {
+      "id": 115,
+      "name": "QPTECH",
+      "apiAuthor": "QPTech",
+      "downloads": 70408,
+      "authors": [
+        "QPTech",
+        "misterandydandy",
+        "Rinly"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/qptech"
+    },
+    {
+      "id": 6382,
+      "name": "Material Needs: Flowers",
+      "apiAuthor": "Nephelangelo",
+      "downloads": 70123,
+      "authors": [
+        "Nephelangelo"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/materialneedsflowers"
+    },
+    {
+      "id": 3896,
+      "name": "Female Seraph",
+      "apiAuthor": "Glupper",
+      "downloads": 69928,
+      "authors": [
+        "Glupper"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/femaleseraph"
+    },
+    {
+      "id": 61,
+      "name": "Extra Chests",
+      "apiAuthor": "Dauron",
+      "downloads": 69896,
+      "authors": [
+        "Dauron"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/61"
+    },
+    {
+      "id": 4799,
+      "name": "Canoe mod 1.21",
+      "apiAuthor": "goonalgaib",
+      "downloads": 69581,
+      "authors": [
+        "goonalgaib"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/canoemode"
+    },
+    {
+      "id": 3694,
+      "name": "Electrical Progressive: Equipment",
+      "apiAuthor": "tehtelev",
+      "downloads": 69167,
+      "authors": [
+        "tehtelev",
+        "Kotl",
+        "Auto_Yoba"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/electricalprogressiveequipment"
+    },
+    {
+      "id": 2732,
+      "name": "Unconscious (Revive)",
+      "apiAuthor": "propaneko",
+      "downloads": 69099,
+      "authors": [
+        "propaneko"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/unconscious"
+    },
+    {
+      "id": 1397,
+      "name": "Conquest Landform Overhaul",
+      "apiAuthor": "CreativeRealms",
+      "downloads": 68906,
+      "authors": [
+        "CreativeRealms"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/conquestlandformoverhaul"
+    },
+    {
+      "id": 1150,
+      "name": "Fields and Plateaus",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 68165,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/fieldsandplateaus"
+    },
+    {
+      "id": 5322,
+      "name": "Skaven/Rat Player Race",
+      "apiAuthor": "Vivid_Tallow",
+      "downloads": 68093,
+      "authors": [
+        "Vivid_Tallow",
+        "Villick"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/skavenratplayermodel"
+    },
+    {
+      "id": 3920,
+      "name": "Fauna of the Stone Age: Thylacinidae Plus",
+      "apiAuthor": "Tentharchitect",
+      "downloads": 66338,
+      "authors": [
+        "Tentharchitect"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/thylacinidae"
+    },
+    {
+      "id": 8616,
+      "name": "Visible Ores And Minerals",
+      "apiAuthor": "Skyforger007",
+      "downloads": 66328,
+      "authors": [
+        "Skyforger007"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/visibleoresandminerals"
+    },
+    {
+      "id": 9221,
+      "name": "Player Corpse (Azu Modded)",
+      "apiAuthor": "azurempress",
+      "downloads": 66168,
+      "authors": [
+        "azurempress"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/playercorpseforkedazu"
+    },
+    {
+      "id": 1367,
+      "name": "Fantasy Creatures",
+      "apiAuthor": "Kiptrix",
+      "downloads": 65972,
+      "authors": [
+        "Kiptrix"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/fantasycreatures"
+    },
+    {
+      "id": 4758,
+      "name": "Make Tea Forked",
+      "apiAuthor": "sargentsteveEr",
+      "downloads": 65822,
+      "authors": [
+        "sargentsteveEr"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/maketeaforked"
+    },
+    {
+      "id": 1709,
+      "name": "Swordz",
+      "apiAuthor": "Zolgrim",
+      "downloads": 65528,
+      "authors": [
+        "Zolgrim"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/swordz"
+    },
+    {
+      "id": 4173,
+      "name": "Salty´s Cave Symphony",
+      "apiAuthor": "SaltyWater",
+      "downloads": 64969,
+      "authors": [
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/cavesymphony"
+    },
+    {
+      "id": 2160,
+      "name": "Eternal Seraph: Backpacks",
+      "apiAuthor": "Lumvik",
+      "downloads": 64767,
+      "authors": [
+        "Lumvik"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/eternalsbackpacks"
+    },
+    {
+      "id": 1978,
+      "name": "Vintage Engineering",
+      "apiAuthor": "Buggi",
+      "downloads": 64657,
+      "authors": [
+        "Buggi"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/vintageengineering"
+    },
+    {
+      "id": 992,
+      "name": "Posts and Beams",
+      "apiAuthor": "Zach2039",
+      "downloads": 64232,
+      "authors": [
+        "Zach2039",
+        "ShaeTsu"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/postsandbeams"
+    },
+    {
+      "id": 5052,
+      "name": "Salty´s Immersive: Lanterns",
+      "apiAuthor": "SaltyWater",
+      "downloads": 64169,
+      "authors": [
+        "SaltyWater"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/immersivelanterns"
+    },
+    {
+      "id": 7100,
+      "name": "Forgotten Armory: Jousting style",
+      "apiAuthor": "AladarCZ",
+      "downloads": 63935,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/7100",
+      "noPublicPage": true
+    },
+    {
+      "id": 6824,
+      "name": "Opine Upon Pine",
+      "apiAuthor": "whomp",
+      "downloads": 63392,
+      "authors": [
+        "whomp"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/6824",
+      "noPublicPage": true
+    },
+    {
+      "id": 3935,
+      "name": "Forlorn Additons",
+      "apiAuthor": "Irakonul",
+      "downloads": 63039,
+      "authors": [
+        "Irakonul"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/3935",
+      "noPublicPage": true
+    },
+    {
+      "id": 1311,
+      "name": "Mobs Radar [Finished]",
+      "apiAuthor": "DanaCraluminum",
+      "downloads": 62749,
+      "authors": [
+        "DanaCraluminum"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/mobsradar"
+    },
+    {
+      "id": 2278,
+      "name": "FendragonBCS",
+      "apiAuthor": "UA_Shaman",
+      "downloads": 62335,
+      "authors": [
+        "UA_Shaman"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/fendragonbcs"
+    },
+    {
+      "id": 5922,
+      "name": "NDL ExpandedGrowth (Mushroom Growth Module)",
+      "apiAuthor": "NateDoesLife",
+      "downloads": 61822,
+      "authors": [
+        "NateDoesLife"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/ndlexpandedgrowthmushrooms"
+    },
+    {
+      "id": 4029,
+      "name": "Japanese Architecture",
+      "apiAuthor": "LilianaXolkiyr",
+      "downloads": 61735,
+      "authors": [
+        "LilianaXolkiyr"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/japanesearchitecture"
+    },
+    {
+      "id": 6368,
+      "name": "Echoes of the Lens: Cinders of Stoneforge",
+      "apiAuthor": "AladarCZ",
+      "downloads": 61649,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/6368",
+      "noPublicPage": true
+    },
+    {
+      "id": 1096,
+      "name": "Fields of Salt",
+      "apiAuthor": "Xytabich",
+      "downloads": 61405,
+      "authors": [
+        "Xytabich"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/fieldsofsalt"
+    },
+    {
+      "id": 2786,
+      "name": "StepUp Advanced",
+      "apiAuthor": "Elocrypt",
+      "downloads": 61331,
+      "authors": [
+        "Elocrypt"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/stepupadvanced"
+    },
+    {
+      "id": 7095,
+      "name": "Racial Equality (Expanded)",
+      "apiAuthor": "Tomoyuki",
+      "downloads": 61310,
+      "authors": [
+        "Tomoyuki"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/racialequalityexpanded"
+    },
+    {
+      "id": 1717,
+      "name": "BlackSmith Enhancements",
+      "apiAuthor": "Roscati",
+      "downloads": 61150,
+      "authors": [
+        "Roscati",
+        "misterandydandy",
+        "jayu",
+        "dinolord919"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/blacksmithenhancements"
+    },
+    {
+      "id": 8192,
+      "name": "Blush and Bins",
+      "apiAuthor": "P1nkOblivion",
+      "downloads": 60797,
+      "authors": [
+        "P1nkOblivion"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/blushandbins"
+    },
+    {
+      "id": 7799,
+      "name": "Algernon's Terrain Sampler Lib",
+      "apiAuthor": "Algernon",
+      "downloads": 60608,
+      "authors": [
+        "Algernon"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/algernonsterrainsampler"
+    },
+    {
+      "id": 2842,
+      "name": "Canoe Mod",
+      "apiAuthor": "iuno",
+      "downloads": 60524,
+      "authors": [
+        "iuno"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/canoemod"
+    },
+    {
+      "id": 4641,
+      "name": "Fantasy Creatures Reborn",
+      "apiAuthor": "Swiftthistle",
+      "downloads": 60078,
+      "authors": [
+        "Swiftthistle"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/fantasycreaturesreborn"
+    },
+    {
+      "id": 374,
+      "name": "Extra Overlays",
+      "apiAuthor": "DArkHekRoMaNT",
+      "downloads": 59301,
+      "authors": [
+        "DArkHekRoMaNT"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/extraoverlays"
+    },
+    {
+      "id": 4498,
+      "name": "Sticks from Firewood | Mallow's QOL Mods",
+      "apiAuthor": "IAmMallow",
+      "downloads": 59127,
+      "authors": [
+        "IAmMallow"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/mallowsqolsticksfromfirewood"
+    },
+    {
+      "id": 8590,
+      "name": "Grassroots",
+      "apiAuthor": "sunnye",
+      "downloads": 58838,
+      "authors": [
+        "sunnye",
+        "fubfubfub"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/grassroots"
+    },
+    {
+      "id": 6290,
+      "name": "Abyssal Depths",
+      "apiAuthor": "AladarCZ",
+      "downloads": 58748,
+      "authors": [
+        "AladarCZ"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/6290",
+      "noPublicPage": true
+    },
+    {
+      "id": 2501,
+      "name": "Sammiches",
+      "apiAuthor": "Art3m1s",
+      "downloads": 58566,
+      "authors": [
+        "Art3m1s"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/sammiches"
+    },
+    {
+      "id": 1662,
+      "name": "Better Sticks",
+      "apiAuthor": "CommonConDog",
+      "downloads": 58283,
+      "authors": [
+        "CommonConDog"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/1662",
+      "noPublicPage": true
+    },
+    {
+      "id": 1614,
+      "name": "Immersive Wood Chopping",
+      "apiAuthor": "NemaxuswarZet",
+      "downloads": 58210,
+      "authors": [
+        "NemaxuswarZet"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/immersivewoodchopping"
+    },
+    {
+      "id": 2979,
+      "name": "NDL Wooden Torch Holders",
+      "apiAuthor": "NateDoesLife",
+      "downloads": 58200,
+      "authors": [
+        "NateDoesLife"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/ndlwoodentorchholders"
+    },
+    {
+      "id": 8146,
+      "name": "KCs Dragon Player",
+      "apiAuthor": "kestrelcrow",
+      "downloads": 58115,
+      "authors": [
+        "kestrelcrow"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/kcsdragons"
+    },
+    {
+      "id": 3722,
+      "name": "Torch Holder Smithing Plus ",
+      "apiAuthor": "HoodedHero",
+      "downloads": 57774,
+      "authors": [
+        "HoodedHero"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/3722",
+      "noPublicPage": true
+    },
+    {
+      "id": 4026,
+      "name": "Cooperative Combat Rework Reupload",
+      "apiAuthor": "justOmi",
+      "downloads": 57545,
+      "authors": [
+        "justOmi"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/cooperativecombatrr"
+    },
+    {
+      "id": 10,
+      "name": "Anvil Metal Recovery",
+      "apiAuthor": "Melchior",
+      "downloads": 57362,
+      "authors": [
+        "Melchior"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/amr"
+    },
+    {
+      "id": 2305,
+      "name": "VS Village Aged Village Addon",
+      "apiAuthor": "NiclAss",
+      "downloads": 57351,
+      "authors": [
+        "NiclAss"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/vsvillageaged"
+    },
+    {
+      "id": 3252,
+      "name": "American Frontiersman: Western Wear",
+      "apiAuthor": "GothMoth",
+      "downloads": 57270,
+      "authors": [
+        "GothMoth"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/americanfrontiersman"
+    },
+    {
+      "id": 4511,
+      "name": "Salty & Toast's Immersive: Mining",
+      "apiAuthor": "SaltyWater",
+      "downloads": 57233,
+      "authors": [
+        "SaltyWater",
+        "GamingToast"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/immersivemining"
+    },
+    {
+      "id": 5672,
+      "name": "Panning Machine",
+      "apiAuthor": "Marieldril",
+      "downloads": 56890,
+      "authors": [
+        "Marieldril"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/panningmachine"
+    },
+    {
+      "id": 3257,
+      "name": "Useful Traders",
+      "apiAuthor": "BrownishStorm",
+      "downloads": 56741,
+      "authors": [
+        "BrownishStorm"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/3257",
+      "noPublicPage": true
+    },
+    {
+      "id": 8698,
+      "name": "Shadehouse",
+      "apiAuthor": "MortalityGames",
+      "downloads": 56678,
+      "authors": [
+        "MortalityGames"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/shadehouse"
+    },
+    {
+      "id": 1654,
+      "name": "Biomes",
+      "apiAuthor": "Crabb",
+      "downloads": 56059,
+      "authors": [
+        "Crabb",
+        "Hydromancerx",
+        "actioninja"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/biomes"
+    },
+    {
+      "id": 8261,
+      "name": "Stone Quarry: Forked",
+      "apiAuthor": "Kurallier",
+      "downloads": 55920,
+      "authors": [
+        "Kurallier"
+      ],
+      "sourceUrl": "https://mods.vintagestory.at/show/mod/8261",
+      "noPublicPage": true
+    }
+  ]
+}

@@ -83,6 +83,64 @@ function addSafeLink(links: VintageModDetail["links"], label: string, value: str
   }
 }
 
+const AUTHORS_CACHE_SECONDS = 6 * 60 * 60;
+const MAX_PAGE_BYTES = 2_000_000;
+const authorsCache = new Map<string, { expiresAt: number; authors: string[] }>();
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&#(x[\da-f]+|\d+);?/gi, (_entity, code: string) => {
+      const point = code[0]?.toLowerCase() === "x" ? Number.parseInt(code.slice(1), 16) : Number.parseInt(code, 10);
+      return Number.isInteger(point) && point >= 0 && point <= 0x10ffff ? String.fromCodePoint(point) : "";
+    })
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'");
+}
+
+/**
+ * Liest den "Authors:"-Block der oeffentlichen Mod-Seite (D-039). Die API
+ * liefert nur den Asset-Owner; Co-Autoren stehen ausschliesslich im HTML.
+ */
+export function parseModPageAuthors(html: string): string[] {
+  const block = html.match(/<dt>\s*Authors:\s*<\/dt>\s*<dd>([\s\S]*?)<\/dd>/i);
+  if (!block) return [];
+  const names = [...block[1].matchAll(/<a[^>]*class="username"[^>]*>([\s\S]*?)<\/a>/gi)]
+    .map((match) => decodeHtmlEntities(match[1].replace(/<[^>]*>/g, "")).trim())
+    .filter(Boolean);
+  return [...new Set(names)];
+}
+
+/** Holt die Autoren der Mod-Seite; Fehler ergeben eine leere Liste (nie blockierend). */
+async function getModPageAuthors(modUrl: string): Promise<string[]> {
+  const cached = authorsCache.get(modUrl);
+  if (cached && cached.expiresAt > Date.now()) return cached.authors;
+  try {
+    const response = await fetch(modUrl, {
+      headers: { Accept: "text/html", "User-Agent": "Bismut-ModDB/0.1 (read-only metadata)" },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (!response.ok) return [];
+    const html = await response.text();
+    if (new TextEncoder().encode(html).byteLength > MAX_PAGE_BYTES) return [];
+    const authors = parseModPageAuthors(html);
+    if (authors.length === 0) return [];
+    authorsCache.set(modUrl, { expiresAt: Date.now() + AUTHORS_CACHE_SECONDS * 1000, authors });
+    while (authorsCache.size > 500) {
+      const oldest = authorsCache.keys().next().value;
+      if (oldest === undefined) break;
+      authorsCache.delete(oldest);
+    }
+    return authors;
+  } catch {
+    return [];
+  }
+}
+
 /** Entfernt Upstream-Markup und liefert nur begrenzten, escaped React-Text. */
 function htmlToPlainText(html: string): string {
   const text = html
@@ -287,6 +345,8 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
 
   const raw = parsed.data.mod;
   const summary = normalizeSummary(raw);
+  const pageAuthors = await getModPageAuthors(summary.originalUrl);
+  const authors = [...new Set([summary.author, ...pageAuthors].map((name) => name.trim()).filter(Boolean))];
   const descriptionText = htmlToPlainText(raw.text);
   if (!summary.summary && descriptionText) {
     summary.summary = descriptionText.slice(0, 280).trim();
@@ -299,6 +359,7 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
 
   return ok({
     ...summary,
+    authors,
     descriptionText,
     releases: [...raw.releases]
       .sort((a, b) => b.releaseid - a.releaseid)

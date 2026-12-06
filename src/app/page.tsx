@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { homeReadModels, listProjectsByIds, playerChoiceReadModels } from "@/services/catalog";
 import { LiveModCatalog } from "@/ui/domain/live-mod-catalog";
 import { HomeDiscoverySections } from "@/ui/domain/home-discovery";
+import { HomeTops } from "@/ui/domain/home-tops";
 import { PublicShell } from "@/ui/shell/shells";
 import { PlayerChoicePreview } from "@/ui/domain/community/player-choice/player-choice-preview";
 
@@ -19,6 +20,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <PlayerChoicePreview data={choiceData} projects={choiceProjects} />
 
       <HomeDiscoverySections />
+
+      <HomeTops />
 
       <LiveModCatalog basePath="/" title="ModDB-Katalog" showHeading={false} query={query} />
     </PublicShell>

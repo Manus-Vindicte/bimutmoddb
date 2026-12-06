@@ -639,3 +639,19 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 - Browser-Grenze bleibt unveraendert: Der Preflight laeuft serverseitig, der Browser spricht nur mit unserem Server.
 
 **Qualifikation:** Typecheck/Build gruen, 87/87 Tests (9 Dateien, inkl. neuer Preflight-Tests), 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live-Nachweis: Mod 13880 -> GitHub Mandikor/Vintage.Story.MoldFrame, letzter Push 2026-12-05, Zuverlaessigkeit 95/100 "hoch"; Mod 14096 ohne Quellcode-Link -> 35/100 "niedrig".
+
+## D-039 - 2026-12-06 - Co-Autoren aus den ModDB-Seiten, Home-Sektionen Top Mods und Top Autoren
+
+**Owner-Anforderung:** API erweitern, dann scrapen, untersuchen, danach die Sektionen "Top Mods" und "Top Autoren" im Home Screen erstellen.
+
+**Kontext:** Das API-Feld `author` nennt nur den Asset-Owner. Die Modseite listet alle Autoren (Beispiel Config lib: VSCustodian, Maltiez, TheInsanityGod) - deshalb die Rückfrage "Config lib hat zwei Autoren?".
+
+**Umsetzung:**
+- `vintage-moddb.ts`: `parseModPageAuthors` liest den "Authors:"-Block der Modseite (HTML-Entities dekodiert), `getModPageAuthors` holt ihn mit Timeout, Groessenlimit und 6-Stunden-Cache; Fehler blockieren nie. `VintageModDetail.authors` = Owner plus Co-Autoren (dedupliziert). Detailseite und Mini-Ansicht zeigen die Liste; `/api/vintage-mod/[id]` liefert sie automatisch mit.
+- `tools/scrape-mod-authors.mjs`: Top 300 Mods nach Downloads, Concurrency 4, Retry, Wiederverwendung bereits gescrapter Einträge, Snapshot `src/data/moddb-authors.json`. Einträge ohne oeffentliche Seite (kein Alias, /show/mod/{id} 404) behalten den API-Owner und sind als `noPublicPage` markiert.
+- `services/top-creators.ts`: Aggregation mit voller Gutschrift fuer jeden genannten Autor, topMod je Autor.
+- `ui/domain/home-tops.tsx`: Home-Sektionen "Top Mods" (live, Downloads) und "Top Autoren" (Snapshot) inkl. Quellen- und Coverage-Hinweis.
+
+**Untersuchung (Top-300-Scope):** 300 Mods, 41 ohne oeffentliche Seite, 77 mit mehreren Autoren: 49 mit 2, 18 mit 3, 4 mit 4, 3 mit 5, 1 mit 6, 2 mit 7 Autoren. Maltiez erreicht 3,28 Mio. Downloads (Platz 2), obwohl er als Owner in den Top 300 gar nicht auftaucht; VSCustodian liegt gleichauf. Volle Gutschrift zaehlt ein Mod bei jedem Autor, ist also eine Credit-Rangliste, keine eindeutige Spielerzahl.
+
+**Qualifikation:** Typecheck/Build gruen, 91/91 Tests (10 Dateien, inkl. Parser- und Aggregations-Tests), 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

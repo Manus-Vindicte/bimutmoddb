@@ -272,3 +272,21 @@ describe("Vintage ModDB read-only adapter", () => {
     }
   });
 });
+
+describe("mod page author parsing (D-039)", () => {
+  it("reads the Authors block and decodes entities", async () => {
+    const { parseModPageAuthors } = await import("@/services/vintage-moddb");
+    const html = `<dl class="infobox">
+      <dt>Tags:</dt><dd class="tags"></dd>
+      <dt>Authors:</dt>
+      <dd><a class="username" href="/show/user/A">VSCustodian</a>, <a class="username" href="/show/user/B">Maltiez &amp; Co</a></dd>
+      <dt>Side:</dt><dt>Both</dt>
+    </dl>`;
+    expect(parseModPageAuthors(html)).toEqual(["VSCustodian", "Maltiez & Co"]);
+  });
+
+  it("returns an empty list when the block is missing", async () => {
+    const { parseModPageAuthors } = await import("@/services/vintage-moddb");
+    expect(parseModPageAuthors("<html><body>kein infobox</body></html>")).toEqual([]);
+  });
+});

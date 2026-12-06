@@ -90,6 +90,8 @@ export type VintageModRelease = {
 };
 
 export type VintageModDetail = VintageModSummary & {
+  /** Asset-Owner aus der API plus Co-Autoren von der ModDB-Seite (D-039). */
+  authors: string[];
   descriptionText: string;
   releases: VintageModRelease[];
   links: { label: string; url: string }[];
