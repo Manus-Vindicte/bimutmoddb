@@ -666,3 +666,14 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - Katalog-Grid: ab 2xl (1536 px) acht Spalten (`2xl:grid-cols-8`), darunter weiter automatisch gefuellte Spalten ab 300 px Mindestbreite.
 
 **Qualifikation:** Typecheck/Build gruen, 91/91 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-041 - 2026-12-06 - Filter-Panel links, 6 Mods pro Zeile
+
+**Owner-Anforderung:** Acht Karten pro Zeile sind zu viel, "weil wir linken panel verlieren" - gewuenscht: Filter panel + 6 Cards.
+
+**Umsetzung (`live-mod-catalog.tsx`):**
+- Das Filter-/Suchpanel liegt jetzt links als eigene Spalte (`xl:grid-cols-[17rem_minmax(0,1fr)]`, auf xl sticky); unterhalb von xl stapelt es ueber den Ergebnissen.
+- Das Karten-Grid zeigt ab 2xl sechs Spalten (`2xl:grid-cols-6`) statt acht; darunter automatisch gefuellte Spalten ab 220 px Mindestbreite.
+- Die 8-Spalten-Regel aus D-040 ist damit ersetzt.
+
+**Qualifikation:** Typecheck/Build gruen, 91/91 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; HTML-Pruefung bestaetigt Aside "Filter und Suche", 6er-Grid und 12x "Qualitaet" ohne "Risiko".
