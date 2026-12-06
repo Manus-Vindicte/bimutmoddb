@@ -42,15 +42,43 @@ export interface ModAnalysisContext {
   duplicateSummaryCount?: number;
   /** Referenz-Zeitpunkt für Alters-Grace (Tests). */
   now?: Date;
+  /** Ergebnis des Git-Preflights fuer den Quellcode-Link (nur Detailseite). */
+  git?: GitActivitySignal | null;
 }
 
 export interface ModAnalysisFlag {
   code: string;
+  /** Geprueftes Artefakt, z. B. "Logo/Cover". */
   label: string;
+  /** Warum Punkte anfallen, z. B. "Kein Logo/Cover hinterlegt". */
+  detail: string;
   weight: number;
 }
 
 export type EffortBand = "unauffaellig" | "auffallend" | "low-effort-verdacht" | "unknown";
+
+/** Minimales Git-Signal (siehe services/git-preflight.ts), rein strukturell. */
+export interface GitActivitySignal {
+  host: string;
+  repo: string;
+  state: "active" | "quiet" | "inactive" | "archived" | "unreachable";
+  lastActivity: string | null;
+  stars: number | null;
+  archived: boolean;
+}
+
+export type ReliabilityBand = "hoch" | "mittel" | "niedrig" | "unknown";
+
+/** Zuverlaessigkeit (D-038): eigene Kennzahl, getrennt vom Pflege-Risiko. */
+export interface ModReliability {
+  /** 0-100 (hoeher = verlaesslicher); null ohne Detaildaten. */
+  score: number | null;
+  band: ReliabilityBand;
+  hasSourceLink: boolean;
+  git: GitActivitySignal | null;
+  /** Menschenlesbare Begruendungen. */
+  factors: string[];
+}
 
 export interface ModQualityAnalysis {
   /** 0–100: höher = mehr fehlende Pflegeartefakte. */
@@ -73,6 +101,8 @@ export interface ModQualityAnalysis {
   };
   /** true, wenn Detaildaten (Text/Releases/Links) eingeflossen sind. */
   detailComplete: boolean;
+  /** Eigene Zuverlaessigkeits-Kennzahl (Quellcode-Link + Git-Aktivitaet). */
+  reliability: ModReliability;
 }
 
 const SERVER_TAG = "server-specific";
@@ -235,39 +265,40 @@ export function analyzeVintageMod(
   const age = ageDays(mod.lastReleased, now);
   const recent = age !== null && age < 14; // Grace: frische Mods nicht für fehlende Reichweite bestrafen
   const flags: ModAnalysisFlag[] = [];
-  const add = (code: string, label: string, weight: number) => flags.push({ code, label, weight });
+  const add = (code: string, label: string, detail: string, weight: number) => flags.push({ code, label, detail, weight });
 
   const summary = mod.summary.trim();
   const hasDetail = mod.descriptionText !== undefined;
   const text = (mod.descriptionText ?? "").trim();
 
-  /* ---- Low-Effort-Indikatoren (Artefakt-Ebene, keine Qualitätsnote) ---- */
-  if (!mod.logoUrl) add("no-logo", "Kein Logo/Cover hinterlegt", 6);
-  if (summary.length === 0) add("empty-summary", "Keine Kurzbeschreibung", 18);
-  else if (summary.length < 40) add("short-summary", "Kurzbeschreibung unter 40 Zeichen", 10);
-  if (mod.tags.length === 0) add("no-tags", "Keine Tags", 8);
-  else if (mod.tags.length === 1) add("single-tag", "Nur ein Tag", 3);
+  /* ---- Pflege-Risiko (Artefakt-Ebene, keine inhaltliche Qualitätsnote) ---- */
+  if (!mod.logoUrl) add("no-logo", "Logo/Cover", "Kein Logo/Cover hinterlegt", 6);
+  if (summary.length === 0) add("empty-summary", "Kurzbeschreibung", "Keine Kurzbeschreibung", 18);
+  else if (summary.length < 40) add("short-summary", "Kurzbeschreibung", "Kurzbeschreibung unter 40 Zeichen", 10);
+  if (mod.tags.length === 0) add("no-tags", "Tags", "Keine Tags", 8);
+  else if (mod.tags.length === 1) add("single-tag", "Tags", "Nur ein Tag", 3);
   if (/\b(test|temp|temporary|copy|clone)\b/i.test(mod.name)) {
-    add("test-name", "Name wirkt wie Test-/Arbeitsname", 12);
+    add("test-name", "Mod-Name", "Name wirkt wie Test-/Arbeitsname", 12);
   }
   if (context.duplicateSummaryCount !== undefined && context.duplicateSummaryCount >= 3) {
-    add("duplicate-summary", "Gleiche Kurzbeschreibung in mehreren Einträgen", 12);
+    add("duplicate-summary", "Kurzbeschreibung", "Gleiche Kurzbeschreibung in mehreren Einträgen", 12);
   }
   if (!recent) {
-    if (mod.downloads < 10) add("barely-downloaded", "Kaum Downloads", 6);
-    else if (mod.downloads < 100) add("few-downloads", "Wenige Downloads (< 100)", 3);
-    if (mod.follows === 0) add("no-follows", "Keine Follower", 5);
-    if (mod.commentCount === 0) add("no-comments", "Keine Kommentare", 3);
+    if (mod.downloads < 10) add("barely-downloaded", "Downloads", "Kaum Downloads", 6);
+    else if (mod.downloads < 100) add("few-downloads", "Downloads", "Wenige Downloads (< 100)", 3);
+    if (mod.follows === 0) add("no-follows", "Follower", "Keine Follower", 5);
+    if (mod.commentCount === 0) add("no-comments", "Kommentare", "Keine Kommentare", 3);
   }
   if (hasDetail) {
-    if (text.length === 0) add("empty-description", "Keine Beschreibung", 20);
-    else if (text.length < 200) add("short-description", "Beschreibung unter 200 Zeichen", 16);
-    else if (text.length < 500) add("brief-description", "Beschreibung unter 500 Zeichen", 8);
-    if ((mod.releaseCount ?? 0) <= 1) add("single-release", "Nur ein Release", 6);
+    if (text.length === 0) add("empty-description", "Beschreibung", "Keine Beschreibung", 20);
+    else if (text.length < 200) add("short-description", "Beschreibung", "Beschreibung unter 200 Zeichen", 16);
+    else if (text.length < 500) add("brief-description", "Beschreibung", "Beschreibung unter 500 Zeichen", 8);
+    if ((mod.releaseCount ?? 0) <= 1) add("single-release", "Releases", "Nur ein Release", 6);
     const labels = new Set((mod.linkLabels ?? []).map((l) => l.toLowerCase()));
-    if (!labels.has("quellcode")) add("no-source-link", "Kein Quellcode-Link", 7);
+    // Der Quellcode-Link zählt nicht mehr ins Pflege-Risiko, sondern in die
+    // Zuverlässigkeit (D-038) - dort zusammen mit dem Git-Preflight.
     if (!labels.has("wiki") && !labels.has("projektseite") && !labels.has("homepage")) {
-      add("no-project-links", "Keine Projekt-/Wiki-Links", 4);
+      add("no-project-links", "Projekt-/Wiki-Links", "Keine Projekt-/Wiki-Links", 4);
     }
   }
 
@@ -277,6 +308,34 @@ export function analyzeVintageMod(
     : effortRisk >= 45 ? "low-effort-verdacht"
     : effortRisk >= 25 ? "auffallend"
     : "unauffaellig";
+
+  /* ---- Zuverlässigkeit (D-038): Quellcode-Link + Git-Aktivität ---- */
+  const hasSourceLink = hasDetail && (mod.linkLabels ?? []).some((l) => l.toLowerCase() === "quellcode");
+  const git = context.git ?? null;
+  let reliability: ModReliability;
+  if (!hasDetail) {
+    reliability = { score: null, band: "unknown", hasSourceLink: false, git: null, factors: [] };
+  } else {
+    const factors: string[] = [];
+    let score: number;
+    if (!hasSourceLink) {
+      score = 35;
+      factors.push("Kein Quellcode-Link hinterlegt");
+    } else {
+      factors.push("Quellcode-Link hinterlegt");
+      const day = git?.lastActivity?.slice(0, 10) ?? "unbekannt";
+      switch (git?.state) {
+        case "active": score = 95; factors.push(`Git-Repo aktiv (letzte Änderung ${day})`); break;
+        case "quiet": score = 80; factors.push(`Git-Repo ruhig (letzte Änderung ${day})`); break;
+        case "inactive": score = 55; factors.push(`Git-Repo inaktiv (letzte Änderung ${day})`); break;
+        case "archived": score = 40; factors.push("Git-Repo archiviert"); break;
+        case "unreachable": score = 60; factors.push("Git-Repo nicht erreichbar"); break;
+        default: score = 70; factors.push("Git-Aktivität nicht geprüft");
+      }
+    }
+    const band: ReliabilityBand = score >= 80 ? "hoch" : score >= 55 ? "mittel" : "niedrig";
+    reliability = { score, band, hasSourceLink, git, factors };
+  }
 
   /* ---- Seite / Server-Filterung ---- */
   const sideInfo = effectiveSide(mod.side, summary, hasDetail ? text : undefined);
@@ -303,6 +362,7 @@ export function analyzeVintageMod(
       tagConsistent: serverSpecificTag ? isServerOnly || declared === "both" : true,
     },
     detailComplete: hasDetail,
+    reliability,
   };
 }
 

@@ -627,3 +627,15 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 - Das bisherige reine "Wenig Pflegeinfos"-Badge wird dadurch ersetzt; die Detailseite behaelt ihre ausfuehrliche Analyse.
 
 **Qualifikation:** Typecheck/Build gruen, 81/81 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; Home-Screenshot bestaetigt die Badges auf den Discovery-Karten.
+
+## D-038 - 2026-12-06 - Zuverlaessigkeit getrennt vom Pflege-Risiko, Git-Preflight, eindeutige Punkte-Labels
+
+**Owner-Anforderung:** "Kein Quellcode-Link (+7)" aus der normalen Berechnung herausnehmen und als eigene Zuverlaessigkeit fuehren; dabei einen schnellen Git-Preflight zur Aktivitaet machen. Die Qualitaetspunkte sollen eindeutig beschreiben, wofuer sie stehen (Beispiel: "Kein Logo/Cover" -> "Logo/Cover + N").
+
+**Umsetzung:**
+- `mod-quality.ts`: `no-source-link` ist kein Pflege-Flag mehr. Jeder Flag hat jetzt `label` (Artefakt, z. B. "Logo/Cover") und `detail` (Begruendung, z. B. "Kein Logo/Cover hinterlegt"); die Punkte bleiben `weight`. Neue Kennzahl `reliability` (0-100, Band hoch/mittel/niedrig/unknown) aus Quellcode-Link und Git-Aktivitaet, getrennt von `effortRisk`.
+- `git-preflight.ts` (neu): read-only Preflight ohne Klon. Nur github.com, gitlab.com, codeberg.org; oeffentliche APIs, 6 s Timeout, 300 KB Limit, 5-Minuten-Prozess-Cache. Aktivitaetsstufen: aktiv (<= 90 Tage), ruhig (<= 365), inaktiv, archiviert, nicht erreichbar. Netzwerkfehler sind ein Ergebnis, kein Fehler.
+- Detailseite: Git-Preflight nur fuer den Quellcode-Link; Anzeige "Zuverlaessigkeit X/100 - Band" mit Begruendungen, Repo-Referenz und Sternen. Die Karte zeigt weiterhin nur das Pflege-Risiko (Listen-API hat keine Links).
+- Browser-Grenze bleibt unveraendert: Der Preflight laeuft serverseitig, der Browser spricht nur mit unserem Server.
+
+**Qualifikation:** Typecheck/Build gruen, 87/87 Tests (9 Dateien, inkl. neuer Preflight-Tests), 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live-Nachweis: Mod 13880 -> GitHub Mandikor/Vintage.Story.MoldFrame, letzter Push 2026-12-05, Zuverlaessigkeit 95/100 "hoch"; Mod 14096 ohne Quellcode-Link -> 35/100 "niedrig".

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Badge, Card, ProgressBar } from "@/ui/primitives";
 import { PublicShell } from "@/ui/shell/shells";
 import { getVintageMod } from "@/services/vintage-moddb";
-import { analyzeVintageMod } from "@/services/mod-quality";
+import { analyzeVintageMod, type GitActivitySignal } from "@/services/mod-quality";
+import { gitPreflight } from "@/services/git-preflight";
 import type { VintageModDetail } from "@/contracts/vintage-moddb";
 
 export const metadata: Metadata = { title: "Vintage ModDB Moddetails" };
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "Vintage ModDB Moddetails" };
  * automatisch bewertet; die Kennzeichnung erfolgt über die Community-Tags
  * der ModDB (D-028).
  */
-function QualityAnalysisCard({ mod }: { mod: VintageModDetail }) {
+function QualityAnalysisCard({ mod, git }: { mod: VintageModDetail; git: GitActivitySignal | null }) {
   const analysis = analyzeVintageMod({
     name: mod.name,
     summary: mod.summary,
@@ -31,8 +32,8 @@ function QualityAnalysisCard({ mod }: { mod: VintageModDetail }) {
     descriptionText: mod.descriptionText,
     releaseCount: mod.releases.length,
     linkLabels: mod.links.map((link) => link.label),
-  });
-  const { side } = analysis;
+  }, { git });
+  const { side, reliability } = analysis;
   const sideLabel = side.isServerOnly ? "Nur auf dem Server" : side.isClientOnly ? "Nur auf dem Client" : "Client + Server";
   return (
     <aside
@@ -55,10 +56,41 @@ function QualityAnalysisCard({ mod }: { mod: VintageModDetail }) {
         {analysis.effortBand === "unknown" && "Zu wenige Daten für eine Einschätzung."}
       </p>
       {analysis.flags.length > 0 && (
-        <ul className="mt-1.5 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Fehlende Pflegeartefakte im Einzelnen">
-          {analysis.flags.map((flag) => <li key={flag.code}>· {flag.label} (+{flag.weight})</li>)}
-        </ul>
+        <div className="mt-1.5">
+          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Punkte für fehlende Pflegeartefakte</p>
+          <ul className="mt-0.5 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Fehlende Pflegeartefakte im Einzelnen">
+            {analysis.flags.map((flag) => (
+              <li key={flag.code}>
+                · <span className="text-ink-secondary">{flag.label}</span> <strong className="tabular-nums">+{flag.weight}</strong>
+                <span className="text-ink-muted/80"> – {flag.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
+
+      <div className="mt-row-md border-t border-border pt-row-md">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Zuverlässigkeit</p>
+          <Badge tone={reliability.band === "hoch" ? "success" : reliability.band === "mittel" ? "warning" : reliability.band === "niedrig" ? "danger" : "neutral"}>
+            {reliability.score === null ? "Keine Daten" : `${reliability.score}/100 · ${reliability.band}`}
+          </Badge>
+        </div>
+        {reliability.factors.length > 0 && (
+          <ul className="mt-1.5 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Begründung der Zuverlässigkeit">
+            {reliability.factors.map((factor) => <li key={factor}>· {factor}</li>)}
+          </ul>
+        )}
+        {reliability.git && (
+          <p className="mt-1.5 text-fluid-2xs text-ink-muted">
+            Repo: <code className="font-mono">{reliability.git.host}/{reliability.git.repo}</code>
+            {reliability.git.stars !== null ? ` · ${reliability.git.stars} Sterne` : ""}
+          </p>
+        )}
+        <p className="mt-1.5 text-fluid-2xs leading-relaxed text-ink-muted">
+          Getrennt vom Pflege-Risiko: Quellcode-Link und Aktivität des Git-Repos (read-only Preflight, keine Inhaltsbewertung).
+        </p>
+      </div>
 
       <div className="mt-row-md border-t border-border pt-row-md">
         <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Server-Einordnung</p>
@@ -101,6 +133,11 @@ export default async function VintageModDetailPage({ params }: { params: Promise
   const result = await getVintageMod(Number(id));
   if (!result.ok && result.error.code === "not_found") notFound();
 
+  // Schneller, read-only Git-Preflight nur fuer den Quellcode-Link (D-038).
+  const sourceUrl = result.ok ? result.data.links.find((link) => link.label.toLowerCase() === "quellcode")?.url ?? null : null;
+  const gitResult = sourceUrl ? await gitPreflight(sourceUrl) : null;
+  const git = gitResult?.ok ? gitResult.data : null;
+
   return (
     <PublicShell wide>
       <p className="mb-row-md text-fluid-xs"><Link href="/vintage-mods" className="text-accent hover:underline">← Zur Live-Suche</Link></p>
@@ -124,7 +161,7 @@ export default async function VintageModDetailPage({ params }: { params: Promise
                 </div>
                 <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="mt-row-lg inline-flex rounded-lg border border-border-strong px-3.5 py-2 text-fluid-sm font-semibold hover:bg-surface-raised">Original bei ModDB öffnen ↗</a>
               </div>
-              <QualityAnalysisCard mod={result.data} />
+              <QualityAnalysisCard mod={result.data} git={git} />
             </div>
           </header>
 

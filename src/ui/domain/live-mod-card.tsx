@@ -237,7 +237,7 @@ function QualityBadges({ mod }: { mod: VintageModSummary }) {
       : analysis.effortBand === "unauffaellig"
         ? "success"
         : "neutral";
-  const flagTitles = analysis.flags.map((f) => f.label).join("; ");
+  const flagTitles = analysis.flags.map((f) => f.detail).join("; ");
 
   return (
     <div className="mt-2 flex min-h-6 flex-nowrap items-center gap-1.5 overflow-hidden">

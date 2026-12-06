@@ -59,7 +59,10 @@ describe("low-effort detection (explainable artifacts)", () => {
     expect(codes).toContain("no-logo");
     expect(codes).toContain("test-name");
     expect(codes).toContain("short-description");
-    expect(codes).toContain("no-source-link");
+    // Quellcode-Link ist kein Pflege-Risiko mehr, sondern Zuverlaessigkeit (D-038).
+    expect(codes).not.toContain("no-source-link");
+    expect(a.reliability.hasSourceLink).toBe(false);
+    expect(a.reliability.band).toBe("niedrig");
   });
 
   it("a complete entry stays unauffaellig", () => {
@@ -76,6 +79,44 @@ describe("low-effort detection (explainable artifacts)", () => {
     const a = analyzeVintageMod(fresh, { now: new Date("2026-12-05T00:00:00Z") });
     expect(a.flags.map((f) => f.code)).not.toContain("no-follows");
     expect(a.effortBand).toBe("unauffaellig");
+  });
+});
+
+describe("reliability (D-038: source link + git preflight)", () => {
+  const now = new Date("2026-12-06T00:00:00Z");
+
+  it("is unknown without detail data", () => {
+    const a = analyzeVintageMod({ ...base, descriptionText: undefined, linkLabels: undefined }, { now });
+    expect(a.reliability.band).toBe("unknown");
+    expect(a.reliability.score).toBeNull();
+  });
+
+  it("scores the source link separately from the effort risk", () => {
+    const withLink = analyzeVintageMod(base, { now });
+    expect(withLink.reliability.hasSourceLink).toBe(true);
+    expect(withLink.reliability.band).toBe("mittel"); // 70: Link da, Git ungeprueft
+    expect(withLink.flags.map((f) => f.code)).not.toContain("no-source-link");
+
+    const withoutLink = analyzeVintageMod({ ...base, linkLabels: ["Wiki"] }, { now });
+    expect(withoutLink.reliability.hasSourceLink).toBe(false);
+    expect(withoutLink.reliability.band).toBe("niedrig");
+    expect(withoutLink.reliability.factors.join(" ")).toContain("Kein Quellcode-Link");
+  });
+
+  it("uses the git activity signal for the reliability band", () => {
+    const active = analyzeVintageMod(base, {
+      now,
+      git: { host: "github", repo: "owner/repo", state: "active", lastActivity: "2026-12-01T00:00:00Z", stars: 12, archived: false },
+    });
+    expect(active.reliability.score).toBe(95);
+    expect(active.reliability.band).toBe("hoch");
+
+    const archived = analyzeVintageMod(base, {
+      now,
+      git: { host: "github", repo: "owner/repo", state: "archived", lastActivity: "2024-01-01T00:00:00Z", stars: 2, archived: true },
+    });
+    expect(archived.reliability.band).toBe("niedrig");
+    expect(archived.reliability.factors.join(" ")).toContain("archiviert");
   });
 });
 
