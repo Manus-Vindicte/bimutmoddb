@@ -583,3 +583,19 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 - `live-mod-card.tsx`: Das absolute "Live"-Badge im Cover ist ersatzlos entfernt (Default- und Compact-Variante, also Katalog und Home-Discovery). Die Qualitaets-Badges bleiben unveraendert.
 
 **Qualifikation:** Typecheck/Build gruen (nur bestehende Lint-Warnungen), 81/81 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; HTML-Pruefung: 0 "Live"-Badges, 0 Ergebnis-Kopfzeilen, verschmolzene Karte in Desktop- und Mobile-Screenshots bestaetigt.
+
+## D-035 - 2026-12-06 - Feste Kartengroesse unabhaengig von Logo und Textlaenge
+
+**Owner-Anforderung:** Die Mod-Karten sollen unabhaengig vom Foto und vom Textinhalt immer gleich gross sein.
+
+**Ursachen der bisherigen Hoehenunterschiede:** unterschiedliche Titel- und Beschreibungsslaengen, das nur bei Bedarf gerenderte Quality-Badge und die optionale Tag-Pille in der Fusszeile. Die 3:2-Medienflaeche war bereits fix.
+
+**Umsetzung (`src/ui/domain/live-mod-card.tsx`):**
+- `Card` erhaelt `h-full`, fuellt die vom Grid gestreckte Zelle aus.
+- Titel: `line-clamp-2` auf dem Namen plus `min-h-[2lh]`; Autorzeile `truncate`.
+- Zusammenfassung: `line-clamp-2 min-h-[2lh]` (kompakt `line-clamp-1 min-h-[1lh]`).
+- `QualityBadges` reserviert immer einen Slot (`min-h-6`), Badge nur bei Bedarf.
+- Fusszeile mit `min-h-10`, damit Karten mit und ohne Tag-Pille gleich hoch sind.
+- Medien bleiben unveraendert bei 3:2 mit `object-contain` (D-034).
+
+**Qualifikation:** Playwright-Messung in 390x844, 768x1024, 1280x900 und 1920x1080: je 12 Karten exakt identische Hoehe, Fusszeilen buendig, Bildverhaeltnis 1.5 => PASS. Typecheck/Build gruen, 81/81 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

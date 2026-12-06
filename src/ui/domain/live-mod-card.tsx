@@ -54,7 +54,7 @@ export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSumma
 
   return (
     <li className="min-w-0 list-none">
-      <Card className="group relative flex flex-col overflow-hidden rounded-xl">
+      <Card className="group relative flex h-full flex-col overflow-hidden rounded-xl">
         <button
           type="button"
           onClick={openModal}
@@ -62,9 +62,12 @@ export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSumma
           aria-expanded={open}
           className="flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-none"
         >
-          {/* Cover ohne Zuschnitt: ModDB-Logos kommen in 1.5:1 und 1:1 —
-              scharfes Bild object-contain über unscharfem Blur-Backdrop. */}
-          <div className={cx("relative shrink-0 overflow-hidden bg-surface-raised", compact ? "h-32" : "h-56")}>
+          {/* Cover ohne Zuschnitt: Die ModDB verlangt Logos mit 480×320 oder
+              480×480 px (max. 1920×1080, png/jpg/gif/webp, 2 MB); Legacy-Logos
+              können beliebige Maße haben. Deshalb die kanonische 3:2-Fläche und
+              object-contain statt Beschnitt: 480×320 füllt exakt, 480×480 und
+              Legacy werden seitlich durch den unscharfen Backdrop ergänzt. */}
+          <div className="relative aspect-[3/2] w-full shrink-0 overflow-hidden bg-surface-raised">
             {mod.logoUrl ? (
               <>
                 <Image
@@ -96,19 +99,19 @@ export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSumma
           </div>
 
           <div className={cx("flex flex-1 flex-col", compact ? "p-pad-sm pt-2" : "p-pad-md pt-row-md")}>
-            <p className="text-fluid-2xs font-medium uppercase tracking-wide text-ink-muted">von {mod.author}</p>
-            <h3 className={cx("display-title mt-1 flex items-start gap-2 font-bold uppercase leading-[var(--lh-tight)] tracking-wide group-hover:text-accent", compact ? "text-fluid-sm" : "text-fluid-lg")}>
-              <span className="min-w-0">{mod.name}</span>
+            <p className="truncate text-fluid-2xs font-medium uppercase tracking-wide text-ink-muted">von {mod.author}</p>
+            <h3 className={cx("display-title mt-1 flex min-h-[2lh] items-start gap-2 font-bold uppercase leading-[var(--lh-tight)] tracking-wide group-hover:text-accent", compact ? "text-fluid-sm" : "text-fluid-lg")}>
+              <span className="line-clamp-2 min-w-0">{mod.name}</span>
               <ChevronDown aria-hidden className={cx("mt-1 size-4 shrink-0 -rotate-90 text-ink-muted", compact && "size-3.5")} />
             </h3>
-            <p className={cx("mt-1.5 leading-relaxed text-ink-secondary", compact ? "line-clamp-1 text-fluid-2xs" : "line-clamp-2 text-fluid-xs")}>
+            <p className={cx("mt-1.5 leading-relaxed text-ink-secondary", compact ? "line-clamp-1 min-h-[1lh] text-fluid-2xs" : "line-clamp-2 min-h-[2lh] text-fluid-xs")}>
               {mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}
             </p>
             <QualityBadges mod={mod} />
           </div>
         </button>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface-raised/60 px-pad-sm py-2 text-fluid-2xs text-ink-muted">
+        <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface-raised/60 px-pad-sm py-2 text-fluid-2xs text-ink-muted">
           {firstTag && (
             <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-1.5 py-0.5 font-medium text-ink-secondary">
               {firstTag}
@@ -225,15 +228,19 @@ function MiniModDetail({ mod }: { mod: VintageModDetail }) {
  * Signale auf der Karte: ein Bündel fehlender Pflegeartefakte als
  * "Wenig Pflegeinfos" mit Tooltip der Einzelgründe. KI-Kennzeichnung erfolgt
  * ausschließlich über die Community-Tags der ModDB (D-028).
+ * Der Slot hat immer dieselbe Höhe, damit Karten mit und ohne Badge gleich
+ * groß bleiben (D-035).
  */
 function QualityBadges({ mod }: { mod: VintageModSummary }) {
   const analysis = analyzeVintageMod(mod);
-  if (analysis.effortBand !== "low-effort-verdacht") return null;
+  const flagged = analysis.effortBand === "low-effort-verdacht";
   return (
-    <div className="mt-2 flex flex-wrap gap-1.5">
-      <Badge tone="warning" title={analysis.flags.map((f) => f.label).join("; ")}>
-        Wenig Pflegeinfos
-      </Badge>
+    <div className="mt-2 flex min-h-6 flex-wrap gap-1.5">
+      {flagged && (
+        <Badge tone="warning" title={analysis.flags.map((f) => f.label).join("; ")}>
+          Wenig Pflegeinfos
+        </Badge>
+      )}
     </div>
   );
 }
