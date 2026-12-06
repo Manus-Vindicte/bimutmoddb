@@ -15,7 +15,7 @@ const PRESETS: { id: DiscoveryPreset; label: string; hint: string }[] = [
 ];
 
 export function WeightedDiscovery({ projects, compact = false }: { projects: ProjectSummary[]; compact?: boolean }) {
-  const { weights, updateWeights } = useDiscoveryWeights();
+  const { weights, updateWeights, hasCustomWeights } = useDiscoveryWeights();
 
   const ranked = useMemo(() => rankForDiscovery(projects, weights), [projects, weights]);
   const activePreset = PRESETS.find(({ id }) => {
@@ -34,7 +34,9 @@ export function WeightedDiscovery({ projects, compact = false }: { projects: Pro
           <h2 id={compact ? "home-discovery-title" : "discovery-title"} className={cx("display-title text-fluid-xl font-bold", compact && "text-white")}>Gewichte Community und Reichweite</h2>
           {!compact && <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">Das öffentliche Ranking bleibt ausgeglichen. Hier kannst du die Reihenfolge nur für deine Entdeckung anpassen.</p>}
         </div>
-        <span className={cx("rounded-full border px-3 py-1 text-fluid-xs font-semibold tabular-nums", compact ? "border-white/20 bg-white/10 text-white" : "border-border bg-surface-raised")}>{weights.community} % Community · {weights.reach} % Reichweite</span>
+        {hasCustomWeights && (
+          <span className={cx("rounded-full border px-3 py-1 text-fluid-xs font-semibold tabular-nums", compact ? "border-white/20 bg-white/10 text-white" : "border-border bg-surface-raised")}>{weights.community} % Community · {weights.reach} % Reichweite</span>
+        )}
       </header>
 
       <div className={cx("grid gap-row-lg", !compact && "lg:grid-cols-[minmax(0,1.1fr)_minmax(15rem,.9fr)]")}>
@@ -48,7 +50,7 @@ export function WeightedDiscovery({ projects, compact = false }: { projects: Pro
           </div>
           <label htmlFor={compact ? "home-community-weight" : "community-weight"} className={cx("mb-1 flex items-center justify-between gap-3 text-fluid-xs font-medium", compact && "text-white")}>
             <span className="inline-flex items-center gap-1.5"><UsersRound className="size-3.5 text-accent" aria-hidden /> Community-Stimmen</span>
-            <span>{weights.community} %</span>
+            {hasCustomWeights && <span>{weights.community} %</span>}
           </label>
           <input id={compact ? "home-community-weight" : "community-weight"} type="range" min="0" max="100" step="5" value={weights.community} onChange={(event) => updateWeights(Number(event.target.value))} className="w-full accent-[var(--accent)]" aria-valuetext={`${weights.community} Prozent Community, ${weights.reach} Prozent Reichweite`} />
           <div className={cx("mt-1 flex justify-between text-fluid-2xs", compact ? "text-white/65" : "text-ink-muted")}><span>Mehr Reichweite</span><span>Mehr Community</span></div>

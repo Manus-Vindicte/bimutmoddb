@@ -128,6 +128,20 @@ export default async function VintageModDetailPage({ params }: { params: Promise
             </div>
           </header>
 
+          {result.data.descriptionText && (
+            <section aria-labelledby="vintage-description-heading">
+              <h2 id="vintage-description-heading" className="mb-row-md display-title text-fluid-xl font-bold">Beschreibung</h2>
+              <Card className="p-pad-md">
+                <p className="whitespace-pre-line text-fluid-sm leading-relaxed text-ink-secondary">{result.data.descriptionText}</p>
+                {result.data.originalDescriptionAvailable && (
+                  <p className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
+                    Textauszug aus der Originalbeschreibung; Formatierung wurde entfernt. Die vollständige Beschreibung findest du auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a>.
+                  </p>
+                )}
+              </Card>
+            </section>
+          )}
+
           <section aria-labelledby="vintage-release-heading">
             <h2 id="vintage-release-heading" className="mb-row-md display-title text-fluid-xl font-bold">Releases und Release-Tags</h2>
             {result.data.releases.length ? (
@@ -161,8 +175,6 @@ export default async function VintageModDetailPage({ params }: { params: Promise
             <h2 id="vintage-links-heading" className="mb-row-md display-title text-fluid-xl font-bold">Projektlinks</h2>
             <Card className="p-pad-md">
               {result.data.links.length ? <ul className="flex flex-wrap gap-3">{result.data.links.map((link) => <li key={link.label}><a href={link.url} target="_blank" rel="noreferrer noopener" className="text-fluid-sm font-semibold text-accent hover:underline">{link.label} ↗</a></li>)}</ul> : <p className="text-fluid-sm text-ink-muted">Keine zusätzlichen Projektlinks gemeldet.</p>}
-            {result.data.descriptionText && <p className="mt-3 whitespace-pre-line border-t border-border pt-3 text-fluid-sm leading-relaxed text-ink-secondary">{result.data.descriptionText}</p>}
-            {result.data.originalDescriptionAvailable && <p className="mt-3 text-fluid-2xs text-ink-muted">Textauszug aus der Originalbeschreibung; Formatierung wurde entfernt. Die vollständige Beschreibung findest du auf der ModDB-Seite.</p>}
             </Card>
           </section>
         </article>

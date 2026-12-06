@@ -599,3 +599,17 @@ Vintage-ModDB-Live-Eintrag ist aus der Navigation entfernt; die Route
 - Medien bleiben unveraendert bei 3:2 mit `object-contain` (D-034).
 
 **Qualifikation:** Playwright-Messung in 390x844, 768x1024, 1280x900 und 1920x1080: je 12 Karten exakt identische Hoehe, Fusszeilen buendig, Bildverhaeltnis 1.5 => PASS. Typecheck/Build gruen, 81/81 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-036 - 2026-12-06 - Beschreibungen erweitert, persoenliche Gewichtung nur nach Abgabe
+
+**Owner-Anforderung:** Beschreibungen erweitern (Karten und Detailansicht). Die Gewichtung bleibt sichtbar erklaert; die persoenliche Gewichtung soll nur angezeigt werden, wenn tatsaechlich eine abgegeben wurde.
+
+**Umsetzung:**
+- `live-mod-card.tsx`: Kurzbeschreibung zeigt 4 statt 2 Zeilen (kompakt 2 statt 1), fester Slot (`min-h-[4lh]`/`[2lh]`), damit alle Karten gleich hoch bleiben (D-035).
+- Mini-Ansicht (Modal): Die Beschreibung ist nicht mehr auf `max-h-56` begrenzt; das Modal selbst scrollt (`max-h-[85vh]`).
+- Detailseite (`vintage-mods/[id]`): eigener Abschnitt "Beschreibung" mit vollstaendigem Text und Quellenhinweis; Projektlinks-Karte enthaelt nur noch Links.
+- `use-discovery-weights.ts`: liefert zusaetzlich `hasCustomWeights` (true, sobald eine gespeicherte oder gesetzte Gewichtung existiert).
+- `weighting-popover.tsx`: rendert nichts, solange keine persoenliche Gewichtung abgegeben wurde.
+- `weighted-discovery.tsx`: Prozent-Anzeigen (Split-Badge, Community-Prozent am Regler) erscheinen erst nach Abgabe; die oeffentliche Ranking-Erklaerung bleibt unveraendert sichtbar.
+
+**Qualifikation:** Playwright-Messung in 390/768/1280/1920: je 12 Karten exakt gleich hoch, Fusszeilen buendig, Bildverhaeltnis 1.5 => PASS. Typecheck/Build gruen, 81/81 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

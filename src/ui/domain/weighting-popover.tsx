@@ -21,7 +21,7 @@ const PRESETS: { id: DiscoveryPreset; label: string; hint: string }[] = [
 export function WeightingPopover({ projects, className }: { projects: ProjectSummary[]; className?: string }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { weights, updateWeights } = useDiscoveryWeights();
+  const { weights, updateWeights, hasCustomWeights } = useDiscoveryWeights();
 
   const ranked = useMemo(() => rankForDiscovery(projects, weights), [projects, weights]);
   const activePreset = PRESETS.find(({ id }) => {
@@ -42,6 +42,9 @@ export function WeightingPopover({ projects, className }: { projects: ProjectSum
       document.removeEventListener("mousedown", onClick);
     };
   }, [open]);
+
+  // Persönliche Gewichtung nur anzeigen, wenn tatsächlich eine abgegeben wurde.
+  if (!hasCustomWeights) return null;
 
   return (
     <div ref={containerRef} className={cx("relative", className)}>

@@ -104,7 +104,7 @@ export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSumma
               <span className="line-clamp-2 min-w-0">{mod.name}</span>
               <ChevronDown aria-hidden className={cx("mt-1 size-4 shrink-0 -rotate-90 text-ink-muted", compact && "size-3.5")} />
             </h3>
-            <p className={cx("mt-1.5 leading-relaxed text-ink-secondary", compact ? "line-clamp-1 min-h-[1lh] text-fluid-2xs" : "line-clamp-2 min-h-[2lh] text-fluid-xs")}>
+            <p className={cx("mt-1.5 leading-relaxed text-ink-secondary", compact ? "line-clamp-2 min-h-[2lh] text-fluid-2xs" : "line-clamp-4 min-h-[4lh] text-fluid-xs")}>
               {mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}
             </p>
             <QualityBadges mod={mod} />
@@ -165,9 +165,7 @@ function MiniModDetail({ mod }: { mod: VintageModDetail }) {
   return (
     <div className="space-y-row-lg">
       {mod.descriptionText ? (
-        <div className="max-h-56 overflow-y-auto overscroll-contain pr-2">
-          <p className="whitespace-pre-line text-fluid-sm leading-relaxed text-ink-secondary">{mod.descriptionText}</p>
-        </div>
+        <p className="whitespace-pre-line text-fluid-sm leading-relaxed text-ink-secondary">{mod.descriptionText}</p>
       ) : (
         <p className="text-fluid-sm text-ink-muted">Keine Beschreibung in der ModDB-API enthalten.</p>
       )}
