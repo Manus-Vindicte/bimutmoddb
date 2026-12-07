@@ -782,3 +782,11 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Nebenbefund:** Der neue "Alle"-Link bei Top Autoren zeigte auf `/creators`, das es nicht gibt. Next prefetchte die 404-RSC-Route und blockierte `networkidle` bis zum Timeout. Link entfernt (es gibt keine Autoren-Uebersicht); die Screenshot-Qualifikation ist wieder 230/230.
 
 **Qualifikation:** Typecheck/Build gruen, 109/109 Tests (11 Dateien), 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live: 7/7 Beschreibungsbilder auf Mod 792, Icons 22 px, keine Inline-Styles; `/mods?side=server` 12 Karten/Seite mit Server-Badge, `/mods` ohne Server-Badge.
+
+## D-050 - 2026-12-07 - Eyebrow im Discovery-Band entfernt (Owner-Annotation)
+
+**Owner-Annotation:** "loeschen" auf dem Eyebrow "Live aus der Vintage ModDB" ueber den Discovery-Rails der Startseite.
+
+**Umsetzung:** Das Eyebrow `<p>` in `home-discovery.tsx` ist entfernt; die Hauptspalte beginnt direkt mit der ersten Rail ("Aufsteigend"). Das Eyebrow im Top-Mods-Seitenpanel bleibt bestehen, weil es dort die Live-Herkunft der Liste kennzeichnet und nicht markiert war.
+
+**Qualifikation:** Typecheck/Build gruen, 109/109 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; `/` geprueft: kein Eyebrow in der Hauptspalte, Sidebar-Panels unveraendert.

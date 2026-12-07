@@ -34,9 +34,6 @@ export async function HomeDiscoverySections() {
 
   return (
     <div className="space-y-gap-page">
-      <p className="text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">
-        <span aria-hidden className="mr-2 inline-block h-px w-5 bg-accent align-middle" />Live aus der Vintage ModDB
-      </p>
       {result.data.sections.map((section) => (
         <section key={section.key} aria-labelledby={`home-discovery-${section.key}`}>
           <SectionHeading
