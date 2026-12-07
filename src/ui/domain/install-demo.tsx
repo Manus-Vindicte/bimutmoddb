@@ -26,7 +26,7 @@ export function InstallDemoButton({ modName, version, fileUrl, originalUrl }: {
         type="button"
         onClick={() => setOpen(true)}
         title="Konzept-Demo: Bismut installiert nichts"
-        className={buttonClass("secondary", "md", "w-full sm:w-auto")}
+        className={buttonClass("secondary", "md", "w-full")}
       >
         <Download className="size-4" aria-hidden /> Install in Bismut
       </button>

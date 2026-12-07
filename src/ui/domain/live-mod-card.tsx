@@ -12,16 +12,8 @@ import { Clock, Download, MessageSquare, UsersRound } from "lucide-react";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
 import { analyzeVintageMod } from "@/services/mod-quality";
 import { buildMediaProxyPath } from "@/services/media-url";
+import { sideLabel } from "@/ui/domain/mod-side-label";
 import { Badge, Card, cx } from "@/ui/primitives";
-
-/** Offizielles ModDB-`side`-Feld als kurzes, deutsches Label. */
-function sideLabel(side: string): string {
-  const value = side.trim().toLowerCase();
-  if (value === "server") return "Server-only";
-  if (value === "client") return "Client-only";
-  if (value === "both" || value === "universal") return "Universal";
-  return "Seite unbekannt";
-}
 
 /**
  * Relative Aktualisierung aus `lastreleased` ("YYYY-MM-DD HH:MM:SS").

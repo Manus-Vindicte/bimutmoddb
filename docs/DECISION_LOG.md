@@ -922,3 +922,18 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Contract:** `Contract/style-bmdb.md` Abschnitt 1.3a (Skala), 1.4 (Muster), 1.5 (G4 ueberarbeitet, neu G8/G9), 3.6 (Beschreibungs-Typografie) und 5 (Pruefschritte) aktualisiert.
 
 **Qualifikation:** Typecheck/Build gruen, 116/116 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live gemessen bei 1280: Seitenrand 32, Show-Panel-Padding 24 / Gap 16, Tabs Gap 8, Content/Sidebar 24 (Spalten 872 + 320), Sidebar-Stack 16, Panel-Padding 24, Beschreibung 16 px / 1.65 / 80ch; mobil 390: Seitenrand 16, eine Spalte, kein horizontaler Overflow; `compact` und `comfortable` bei 1280/1920 ohne Overflow. Vorher/Nachher-Aufnahmen (1280x720, 1920x1080, dark/light) unter `evidence/screenshots/pt-bmd-005-{before,after}-*`.
+
+## D-059 - 2026-12-07 - Mod-Detail-Panels 1:1 nach Owner-Vorgabe (Header, Kennzahlen, Tabs, Sidebar)
+
+**Owner-Vorgabe:** "Bitte den Layout fürs Mod-Panels 1:1 integriren" (Referenzbild: Header-Karte, vier Kennzahlen-Karten, Tab-Leiste, Content + Sidebar mit Kompatibilitaet / Player Choice / Mod Intelligence).
+
+**Umsetzung (`src/app/vintage-mods/[id]/page.tsx`, `src/ui/domain/mod-show-panel.tsx`, `src/ui/interactive.tsx`):**
+- **Kopf:** Breadcrumb (`Live-Katalog / <Name>`) statt Ruecklink. Header-Karte mit Logo, Titel, Zeile "von <Autoren> · Vintage Story ModDB" (verlinkt), Kurzbeschreibung und Tags (Seite + ModDB-Tags). Rechts gestapelt: **Download** (voll breit, Version im Tooltip), **Install in Bismut** (Demo) und der Hinweis "Launcher-Integration geplant". Die fruaehere Metaleiste im Header ist entfallen.
+- **Kennzahlen:** Vier eigene Karten in einem 2/4-Spalten-Raster (`ModStatGrid`): Downloads, Upstream Follows, Kommentare, Bismut Reviews ("Unbewertet"). Ehrlich ohne erfundene Bewertung.
+- **Tabs:** Gleichmaessige Zellen ueber die volle Breite (`stretch`-Variante, 2/3/6 Spalten), aktiver Tab in `accent-soft`/`accent` statt vollflaechigem Akzent. Die Tab-Komponente wurde global auf `gap-2`, `pb-3`, `px-4 py-2` normalisiert.
+- **Content/Sidebar:** `layout-body` (24 Gap). Sidebar in der Reihenfolge des Bildes: **Kompatibilitaet** als Definitionsliste (Spielversion, Umgebung im Akzent) mit erklaerender Fussnote, **Player Choice** ("Noch keine Bismut-Bewertungen", Button "Erfahrung teilen" -> `/player-choice`), **Mod Intelligence** als kompakte Statuszeilen (Veroeffentlichungsqualitaet, Pflege-Risiko, Performance "Keine Daten"). Darunter unveraendert Links, Autoren, Details, damit keine Funktion verloren geht.
+- **Konsolidierung:** `sideLabel` liegt jetzt in `src/ui/domain/mod-side-label.ts` und wird von Karte, Detail und Show-Panel geteilt. Radien auf der Seite: aeussere Karten `rounded-lg`, innere Elemente `rounded-md`.
+
+**Abweichungen (bewusst):** Die zusaetzlichen Sidebar-Panels Links/Autoren/Details bleiben unterhalb der drei Blueprint-Panels, statt geloescht zu werden; die Sidebar bleibt 20 rem breit. Das Referenzbild ist ein Mockup, daher wurden reale Daten (Version, Umgebung, Scores) statt Platzhaltertexten eingesetzt.
+
+**Qualifikation:** Typecheck/Build gruen, 116/116 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Gemessen bei 1280: Kennzahlen 4 Spalten, Tabs 6 gleich breite Zellen, Content/Sidebar 24 Gap; mobil 390: Kennzahlen 2 Spalten, Tabs 2 Spalten, kein horizontaler Overflow. Geprueft in Dark und Light.

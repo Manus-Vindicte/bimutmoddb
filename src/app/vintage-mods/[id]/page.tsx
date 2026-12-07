@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Card, ProgressBar } from "@/ui/primitives";
+import { Badge, Breadcrumbs, Card, ProgressBar, StatusDot, buttonClass } from "@/ui/primitives";
 import { Tabs } from "@/ui/interactive";
 import { PublicShell } from "@/ui/shell/shells";
 import { ModDescription } from "@/ui/domain/mod-description";
-import { ModShowPanel } from "@/ui/domain/mod-show-panel";
+import { ModShowPanel, ModStatGrid } from "@/ui/domain/mod-show-panel";
 import { MediaGallery } from "@/ui/domain/media-gallery";
+import { sideLabel } from "@/ui/domain/mod-side-label";
 import { buildMediaProxyPath } from "@/services/media-url";
 import { getVintageMod } from "@/services/vintage-moddb";
 import { analyzeVintageMod, effectiveSide, type ModQualityAnalysis } from "@/services/mod-quality";
@@ -33,26 +34,18 @@ const TAB_ALIASES: Record<string, (typeof TABS)[number]["key"]> = {
 };
 
 /**
- * Sidebar-Panel (D-058): 24 px Padding, 8 px zwischen Titel und Inhalt.
+ * Sidebar-Panel (D-058/D-059): 24 px Padding, 8 px zwischen Titel und Inhalt.
  * Der Inhalt selbst bringt seinen eigenen Rhythmus mit.
  */
 function SideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card className="panel-pad">
       <section className="flex flex-col gap-2">
-        <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">{title}</h2>
+        <h2 className="text-fluid-sm font-semibold text-ink">{title}</h2>
         {children}
       </section>
     </Card>
   );
-}
-
-function sideLabel(side: string): string {
-  const value = side.trim().toLowerCase();
-  if (value === "server") return "Server-only";
-  if (value === "client") return "Client-only";
-  if (value === "both" || value === "universal") return "Universal";
-  return "Seite unbekannt";
 }
 
 /** Galerie-Eintraege aus dem lokalen Bild-Cache; das Originalbild ist die Vorschau (D-054). */
@@ -66,6 +59,13 @@ function galleryImages(shots: VintageModScreenshot[]) {
       caption: `${shot.fileName ?? `Medium ${shot.id}`}${shot.createdAt ? ` · ${shot.createdAt.slice(0, 10)}` : ""}`,
     }];
   });
+}
+
+/** Kompakte Spielversions-Anzeige fuer die Kompatibilitaets-Karte. */
+function versionLabel(versions: string[]): string {
+  if (versions.length === 0) return "unbekannt";
+  const visible = versions.slice(0, 2).join(", ");
+  return versions.length > 2 ? `${visible} +${versions.length - 2}` : visible;
 }
 
 /**
@@ -204,6 +204,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
         screenshotCount: result.data.screenshotCount,
       }, { git })
     : null;
+  const compatibleVersions = result.ok ? result.data.releases[0]?.compatibleVersions ?? [] : [];
 
   return (
     <PublicShell wide>
@@ -217,12 +218,15 @@ export default async function VintageModDetailPage({ params, searchParams }: {
           </Card>
         </div>
       ) : (
-        <article className="layout-stack">
+        <div className="layout-stack">
+          <Breadcrumbs items={[{ href: "/vintage-mods", label: "Live-Katalog" }, { label: result.data.name }]} />
+
           <div className="layout-stack-tight">
-            <p className="text-fluid-xs"><Link href="/vintage-mods" className="text-accent hover:underline">← Zurück zum Live-Katalog</Link></p>
             <ModShowPanel mod={result.data} />
-            <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} />
+            <ModStatGrid mod={result.data} />
           </div>
+
+          <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} stretch />
 
           <div className="layout-body">
             <div className="stack-content min-w-0">
@@ -334,41 +338,55 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
             <aside className="stack-panels" aria-label="Details und Metadaten">
               <SideCard title="Kompatibilität">
-                <div className="flex flex-wrap gap-1.5">
-                  <Badge tone="accent">{sideLabel(sideInfo?.effective ?? result.data.side)}</Badge>
-                  <Badge tone="neutral">{result.data.kind}</Badge>
-                  {result.data.releases[0]?.compatibleVersions.slice(0, 6).map((version) => <Badge key={version} tone="neutral">{version}</Badge>)}
-                </div>
+                <dl className="flex flex-col gap-2 text-fluid-xs">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-ink-muted">Spielversion</dt>
+                    <dd className="text-right font-semibold tabular-nums text-ink-secondary" title={compatibleVersions.join(", ") || "keine Angabe"}>
+                      {versionLabel(compatibleVersions)}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-ink-muted">Umgebung</dt>
+                    <dd className="font-semibold text-accent">{sideLabel(result.data.side)}</dd>
+                  </div>
+                </dl>
                 <p className="text-fluid-2xs leading-relaxed text-ink-muted">
-                  Deklariert: <code className="font-mono">{sideInfo?.declared ?? result.data.side}</code> · effektiv: <code className="font-mono">{sideInfo?.effective ?? result.data.side}</code>
-                  {sideInfo?.adjusted ? " (aus dem Text abgeleitet)" : ""}.
+                  Deklariert <code className="font-mono">{sideInfo?.declared ?? result.data.side}</code>
+                  {sideInfo?.adjusted ? <> · aus dem Text abgeleitet <code className="font-mono">{sideInfo.effective}</code></> : null}.
                   {sideInfo?.effective === "server"
                     ? " Auf dem Server installieren; Clients brauchen die Mod nicht zwingend."
                     : sideInfo?.effective === "client" ? " Nur auf dem Client nötig." : " Auf Client und Server nutzbar."}
                 </p>
               </SideCard>
 
+              <SideCard title="Player Choice">
+                <p className="text-fluid-xs text-ink-secondary">Noch keine Bismut-Bewertungen</p>
+                <Link href="/player-choice" className={buttonClass("secondary", "sm", "w-full text-accent")}>
+                  Erfahrung teilen
+                </Link>
+              </SideCard>
+
               {analysis && (
                 <SideCard title="Mod Intelligence">
-                  <p className="text-fluid-2xs text-ink-muted">Veröffentlichungsqualität</p>
-                  <ProgressBar value={analysis.publicationQuality.score} label="Veröffentlichungsqualität" />
-                  <p className="text-fluid-xs text-ink-secondary">
-                    <strong className="tabular-nums">{analysis.publicationQuality.score}/100</strong> · Community <strong className="tabular-nums">{analysis.communityQuality.score}/100</strong>
-                  </p>
-                  <p className="text-fluid-2xs leading-relaxed text-ink-muted">
-                    Pflege-Risiko {analysis.effortRisk}/100 · {analysis.flags.length} Hinweise. Rein informativ, keine Strafe.
-                  </p>
-                  <Link href={`/vintage-mods/${result.data.id}?tab=intelligence`} className="inline-flex text-fluid-xs font-semibold text-accent hover:underline">Analyse öffnen →</Link>
+                  <ul className="flex flex-col gap-2 text-fluid-2xs">
+                    <li className="flex items-center gap-2">
+                      <StatusDot state={analysis.publicationQuality.score >= 70 ? "ok" : analysis.publicationQuality.score >= 40 ? "warn" : "error"} />
+                      <span className="text-ink-muted">Veröffentlichungsqualität:</span>
+                      <span className="ml-auto font-semibold tabular-nums text-ink-secondary">{analysis.publicationQuality.score}/100</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <StatusDot state={analysis.effortRisk <= 30 ? "ok" : analysis.effortRisk <= 60 ? "warn" : "error"} />
+                      <span className="text-ink-muted">Pflege-Risiko:</span>
+                      <span className="ml-auto font-semibold tabular-nums text-ink-secondary">{analysis.effortRisk}/100</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <StatusDot state="idle" />
+                      <span className="text-ink-muted">Performance:</span>
+                      <span className="ml-auto font-semibold text-ink-secondary">Keine Daten</span>
+                    </li>
+                  </ul>
                 </SideCard>
               )}
-
-              <SideCard title="Player Choice">
-                <p className="text-fluid-xs text-ink-secondary">Noch keine Spielerfahrungen zu diesem Live-Mod.</p>
-                <p className="text-fluid-2xs leading-relaxed text-ink-muted">
-                  Das ist kein Urteil: Es gibt hier nur keine begründeten Stimmen. Popularität ersetzt keine Erfahrung.
-                </p>
-                <Link href="/player-choice" className="inline-flex text-fluid-xs font-semibold text-accent hover:underline">Was Player Choice ist →</Link>
-              </SideCard>
 
               <SideCard title="Links">
                 <ul className="flex flex-col gap-1 text-fluid-xs">
@@ -403,7 +421,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
               </SideCard>
             </aside>
           </div>
-        </article>
+        </div>
       )}
     </PublicShell>
   );
