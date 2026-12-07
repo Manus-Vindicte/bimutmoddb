@@ -24,7 +24,7 @@ type LoadState =
   | { phase: "error"; message: string }
   | { phase: "ready"; mod: VintageModDetail };
 
-export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSummary; variant?: "default" | "compact" | "row" }) {
+export function LiveModCard({ mod, variant = "default", className }: { mod: VintageModSummary; variant?: "default" | "compact" | "row"; className?: string }) {
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<LoadState>({ phase: "idle" });
   const compact = variant === "compact";
@@ -54,7 +54,7 @@ export function LiveModCard({ mod, variant = "default" }: { mod: VintageModSumma
   }
 
   return (
-    <li className="min-w-0 list-none">
+    <li className={cx("min-w-0 list-none", className)}>
       <Card className="group relative flex h-full flex-col overflow-hidden rounded-xl">
         <button
           type="button"
@@ -244,8 +244,8 @@ function QualityBadges({ mod }: { mod: VintageModSummary }) {
     .join("; ");
 
   return (
-    <div className="mt-2 flex min-h-6 flex-nowrap items-center gap-1.5 overflow-hidden">
-      <Badge tone="accent" title={publicationTitle}>Qualität {publication.score}/100</Badge>
+    <div className="mt-2 flex min-h-6 flex-wrap items-center gap-1.5">
+      <Badge tone="accent" title={publicationTitle}>Qualität {publication.score}</Badge>
       <Badge tone="info" title={communityTitle}>Community {community.score}</Badge>
     </div>
   );

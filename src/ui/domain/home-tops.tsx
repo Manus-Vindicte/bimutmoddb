@@ -9,9 +9,13 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import { listVintageMods } from "@/services/vintage-moddb";
 import { creatorSnapshotInfo, topCreators } from "@/services/top-creators";
-import { Card, SectionHeading } from "@/ui/primitives";
+import { Card, SectionHeading, cx } from "@/ui/primitives";
 
-const ROW = "flex items-center gap-3 px-pad-md py-2.5";
+const ROW = "relative flex items-center gap-3 px-pad-md py-2.5 transition-colors hover:bg-surface-raised/60 focus-within:bg-surface-raised/60";
+const RANK = "w-7 shrink-0 text-right font-mono text-fluid-xs tabular-nums text-ink-muted";
+
+/** Kompakte Zahl fuer enge Zeilen: 3.276.680 -> "3,3 Mio.". */
+const compact = new Intl.NumberFormat("de-DE", { notation: "compact", maximumFractionDigits: 1 });
 
 export async function HomeTops() {
   const result = await listVintageMods("downloads");
@@ -37,12 +41,15 @@ export async function HomeTops() {
             <ol className="list-none">
               {mods.map((mod, index) => (
                 <li key={mod.id} className={ROW}>
-                  <span aria-hidden className="w-6 shrink-0 text-right font-mono text-fluid-xs tabular-nums text-ink-muted">{index + 1}</span>
-                  <Link href={`/vintage-mods/${mod.id}`} className="min-w-0 flex-1 truncate text-fluid-sm font-semibold hover:text-accent">{mod.name}</Link>
+                  <span aria-hidden className={cx(RANK, index < 3 && "font-semibold text-ink-secondary")}>{index + 1}</span>
+                  <Link href={`/vintage-mods/${mod.id}`} className="min-w-0 flex-1 truncate text-fluid-sm font-semibold after:absolute after:inset-0 after:content-[''] hover:text-accent">{mod.name}</Link>
                   <span className="hidden max-w-[8rem] truncate text-fluid-2xs text-ink-muted sm:block">{mod.author}</span>
                   <span className="inline-flex shrink-0 items-center gap-1 text-fluid-2xs tabular-nums text-ink-muted">
                     <Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")}
                   </span>
+                  {mod.originalUrl && (
+                    <a href={mod.originalUrl} target="_blank" rel="noreferrer" title="Original bei ModDB" className="relative z-10 shrink-0 text-fluid-2xs text-ink-muted hover:text-accent">↗</a>
+                  )}
                 </li>
               ))}
             </ol>
@@ -61,14 +68,13 @@ export async function HomeTops() {
           <ol className="list-none">
             {creators.map((creator, index) => (
               <li key={creator.name} className={ROW}>
-                <span aria-hidden className="w-6 shrink-0 text-right font-mono text-fluid-xs tabular-nums text-ink-muted">{index + 1}</span>
+                <span aria-hidden className={cx(RANK, index < 3 && "font-semibold text-ink-secondary")}>{index + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-fluid-sm font-semibold">{creator.name}</span>
                   <span className="block truncate text-fluid-2xs text-ink-muted">{creator.topMod}</span>
                 </span>
-                <span className="shrink-0 text-right text-fluid-2xs tabular-nums text-ink-muted">
-                  <span className="block">{creator.mods} Mod{creator.mods === 1 ? "" : "s"}</span>
-                  <span className="block">{creator.downloads.toLocaleString("de-DE")} Downloads</span>
+                <span className="w-28 shrink-0 text-right text-fluid-2xs tabular-nums text-ink-muted">
+                  {creator.mods} Mod{creator.mods === 1 ? "" : "s"} · {compact.format(creator.downloads)}
                 </span>
               </li>
             ))}

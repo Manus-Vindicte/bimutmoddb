@@ -70,46 +70,50 @@ export async function LiveModCatalog({
       <div className="grid items-start gap-gap-card xl:grid-cols-[17rem_minmax(0,1fr)]">
         <aside aria-label="Filter und Suche">
           <Card className="p-pad-md xl:sticky xl:top-row-lg">
-            <form action={basePath} method="get" className="flex flex-col gap-row-md">
+            <form action={basePath} method="get" className="flex items-center gap-2">
               <label htmlFor="live-mod-search" className="sr-only">{isModpackCatalog ? "Modpacks durchsuchen" : "Mods durchsuchen"}</label>
               <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
                 <input id="live-mod-search" name="q" type="search" minLength={2} maxLength={100} defaultValue={search}
-                  placeholder={isModpackCatalog ? "Echte Modpacks suchen …" : "Echte Mods suchen …"} className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
+                  placeholder={isModpackCatalog ? "Modpacks suchen …" : "Mods suchen …"} className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
                 <input type="hidden" name="sort" value={sort} />
                 {sideScope !== "player" && <input type="hidden" name="side" value={sideScope} />}
               </div>
-              <button type="submit" className="rounded-lg bg-accent px-4 py-2.5 text-fluid-sm font-semibold text-accent-ink hover:brightness-105">Live suchen</button>
+              <button type="submit" className="shrink-0 rounded-lg bg-accent px-3 py-2.5 text-fluid-2xs font-semibold text-accent-ink hover:brightness-105">Suchen</button>
             </form>
 
-            <div className="mt-row-md flex flex-wrap items-center gap-row-sm border-t border-border pt-row-md" aria-label="Katalog-Bereich">
-              {!isModpackCatalog && (
-                <>
-                  <Link href={makeHref(basePath, query, { side: undefined, page: undefined })}
-                    aria-current={sideScope === "player" ? "page" : undefined}
-                    className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "player" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-                    Mods
+            {!isModpackCatalog && (
+              <div role="group" aria-labelledby="filter-side-label" className="mt-row-md border-t border-border pt-row-md">
+                <p id="filter-side-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Bereich</p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {([
+                    ["Mods", undefined, sideScope === "player"],
+                    ["Server-Mods", "server", sideScope === "server"],
+                    ["Installierbar", "installable", sideScope === "installable"],
+                  ] as const).map(([label, value, active]) => (
+                    <Link key={label} href={makeHref(basePath, query, { side: value, page: undefined })}
+                      aria-current={active ? "page" : undefined}
+                      title={label === "Installierbar" ? "Für Server installierbar" : label === "Server-Mods" ? "Nur Server-Mods" : "Alle Mods"}
+                      className={cx("inline-flex justify-center rounded-full border px-2 py-1.5 text-fluid-2xs font-semibold transition-colors", active ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div role="group" aria-labelledby="filter-sort-label" className="mt-row-md border-t border-border pt-row-md">
+              <p id="filter-sort-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Sortierung</p>
+              <div className="grid grid-cols-3 gap-1.5">
+                {SORTS.map((option) => (
+                  <Link key={option.value} href={makeHref(basePath, query, { sort: option.value, page: undefined })}
+                    aria-current={sort === option.value ? "page" : undefined}
+                    title={option.label}
+                    className={cx("inline-flex justify-center rounded-full border px-2 py-1.5 text-fluid-2xs transition-colors", sort === option.value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                    {option.value === "trendingpoints" ? "Trend" : option.value === "downloads" ? "Downloads" : "Neu"}
                   </Link>
-                  <Link href={makeHref(basePath, query, { side: "server", page: undefined })}
-                    aria-current={sideScope === "server" ? "page" : undefined}
-                    className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "server" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-                    Nur Server-Mods
-                  </Link>
-                  <Link href={makeHref(basePath, query, { side: "installable", page: undefined })}
-                    aria-current={sideScope === "installable" ? "page" : undefined}
-                    className={cx("rounded-full border px-3 py-1.5 text-fluid-xs font-semibold transition-colors", sideScope === "installable" ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-                    Für Server installierbar
-                  </Link>
-                  <span aria-hidden className="hidden h-5 w-px bg-border sm:block" />
-                </>
-              )}
-              {SORTS.map((option) => (
-                <Link key={option.value} href={makeHref(basePath, query, { sort: option.value, page: undefined })}
-                  aria-current={sort === option.value ? "page" : undefined}
-                  className={cx("rounded-full border px-3 py-1.5 text-fluid-xs transition-colors", sort === option.value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-                  {option.label}
-                </Link>
-              ))}
+                ))}
+              </div>
             </div>
 
             <div className="mt-row-sm flex flex-col gap-row-sm">
@@ -119,15 +123,17 @@ export async function LiveModCatalog({
               </Link>
             </div>
 
-            <div className="mt-row-md flex flex-wrap items-center gap-row-sm border-t border-border pt-row-md" aria-label="Ansicht">
-              <span className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Ansicht</span>
-              {([["4", "4er-Grid"], ["8", "8er-Grid"], ["list", "Liste"]] as const).map(([value, label]) => (
-                <Link key={value} href={makeHref(basePath, query, { view: value === "4" ? undefined : value, page: undefined })}
-                  aria-current={view === value ? "page" : undefined}
-                  className={cx("rounded-full border px-3 py-1.5 text-fluid-xs transition-colors", view === value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-                  {label}
-                </Link>
-              ))}
+            <div role="group" aria-labelledby="filter-view-label" className="mt-row-md border-t border-border pt-row-md">
+              <p id="filter-view-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Ansicht</p>
+              <div className="inline-flex w-full rounded-md border border-border-strong p-0.5">
+                {([["4", "4er"], ["8", "8er"], ["list", "Liste"]] as const).map(([value, label]) => (
+                  <Link key={value} href={makeHref(basePath, query, { view: value === "4" ? undefined : value, page: undefined })}
+                    aria-current={view === value ? "page" : undefined}
+                    className={cx("flex-1 rounded py-1 text-center text-fluid-2xs transition-colors", view === value ? "bg-accent text-accent-ink" : "text-ink-secondary hover:text-ink")}>
+                    {label}
+                  </Link>
+                ))}
+              </div>
             </div>
           </Card>
         </aside>

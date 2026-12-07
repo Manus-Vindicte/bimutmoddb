@@ -701,3 +701,17 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Umsetzung:** `officialModUrl` liefert nur noch `https://mods.vintagestory.at/{alias}` und `null`, wenn kein Alias existiert (Eintraege ohne oeffentliche Seite). Alle UI-Stellen (Karte, Mini-Ansicht, Detailseite, Download-Fallback) behandeln `null`: kein kaputter Link, stattdessen ein neutraler Hinweis. Der Autoren-Scrape laeuft nur noch mit vorhandener Original-URL.
 
 **Qualifikation:** Test auf kanonische URL und null-Fall; Live-Pruefung: Detail 1783 verlinkt /configlib (4x, 0x show/mod), Detail 88 ohne Alias zeigt den Hinweis.
+
+## D-044 - 2026-12-07 - Design-Review (Fireworks) umgesetzt: Discovery-Rails, gruppiertes Filter-Panel, Top-Listen-Flucht
+
+**Anlass:** Owner-Auftrag "whole complete development", Design-Hilfe von AgentRun/Fireworks. Ein Fireworks-Subagent (`fireworks/auto`) hat die Startseite und das Katalog-Panel reviewt; die drei priorisierten Vorschlaege wurden umgesetzt.
+
+**Umsetzung:**
+- Discovery-Band (`home-discovery.tsx`): Die drei Reihen sind horizontale Snap-Rails statt mehrzeiliger Grids (1 Karte auf Mobil, 2 ab sm, 4 ab xl). Das Eyebrow "Live aus der Vintage ModDB" steht einmal ueber dem Band statt dreimal.
+- Filter-Panel (`live-mod-catalog.tsx`): Suche einzeilig mit kompaktem "Suchen"-Button; Gruppen "Bereich" (2er-Raster: Mods / Server-Mods / Installierbar), "Sortierung" (3er-Raster: Trend / Downloads / Neu) und "Ansicht" als Segment-Control, jeweils mit Label und `role="group"`.
+- Top Mods / Top Autoren (`home-tops.tsx`): gleiche Zeilenflucht, Hover-Zustand, gestreckter Link (Zeile klickbar), kompakte Kennzahlen ("33 Mods · 4,5 Mio."), Rang 1-3 dezent hervorgehoben.
+- Karten-Badges: umbrechen statt abgeschnitten zu werden (Bug im Review-Fund: bei 8er-Ansicht war das zweite Badge abgeschnitten).
+
+**Bewusst nicht geaendert (laut Review):** fixierte Kartenhoehen (D-035/D-036), URL als einziger State, Player Choice an Position 1, keine erfundenen Bewertungen, 4er-Standard und 17-rem-Panel, nur Design-Tokens.
+
+**Qualifikation:** Typecheck/Build gruen, 94/94 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

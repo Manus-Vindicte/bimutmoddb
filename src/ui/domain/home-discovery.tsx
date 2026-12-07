@@ -34,10 +34,12 @@ export async function HomeDiscoverySections() {
 
   return (
     <div className="space-y-gap-page">
+      <p className="text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">
+        <span aria-hidden className="mr-2 inline-block h-px w-5 bg-accent align-middle" />Live aus der Vintage ModDB
+      </p>
       {result.data.sections.map((section) => (
         <section key={section.key} aria-labelledby={`home-discovery-${section.key}`}>
           <SectionHeading
-            eyebrow="Live aus der Vintage ModDB"
             title={section.title}
             sub={section.rationale}
             action={
@@ -52,9 +54,14 @@ export async function HomeDiscoverySections() {
               <p className="text-fluid-sm text-ink-muted">Derzeit keine passenden Einträge im Live-Datensatz.</p>
             </Card>
           ) : (
-            <ul className="grid gap-gap-card sm:grid-cols-2 xl:grid-cols-4">
+            <ul className="flex snap-x snap-mandatory gap-gap-card overflow-x-auto pb-1">
               {section.items.map((mod) => (
-                <LiveModCard key={mod.id} mod={mod} variant="compact" />
+                <LiveModCard
+                  key={mod.id}
+                  mod={mod}
+                  variant="compact"
+                  className="w-[80%] shrink-0 snap-start sm:w-[calc((100%-var(--gap-card))/2)] xl:w-[calc((100%-3*var(--gap-card))/4)]"
+                />
               ))}
             </ul>
           )}
