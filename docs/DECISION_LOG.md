@@ -898,3 +898,27 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - Alle neuen Bloecke nutzen bestehende Tokens/Klassen (`Card`, `Badge`, `ProgressBar`, `buttonClass`), Abstaende auf dem 2-px-Raster; keine neuen Farben.
 
 **Qualifikation:** Typecheck/Build gruen, 116/116 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live geprueft: `/vintage-mods/7` zeigt die sechs Tabs in Blueprint-Reihenfolge, Download "1.14.4", Install-Dialog ("Installation ist simuliert", Esc schliesst), Kennzahlenzeile mit "Bismut Review - keine Bewertung", Seitenleisten Mod Intelligence (100/100, Community 90/100) und Player Choice; `?tab=releases` rendert Versionen, `?tab=quality` die Analyse; Player-Choice- und Abhaengigkeiten-Tab gerendert und gesichtet.
+
+## D-058 - 2026-12-07 - PT-BMD-005: Spacing-System normalisiert, Mod-Detail auf gemeinsame Layoutgrenzen (Owner-Task)
+
+**Owner-Task:** PT-BMD-005 (UI Spacing & Style Normalization) mit verbindlicher Style-Contract-Tabelle und der goldenen Regel: Gap = Abstand zwischen Komponenten, Padding = Abstand innerhalb einer Komponente, Margin nur in begruendeten Sonderfaellen.
+
+**Kanonische Skala (`src/ui/tokens.css`):** `--space-1..12` = 4, 8, 12, 16, 20, 24, 32, 48 px. Daraus semantische Layout-Tokens: `--gap-inline` 8, `--gap-component` 12, `--gap-layout` 24, `--gap-section` 32, `--gap-major` 48, `--stack-panel` 16, `--pad-card` 16, `--pad-panel` 24, `--pad-page` 32 (mobil 16 per Media-Query), `--shell-max` 1600, `--shell-max-narrow` 1280.
+
+**Dichte-Grenze (bewusst):** Layout ist Architektur und dichteunabhaengig (Seitenrand, Panel-Padding, Content/Sidebar-Gap, Sidebar-Stack). Der Inhalts-Rhythmus `--row-*` bleibt dichteabhaengig (2-px-Raster, dokumentiert in Contract §1.2). Die Rhythmus-Tokens wurden auf die Skala gezogen: `--pad-md` 18 -> 16, `--pad-lg` 26 -> 24, `--gap-card` 18 -> 16 (balanced); `--pad-lg` 18 -> 16, `--gap-page` 22 -> 24 (compact); `--pad-lg` 34 -> 32, `--gap-page` 42 -> 48 (comfortable).
+
+**Wiederverwendbare Layout-Muster (`src/app/globals.css`):** `page-gutter` (horizontaler Seitenrand), `layout-stack` (24), `layout-stack-tight` (16), `layout-body` (Grid, 24 Gap, ab xl 2 Spalten mit 20-rem-Sidebar), `stack-content` (12), `stack-panels` (16), `panel-pad` (24, mobil 16), `panel-gutter`. Tailwind mappt zusaetzlich `inline`, `component`, `layout`, `section`, `major`, `panel`, `stack` als semantische Spacing-Keys.
+
+**Shell (`shells.tsx`, `interactive.tsx`):** `PublicShell`, `NavBar`, `Footer` und `DemoBanner` nutzen `page-gutter` und dieselbe Layoutgrenze (`wide` = 1600, sonst 1280) - Navigation, Footer und Content fluchten jetzt. `SectionShell` ebenfalls auf `page-gutter`/`py-section`. Tab-Leiste auf `gap-2 pb-3` und Tabs auf `px-4 py-2` normalisiert.
+
+**Mod-Detail (`src/app/vintage-mods/[id]/page.tsx`, `mod-show-panel.tsx`):**
+- Show-Panel: Padding 24 (mobil 16), interner Gap 16, Identitaetsblock 4, Identitaet -> Kurzbeschreibung 12, Aktionsgruppe 8; Metaleiste `panel-gutter py-3`.
+- Abstaende: Zurueck-Link -> Panel -> Tabs je 16 (`layout-stack-tight`), Tabs -> Content 24 (`layout-stack`); Content/Sidebar 24 (`layout-body`); Sidebar-Panels 16 (`stack-panels`).
+- Alle Karten und Sidebar-Panels: `panel-pad` (24). Karteninhalte als Flex-Spalten mit 12/16 Gap statt Margin-Ketten; Listen mit Gap statt `space-y-*`; Versionen-Kacheln 16-Gap-Raster, innen 16 Padding.
+- Beschreibung: 16 px, Zeilenhoehe 1.65, `p`/`li` maximal 80ch; Bilder und Tabellen bleiben volle Breite.
+- Einheitliche Radien auf der Seite: aeussere Karten `rounded-lg`, innere Kacheln `rounded-md`.
+- Screenshots: Original statt Thumbnail, Galerie-Raster 16.
+
+**Contract:** `Contract/style-bmdb.md` Abschnitt 1.3a (Skala), 1.4 (Muster), 1.5 (G4 ueberarbeitet, neu G8/G9), 3.6 (Beschreibungs-Typografie) und 5 (Pruefschritte) aktualisiert.
+
+**Qualifikation:** Typecheck/Build gruen, 116/116 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live gemessen bei 1280: Seitenrand 32, Show-Panel-Padding 24 / Gap 16, Tabs Gap 8, Content/Sidebar 24 (Spalten 872 + 320), Sidebar-Stack 16, Panel-Padding 24, Beschreibung 16 px / 1.65 / 80ch; mobil 390: Seitenrand 16, eine Spalte, kein horizontaler Overflow; `compact` und `comfortable` bei 1280/1920 ohne Overflow. Vorher/Nachher-Aufnahmen (1280x720, 1920x1080, dark/light) unter `evidence/screenshots/pt-bmd-005-{before,after}-*`.

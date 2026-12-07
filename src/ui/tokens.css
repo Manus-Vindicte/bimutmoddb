@@ -14,6 +14,35 @@
   --radius-lg: 20px;
   --radius-xl: 28px;
 
+  /* ---------- Spacing-Skala (PT-BMD-005) ----------
+   * Eine kanonische Leiter für alle strukturellen Abstände: 4, 8, 12, 16,
+   * 20, 24, 32, 48 px. Layout nutzt diese Skala fest (dichteunabhängig),
+   * Inhalts-Rhythmus (--row-*) bleibt dichteabhängig darunter. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Semantische Layout-Abstände: Architektur, nicht Dichte.
+   * Gap = Abstand zwischen Komponenten, Padding = innen. */
+  --gap-inline: var(--space-2);      /* Icon ↔ Text, Enge Gruppe */
+  --gap-component: var(--space-3);   /* Steuerelemente, Badges, kleine Blöcke */
+  --gap-layout: var(--space-6);      /* Content ↔ Sidebar, Hauptblöcke */
+  --gap-section: var(--space-8);     /* Abschnitt auf der Seite */
+  --gap-major: var(--space-12);      /* Großabschnitt */
+  --stack-panel: var(--space-4);     /* Panels in einer Sidebar */
+  --pad-card: var(--space-4);        /* Karten-Innenabstand (16–20) */
+  --pad-panel: var(--space-6);       /* Panel-Innenabstand */
+  --pad-page: var(--space-8);        /* Seitenrand Desktop */
+
+  /* Gemeinsame Layoutgrenzen: Navigation, Footer und Inhalt. */
+  --shell-max: 1600px;
+  --shell-max-narrow: 1280px;
+
   /* Type scale (fluid, density-adjusted) */
   --text-2xs: 0.6875rem;
   --text-xs: 0.78125rem;
@@ -54,9 +83,9 @@
   --row-md: 8px;
   --row-lg: 14px;
   --pad-sm: 12px;
-  --pad-md: 18px;
-  --pad-lg: 26px;
-  --gap-card: 18px;
+  --pad-md: 16px;
+  --pad-lg: 24px;
+  --gap-card: 16px;
   --gap-page: 32px;
 }
 
@@ -66,9 +95,9 @@
   --row-lg: 10px;
   --pad-sm: 8px;
   --pad-md: 12px;
-  --pad-lg: 18px;
+  --pad-lg: 16px;
   --gap-card: 12px;
-  --gap-page: 22px;
+  --gap-page: 24px;
   --text-base: 0.9375rem;
   --text-lg: 1.0625rem;
   --text-xl: 1.25rem;
@@ -83,15 +112,22 @@
   --row-lg: 18px;
   --pad-sm: 16px;
   --pad-md: 24px;
-  --pad-lg: 34px;
+  --pad-lg: 32px;
   --gap-card: 24px;
-  --gap-page: 42px;
+  --gap-page: 48px;
   --text-base: 1.0625rem;
   --text-lg: 1.1875rem;
   --text-xl: 1.5rem;
   --text-2xl: clamp(1.7rem, 1.5rem + 0.9vw, 2.1rem);
   --text-3xl: clamp(2.05rem, 1.7rem + 1.5vw, 2.6rem);
   --text-4xl: clamp(2.4rem, 1.85rem + 2.4vw, 3.4rem);
+}
+
+/* Mobiler Seitenrand: 16 px statt 32 px (PT-BMD-005). */
+@media (max-width: 640px) {
+  :root {
+    --pad-page: var(--space-4);
+  }
 }
 
 /* ---------- Light (Sandstein / Limestone) ---------- */

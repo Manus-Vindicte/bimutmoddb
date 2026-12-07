@@ -17,7 +17,7 @@ export function MediaGallery({ items }: { items: LightboxImage[] }) {
 
   return (
     <>
-      <ul className="grid gap-2.5 sm:grid-cols-2">
+      <ul className="grid gap-4 sm:grid-cols-2">
         {items.map((item, position) => (
           <li key={`${item.src}-${position}`}>
             <button

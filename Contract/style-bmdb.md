@@ -32,7 +32,8 @@
 
 | Ebene | Mittel | Werte |
 | --- | --- | --- |
-| **Rhythmus** (Layout, Karten, Abschnitte) | Tokens aus `tokens.css` | 4–42 px, dichteabhängig |
+| **Layout** (Seite, Raster, Panels) | Semantische Tokens `--gap-*`, `--pad-*`, `--space-*` (PT-BMD-005) | 4–48 px, dichteunabhängig |
+| **Rhythmus** (Karteninhalt, Zeilen) | Tokens aus `tokens.css` | 4–42 px, dichteabhängig |
 | **Mikro** (Icon ↔ Label, Badge-Innenleben) | Tailwind-Zahlen | 4 / 6 / 8 px (`gap-1`, `gap-1.5`, `gap-2`) |
 
 Alles ab 8 px ist strukturell und gehört auf die Token-Ebene.
@@ -45,40 +46,64 @@ Alles ab 8 px ist strukturell und gehört auf die Token-Ebene.
 | `--row-md` | 8 px | 6 px | 12 px | Standard-Zeile/Stack in Karten, Label ↔ Wert |
 | `--row-lg` | 14 px | 10 px | 18 px | Absätze innerhalb einer Karte, größere Blöcke |
 | `--pad-sm` | 12 px | 8 px | 16 px | kompakte Karte, Input, dichte Zeile |
-| `--pad-md` | 18 px | 12 px | 24 px | **Standard-Innenabstand** von Karten und Shell |
-| `--pad-lg` | 26 px | 18 px | 34 px | Hero-/Feature-Fläche, große Panels |
-| `--gap-card` | 18 px | 12 px | 24 px | Kartenraster, Abstand Kopf → Inhalt |
-| `--gap-page` | 32 px | 22 px | 42 px | Abschnitte, Spalten, Seitenränder vertikal |
+| `--pad-md` | 16 px | 12 px | 24 px | **Standard-Innenabstand** von Karten und Shell |
+| `--pad-lg` | 24 px | 16 px | 32 px | Hero-/Feature-Fläche, große Panels |
+| `--gap-card` | 16 px | 12 px | 24 px | Kartenraster, Abstand Kopf → Inhalt |
+| `--gap-page` | 32 px | 24 px | 48 px | Abschnitte, Spalten, Seitenränder vertikal |
 
 > Alle Werte sind Vielfache von 2 px. `compact` ist die dichteste Stufe (Tabellen, Verwaltung), `comfortable` die luftigste (Leseflächen). Die Stufen sind bewusst nicht linear skaliert, sondern an die jeweilige Aufgabe angepasst.
+
+### 1.3a Die kanonische Layout-Skala (PT-BMD-005)
+
+Dieselbe Leiter für alle strukturellen Abstände, unabhängig von der Dichte:
+
+| Token | Wert | Rolle |
+| --- | --- | --- |
+| `--space-1` | 4 px | Mikro |
+| `--space-2` | 8 px | Inline-Gap |
+| `--space-3` | 12 px | Komponenten-Gap |
+| `--space-4` | 16 px | Karten-Gap, Karten-Padding, Sidebar-Stack |
+| `--space-5` | 20 px | obere Karten-Padding-Grenze |
+| `--space-6` | 24 px | Layout-Gap (Content ↔ Sidebar), Panel-Padding |
+| `--space-8` | 32 px | Abschnitts-Gap, Seitenrand Desktop |
+| `--space-12` | 48 px | Großabschnitt |
+
+Daraus abgeleitet: `--gap-inline` (8), `--gap-component` (12), `--gap-layout` (24), `--gap-section` (32), `--gap-major` (48), `--stack-panel` (16), `--pad-card` (16), `--pad-panel` (24), `--pad-page` (32 Desktop / 16 Mobil), `--shell-max` (1600), `--shell-max-narrow` (1280).
+
+**Goldene Regel:** Gap ist der Abstand *zwischen* Komponenten, Padding der Abstand *innerhalb* einer Komponente, Margin nur in begründeten Sonderfällen. Der Parent-Container trägt das Layout (`flex`/`grid` mit `gap`), nicht das einzelne Kind mit `mt-*`.
 
 ### 1.4 Wofür welcher Token (Muster)
 
 | Ebene | Muster | Klassen |
 | --- | --- | --- |
-| Seite | Shell-Rahmen | `mx-auto w-full px-pad-md py-gap-page` (`max-w-7xl`, breit `max-w-[1600px]`) |
-| Abschnitt | vertikaler Rhythmus | `space-y-gap-page`, `my-gap-page` |
-| Abschnittskopf | Abstand zum Inhalt | `mb-gap-card` (`SectionHeading`), `mb-row-md` (`PanelHeading`) |
-| Kartenraster | Spalten + Zeilen | `gap-gap-card` |
-| Karte | Innenabstand | `p-pad-md`; kompakt `p-pad-sm`; Hero `p-pad-lg` |
-| Gruppe | Elemente in einer Reihe/Spalte | `gap-row-sm|md|lg`, `space-y-row-sm|md|lg` |
+| Seite | Shell-Rahmen | `page-gutter mx-auto w-full py-section` (`max-w-[var(--shell-max)]`, schmal `max-w-[var(--shell-max-narrow)]`) |
+| Abschnitt | vertikaler Rhythmus | `layout-stack`, `space-y-gap-page`, `mt-section` |
+| Abschnittskopf | Abstand zum Inhalt | `layout-stack-tight` (16), `mb-gap-card` (`SectionHeading`) |
+| Zweispalter | Content + Sidebar | `layout-body` (24 px Gap, ab `xl` 2 Spalten) |
+| Kartenstapel | Karten in einer Spalte | `stack-content` (12), `flex flex-col gap-4` (16) |
+| Sidebar | Panels untereinander | `stack-panels` (16) |
+| Karte | Innenabstand | `panel-pad` (24, mobil 16); kompakt `p-pad-sm`; Hero `p-pad-lg` |
+| Kartenraster | Spalten + Zeilen | `gap-gap-card` (16) |
+| Gruppe | Elemente in einer Reihe/Spalte | `gap-inline` (8), `gap-component` (12), `gap-row-sm|md|lg` |
 | Liste | Zeile | horizontale `px-pad-md`, vertikal 10–12 px (`py-2.5`/`py-3` bzw. `py-row-md`) |
 | Mikro | Icon ↔ Label, Badge, Zähler | `gap-1`, `gap-1.5`, `gap-2`, `px-2.5`, `py-0.5` |
 
 ### 1.5 Regeln
 
 - **G0 — 2-px-Raster.** Kein ungerader Pixelwert für Abstände, Größen, Radien oder Offsets (siehe §1.1).
-- **G1 — Container trägt den Rhythmus.** Abschnitte bekommen `space-y-gap-page`; die erste Karte bekommt kein `mt-*`.
-- **G2 — Kartenraster immer `gap-gap-card`**, nie `gap-4` oder Pixelwerte.
+- **G1 — Container trägt den Rhythmus.** Abschnitte bekommen `space-y-gap-page` oder `layout-stack`; die erste Karte bekommt kein `mt-*`.
+- **G2 — Kartenraster immer `gap-gap-card`**, nie Pixelwerte.
 - **G3 — Innenabstand sitzt auf der Karte**, nicht auf deren Kindern; Kinder erben über den Container.
-- **G4 — Mikro-Abstände dürfen Zahlen nutzen** (`gap-1`, `gap-1.5`, `gap-2`), solange sie < 8 px bleiben. Ab 8 px: Token.
+- **G4 — Mikro-Abstände dürfen Zahlen nutzen** (`gap-1`, `gap-1.5`, `gap-2`). Ab 8 px gilt die kanonische Skala: Zahlen sind nur erlaubt, wenn sie exakt einen `--space-*`-Wert treffen (4/8/12/16/20/24/32/48), sonst Token oder Layout-Klasse.
 - **G5 — Keine Arbitrary-Werte für Margin/Padding.** `[Nrem]`/`[Npx]` ist nur für Breiten, Höhen und Medien erlaubt (aktuell 10 Stellen, z. B. `max-h-[30rem]`, `min-w-[640px]`, `w-[21rem]`).
 - **G6 — Dichte nicht überschreiben.** Kein `p-6` „weil es hier besser aussieht“; wenn die Dichte nicht passt, ist der Token falsch.
-- **G7 — Panelbreiten sind Layout, keine Gaps:** Startseiten-Sidebar `22rem` ab `xl`, `26rem` ab `2xl` (D-048).
+- **G7 — Panelbreiten sind Layout, keine Gaps:** Startseiten-Sidebar `22rem` ab `xl`, `26rem` ab `2xl` (D-048); Mod-Detail-Sidebar `20rem`.
+- **G8 — Gap vor Margin.** Abstände zwischen Geschwistern über `gap` des Parents; `mt-*`/`mb-*` nur, wenn kein Flex-/Grid-Container möglich ist.
+- **G9 — Keine Abstands-DIVs und keine gestapelten Padding-Container.** Eine Karte trägt ihr Padding einmal (`panel-pad`), Kinder setzen keins drauf, nur um Abstand zu erzeugen.
 
 ### 1.6 Gemessene Verteilung (Ist)
 
-Häufigste Klassen in `src/**/*.tsx`: `p-pad-md` (86), `mt-row-md` (63), `gap-row-md` (54), `mb-row-md` (43), `gap-gap-card` (32), `space-y-gap-card` (26), `space-y-gap-page` (9). Mikro: `gap-2` (85), `gap-1` (37), `gap-1.5` (34). Das bestätigt die Zwei-Ebenen-Regel.
+Häufigste Klassen in `src/**/*.tsx`: `p-pad-md` (86), `mt-row-md` (63), `gap-row-md` (54), `mb-row-md` (43), `gap-gap-card` (32), `space-y-gap-card` (26), `space-y-gap-page` (9). Mikro: `gap-2` (85), `gap-1` (37), `gap-1.5` (34). Seit PT-BMD-005 kommen die Layout-Muster `layout-stack`, `layout-body`, `stack-panels` und `panel-pad` hinzu; sie ersetzen auf dem Mod-Detail gestapelte Margin-Ketten.
 
 ---
 
@@ -220,6 +245,7 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 - **Kein Weichzeichner als Layout-Notlösung.** Logos sitzen scharf (`object-contain`) auf einer Token-Fläche (`bg-gradient-to-br from-surface-raised via-surface to-surface-raised`); der frühere `blur-2xl`-Backdrop ist entfallen.
 - **Keine neuen Tabs für Bilder.** Die Bildansicht ist eine In-Page-Lightbox (`src/ui/media-lightbox.tsx`, Esc/Pfeiltasten, Fokus-Rückgabe). Ein Bild öffnet nie einen neuen Browser-Tab.
 - **Community-HTML wird neu gestylt, nicht übernommen.** `sanitizeDescriptionHtml` entfernt Skripte, Styles, Klassen, IDs und fremde Attribute; `.mod-description` in `globals.css` gibt jedem erlaubten Element Mineral-Typografie. Alle dort gesetzten Abstände sind Vielfache von 2 px; Schriftgrößen nutzen `--text-*`.
+- **Beschreibungstext (D-058):** 16 px (`--text-base`), Zeilenhöhe 1.65, Fließtext (`p`, `li`) maximal 80ch. Bilder, Tabellen und andere Medien dürfen die volle Content-Breite nutzen.
 - **Beschreibungsbilder:** max. 100 % Breite, max. 30 rem Höhe, `object-fit: contain`, 1-px-Rahmen; Icons (`data-icon="true"`, ≤ 96 px) bleiben inline und ohne Rahmen.
 
 ---
@@ -237,21 +263,22 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 
 ## 5. Prüfung (Definition of Done für Style-Änderungen)
 
-1. `pnpm typecheck` und `pnpm test` grün (aktuell 115/115).
+1. `pnpm typecheck` und `pnpm test` grün (aktuell 116/116).
 2. Keine neuen harten Farben: `grep -R "#[0-9a-fA-F]\{6\}" src --include=*.tsx` liefert nur die eine Stelle aus §4.
-3. Keine ungeraden Spacing-Werte: die `--row-*`/`--pad-*`/`--gap-*`-Tokens sind gerade px-Werte; neue Klassen nutzen `0.5`-Schritte (2 px) statt `[Npx]`.
+3. Keine ungeraden Spacing-Werte: die `--row-*`/`--pad-*`/`--gap-*`-Tokens sind gerade px-Werte; neue Klassen nutzen `0.5`-Schritte (2 px) oder exakt die kanonische Skala (§1.3a) statt `[Npx]`.
 4. Keine neuen Spacing-/Typo-Arbitrary-Werte in `.tsx`.
 5. Kontraste der berührten Paare ≥ 4.5:1 (Formel: relative Luminanz nach WCAG 2.x; Werte in §2.4).
-6. `node tools/qualify-screenshots.mjs http://localhost:3111` → 0 Findings; `qualify-interactions` und `qualify-keyboard` unverändert PASS.
+6. `node tools/qualify-screenshots.mjs http://localhost:3111` → 0 Findings; `qualify-routes`, `qualify-interactions` und `qualify-keyboard` PASS.
 7. Bei Token-Änderungen: Dichte `compact` **und** `comfortable` sowie Light **und** Dark visuell prüfen.
+8. Bei Layout-Änderungen am Mod-Detail: gemessene Werte gegen §1.3a prüfen (Seitenrand, Panel-Padding, Gap Content ↔ Sidebar, Sidebar-Stack, Beschreibungs-Typografie).
 
 ---
 
 ## 6. Referenzen
 
-- `src/ui/tokens.css` — Werte, Themes, Dichte, Areale, Motion.
+- `src/ui/tokens.css` — Werte, Themes, Dichte, Areale, Motion, Spacing-Skala.
 - `tailwind.config.ts` — Mapping der Tokens auf Utilities.
 - `src/ui/primitives.tsx` — Buttons, Badges, Cards, `SectionHeading`.
-- `docs/DECISION_LOG.md` — D-014 (Areale), D-015 (Motion), D-016 (Glas-Fallbacks), D-044 (Filter-Panel), D-048 (Panels), D-051 (Texte entfernt), D-052 (2-px-Raster), D-053 (Show-Panel), D-054 (Bild-Cache/Lightbox), D-055 (Bereichsfilter), D-056 (Beschreibungs-Restyle), D-057 (Mod-Detail-Blueprint).
+- `src/app/globals.css` — Layout-Muster (`layout-stack`, `layout-body`, `stack-panels`, `panel-pad`, `page-gutter`), `.mod-description`, Motion.
+- `docs/DECISION_LOG.md` — D-014 (Areale), D-015 (Motion), D-016 (Glas-Fallbacks), D-044 (Filter-Panel), D-048 (Panels), D-051 (Texte entfernt), D-052 (2-px-Raster), D-053 (Show-Panel), D-054 (Bild-Cache/Lightbox), D-055 (Bereichsfilter), D-056 (Beschreibungs-Restyle), D-057 (Mod-Detail-Blueprint), D-058 (Spacing-Normalisierung PT-BMD-005).
 - `src/services/media-url.ts`, `src/services/media-cache.ts`, `src/ui/media-lightbox.tsx`, `src/services/html-description.ts` — Medien-Proxy und Beschreibungs-Sanitizer.
-- `src/app/globals.css` — `display-title`, `.glass-surface`, `.mod-description`, Grid-/Motion-Utilities.

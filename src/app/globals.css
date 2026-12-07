@@ -118,6 +118,72 @@
   }
 }
 
+@layer components {
+  /* ------------------------------------------------------------------
+   * Layout-Muster (PT-BMD-005)
+   * Der Parent trägt den Rhythmus (Gap), die Karte trägt ihr Padding.
+   * Keine gestapelten Padding-Container, keine Abstands-DIVs.
+   * ------------------------------------------------------------------ */
+  .page-gutter {
+    padding-inline: var(--pad-page);
+  }
+
+  .layout-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-layout);
+  }
+
+  /* Kopfblock: Header, Statistik und Tabs hängen enger zusammen. */
+  .layout-stack-tight {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* Inhalt links, Sidebar rechts; eine Spalte unter xl. */
+  .layout-body {
+    display: grid;
+    gap: var(--gap-layout);
+    align-items: start;
+  }
+
+  .stack-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-component);
+  }
+
+  .stack-panels {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-panel);
+  }
+
+  .panel-pad {
+    padding: var(--pad-panel);
+  }
+
+  .panel-gutter {
+    padding-inline: var(--pad-panel);
+  }
+
+  @media (min-width: 1280px) {
+    .layout-body {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .panel-pad {
+      padding: var(--space-4);
+    }
+    .panel-gutter {
+      padding-inline: var(--space-4);
+    }
+  }
+}
+
 /* ------------------------------------------------------------------
  * ModDB-Beschreibung: Roh-HTML, eigenes Restyle (D-056)
  * Fremde Farben, Schriften, Klassen und Layouts sind bereits serverseitig
@@ -125,9 +191,14 @@
  * ------------------------------------------------------------------ */
 .mod-description {
   color: var(--ink-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--lh-normal);
+  font-size: var(--text-base);
+  line-height: 1.65;
   overflow-wrap: anywhere;
+}
+
+/* Fließtext bleibt lesbar; Bilder, Tabellen und Medien nutzen die volle Breite. */
+.mod-description :is(p, li) {
+  max-width: 80ch;
 }
 
 .mod-description > :first-child {

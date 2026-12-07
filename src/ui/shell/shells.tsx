@@ -35,7 +35,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
-export function NavBar() {
+export function NavBar({ wide }: { wide?: boolean }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const state = useDemoState();
@@ -45,7 +45,7 @@ export function NavBar() {
 
   return (
     <header className="glass-edge sticky top-0 z-40 border-b border-border bg-surface-glass backdrop-blur-xl transition-colors">
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-pad-md py-2.5 xl:gap-2.5">
+      <div className={cx("page-gutter mx-auto flex items-center gap-2 py-2.5 xl:gap-2.5", wide ? "max-w-[var(--shell-max)]" : "max-w-[var(--shell-max-narrow)]")}>
         <Link href="/" className="fluid-press flex shrink-0 items-center gap-2 font-bold text-fluid-base tracking-tight whitespace-nowrap">
           <span aria-hidden className="grid size-8 place-items-center rounded-md bg-gradient-to-br from-accent to-accent/80 text-accent-ink shadow-sm">
             <Box className="size-4" />
@@ -122,7 +122,7 @@ export function NavBar() {
       </div>
 
       {open && (
-        <div className="animate-reveal border-t border-border bg-surface px-pad-md py-row-lg md:hidden">
+        <div className="animate-reveal border-t border-border bg-surface px-page py-row-lg md:hidden">
           <div className="mb-row-md"><ThemeControls /></div>
           <nav aria-label={t("nav.srMain")} className="grid gap-1">
             {[
@@ -161,11 +161,11 @@ export function NavBar() {
   );
 }
 
-export function Footer() {
+export function Footer({ wide }: { wide?: boolean }) {
   const { t } = useI18n();
   return (
-    <footer className="mt-gap-page border-t border-border bg-surface-glass backdrop-blur-md">
-      <div className="mx-auto max-w-7xl px-pad-md py-pad-lg text-fluid-xs text-ink-muted">
+    <footer className="mt-section border-t border-border bg-surface-glass backdrop-blur-md">
+      <div className={cx("page-gutter mx-auto py-pad-lg text-fluid-xs text-ink-muted", wide ? "max-w-[var(--shell-max)]" : "max-w-[var(--shell-max-narrow)]")}>
         <div className="grid gap-pad-md md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2 font-bold text-fluid-sm text-ink">
@@ -216,12 +216,12 @@ export function PublicShell({ children, wide }: { children: ReactNode; wide?: bo
   return (
     <div className="flex min-h-dvh flex-col">
       <ScrollProgressBar />
-      <DemoBanner />
-      <NavBar />
-      <main id="main" className={cx("mx-auto w-full flex-1 px-pad-md py-gap-page", wide ? "max-w-[1600px]" : "max-w-7xl")}>
+      <DemoBanner wide={wide} />
+      <NavBar wide={wide} />
+      <main id="main" className={cx("page-gutter mx-auto w-full flex-1 py-section", wide ? "max-w-[var(--shell-max)]" : "max-w-[var(--shell-max-narrow)]")}>
         {children}
       </main>
-      <Footer />
+      <Footer wide={wide} />
     </div>
   );
 }
@@ -323,7 +323,7 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
       <ScrollProgressBar />
       <DemoBanner />
       <NavBar />
-      <div className="mx-auto w-full max-w-7xl flex-1 px-pad-md py-gap-page">
+      <div className="page-gutter mx-auto w-full max-w-[var(--shell-max-narrow)] flex-1 py-section">
         {/* Kontextstreifen: macht die Ansichtsfamilie sofort erkennbar (D-014/D-015) */}
         <div className="glass-surface animate-reveal relative mb-gap-card flex flex-wrap items-center gap-row-lg overflow-hidden rounded-xl border border-border bg-surface/90 px-pad-md py-pad-sm shadow-[var(--shadow-card)] backdrop-blur-md">
           <FluidAurora tone="area" />

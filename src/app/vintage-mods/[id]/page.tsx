@@ -12,7 +12,7 @@ import { buildMediaProxyPath } from "@/services/media-url";
 import { getVintageMod } from "@/services/vintage-moddb";
 import { analyzeVintageMod, effectiveSide, type ModQualityAnalysis } from "@/services/mod-quality";
 import { gitPreflight } from "@/services/git-preflight";
-import type { VintageModDetail, VintageModScreenshot } from "@/contracts/vintage-moddb";
+import type { VintageModScreenshot } from "@/contracts/vintage-moddb";
 
 export const metadata: Metadata = { title: "Vintage ModDB Mod-Detail" };
 
@@ -32,11 +32,17 @@ const TAB_ALIASES: Record<string, (typeof TABS)[number]["key"]> = {
   quality: "intelligence",
 };
 
+/**
+ * Sidebar-Panel (D-058): 24 px Padding, 8 px zwischen Titel und Inhalt.
+ * Der Inhalt selbst bringt seinen eigenen Rhythmus mit.
+ */
 function SideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card className="p-pad-md">
-      <h2 className="mb-2 text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">{title}</h2>
-      {children}
+    <Card className="panel-pad">
+      <section className="flex flex-col gap-2">
+        <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">{title}</h2>
+        {children}
+      </section>
     </Card>
   );
 }
@@ -71,82 +77,90 @@ function QualityAnalysisPanel({ analysis }: { analysis: ModQualityAnalysis }) {
   const { reliability, publicationQuality: publication, communityQuality: community } = analysis;
 
   return (
-    <div className="space-y-gap-card">
-      <Card className="p-pad-md">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Qualität des Veröffentlichungsbeitrags</h2>
-          <span className="flex items-center gap-1.5">
-            {publication.lowEffort && (
-              <Badge tone="danger" title={publication.lowEffortReasons.join("; ")}>Low effort · kein Bild</Badge>
-            )}
-            <Badge tone="accent">{publication.score}/100</Badge>
-          </span>
-        </div>
-        <div className="mt-2"><ProgressBar value={publication.score} label="Qualität des Veröffentlichungsbeitrags" /></div>
-        <p className="mt-1.5 text-fluid-2xs text-ink-muted">25% Profilbild · 25% weitere Medien · 50% Inhalt (Beschreibung, Links, Metadaten)</p>
-        {publication.lowEffort && (
-          <p className="mt-1 text-fluid-2xs leading-relaxed text-[var(--danger)]">
-            Ohne Bild ist der Beitrag auf 35/100 gedeckelt: {publication.lowEffortReasons.join(" · ")}.
-          </p>
-        )}
-        <ul className="mt-1 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Teilwerte der Veröffentlichungsqualität">
-          {publication.parts.map((part) => (
-            <li key={part.key}>· {part.label} ({part.weight}%): {part.score === null ? "keine Daten" : Math.round(part.score)}</li>
-          ))}
-        </ul>
-      </Card>
-
-      <Card className="p-pad-md">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Community-Qualität</h2>
-          <Badge tone="info">{community.score}/100</Badge>
-        </div>
-        <ul className="mt-1 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Teilwerte der Community-Qualität">
-          {community.parts.map((part) => (
-            <li key={part.key}>· {part.label} ({part.weight}%): {part.score === null ? "keine Bewertung in unserem System" : Math.round(part.score)}</li>
-          ))}
-        </ul>
-        <p className="mt-1.5 text-fluid-2xs leading-relaxed text-ink-muted">
-          {community.ratingAvailable
-            ? "Bewertungen aus unserem System, negative zählen 1,5-fach; Reichweite-Signale sind an Live-Perzentilen (p50/p90) normalisiert."
-            : "Keine Bewertungen in unserem System – der 55%-Anteil entfällt, die übrigen Signale werden renormalisiert. Reichweite-Signale sind an Live-Perzentilen (p50/p90) normalisiert."}
-        </p>
-      </Card>
-
-      <Card className="p-pad-md">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Zuverlässigkeit (neutral)</h2>
-          <Badge tone="neutral">Info</Badge>
-        </div>
-        {reliability.factors.length > 0 && (
-          <ul className="mt-1.5 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Begründung der Zuverlässigkeit">
-            {reliability.factors.map((factor) => <li key={factor}>· {factor}</li>)}
-          </ul>
-        )}
-        {reliability.git && (
-          <p className="mt-1.5 text-fluid-2xs text-ink-muted">
-            Repo: <code className="font-mono">{reliability.git.host}/{reliability.git.repo}</code>
-            {reliability.git.stars !== null ? ` · ${reliability.git.stars} Sterne` : ""}
-          </p>
-        )}
-        <p className="mt-1.5 text-fluid-2xs leading-relaxed text-ink-muted">
-          Nur Information: Quellcode-Link und Aktivität des Git-Repos (read-only Preflight). Fließt nicht positiv oder negativ in die Qualität ein.
-        </p>
-      </Card>
-
-      <Card className="p-pad-md">
-        <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Pflegehinweise ({analysis.flags.length})</h2>
-        <p className="mt-1 text-fluid-2xs text-ink-muted">Pflege-Risiko {analysis.effortRisk}/100 – {analysis.effortBand === "low-effort-verdacht" ? "auffällig wenige Pflegeartefakte" : analysis.effortBand === "auffallend" ? "einige Pflegeartefakte fehlen" : analysis.effortBand === "unauffaellig" ? "kein auffälliges Muster" : "zu wenige Daten"}.</p>
-        {analysis.flags.length > 0 && (
-          <ul className="mt-1.5 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Fehlende Pflegeartefakte im Einzelnen">
-            {analysis.flags.map((flag) => (
-              <li key={flag.code}>· {flag.label} <strong className="tabular-nums">+{flag.weight}</strong> – {flag.detail}</li>
+    <div className="flex flex-col gap-4">
+      <Card className="panel-pad">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Qualität des Veröffentlichungsbeitrags</h2>
+            <span className="flex items-center gap-1.5">
+              {publication.lowEffort && (
+                <Badge tone="danger" title={publication.lowEffortReasons.join("; ")}>Low effort · kein Bild</Badge>
+              )}
+              <Badge tone="accent">{publication.score}/100</Badge>
+            </span>
+          </div>
+          <ProgressBar value={publication.score} label="Qualität des Veröffentlichungsbeitrags" />
+          <p className="text-fluid-2xs text-ink-muted">25% Profilbild · 25% weitere Medien · 50% Inhalt (Beschreibung, Links, Metadaten)</p>
+          {publication.lowEffort && (
+            <p className="text-fluid-2xs leading-relaxed text-[var(--danger)]">
+              Ohne Bild ist der Beitrag auf 35/100 gedeckelt: {publication.lowEffortReasons.join(" · ")}.
+            </p>
+          )}
+          <ul className="flex flex-col gap-0.5 text-fluid-2xs text-ink-muted" aria-label="Teilwerte der Veröffentlichungsqualität">
+            {publication.parts.map((part) => (
+              <li key={part.key}>· {part.label} ({part.weight}%): {part.score === null ? "keine Daten" : Math.round(part.score)}</li>
             ))}
           </ul>
-        )}
-        <p className="mt-2 text-fluid-2xs leading-relaxed text-ink-muted">
-          Transparenz, keine Strafe: Einzelne Signale können falsch positiv sein. KI-Erstellung wird nicht automatisch bewertet (D-028).
-        </p>
+        </div>
+      </Card>
+
+      <Card className="panel-pad">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Community-Qualität</h2>
+            <Badge tone="info">{community.score}/100</Badge>
+          </div>
+          <ul className="flex flex-col gap-0.5 text-fluid-2xs text-ink-muted" aria-label="Teilwerte der Community-Qualität">
+            {community.parts.map((part) => (
+              <li key={part.key}>· {part.label} ({part.weight}%): {part.score === null ? "keine Bewertung in unserem System" : Math.round(part.score)}</li>
+            ))}
+          </ul>
+          <p className="text-fluid-2xs leading-relaxed text-ink-muted">
+            {community.ratingAvailable
+              ? "Bewertungen aus unserem System, negative zählen 1,5-fach; Reichweite-Signale sind an Live-Perzentilen (p50/p90) normalisiert."
+              : "Keine Bewertungen in unserem System – der 55%-Anteil entfällt, die übrigen Signale werden renormalisiert. Reichweite-Signale sind an Live-Perzentilen (p50/p90) normalisiert."}
+          </p>
+        </div>
+      </Card>
+
+      <Card className="panel-pad">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Zuverlässigkeit (neutral)</h2>
+            <Badge tone="neutral">Info</Badge>
+          </div>
+          {reliability.factors.length > 0 && (
+            <ul className="flex flex-col gap-0.5 text-fluid-2xs text-ink-muted" aria-label="Begründung der Zuverlässigkeit">
+              {reliability.factors.map((factor) => <li key={factor}>· {factor}</li>)}
+            </ul>
+          )}
+          {reliability.git && (
+            <p className="text-fluid-2xs text-ink-muted">
+              Repo: <code className="font-mono">{reliability.git.host}/{reliability.git.repo}</code>
+              {reliability.git.stars !== null ? ` · ${reliability.git.stars} Sterne` : ""}
+            </p>
+          )}
+          <p className="text-fluid-2xs leading-relaxed text-ink-muted">
+            Nur Information: Quellcode-Link und Aktivität des Git-Repos (read-only Preflight). Fließt nicht positiv oder negativ in die Qualität ein.
+          </p>
+        </div>
+      </Card>
+
+      <Card className="panel-pad">
+        <div className="flex flex-col gap-3">
+          <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Pflegehinweise ({analysis.flags.length})</h2>
+          <p className="text-fluid-2xs text-ink-muted">Pflege-Risiko {analysis.effortRisk}/100 – {analysis.effortBand === "low-effort-verdacht" ? "auffällig wenige Pflegeartefakte" : analysis.effortBand === "auffallend" ? "einige Pflegeartefakte fehlen" : analysis.effortBand === "unauffaellig" ? "kein auffälliges Muster" : "zu wenige Daten"}.</p>
+          {analysis.flags.length > 0 && (
+            <ul className="flex flex-col gap-0.5 text-fluid-2xs text-ink-muted" aria-label="Fehlende Pflegeartefakte im Einzelnen">
+              {analysis.flags.map((flag) => (
+                <li key={flag.code}>· {flag.label} <strong className="tabular-nums">+{flag.weight}</strong> – {flag.detail}</li>
+              ))}
+            </ul>
+          )}
+          <p className="text-fluid-2xs leading-relaxed text-ink-muted">
+            Transparenz, keine Strafe: Einzelne Signale können falsch positiv sein. KI-Erstellung wird nicht automatisch bewertet (D-028).
+          </p>
+        </div>
       </Card>
     </div>
   );
@@ -193,125 +207,139 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
   return (
     <PublicShell wide>
-      <p className="mb-row-md text-fluid-xs"><Link href="/vintage-mods" className="text-accent hover:underline">← Zurück zum Live-Katalog</Link></p>
       {!result.ok ? (
-        <Card className="p-pad-md">
-          <h1 className="text-fluid-xl font-bold">Moddetails momentan nicht erreichbar</h1>
-          <p className="mt-2 text-fluid-sm text-ink-secondary">{result.error.message}</p>
-          <Link href={`/vintage-mods/${id}`} className="mt-row-lg inline-flex text-fluid-sm font-semibold text-accent hover:underline">Erneut versuchen</Link>
-        </Card>
+        <div className="layout-stack">
+          <p className="text-fluid-xs"><Link href="/vintage-mods" className="text-accent hover:underline">← Zurück zum Live-Katalog</Link></p>
+          <Card className="panel-pad">
+            <h1 className="text-fluid-xl font-bold">Moddetails momentan nicht erreichbar</h1>
+            <p className="mt-2 text-fluid-sm text-ink-secondary">{result.error.message}</p>
+            <Link href={`/vintage-mods/${id}`} className="mt-4 inline-flex text-fluid-sm font-semibold text-accent hover:underline">Erneut versuchen</Link>
+          </Card>
+        </div>
       ) : (
-        <article className="space-y-gap-card">
-          <ModShowPanel mod={result.data} />
+        <article className="layout-stack">
+          <div className="layout-stack-tight">
+            <p className="text-fluid-xs"><Link href="/vintage-mods" className="text-accent hover:underline">← Zurück zum Live-Katalog</Link></p>
+            <ModShowPanel mod={result.data} />
+            <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} />
+          </div>
 
-          <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} />
-
-          <div className="grid items-start gap-gap-card xl:grid-cols-[minmax(0,1fr)_20rem]">
-            <div className="min-w-0">
+          <div className="layout-body">
+            <div className="stack-content min-w-0">
               {current === "description" && (
-                <Card className="p-pad-md">
-                  <h2 className="mb-row-md text-fluid-lg font-semibold">Über diesen Mod</h2>
-                  <ModDescription html={result.data.descriptionHtml} />
-                  {result.data.originalDescriptionAvailable && (
-                    <p className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
-                      Inhalt und Struktur stammen aus der Originalbeschreibung der ModDB. Bismut entfernt Skripte, Inline-Styles und fremde Klassen und rendert alles im eigenen Layout; Bilder liegen im lokalen Cache. Die vollständige Beschreibung findest du
-                      {result.data.originalUrl ? <> auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a></> : " auf der ModDB (keine öffentliche Seite verlinkt)"}.
-                    </p>
-                  )}
+                <Card className="panel-pad">
+                  <div className="flex flex-col gap-3">
+                    <h2 className="text-fluid-lg font-semibold">Über diesen Mod</h2>
+                    <ModDescription html={result.data.descriptionHtml} />
+                    {result.data.originalDescriptionAvailable && (
+                      <p className="border-t border-border pt-3 text-fluid-2xs text-ink-muted">
+                        Inhalt und Struktur stammen aus der Originalbeschreibung der ModDB. Bismut entfernt Skripte, Inline-Styles und fremde Klassen und rendert alles im eigenen Layout; Bilder liegen im lokalen Cache. Die vollständige Beschreibung findest du
+                        {result.data.originalUrl ? <> auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a></> : " auf der ModDB (keine öffentliche Seite verlinkt)"}.
+                      </p>
+                    )}
+                  </div>
                 </Card>
               )}
 
               {current === "gallery" && (
-                <Card className="p-pad-md">
-                  <MediaGallery items={galleryImages(result.data.screenshots)} />
-                  <p className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">Vorschauen und Vollbild kommen aus dem lokalen Bild-Cache; ein Klick öffnet die Ansicht in dieser Seite. Kein neuer Tab, keine Fremd-CDN im Browser.</p>
+                <Card className="panel-pad">
+                  <div className="flex flex-col gap-4">
+                    <MediaGallery items={galleryImages(result.data.screenshots)} />
+                    <p className="border-t border-border pt-4 text-fluid-2xs text-ink-muted">Vorschauen und Vollbild kommen aus dem lokalen Bild-Cache; ein Klick öffnet die Ansicht in dieser Seite. Kein neuer Tab, keine Fremd-CDN im Browser.</p>
+                  </div>
                 </Card>
               )}
 
               {current === "versions" && (
-                <Card className="p-pad-md">
-                  <h2 className="mb-row-md text-fluid-lg font-semibold">Versionen ({result.data.releases.length})</h2>
-                  {result.data.releases.length ? (
-                    <ul className="grid gap-2.5 sm:grid-cols-2">
-                      {result.data.releases.map((release) => (
-                        <li key={release.id} className="rounded-lg border border-border bg-surface-raised/40 p-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <strong>{release.version}</strong>
-                            <span className="text-fluid-2xs text-ink-muted">{release.createdAt ?? "Datum unbekannt"}</span>
-                          </div>
-                          <div className="mt-2 flex flex-wrap gap-1.5">{release.compatibleVersions.map((tag) => <Badge key={tag} tone="accent">{tag}</Badge>)}</div>
-                          <div className="mt-3 border-t border-border pt-3">
-                            {release.fileUrl ? (
-                              <a href={release.fileUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">
-                                Direkt herunterladen ↘ <span className="font-normal text-ink-muted">({release.fileName ?? "offizielle CDN-Datei"})</span>
-                              </a>
-                            ) : result.data.originalUrl ? (
-                              <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-xs font-semibold text-accent hover:underline">Download auf der ModDB-Seite ↗</a>
-                            ) : (
-                              <span className="text-fluid-xs text-ink-muted">Kein Download-Link hinterlegt</span>
-                            )}
-                            <p className="mt-1 text-fluid-2xs text-ink-muted">Direkter Tief-Link zur offiziellen ModDB-Quelle; Bismut hostet und verändert keine Dateien.</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-fluid-sm text-ink-muted">Keine Releases in der API-Antwort enthalten.</p>
-                  )}
+                <Card className="panel-pad">
+                  <div className="flex flex-col gap-4">
+                    <h2 className="text-fluid-lg font-semibold">Versionen ({result.data.releases.length})</h2>
+                    {result.data.releases.length ? (
+                      <ul className="grid gap-4 sm:grid-cols-2">
+                        {result.data.releases.map((release) => (
+                          <li key={release.id} className="flex flex-col gap-3 rounded-md border border-border bg-surface-raised/40 p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <strong>{release.version}</strong>
+                              <span className="text-fluid-2xs text-ink-muted">{release.createdAt ?? "Datum unbekannt"}</span>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">{release.compatibleVersions.map((tag) => <Badge key={tag} tone="accent">{tag}</Badge>)}</div>
+                            <div className="flex flex-col gap-2 border-t border-border pt-3">
+                              {release.fileUrl ? (
+                                <a href={release.fileUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">
+                                  Direkt herunterladen ↘ <span className="font-normal text-ink-muted">({release.fileName ?? "offizielle CDN-Datei"})</span>
+                                </a>
+                              ) : result.data.originalUrl ? (
+                                <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-xs font-semibold text-accent hover:underline">Download auf der ModDB-Seite ↗</a>
+                              ) : (
+                                <span className="text-fluid-xs text-ink-muted">Kein Download-Link hinterlegt</span>
+                              )}
+                              <p className="text-fluid-2xs text-ink-muted">Direkter Tief-Link zur offiziellen ModDB-Quelle; Bismut hostet und verändert keine Dateien.</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-fluid-sm text-ink-muted">Keine Releases in der API-Antwort enthalten.</p>
+                    )}
+                  </div>
                 </Card>
               )}
 
               {current === "player-choice" && (
-                <Card className="p-pad-md">
-                  <div className="flex flex-wrap items-center justify-between gap-row-md">
-                    <h2 className="text-fluid-lg font-semibold">Player Choice</h2>
-                    <Badge tone="warning">Konzept-Demo</Badge>
+                <Card className="panel-pad">
+                  <div className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <h2 className="text-fluid-lg font-semibold">Player Choice</h2>
+                      <Badge tone="warning">Konzept-Demo</Badge>
+                    </div>
+                    <p className="text-fluid-sm text-ink-secondary">
+                      Für diesen Live-Mod gibt es noch keine strukturierten Spielerfahrungen in Bismut. Hier
+                      erscheinen später begründete Empfehlungen und Trade-offs aus der Community – getrennt
+                      von Downloads und Popularität, ohne erfundene Stimmen.
+                    </p>
+                    <ul className="flex flex-col gap-2 text-fluid-xs text-ink-muted" aria-label="Geplante Player-Choice-Inhalte">
+                      <li>· Erfahrungen mit Begründung („funktioniert im Mehrspieler“, „braucht viel Speicher“)</li>
+                      <li>· Trade-offs statt Daumen-Zahlen: was der Mod gut kann, was er kostet</li>
+                      <li>· Getrennte redaktionelle Einordnung, sichtbar als solche markiert</li>
+                    </ul>
+                    <Link href="/player-choice" className="inline-flex text-fluid-sm font-semibold text-accent hover:underline">
+                      Player Choice im Community-Bereich ansehen →
+                    </Link>
                   </div>
-                  <p className="mt-row-sm text-fluid-sm text-ink-secondary">
-                    Für diesen Live-Mod gibt es noch keine strukturierten Spielerfahrungen in Bismut. Hier
-                    erscheinen später begründete Empfehlungen und Trade-offs aus der Community – getrennt
-                    von Downloads und Popularität, ohne erfundene Stimmen.
-                  </p>
-                  <ul className="mt-row-md space-y-row-sm text-fluid-xs text-ink-muted" aria-label="Geplante Player-Choice-Inhalte">
-                    <li>· Erfahrungen mit Begründung („funktioniert im Mehrspieler“, „braucht viel Speicher“)</li>
-                    <li>· Trade-offs statt Daumen-Zahlen: was der Mod gut kann, was er kostet</li>
-                    <li>· Getrennte redaktionelle Einordnung, sichtbar als solche markiert</li>
-                  </ul>
-                  <Link href="/player-choice" className="mt-row-md inline-flex text-fluid-sm font-semibold text-accent hover:underline">
-                    Player Choice im Community-Bereich ansehen →
-                  </Link>
                 </Card>
               )}
 
               {current === "intelligence" && analysis && <QualityAnalysisPanel analysis={analysis} />}
 
               {current === "dependencies" && (
-                <Card className="p-pad-md">
-                  <div className="flex flex-wrap items-center justify-between gap-row-md">
-                    <h2 className="text-fluid-lg font-semibold">Abhängigkeiten</h2>
-                    <Badge tone="neutral">keine Daten in der ModDB-API</Badge>
+                <Card className="panel-pad">
+                  <div className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <h2 className="text-fluid-lg font-semibold">Abhängigkeiten</h2>
+                      <Badge tone="neutral">keine Daten in der ModDB-API</Badge>
+                    </div>
+                    <p className="text-fluid-sm text-ink-secondary">
+                      Die offizielle ModDB liefert zu diesem Eintrag keine maschinenlesbare Abhängigkeitsliste.
+                      Was in der Beschreibung steht (z. B. „Requires CommonLib“), ist redaktioneller Text und
+                      keine geprüfte Anforderung – Bismut rät hier deshalb nichts hinzu.
+                    </p>
+                    <p className="text-fluid-2xs leading-relaxed text-ink-muted">
+                      Sobald ein Mod mit Bismut-Manifest vorliegt, zeigt dieser Tab echte Anforderungen,
+                      Versionsbereiche und Konflikte statt Vermutungen.
+                    </p>
                   </div>
-                  <p className="mt-row-sm text-fluid-sm text-ink-secondary">
-                    Die offizielle ModDB liefert zu diesem Eintrag keine maschinenlesbare Abhängigkeitsliste.
-                    Was in der Beschreibung steht (z. B. „Requires CommonLib“), ist redaktioneller Text und
-                    keine geprüfte Anforderung – Bismut rät hier deshalb nichts hinzu.
-                  </p>
-                  <p className="mt-row-md text-fluid-2xs leading-relaxed text-ink-muted">
-                    Sobald ein Mod mit Bismut-Manifest vorliegt, zeigt dieser Tab echte Anforderungen,
-                    Versionsbereiche und Konflikte statt Vermutungen.
-                  </p>
                 </Card>
               )}
             </div>
 
-            <aside className="space-y-gap-card" aria-label="Details und Metadaten">
+            <aside className="stack-panels" aria-label="Details und Metadaten">
               <SideCard title="Kompatibilität">
                 <div className="flex flex-wrap gap-1.5">
                   <Badge tone="accent">{sideLabel(sideInfo?.effective ?? result.data.side)}</Badge>
                   <Badge tone="neutral">{result.data.kind}</Badge>
                   {result.data.releases[0]?.compatibleVersions.slice(0, 6).map((version) => <Badge key={version} tone="neutral">{version}</Badge>)}
                 </div>
-                <p className="mt-2 text-fluid-2xs leading-relaxed text-ink-muted">
+                <p className="text-fluid-2xs leading-relaxed text-ink-muted">
                   Deklariert: <code className="font-mono">{sideInfo?.declared ?? result.data.side}</code> · effektiv: <code className="font-mono">{sideInfo?.effective ?? result.data.side}</code>
                   {sideInfo?.adjusted ? " (aus dem Text abgeleitet)" : ""}.
                   {sideInfo?.effective === "server"
@@ -323,27 +351,27 @@ export default async function VintageModDetailPage({ params, searchParams }: {
               {analysis && (
                 <SideCard title="Mod Intelligence">
                   <p className="text-fluid-2xs text-ink-muted">Veröffentlichungsqualität</p>
-                  <div className="mt-1"><ProgressBar value={analysis.publicationQuality.score} label="Veröffentlichungsqualität" /></div>
-                  <p className="mt-1 text-fluid-xs text-ink-secondary">
+                  <ProgressBar value={analysis.publicationQuality.score} label="Veröffentlichungsqualität" />
+                  <p className="text-fluid-xs text-ink-secondary">
                     <strong className="tabular-nums">{analysis.publicationQuality.score}/100</strong> · Community <strong className="tabular-nums">{analysis.communityQuality.score}/100</strong>
                   </p>
-                  <p className="mt-1 text-fluid-2xs leading-relaxed text-ink-muted">
+                  <p className="text-fluid-2xs leading-relaxed text-ink-muted">
                     Pflege-Risiko {analysis.effortRisk}/100 · {analysis.flags.length} Hinweise. Rein informativ, keine Strafe.
                   </p>
-                  <Link href={`/vintage-mods/${result.data.id}?tab=intelligence`} className="mt-row-sm inline-flex text-fluid-xs font-semibold text-accent hover:underline">Analyse öffnen →</Link>
+                  <Link href={`/vintage-mods/${result.data.id}?tab=intelligence`} className="inline-flex text-fluid-xs font-semibold text-accent hover:underline">Analyse öffnen →</Link>
                 </SideCard>
               )}
 
               <SideCard title="Player Choice">
                 <p className="text-fluid-xs text-ink-secondary">Noch keine Spielerfahrungen zu diesem Live-Mod.</p>
-                <p className="mt-1 text-fluid-2xs leading-relaxed text-ink-muted">
+                <p className="text-fluid-2xs leading-relaxed text-ink-muted">
                   Das ist kein Urteil: Es gibt hier nur keine begründeten Stimmen. Popularität ersetzt keine Erfahrung.
                 </p>
-                <Link href="/player-choice" className="mt-row-sm inline-flex text-fluid-xs font-semibold text-accent hover:underline">Was Player Choice ist →</Link>
+                <Link href="/player-choice" className="inline-flex text-fluid-xs font-semibold text-accent hover:underline">Was Player Choice ist →</Link>
               </SideCard>
 
               <SideCard title="Links">
-                <ul className="space-y-1 text-fluid-xs">
+                <ul className="flex flex-col gap-1 text-fluid-xs">
                   {result.data.originalUrl && (
                     <li><a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="font-semibold text-accent hover:underline">ModDB-Seite ↗</a></li>
                   )}
@@ -355,7 +383,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
               </SideCard>
 
               <SideCard title="Autoren">
-                <ul className="space-y-1.5">
+                <ul className="flex flex-col gap-1.5">
                   {result.data.authors.map((author) => (
                     <li key={author} className="flex items-center gap-2 text-fluid-xs text-ink-secondary">
                       <span aria-hidden className="grid size-6 place-items-center rounded-full bg-accent-soft text-fluid-2xs font-semibold text-accent">{author.slice(0, 1).toUpperCase()}</span>
@@ -366,7 +394,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
               </SideCard>
 
               <SideCard title="Details">
-                <ul className="space-y-1 text-fluid-xs text-ink-secondary">
+                <ul className="flex flex-col gap-1 text-fluid-xs text-ink-secondary">
                   <li>Releases: <strong className="tabular-nums">{result.data.releases.length}</strong></li>
                   <li>Weitere Medien: <strong className="tabular-nums">{result.data.screenshotCount}</strong></li>
                   <li>Zuletzt veröffentlicht: <strong>{result.data.lastReleased?.slice(0, 10) ?? "unbekannt"}</strong></li>

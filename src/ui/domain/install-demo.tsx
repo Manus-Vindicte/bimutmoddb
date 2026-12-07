@@ -31,22 +31,22 @@ export function InstallDemoButton({ modName, version, fileUrl, originalUrl }: {
         <Download className="size-4" aria-hidden /> Install in Bismut
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Installation ist simuliert">
-        <div className="space-y-row-lg text-fluid-sm">
-          <p className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-col gap-4 text-fluid-sm">
+          <p className="flex flex-wrap items-center gap-2">
             <Badge tone="warning">Konzept-Demo</Badge>
             <span className="text-fluid-2xs text-ink-muted">kein Produktions-Backend</span>
           </p>
 
-          <section className="rounded-lg border border-border bg-surface-raised p-3">
+          <section className="flex flex-col gap-2 rounded-md border border-border bg-surface-raised p-4">
             <p className="font-semibold">{modName}{version ? ` · ${version}` : ""}</p>
-            <p className="mt-1 text-fluid-xs leading-relaxed text-ink-secondary">
+            <p className="text-fluid-xs leading-relaxed text-ink-secondary">
               In dieser Demo wird nichts heruntergeladen, entpackt oder in einen Workspace geschrieben.
               Die Schaltfläche zeigt nur, wie der Einstieg später aussehen würde: Quelle prüfen,
               Version wählen, Abhängigkeiten bestätigen, Installation bestätigen.
             </p>
           </section>
 
-          <section className="flex items-start gap-3 rounded-lg border border-border p-3">
+          <section className="flex items-start gap-3 rounded-md border border-border p-4">
             <span className="grid size-9 shrink-0 place-items-center rounded-md bg-accent-soft text-accent">
               <ShieldCheck className="size-4" aria-hidden />
             </span>
@@ -56,8 +56,8 @@ export function InstallDemoButton({ modName, version, fileUrl, originalUrl }: {
             </p>
           </section>
 
-          <div className="flex flex-wrap items-center justify-between gap-row-md border-t border-border pt-row-md">
-            <div className="flex flex-wrap items-center gap-row-md">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+            <div className="flex flex-wrap items-center gap-4">
               {fileUrl && (
                 <a href={fileUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-xs font-semibold text-accent hover:underline">
                   Offizielle Datei herunterladen ↗

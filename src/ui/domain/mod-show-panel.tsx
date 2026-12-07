@@ -1,11 +1,15 @@
 /**
- * Show-Panel der Mod-Detailseite (D-053, Layout-Blueprint V2 in D-057).
+ * Show-Panel der Mod-Detailseite (D-053, Layout-Blueprint V2 in D-057,
+ * Abstands-Normalisierung in D-058).
  *
  * Bereichsname: "Mod-Detail" (Route /vintage-mods/[id]); das Kopfpanel heisst
  * "Show-Panel". Es zeigt Identitaet (Logo, Name, Autoren, Kurzbeschreibung),
  * die Primaeraktionen (Download + simuliertes "Install in Bismut") und darunter
  * eine ruhige Metaleiste mit Kennzahlen und Tags. Tags stehen bewusst nur hier,
  * nicht zusaetzlich in der Seitenleiste.
+ *
+ * Spacing: 24 px Panel-Padding, 16 px Gap zwischen den Zonen, 12 px zwischen
+ * Identitaetsblock und Kurzbeschreibung, 8 px in den Aktionsgruppen.
  */
 import Image from "next/image";
 import { Download, MessageSquare, Sparkles, UsersRound } from "lucide-react";
@@ -20,9 +24,9 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
   const downloadHref = latest?.fileUrl ?? mod.originalUrl ?? null;
 
   return (
-    <header className="overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]">
-      <div className="flex flex-wrap items-start gap-pad-md p-pad-lg">
-        <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-surface-raised sm:size-24">
+    <header className="overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-card)]">
+      <div className="flex flex-wrap items-start gap-4 panel-pad">
+        <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-raised sm:size-24">
           {logoSrc ? (
             <Image src={logoSrc} alt="" width={96} height={96} className="size-full object-contain p-1" />
           ) : (
@@ -30,14 +34,16 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
           )}
         </span>
 
-        <div className="min-w-0 flex-1">
-          <p className="text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">Vintage Story ModDB · Live-Datensatz #{mod.id}</p>
-          <h1 className="display-title mt-0.5 text-fluid-3xl font-bold leading-[var(--lh-tight)]">{mod.name}</h1>
-          <p className="mt-1 text-fluid-sm text-ink-muted">von {mod.authors.join(", ")}</p>
-          <p className="mt-row-sm max-w-prose text-fluid-sm text-ink-secondary">{mod.summary || "Keine Kurzbeschreibung hinterlegt."}</p>
+        <div className="flex min-w-0 flex-1 flex-col gap-component">
+          <div className="flex flex-col gap-1">
+            <p className="text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">Vintage Story ModDB · Live-Datensatz #{mod.id}</p>
+            <h1 className="display-title text-fluid-3xl font-bold leading-[var(--lh-tight)]">{mod.name}</h1>
+            <p className="text-fluid-sm text-ink-muted">von {mod.authors.join(", ")}</p>
+          </div>
+          <p className="max-w-prose text-fluid-sm text-ink-secondary">{mod.summary || "Keine Kurzbeschreibung hinterlegt."}</p>
         </div>
 
-        <div className="flex w-full flex-col gap-row-sm sm:w-auto sm:items-end">
+        <div className="flex w-full flex-col gap-inline sm:w-auto sm:items-end">
           {downloadHref && (
             <a href={downloadHref} target="_blank" rel="noreferrer noopener" className={buttonClass("primary", "md", "w-full sm:w-auto")}>
               <Download className="size-4" aria-hidden /> Download
@@ -58,7 +64,7 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-row-md border-t border-border bg-surface-raised/40 px-pad-lg py-row-md">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-surface-raised/40 panel-gutter py-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-xs tabular-nums text-ink-muted">
           <span className="inline-flex items-center gap-1" title="Downloads in der ModDB"><Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")} Downloads</span>
           <span className="inline-flex items-center gap-1" title="Follows in der ModDB"><UsersRound className="size-3.5" aria-hidden />{mod.follows.toLocaleString("de-DE")} Upstream-Follows</span>

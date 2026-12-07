@@ -54,6 +54,14 @@ const config: Config = {
         "pad-lg": "var(--pad-lg)",
         "gap-card": "var(--gap-card)",
         "gap-page": "var(--gap-page)",
+        // Semantische Layout-Skala (PT-BMD-005): dichteunabhängig.
+        inline: "var(--gap-inline)",
+        component: "var(--gap-component)",
+        layout: "var(--gap-layout)",
+        section: "var(--gap-section)",
+        major: "var(--gap-major)",
+        panel: "var(--pad-panel)",
+        stack: "var(--stack-panel)",
       },
       fontSize: {
         "fluid-2xs": "var(--text-2xs)",

@@ -89,7 +89,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
 
 export function Tabs({ tabs, current, baseHref }: { tabs: { key: string; label: string }[]; current: string; baseHref: string }) {
   return (
-    <div role="tablist" aria-label="Abschnitte" className="flex flex-wrap gap-1.5 border-b border-border pb-2">
+    <div role="tablist" aria-label="Abschnitte" className="flex flex-wrap gap-2 border-b border-border pb-3">
       {tabs.map((t) => {
         const active = t.key === current;
         return (
@@ -99,7 +99,7 @@ export function Tabs({ tabs, current, baseHref }: { tabs: { key: string; label: 
             aria-selected={active}
             href={`${baseHref}${baseHref.includes("?") ? "&" : "?"}tab=${t.key}`}
             className={cx(
-              "fluid-press relative rounded-full px-3.5 py-1.5 text-fluid-sm whitespace-nowrap transition-all",
+              "fluid-press relative rounded-full px-4 py-2 text-fluid-sm whitespace-nowrap transition-all",
               active
                 ? "bg-accent text-accent-ink font-semibold shadow-sm"
                 : "text-ink-secondary hover:bg-surface-raised hover:text-ink",
@@ -115,12 +115,12 @@ export function Tabs({ tabs, current, baseHref }: { tabs: { key: string; label: 
 
 /* ---------------- Demo-Banner ---------------- */
 
-export function DemoBanner() {
+export function DemoBanner({ wide }: { wide?: boolean }) {
   const { t } = useI18n();
   const [confirming, setConfirming] = useState(false);
   return (
     <div className="border-b border-border bg-[var(--warning-soft)] text-[var(--warning)]">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-row-sm px-pad-md py-1.5 text-fluid-2xs">
+      <div className={cx("page-gutter mx-auto flex flex-wrap items-center justify-between gap-row-sm py-1.5 text-fluid-2xs", wide ? "max-w-[var(--shell-max)]" : "max-w-[var(--shell-max-narrow)]")}>
         <span className="flex items-center gap-2 font-semibold">
           <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
           {DEMO_LABEL}
