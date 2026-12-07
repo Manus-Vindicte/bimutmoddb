@@ -3,17 +3,17 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Download, MessageSquare, UsersRound } from "lucide-react";
 import { Badge, Card, ProgressBar } from "@/ui/primitives";
 import { Tabs } from "@/ui/interactive";
 import { PublicShell } from "@/ui/shell/shells";
 import { ModDescription } from "@/ui/domain/mod-description";
+import { ModShowPanel } from "@/ui/domain/mod-show-panel";
 import { getVintageMod } from "@/services/vintage-moddb";
 import { analyzeVintageMod, effectiveSide, type GitActivitySignal } from "@/services/mod-quality";
 import { gitPreflight } from "@/services/git-preflight";
 import type { VintageModDetail } from "@/contracts/vintage-moddb";
 
-export const metadata: Metadata = { title: "Vintage ModDB Moddetails" };
+export const metadata: Metadata = { title: "Vintage ModDB Mod-Detail" };
 
 const TABS = [
   { key: "description", label: "Beschreibung" },
@@ -166,7 +166,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
   return (
     <PublicShell wide>
-      <p className="mb-row-md text-fluid-xs"><Link href="/vintage-mods" className="text-accent hover:underline">← Zur Live-Suche</Link></p>
+      <p className="mb-row-md text-fluid-xs"><Link href="/vintage-mods" className="text-accent hover:underline">← Zurück zum Live-Katalog</Link></p>
       {!result.ok ? (
         <Card className="p-pad-md">
           <h1 className="text-fluid-xl font-bold">Moddetails momentan nicht erreichbar</h1>
@@ -175,36 +175,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
         </Card>
       ) : (
         <article className="space-y-gap-card">
-          <header className="rounded-xl border border-border bg-surface p-pad-lg shadow-[var(--shadow-card)]">
-            <div className="flex flex-wrap items-start gap-pad-md">
-              <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-surface-raised sm:size-20">
-                {result.data.logoUrl ? (
-                  <Image src={result.data.logoUrl} alt="" width={80} height={80} unoptimized className="size-full object-contain p-1" />
-                ) : (
-                  <span aria-hidden className="text-fluid-3xl font-bold text-accent/60">{result.data.name.slice(0, 1).toUpperCase()}</span>
-                )}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="eyebrow">Vintage Story ModDB · Live-Datensatz #{result.data.id}</p>
-                <h1 className="display-title mt-0.5 text-fluid-3xl font-bold leading-[var(--lh-tight)]">{result.data.name}</h1>
-                <p className="mt-1 text-fluid-sm text-ink-muted">von {result.data.authors.join(", ")}</p>
-                <p className="mt-row-sm max-w-prose text-fluid-sm text-ink-secondary">{result.data.summary || "Keine Kurzbeschreibung hinterlegt."}</p>
-                <div className="mt-row-md flex flex-wrap items-center gap-x-4 gap-y-1 text-fluid-xs tabular-nums text-ink-muted">
-                  <span className="inline-flex items-center gap-1"><Download className="size-3.5" aria-hidden />{result.data.downloads.toLocaleString("de-DE")} Downloads</span>
-                  <span className="inline-flex items-center gap-1"><UsersRound className="size-3.5" aria-hidden />{result.data.follows.toLocaleString("de-DE")} Follows</span>
-                  <span className="inline-flex items-center gap-1"><MessageSquare className="size-3.5" aria-hidden />{result.data.commentCount} Kommentare</span>
-                </div>
-                <div className="mt-row-sm flex flex-wrap gap-1.5">
-                  {result.data.tags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
-                </div>
-              </div>
-              {result.data.originalUrl && (
-                <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="inline-flex rounded-lg bg-accent px-4 py-2 text-fluid-sm font-semibold text-accent-ink hover:brightness-105">
-                  Original bei ModDB ↗
-                </a>
-              )}
-            </div>
-          </header>
+          <ModShowPanel mod={result.data} />
 
           <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} />
 
@@ -316,12 +287,6 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                   ))}
                   {result.data.links.length === 0 && !result.data.originalUrl && <li className="text-ink-muted">Keine Links gemeldet.</li>}
                 </ul>
-              </SideCard>
-
-              <SideCard title="Tags">
-                {result.data.tags.length ? (
-                  <div className="flex flex-wrap gap-1.5">{result.data.tags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}</div>
-                ) : <p className="text-fluid-xs text-ink-muted">Keine Tags hinterlegt.</p>}
               </SideCard>
 
               <SideCard title="Autoren">

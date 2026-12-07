@@ -23,7 +23,7 @@ Status: ✅ implementiert · `/` und `/mods` zeigen echte Vintage-ModDB-Einträg
 | `/u/[handle]` | PublicShell | Öffentliches Nutzerprofil | Follow |
 | `/creators/[handle]` | PublicShell | Creator-Profil: Stats, Trust, verknüpfte Dienste, öffentliche Evidence | Follow, Evidence-Deep-Links |
 | `/vintage-mods` | PublicShell | Offizieller Vintage-ModDB-Live-Katalog mit Trendliste und Suche | GET-Live-Liste, Suche, Sortierung, Moddetails öffnen |
-| `/vintage-mods/[id]` | PublicShell | Normalisierte Live-Details eines offiziellen Vintage-ModDB-Projekts | Originalseite und sichere Projektlinks öffnen |
+| `/vintage-mods/[id]` | PublicShell | **Mod-Detail**: normalisierte Live-Details eines offiziellen Vintage-ModDB-Projekts; Kopfbereich = **Show-Panel** | Originalseite und sichere Projektlinks öffnen |
 | `/vintage-modpacks` | PublicShell | Read-only-Referenz der Vintage-ModDB-Projekte mit offiziellem „Modpack“-Tag; getrennt von Bismut-Pack-Manifesten | Tag-Filter, Suche, Sortierung, Original-Projekt und Live-Details öffnen |
 | `/teams/[slug]` | PublicShell | Öffentliches Teamprofil (Mitglieder, Projekte) | Navigation |
 | `/evidence/[id]` | PublicShell | Öffentliche Evidence-Detailseite (illustrativ) | Navigation |

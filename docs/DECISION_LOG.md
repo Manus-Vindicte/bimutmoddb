@@ -816,3 +816,22 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - `Contract/style-bmdb.md`: neuer Abschnitt 1.1 "2-px-Raster", Regel G0, aktualisierte Token-Tabelle und Pruefschritt. Ausgenommen bleiben 1-px-Raender/Linien, Schatten und die Typografie-Skala (11 / 12.5 px), weil sie eine eigene, bewusst feinere Hierarchie bildet.
 
 **Qualifikation:** Typecheck/Build gruen, 109/109 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live geprueft: `compact` liefert `--gap-page: 22px`, `--row-md: 6px`, `--pad-sm: 8px`; `comfortable` unveraendert 42/12/16 px. Katalog in beiden Dichten visuell ohne Bruch.
+
+## D-053 - 2026-12-07 - Mod-Detail benannt, Show-Panel neu geschnitten (Owner-Annotationen)
+
+**Owner-Annotationen:** "text anpassen" auf dem Ruecklink "Zur Live-Suche"; "wie nennen wir den Bereich Subseite? Mod-Show-Panel muss ein kleines Redesign bekommen".
+
+**Benennung (ab jetzt):**
+- **Live-Katalog** = Liste unter `/vintage-mods` (Titel "Vintage ModDB Live-Katalog").
+- **Mod-Detail** = die Unterseite `/vintage-mods/[id]` (Dokumenttitel jetzt "Vintage ModDB Mod-Detail").
+- **Show-Panel** = der Kopfbereich des Mod-Details; Komponente `src/ui/domain/mod-show-panel.tsx` (`ModShowPanel`). Damit ist "Subseite" eindeutig benannt; `docs/ROUTE_REGISTRY.md` fuehrt die Begriffe.
+
+**Ruecklink:** "Zur Live-Suche" war falsch (die Zielseite ist ein Katalog, keine Suche). Jetzt "Zurueck zum Live-Katalog".
+
+**Show-Panel-Redesign (klein, ohne neue Daten):**
+- Zwei Zonen: oben Identitaet (Logo 80/96 px, Eyebrow, Titel, Autoren, Kurzbeschreibung) plus Primaeraktion rechts; unten eine Metaleiste mit Kennzahlen (Downloads, Follows, Kommentare) links und Tags rechts.
+- Tags stehen nur noch dort; die doppelte Tags-Karte in der Seitenleiste ist entfernt (Kompatibilitaet, Links, Autoren, Details bleiben).
+- CTA nutzt `buttonClass("primary")` statt eigener Farbklassen; auf Mobil ist er volle Breite, damit die Textspalte nicht kollabiert (im ersten Entwurf passiert, behoben).
+- Eyebrow nutzt jetzt die echten Token-Klassen; die bisher verwendete Klasse `eyebrow` existiert im CSS nicht und war wirkungslos.
+
+**Qualifikation:** Typecheck/Build gruen, 109/109 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Visuell geprueft: Desktop dunkel (1600 px), Mobil hell (390 px).

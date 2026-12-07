@@ -53,6 +53,13 @@
       "pass": true
     },
     {
+      "route": "/admin/sources",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/admin/security",
       "status": 200,
       "hasMain": true,
@@ -68,13 +75,6 @@
     },
     {
       "route": "/collections/beleuchtung-stimmung",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/admin/sources",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -130,13 +130,6 @@
       "pass": true
     },
     {
-      "route": "/studio/drafts",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/studio/drafts/d1",
       "status": 200,
       "hasMain": true,
@@ -172,6 +165,13 @@
       "pass": true
     },
     {
+      "route": "/studio/drafts",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/studio/releases/r3",
       "status": 200,
       "hasMain": true,
@@ -179,14 +179,14 @@
       "pass": true
     },
     {
-      "route": "/studio/releases",
+      "route": "/studio",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/studio",
+      "route": "/studio/releases",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -221,14 +221,14 @@
       "pass": true
     },
     {
-      "route": "/workspace/collections/hof-und-haus",
+      "route": "/workspace/following",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/workspace/following",
+      "route": "/workspace/collections/hof-und-haus",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -270,14 +270,14 @@
       "pass": true
     },
     {
-      "route": "/demo",
+      "route": "/collections",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/collections",
+      "route": "/demo",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -298,14 +298,14 @@
       "pass": true
     },
     {
-      "route": "/player-choice",
+      "route": "/mods",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/mods",
+      "route": "/player-choice",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -326,14 +326,14 @@
       "pass": true
     },
     {
-      "route": "/terms",
+      "route": "/vintage-modpacks",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/vintage-modpacks",
+      "route": "/terms",
       "status": 200,
       "hasMain": true,
       "errors": [],
