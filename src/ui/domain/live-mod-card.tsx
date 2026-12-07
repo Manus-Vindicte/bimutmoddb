@@ -43,7 +43,7 @@ export function LiveModCard({ mod, variant = "default", className }: { mod: Vint
   const compact = variant === "compact";
   const row = variant === "row";
   const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
-  const tags = [sideLabel(mod.side), ...mod.tags].slice(0, compact ? 2 : 4);
+  const tags = [sideLabel(mod.side), ...mod.tags.map((tag) => tag.trim()).filter(Boolean)].slice(0, compact ? 2 : 4);
   const initial = mod.name.slice(0, 1).toUpperCase();
 
   return (
@@ -152,6 +152,9 @@ function QualityBadges({ mod }: { mod: VintageModSummary }) {
 
   return (
     <div className="mt-2 flex min-h-6 flex-wrap items-center gap-1.5">
+      {publication.lowEffort && (
+        <Badge tone="danger" title={publication.lowEffortReasons.join("; ")}>Low effort · kein Bild</Badge>
+      )}
       <Badge tone="accent" title={publicationTitle}>Qualität {publication.score}</Badge>
       <Badge tone="info" title={communityTitle}>Community {community.score}</Badge>
     </div>

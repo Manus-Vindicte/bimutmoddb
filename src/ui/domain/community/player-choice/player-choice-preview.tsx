@@ -6,36 +6,43 @@
  */
 import Link from "next/link";
 import type { ProjectSummary } from "@/contracts/project";
-import { Badge, Card, buttonClass } from "@/ui/primitives";
+import { Badge, Card, buttonClass, cx } from "@/ui/primitives";
 import { ProjectCard } from "@/ui/domain/project-card";
 import { ArrowRight, Quote } from "lucide-react";
 import { ASPECT_ICONS, SENTIMENT_META, type PlayerChoiceData } from "./player-choice-data";
 
-export function PlayerChoicePreview({ data, projects }: { data: PlayerChoiceData; projects: ProjectSummary[] }) {
+/**
+ * `panel` (D-048): kompakte Seitenleiste neben den Discovery-Rails auf der
+ * Startseite; `band` ist die breite Variante ueber die volle Breite.
+ */
+export function PlayerChoicePreview({ data, projects, variant = "band" }: { data: PlayerChoiceData; projects: ProjectSummary[]; variant?: "band" | "panel" }) {
+  const panel = variant === "panel";
   const ranking = data.rankings[0];
   const topProjects = ranking?.items.slice(0, 4) ?? [];
   const nameById = new Map(projects.map((project) => [project.id, project.name]));
   const experiences = data.experiences.slice(0, 3);
 
   return (
-    <section aria-labelledby="home-player-choice-title" className="mb-gap-page space-y-gap-card">
-      <div className="flex flex-wrap items-end justify-between gap-row-md">
+    <section aria-labelledby="home-player-choice-title" className={panel ? "space-y-gap-card" : "mb-gap-page space-y-gap-card"}>
+      <div className={panel ? "flex items-start justify-between gap-2" : "flex flex-wrap items-end justify-between gap-row-md"}>
         <div>
           <p className="text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">Community-Entdeckung</p>
-          <h2 id="home-player-choice-title" className="display-title mt-1 text-fluid-3xl font-bold leading-[var(--lh-tight)] sm:text-fluid-4xl">
+          <h2 id="home-player-choice-title" className={panel ? "display-title mt-1 text-fluid-xl font-bold leading-[var(--lh-tight)]" : "display-title mt-1 text-fluid-3xl font-bold leading-[var(--lh-tight)] sm:text-fluid-4xl"}>
             Player Choice
           </h2>
-          <p className="mt-2 max-w-2xl text-fluid-base text-ink-secondary">
-            Empfehlungen aus dem, was Spieler:innen tatsächlich erleben — Community-Rankings und kuratierte Auswahl klar getrennt.
-          </p>
+          {!panel && (
+            <p className="mt-2 max-w-2xl text-fluid-base text-ink-secondary">
+              Empfehlungen aus dem, was Spieler:innen tatsächlich erleben — Community-Rankings und kuratierte Auswahl klar getrennt.
+            </p>
+          )}
         </div>
-        <Link href="/player-choice" className={buttonClass("secondary", "md")}>
-          Zur Player Choice <ArrowRight className="size-4" aria-hidden />
+        <Link href="/player-choice" className={buttonClass("secondary", panel ? "sm" : "md")}>
+          {panel ? "Player Choice" : "Zur Player Choice"} <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
 
-      <div className="grid items-start gap-gap-card lg:grid-cols-3">
-        <Card className="glass-surface flex flex-col p-pad-md lg:col-span-2 lg:p-pad-lg">
+      <div className={panel ? "grid gap-gap-card" : "grid items-start gap-gap-card lg:grid-cols-3"}>
+        <Card className={cx("glass-surface flex flex-col p-pad-md", !panel && "lg:col-span-2 lg:p-pad-lg")}>
           {ranking ? (
             <>
               <div className="mb-row-md flex flex-wrap items-center justify-between gap-2">

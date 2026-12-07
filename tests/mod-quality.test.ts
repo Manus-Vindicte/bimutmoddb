@@ -82,6 +82,28 @@ describe("low-effort detection (explainable artifacts)", () => {
   });
 });
 
+describe("image-less entries get a direct low-effort badge (D-048)", () => {
+  const now = new Date("2026-12-06T00:00:00Z");
+
+  it("marks an entry without a logo as low effort and caps the publication score", () => {
+    const a = analyzeVintageMod({ ...base, logoUrl: null }, { now });
+    expect(a.publicationQuality.lowEffort).toBe(true);
+    expect(a.publicationQuality.lowEffortReasons.join(" ")).toContain("Kein Bild");
+    expect(a.publicationQuality.score).toBeLessThanOrEqual(35);
+  });
+
+  it("reports the missing media on the detail page as well", () => {
+    const a = analyzeVintageMod({ ...base, logoUrl: null, screenshotCount: 0 }, { now });
+    expect(a.publicationQuality.lowEffortReasons.join(" ")).toContain("keine weiteren Medien");
+  });
+
+  it("does not mark an entry with a logo", () => {
+    const a = analyzeVintageMod(base, { now });
+    expect(a.publicationQuality.lowEffort).toBe(false);
+    expect(a.publicationQuality.lowEffortReasons).toEqual([]);
+  });
+});
+
 describe("reliability (D-038: source link + git preflight)", () => {
   const now = new Date("2026-12-06T00:00:00Z");
 

@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { getVintageMod, listVintageModpacks, listVintageMods, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { getVintageMod, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
 
 const summary = {
   modid: 42,
@@ -20,6 +20,7 @@ const summary = {
   lastreleased: "2026-01-01",
 };
 
+beforeEach(() => resetVintageModdbCachesForTests());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Vintage ModDB read-only adapter", () => {
@@ -87,8 +88,21 @@ describe("Vintage ModDB read-only adapter", () => {
     expect(requestedUrl.searchParams.get("orderby")).toBe("trendingpoints");
   });
 
-  it("keeps server-only mods out of the player scope and lists them in the server scope", async () => {
-    const serverMod = { ...summary, modid: 7, side: "server" };
+  it("trims tags and drops empty tag names (D-048)", async () => {
+    const withEmptyTags = { ...summary, modid: 43, tags: ["utility", "", "   ", "Utility", " Gameplay "] };
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ statuscode: 200, mods: [withEmptyTags] }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await searchVintageMods("tag test");
+
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.data[0].tags).toEqual(["utility", "Utility", "Gameplay"]);
+  });
+
+  it("keeps server-only mods out of the player scope and lists them in the server scope", async () => {    const serverMod = { ...summary, modid: 7, side: "server" };
     const clientMod = { ...summary, modid: 8, side: "client" };
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
       statuscode: 200,
@@ -149,6 +163,40 @@ describe("Vintage ModDB read-only adapter", () => {
     expect(requestedUrl.searchParams.has("text")).toBe(false);
     expect(requestedUrl.searchParams.get("orderby")).toBe("downloads");
     expect(requestedUrl.searchParams.get("orderdirection")).toBe("desc");
+  });
+
+  it("scopes the full pool before cutting to the top 40 (D-049)", async () => {
+    // 45 Server-Mods zuerst, danach 15 normale Mods: Der fruehere Code schnitt
+    // erst die Top 40 und liess dann Server-Mods weg - der Spielerkatalog hatte
+    // Luecken, "Server-Mods" zeigte fast nichts.
+    const mods = Array.from({ length: 60 }, (_, index) => ({
+      ...summary,
+      modid: index + 1,
+      name: `Pool Mod ${index + 1}`,
+      side: index < 45 ? "server" : index % 2 === 0 ? "both" : "client",
+    }));
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ statuscode: 200, mods }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const player = await listVintageMods("downloads");
+    const server = await listVintageMods("downloads", "server");
+
+    expect(player.ok).toBe(true);
+    expect(server.ok).toBe(true);
+    if (player.ok) {
+      expect(player.data).toHaveLength(15);
+      expect(player.data.every((mod) => mod.side !== "server")).toBe(true);
+      expect(player.data[0].name).toBe("Pool Mod 46");
+    }
+    if (server.ok) {
+      expect(server.data).toHaveLength(40);
+      expect(server.data.every((mod) => mod.side === "server")).toBe(true);
+      expect(server.data[0].name).toBe("Pool Mod 1");
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the large list out of Next's Data Cache and reuses the bounded process cache", async () => {
@@ -245,6 +293,9 @@ describe("Vintage ModDB read-only adapter", () => {
       expect(result.data.links).toEqual([{ label: "Quellcode", url: "https://code.example/testmod" }]);
       expect(result.data.originalDescriptionAvailable).toBe(true);
       expect(result.data.descriptionText).toBe("Upstream HTML is not rendered.");
+      expect(result.data.descriptionBlocks).toEqual([
+        { type: "paragraph", children: [{ type: "text", text: "Upstream HTML is not rendered." }] },
+      ]);
       expect(result.data.summary).toBe("Upstream HTML is not rendered.");
     }
   });

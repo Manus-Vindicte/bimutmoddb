@@ -8,8 +8,10 @@ import { PlayerChoicePreview } from "@/ui/domain/community/player-choice/player-
 export const metadata: Metadata = { title: "Mods entdecken" };
 
 /**
- * Startseite (D-047): Kuratierte Einstiege statt des vollen Live-Katalogs.
- * Der Katalog mit Suche, Filtern und Ansichten lebt vollstaendig unter /mods.
+ * Startseite (D-047/D-048): Kuratierte Einstiege mit zwei Spalten. Links die
+ * Discovery-Rails (Aufsteigend, Neue Releases, Updates), rechts die
+ * Seitenleiste mit Player Choice, Top Mods und Top Autoren. Unter xl stapelt
+ * alles; der Katalog mit Suche, Filtern und Ansichten lebt unter /mods.
  */
 export default function HomePage() {
   const choiceData = playerChoiceReadModels();
@@ -19,11 +21,14 @@ export default function HomePage() {
     <PublicShell wide>
       <h1 className="sr-only">Bismut ModDB — Mods entdecken</h1>
 
-      <PlayerChoicePreview data={choiceData} projects={choiceProjects} />
+      <div className="grid items-start gap-gap-page xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:grid-cols-[minmax(0,1fr)_26rem]">
+        <HomeDiscoverySections />
 
-      <HomeDiscoverySections />
-
-      <HomeTops />
+        <aside aria-label="Kuratierte Panels" className="space-y-gap-page">
+          <PlayerChoicePreview data={choiceData} projects={choiceProjects} variant="panel" />
+          <HomeTops variant="panel" />
+        </aside>
+      </div>
     </PublicShell>
   );
 }

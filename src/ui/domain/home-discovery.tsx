@@ -60,7 +60,7 @@ export async function HomeDiscoverySections() {
                   key={mod.id}
                   mod={mod}
                   variant="compact"
-                  className="w-[80%] shrink-0 snap-start sm:w-[calc((100%-var(--gap-card))/2)] xl:w-[calc((100%-3*var(--gap-card))/4)]"
+                  className="w-[80%] shrink-0 snap-start sm:w-[calc((100%-var(--gap-card))/2)] xl:w-[calc((100%-2*var(--gap-card))/3)] 2xl:w-[calc((100%-3*var(--gap-card))/4)]"
                 />
               ))}
             </ul>

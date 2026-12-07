@@ -751,3 +751,34 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Begruendung:** Beide Bloecke wurden vom Owner im Preview markiert. Die Startseite wirkt dadurch als kuratierter Einstieg statt als zweiter Katalog; der Kopf bleibt auf Navigation, Theme und Konto beschraenkt. Reversibel: der D-046-Stand stellt beide Komponenten wieder her.
 
 **Qualifikation:** Typecheck/Build gruen, 94/94 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; `/` enthaelt Player Choice und die Top-Sektionen ohne Katalog-Grid, `/mods` bleibt vollstaendig, der Kopf enthaelt kein Suchfeld.
+
+## D-048 - 2026-12-07 - Top-Listen als Seitenpanels, leere Tag-Pillen, Low-Effort-Badge (Owner-Annotationen)
+
+**Owner-Annotationen:** "Die sollten wir auch seitlich anzeigen" auf Top Mods/Top Autoren; "ein fehler?" auf einer leeren Tag-Pille; "Mods ohne Bild bestraffen wir harder die bekommen direkt Low effort badge".
+
+**Umsetzung:**
+- Startseite (`src/app/page.tsx`): Hauptspalte sind die Discovery-Rails; die Seitenleiste stapelt Player Choice, Top Mods und Top Autoren. Unterhalb von `xl` stapelt alles in einer Spalte; die Panelbreite ist 22 rem ab `xl`, 26 rem ab `2xl`.
+- `PlayerChoicePreview` und `HomeTops` haben jetzt eine `variant`-Auswahl (`band`/`panel`). Die Panel-Variante ist kompakt: gestapelte Sektionen, kleinere Ueberschriften, gekuerzte Zahlen ("3,3 Mio.") und ein kuerzerer Fussnotentext. Die fruehere `sticky`-Position entfaellt, weil die Seitenleiste laenger als der Viewport ist.
+- Discovery-Rails: 2 Karten pro Reihe ab `sm`, 3 ab `xl`, 4 ab `2xl` - passend zur schmaleren Hauptspalte.
+- Leere Tags: `normalizeSummary` trimmt, dedupliziert und verwirft leere Tag-Namen; die Karte filtert zusaetzlich defensiv.
+- Low effort (Owner-Regel): Ohne Logo setzt `publicationQuality.lowEffort = true`, der Veroeffentlichungs-Score wird auf 35/100 gedeckelt. Badge "Low effort - kein Bild" (Tone `danger`) auf Karte und Qualitaets-Tab, mit Begruendung im Tooltip bzw. als Klartext.
+
+**Qualifikation:** Typecheck/Build gruen, 98/98 Tests; die vollstaendige Qualifikation wurde im gemeinsamen Commit mit D-049 gefahren (109/109 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS).
+
+## D-049 - 2026-12-07 - Beschreibung mit Bildern und Typografie, robusterer Cache, verlaesslicher Server-Filter (Owner-Annotationen)
+
+**Owner-Annotationen:** "mod detail panel fetch nicht bilder und setz kein style auf beschreibungs text. Haben wir kein Cache?" und "Die server mod sind nicht zuverlaesig gefiltert".
+
+**Beschreibung und Bilder:**
+- Neuer Parser `src/services/html-description.ts`: Die ModDB liefert WordPress-HTML. Der Parser erzeugt ein typisiertes AST aus einer festen Whitelist (Ueberschriften, Absaetze, Listen, Zitate, Code, Trennlinien, Links, Bilder). Skripte, Styles, Frames und unbekannte Tags werden entfernt; Links nur http(s), Bilder nur https. Relative Links werden gegen die ModDB aufgeloest.
+- `VintageModDetail.descriptionBlocks` traegt das AST; `descriptionText` bleibt als Plaintext fuer Analyse, Kurzbeschreibung und Fallback. Der bestehende Test "Upstream HTML is not rendered" prueft jetzt zusaetzlich das AST.
+- Neuer Renderer `src/ui/domain/mod-description.tsx`: echte Ueberschriften, Absaetze, Listen, Zitate, Code und Bilder. Icons (22x22, auch wenn die Groesse nur im Inline-Style steht) bleiben klein; Screenshots werden gross dargestellt und oeffnen das Original. Bilder in bestehenden Links werden nicht doppelt verlinkt.
+- Leerraum an Block- und Listengrenzen wird getrimmt; dadurch sitzen Listenpunkte wieder auf derselben Zeile wie der Text.
+
+**Cache (Antwort auf die Owner-Frage):** Es gab bereits einen prozesslokalen Cache (5 Minuten, 8 Eintraege, ohne Notfallkopie). Jetzt: 5 Minuten frisch, 12 Stunden als Notfallkopie bei Upstream-Fehlern, 32 Eintraege und Request-Deduplizierung fuer parallele identische Abrufe. Next's Data Cache bleibt aussen vor, weil die Listenantwort mit ~6 MB ueber dem 2-MB-Limit liegt. `resetVintageModdbCachesForTests()` isoliert die Tests.
+
+**Server-Filter:** Der Filter lief bisher erst nach dem Kuerzen auf die Top 40. Dadurch enthielt "Server-Mods" nur die 0-2 Server-Mods, die zufaellig in den Top 40 aller Mods lagen - und der Spielerkatalog hatte Luecken. Jetzt wird zuerst der volle Pool (~9.999 Eintraege) gescoped und danach auf 40 gekuerzt. Live geprueft: Server-Scope zeigt 40 Server-Mods (4 Seiten, alle mit Server-Badge), der Spielerkatalog keine. Die dokumentierte Regel bleibt: nur das `side`-Feld plus Textkorrektur (D-032), der Tag "Server-Specific" ist dafuer zu unvollstaendig.
+
+**Nebenbefund:** Der neue "Alle"-Link bei Top Autoren zeigte auf `/creators`, das es nicht gibt. Next prefetchte die 404-RSC-Route und blockierte `networkidle` bis zum Timeout. Link entfernt (es gibt keine Autoren-Uebersicht); die Screenshot-Qualifikation ist wieder 230/230.
+
+**Qualifikation:** Typecheck/Build gruen, 109/109 Tests (11 Dateien), 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live: 7/7 Beschreibungsbilder auf Mod 792, Icons 22 px, keine Inline-Styles; `/mods?side=server` 12 Karten/Seite mit Server-Badge, `/mods` ohne Server-Badge.

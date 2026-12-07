@@ -85,6 +85,13 @@ export interface QualityPart {
 export interface PublicationQuality {
   score: number;
   parts: QualityPart[];
+  /**
+   * D-048: Ein Eintrag ohne Bild (kein Logo/Cover) ist ein direkter
+   * Low-effort-Fall - unabhaengig davon, wie gut die Textteile sind.
+   */
+  lowEffort: boolean;
+  /** Menschenlesbare Begruendung fuer das Low-effort-Badge. */
+  lowEffortReasons: string[];
 }
 
 /** Community-Qualitaet (D-042): 15% Interaktionen, 15% Follows, 15% Downloads, 55% Bewertungen. */
@@ -347,7 +354,17 @@ export function publicationQuality(mod: VintageModForAnalysis, hasDetail: boolea
   ];
   if (hasDetail) metaSignals.push((mod.releaseCount ?? 0) >= 2 ? 100 : 0);
   parts.push({ key: "meta", label: "Metadaten", weight: 15, score: Math.round(metaSignals.reduce((a, b) => a + b, 0) / metaSignals.length) });
-  return { score: weightedScore(parts), parts };
+
+  // D-048 (Owner): Eintraege ohne Bild werden haerter bestraft als ein reiner
+  // Gewichtsabzug. Ohne Logo/Cover gilt der Eintrag direkt als Low effort und
+  // die Veroeffentlichungsqualitaet ist auf 35/100 gedeckelt - die Textteile
+  // koennen das fehlende Bild nicht mehr ausgleichen.
+  const lowEffortReasons: string[] = [];
+  if (!mod.logoUrl) lowEffortReasons.push("Kein Bild: kein Logo/Cover hinterlegt");
+  if (hasDetail && mod.screenshotCount === 0 && !mod.logoUrl) lowEffortReasons.push("Auch keine weiteren Medien/Screenshots");
+  const lowEffort = lowEffortReasons.length > 0;
+  const score = weightedScore(parts);
+  return { score: lowEffort ? Math.min(score, 35) : score, parts, lowEffort, lowEffortReasons };
 }
 
 /** 15% Interaktionen + 15% Follows + 15% Downloads + 55% Bewertungen (falls vorhanden). */

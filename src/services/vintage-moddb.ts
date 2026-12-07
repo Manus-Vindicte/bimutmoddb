@@ -1,5 +1,6 @@
 import { err, ok, type Result } from "@/contracts/common";
 import { effectiveSide, matchesSideScope } from "@/services/mod-quality";
+import { parseDescriptionHtml } from "@/services/html-description";
 import {
   VintageModDetailResponseSchema,
   VintageModListResponseSchema,
@@ -12,21 +13,46 @@ const API_BASE = "https://mods.vintagestory.at/api";
 const OFFICIAL_BASE = "https://mods.vintagestory.at";
 const REQUEST_TIMEOUT_MS = 8_000;
 const CACHE_SECONDS = 300;
+/** Abgelaufene Antworten bleiben fuer diesen Zeitraum als Notfallkopie liegen. */
+const STALE_SECONDS = 12 * 60 * 60;
 const MAX_RESPONSE_BYTES = 2_000_000;
 const MAX_LIST_RESPONSE_BYTES = 6_000_000;
 const MAX_DESCRIPTION_CHARS = 12_000;
 const MAX_SEARCH_LENGTH = 100;
 const MAX_RESULTS = 40;
-const MAX_CACHE_ENTRIES = 8;
+const MAX_CACHE_ENTRIES = 32;
 export type VintageModSort = "trendingpoints" | "downloads" | "lastreleased";
 /** Zielpublikum der Liste: Hauptkatalog (ohne Server-only), nur Server-only,
  *  oder alles auf einem Server Installierbare (server + both). */
 export type VintageSideScope = "player" | "server" | "installable";
 
 // The public list response is about 6 MB, beyond Next.js' 2 MB Data Cache cap.
-// Keep a small process-local TTL cache instead of asking the framework cache
-// to persist a payload it explicitly refuses to store.
-const responseCache = new Map<string, { expiresAt: number; data: unknown }>();
+// Keep a process-local TTL cache instead of asking the framework cache to
+// persist a payload it explicitly refuses to store. Expired entries stay for a
+// while so a failed upstream refresh can still serve the last good answer
+// (D-049); concurrent requests for the same URL share one fetch.
+const responseCache = new Map<string, { expiresAt: number; staleUntil: number; data: unknown }>();
+const inFlight = new Map<string, Promise<Result<unknown>>>();
+
+function rememberResponse(url: string, data: unknown) {
+  responseCache.set(url, {
+    expiresAt: Date.now() + CACHE_SECONDS * 1000,
+    staleUntil: Date.now() + (CACHE_SECONDS + STALE_SECONDS) * 1000,
+    data,
+  });
+  while (responseCache.size > MAX_CACHE_ENTRIES) {
+    const oldestKey = responseCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    responseCache.delete(oldestKey);
+  }
+}
+
+/** Nur fuer Tests: prozesslokale Caches leeren, damit Mocks isoliert bleiben. */
+export function resetVintageModdbCachesForTests() {
+  responseCache.clear();
+  inFlight.clear();
+  authorsCache.clear();
+}
 
 /**
  * Kanonische ModDB-Seite ist `/{alias}` (D-043). Die fruehere Route
@@ -54,7 +80,9 @@ function normalizeSummary(raw: ReturnType<typeof VintageModListResponseSchema.pa
     follows: raw.follows,
     trendingPoints: raw.trendingpoints,
     commentCount: raw.comments,
-    tags: raw.tags,
+    // Leere Tag-Namen kommen in Live-Eintraegen vor und wuerden als leere
+    // Pillen rendern (D-048); trimmmen, deduplizieren und verwerfen.
+    tags: [...new Set(raw.tags.map((tag) => tag.trim()).filter((tag) => tag.length > 0))],
     lastReleased: raw.lastreleased ?? null,
     originalUrl: officialModUrl(raw.urlalias ?? null),
   };
@@ -179,8 +207,33 @@ function htmlToPlainText(html: string): string {
 async function getJson(url: string, maxResponseBytes = MAX_RESPONSE_BYTES): Promise<Result<unknown>> {
   const cached = responseCache.get(url);
   if (cached && cached.expiresAt > Date.now()) return ok(cached.data);
-  if (cached) responseCache.delete(url);
 
+  const running = inFlight.get(url);
+  if (running) return running;
+
+  const request = fetchJson(url, maxResponseBytes, cached);
+  inFlight.set(url, request);
+  try {
+    return await request;
+  } finally {
+    inFlight.delete(url);
+  }
+}
+
+/** Liefert die letzte gute Antwort, solange sie als Notfallkopie gilt (D-049). */
+function staleFallback(url: string, cached: { staleUntil: number; data: unknown } | undefined, failure: Result<unknown>): Result<unknown> {
+  if (!cached || cached.staleUntil <= Date.now()) {
+    if (cached) responseCache.delete(url);
+    return failure;
+  }
+  return ok(cached.data);
+}
+
+async function fetchJson(
+  url: string,
+  maxResponseBytes: number,
+  cached: { staleUntil: number; data: unknown } | undefined,
+): Promise<Result<unknown>> {
   try {
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
@@ -189,33 +242,28 @@ async function getJson(url: string, maxResponseBytes = MAX_RESPONSE_BYTES): Prom
     });
 
     if (!response.ok) {
-      return err(response.status === 404 ? "not_found" : "unavailable", `Vintage ModDB antwortet mit HTTP ${response.status}.`);
+      return staleFallback(url, cached, err(response.status === 404 ? "not_found" : "unavailable", `Vintage ModDB antwortet mit HTTP ${response.status}.`));
     }
     const announcedLength = Number(response.headers.get("content-length"));
     if (Number.isFinite(announcedLength) && announcedLength > maxResponseBytes) {
-      return err("unavailable", "Die Vintage ModDB-Antwort überschreitet das Größenlimit.");
+      return staleFallback(url, cached, err("unavailable", "Die Vintage ModDB-Antwort überschreitet das Größenlimit."));
     }
     const body = await response.text();
     if (new TextEncoder().encode(body).byteLength > maxResponseBytes) {
-      return err("unavailable", "Die Vintage ModDB-Antwort überschreitet das Größenlimit.");
+      return staleFallback(url, cached, err("unavailable", "Die Vintage ModDB-Antwort überschreitet das Größenlimit."));
     }
     try {
       const data = JSON.parse(body) as unknown;
-      responseCache.set(url, { expiresAt: Date.now() + CACHE_SECONDS * 1000, data });
-      while (responseCache.size > MAX_CACHE_ENTRIES) {
-        const oldestKey = responseCache.keys().next().value;
-        if (oldestKey === undefined) break;
-        responseCache.delete(oldestKey);
-      }
+      rememberResponse(url, data);
       return ok(data);
     } catch {
-      return err("unknown", "Die Vintage ModDB lieferte kein gültiges JSON.");
+      return staleFallback(url, cached, err("unknown", "Die Vintage ModDB lieferte kein gültiges JSON."));
     }
   } catch (error) {
     const isTimeout = error instanceof Error && error.name === "TimeoutError";
-    return err("unavailable", isTimeout
+    return staleFallback(url, cached, err("unavailable", isTimeout
       ? "Die Vintage ModDB hat innerhalb von 8 Sekunden nicht geantwortet."
-      : "Die Vintage ModDB ist gerade nicht erreichbar.");
+      : "Die Vintage ModDB ist gerade nicht erreichbar."));
   }
 }
 
@@ -228,8 +276,12 @@ export async function listVintageMods(
   url.searchParams.set("orderby", sort);
   url.searchParams.set("orderdirection", "desc");
   const response = await getJson(url.toString(), MAX_LIST_RESPONSE_BYTES);
-  const normalized = normalizeListResponse(response);
-  return normalized.ok ? ok(filterBySideScope(normalized.data, sideScope)) : normalized;
+  const normalized = normalizeListResponse(response, Number.MAX_SAFE_INTEGER);
+  if (!normalized.ok) return normalized;
+  // Erst den ganzen Pool scopen, dann auf 40 kürzen (D-049): Sonst besteht
+  // "Server-Mods" nur aus den wenigen Server-Mods, die zufällig in den Top 40
+  // aller Mods liegen – und der Spielerkatalog hat Lücken.
+  return ok(filterBySideScope(normalized.data, sideScope).slice(0, MAX_RESULTS));
 }
 
 /** Official ModDB records carrying its live "Modpack" tag. */
@@ -251,8 +303,9 @@ export async function searchVintageMods(
   url.searchParams.set("orderby", sort);
   url.searchParams.set("orderdirection", "desc");
   const response = await getJson(url.toString());
-  const normalized = normalizeListResponse(response);
-  return normalized.ok ? ok(filterBySideScope(normalized.data, sideScope)) : normalized;
+  const normalized = normalizeListResponse(response, Number.MAX_SAFE_INTEGER);
+  if (!normalized.ok) return normalized;
+  return ok(filterBySideScope(normalized.data, sideScope).slice(0, MAX_RESULTS));
 }
 
 /** Search inside records that the official ModDB itself tags as modpacks. */
@@ -353,6 +406,9 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
   const pageAuthors = summary.originalUrl ? await getModPageAuthors(summary.originalUrl) : [];
   const authors = [...new Set([summary.author, ...pageAuthors].map((name) => name.trim()).filter(Boolean))];
   const descriptionText = htmlToPlainText(raw.text);
+  // Formatierte Fassung mit Bildern/Links fuer die Detailseite (D-049). Die
+  // Plaintext-Variante bleibt fuer Analyse, Kurzbeschreibung und Fallback.
+  const descriptionBlocks = parseDescriptionHtml(raw.text);
   if (!summary.summary && descriptionText) {
     summary.summary = descriptionText.slice(0, 280).trim();
   }
@@ -374,6 +430,7 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
       createdAt: shot.created ?? null,
     })),
     descriptionText,
+    descriptionBlocks,
     releases: [...raw.releases]
       .sort((a, b) => b.releaseid - a.releaseid)
       .slice(0, 8)
@@ -386,6 +443,6 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
         fileName: release.filename ?? null,
       })),
     links,
-    originalDescriptionAvailable: descriptionText.length > 0,
+    originalDescriptionAvailable: descriptionBlocks.length > 0 || descriptionText.length > 0,
   });
 }

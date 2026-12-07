@@ -7,6 +7,7 @@ import { Download, MessageSquare, UsersRound } from "lucide-react";
 import { Badge, Card, ProgressBar } from "@/ui/primitives";
 import { Tabs } from "@/ui/interactive";
 import { PublicShell } from "@/ui/shell/shells";
+import { ModDescription } from "@/ui/domain/mod-description";
 import { getVintageMod } from "@/services/vintage-moddb";
 import { analyzeVintageMod, effectiveSide, type GitActivitySignal } from "@/services/mod-quality";
 import { gitPreflight } from "@/services/git-preflight";
@@ -67,10 +68,20 @@ function QualityAnalysisPanel({ mod, git }: { mod: VintageModDetail; git: GitAct
       <Card className="p-pad-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Qualität des Veröffentlichungsbeitrags</h2>
-          <Badge tone="accent">{publication.score}/100</Badge>
+          <span className="flex items-center gap-1.5">
+            {publication.lowEffort && (
+              <Badge tone="danger" title={publication.lowEffortReasons.join("; ")}>Low effort · kein Bild</Badge>
+            )}
+            <Badge tone="accent">{publication.score}/100</Badge>
+          </span>
         </div>
         <div className="mt-2"><ProgressBar value={publication.score} label="Qualität des Veröffentlichungsbeitrags" /></div>
         <p className="mt-1.5 text-fluid-2xs text-ink-muted">25% Profilbild · 25% weitere Medien · 50% Inhalt (Beschreibung, Links, Metadaten)</p>
+        {publication.lowEffort && (
+          <p className="mt-1 text-fluid-2xs leading-relaxed text-[var(--danger)]">
+            Ohne Bild ist der Beitrag auf 35/100 gedeckelt: {publication.lowEffortReasons.join(" · ")}.
+          </p>
+        )}
         <ul className="mt-1 space-y-0.5 text-fluid-2xs text-ink-muted" aria-label="Teilwerte der Veröffentlichungsqualität">
           {publication.parts.map((part) => (
             <li key={part.key}>· {part.label} ({part.weight}%): {part.score === null ? "keine Daten" : Math.round(part.score)}</li>
@@ -201,14 +212,10 @@ export default async function VintageModDetailPage({ params, searchParams }: {
             <div className="min-w-0">
               {current === "description" && (
                 <Card className="p-pad-md">
-                  {result.data.descriptionText ? (
-                    <p className="whitespace-pre-line text-fluid-sm leading-relaxed text-ink-secondary">{result.data.descriptionText}</p>
-                  ) : (
-                    <p className="text-fluid-sm text-ink-muted">Keine Beschreibung in der ModDB-API enthalten.</p>
-                  )}
+                  <ModDescription blocks={result.data.descriptionBlocks} />
                   {result.data.originalDescriptionAvailable && (
                     <p className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
-                      Textauszug aus der Originalbeschreibung; Formatierung wurde entfernt. Die vollständige Beschreibung findest du
+                      Text, Links und Bilder stammen aus der Originalbeschreibung der ModDB; Bismut rendert sie read-only und hostet keine Dateien. Skripte und Inline-Styles werden entfernt. Die vollständige Beschreibung findest du
                       {result.data.originalUrl ? <> auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a></> : " auf der ModDB (keine öffentliche Seite verlinkt)"}.
                     </p>
                   )}
