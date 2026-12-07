@@ -6,7 +6,7 @@ import { Badge, Breadcrumbs, Card, ProgressBar, StatusDot, buttonClass } from "@
 import { Tabs } from "@/ui/interactive";
 import { PublicShell } from "@/ui/shell/shells";
 import { ModDescription } from "@/ui/domain/mod-description";
-import { ModShowPanel, ModStatGrid } from "@/ui/domain/mod-show-panel";
+import { ModShowPanel, ModStatsBar } from "@/ui/domain/mod-show-panel";
 import { MediaGallery } from "@/ui/domain/media-gallery";
 import { sideLabel } from "@/ui/domain/mod-side-label";
 import { buildMediaProxyPath } from "@/services/media-url";
@@ -39,7 +39,7 @@ const TAB_ALIASES: Record<string, (typeof TABS)[number]["key"]> = {
  */
 function SideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card className="panel-pad">
+    <Card className="p-4">
       <section className="flex flex-col gap-2">
         <h2 className="text-fluid-sm font-semibold text-ink">{title}</h2>
         {children}
@@ -223,10 +223,10 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
           <div className="layout-stack-tight">
             <ModShowPanel mod={result.data} />
-            <ModStatGrid mod={result.data} />
+            <ModStatsBar mod={result.data} />
           </div>
 
-          <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} stretch />
+          <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} />
 
           <div className="layout-body">
             <div className="stack-content min-w-0">
@@ -372,17 +372,17 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                     <li className="flex items-center gap-2">
                       <StatusDot state={analysis.publicationQuality.score >= 70 ? "ok" : analysis.publicationQuality.score >= 40 ? "warn" : "error"} />
                       <span className="text-ink-muted">Veröffentlichungsqualität:</span>
-                      <span className="ml-auto font-semibold tabular-nums text-ink-secondary">{analysis.publicationQuality.score}/100</span>
+                      <span className="font-semibold tabular-nums text-ink-secondary">{analysis.publicationQuality.score}/100</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <StatusDot state={analysis.effortRisk <= 30 ? "ok" : analysis.effortRisk <= 60 ? "warn" : "error"} />
                       <span className="text-ink-muted">Pflege-Risiko:</span>
-                      <span className="ml-auto font-semibold tabular-nums text-ink-secondary">{analysis.effortRisk}/100</span>
+                      <span className="font-semibold tabular-nums text-ink-secondary">{analysis.effortRisk}/100</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <StatusDot state="idle" />
                       <span className="text-ink-muted">Performance:</span>
-                      <span className="ml-auto font-semibold text-ink-secondary">Keine Daten</span>
+                      <span className="font-semibold text-ink-secondary">Keine Daten</span>
                     </li>
                   </ul>
                 </SideCard>

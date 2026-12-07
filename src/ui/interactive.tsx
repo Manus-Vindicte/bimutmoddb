@@ -87,16 +87,9 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
 
 /* ---------------- Tabs (URL-syncfähig via query) ---------------- */
 
-export function Tabs({ tabs, current, baseHref, stretch }: { tabs: { key: string; label: string }[]; current: string; baseHref: string; /** stretch: gleichmäßige Zellen über die volle Breite (Mod-Detail) */ stretch?: boolean }) {
+export function Tabs({ tabs, current, baseHref }: { tabs: { key: string; label: string }[]; current: string; baseHref: string }) {
   return (
-    <div
-      role="tablist"
-      aria-label="Abschnitte"
-      className={cx(
-        "gap-2 border-b border-border pb-3",
-        stretch ? "grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6" : "flex flex-wrap",
-      )}
-    >
+    <div role="tablist" aria-label="Abschnitte" className="flex flex-wrap gap-4 border-b border-border pb-3">
       {tabs.map((t) => {
         const active = t.key === current;
         return (
@@ -107,7 +100,6 @@ export function Tabs({ tabs, current, baseHref, stretch }: { tabs: { key: string
             href={`${baseHref}${baseHref.includes("?") ? "&" : "?"}tab=${t.key}`}
             className={cx(
               "fluid-press relative rounded-full px-4 py-2 text-fluid-sm whitespace-nowrap transition-all",
-              stretch && "flex items-center justify-center text-center",
               active
                 ? "bg-accent-soft font-semibold text-accent"
                 : "text-ink-secondary hover:bg-surface-raised hover:text-ink",

@@ -15,7 +15,7 @@ import type { VintageModDetail } from "@/contracts/vintage-moddb";
 import { buildMediaProxyPath } from "@/services/media-url";
 import { InstallDemoButton } from "@/ui/domain/install-demo";
 import { sideLabel } from "@/ui/domain/mod-side-label";
-import { Badge, buttonClass, Card } from "@/ui/primitives";
+import { Badge, buttonClass } from "@/ui/primitives";
 
 export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
   const logoSrc = mod.logoUrl ? buildMediaProxyPath(mod.logoUrl) : "";
@@ -50,7 +50,7 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
           </div>
         </div>
 
-        <div className="flex w-full flex-col gap-2 md:w-64">
+        <div className="flex w-full flex-col gap-2 sm:w-fit">
           {downloadHref && (
             <a
               href={downloadHref}
@@ -75,29 +75,29 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
   );
 }
 
-/** Eine Kennzahl-Karte der Statistikleiste (D-059). */
-function StatTile({ label, value, hint, word }: { label: string; value: string; hint?: string; word?: boolean }) {
-  return (
-    <Card className="flex flex-col gap-1 p-4">
-      <span className="text-fluid-2xs font-medium uppercase tracking-wider text-ink-muted">{label}</span>
-      <span
-        title={hint}
-        className={word ? "text-fluid-lg font-semibold leading-tight text-ink-secondary" : "tabular-nums text-fluid-xl font-bold leading-tight text-ink"}
-      >
-        {value}
-      </span>
-    </Card>
-  );
-}
+/**
+ * Kompakte Kennzahlen-Leiste (PT-BMD-005-A3): eine Zeile statt vier
+ * gestreckter Karten. Die Leiste ist so breit wie ihr Inhalt (`w-fit`) und
+ * bricht nur auf schmalen Viewports um.
+ */
+export function ModStatsBar({ mod }: { mod: VintageModDetail }) {
+  const items = [
+    { label: "Downloads", value: mod.downloads.toLocaleString("de-DE"), hint: "Downloads in der ModDB" },
+    { label: "Upstream Follows", value: mod.follows.toLocaleString("de-DE"), hint: "Follows in der ModDB" },
+    { label: "Kommentare", value: mod.commentCount.toLocaleString("de-DE"), hint: "Kommentare in der ModDB" },
+    { label: "Bismut Reviews", value: "Unbewertet", hint: "Für Live-Mods gibt es noch keine Bismut-Bewertungen", word: true },
+  ];
 
-/** Vier Kennzahlen zwischen Kopfkarte und Tabs (D-059). */
-export function ModStatGrid({ mod }: { mod: VintageModDetail }) {
   return (
-    <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-      <StatTile label="Downloads" value={mod.downloads.toLocaleString("de-DE")} hint="Downloads in der ModDB" />
-      <StatTile label="Upstream Follows" value={mod.follows.toLocaleString("de-DE")} hint="Follows in der ModDB" />
-      <StatTile label="Kommentare" value={mod.commentCount.toLocaleString("de-DE")} hint="Kommentare in der ModDB" />
-      <StatTile label="Bismut Reviews" value="Unbewertet" word hint="Für Live-Mods gibt es noch keine Bismut-Bewertungen" />
+    <div className="flex w-fit max-w-full flex-wrap items-center gap-x-6 gap-y-2 self-start rounded-lg border border-border bg-surface px-4 py-2.5">
+      {items.map((item) => (
+        <span key={item.label} className="inline-flex items-baseline gap-1.5 whitespace-nowrap" title={item.hint}>
+          <span className={item.word ? "text-fluid-sm font-semibold text-ink-secondary" : "tabular-nums text-fluid-sm font-bold text-ink"}>
+            {item.value}
+          </span>
+          <span className="text-fluid-2xs uppercase tracking-wide text-ink-muted">{item.label}</span>
+        </span>
+      ))}
     </div>
   );
 }

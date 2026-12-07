@@ -81,10 +81,11 @@ Daraus abgeleitet: `--gap-inline` (8), `--gap-component` (12), `--gap-layout` (2
 | Abschnittskopf | Abstand zum Inhalt | `layout-stack-tight` (16), `mb-gap-card` (`SectionHeading`) |
 | Zweispalter | Content + Sidebar | `layout-body` (24 px Gap, ab `xl` 2 Spalten) |
 | Kartenstapel | Karten in einer Spalte | `stack-content` (12), `flex flex-col gap-4` (16) |
-| Sidebar | Panels untereinander | `stack-panels` (16) |
-| Karte | Innenabstand | `panel-pad` (24, mobil 16); kompakt `p-pad-sm`; Hero `p-pad-lg` |
+| Sidebar | Panels untereinander | `stack-panels` (16); Panel-Padding `p-4` (16, A3) |
+| Kennzahlen | kompakte Inline-Leiste | `flex w-fit max-w-full flex-wrap ... gap-x-6 gap-y-2` (A3) |
+| Karte | Innenabstand | `panel-pad` (24, mobil 16); Sidebar-Panels 16 (A3); kompakt `p-pad-sm`; Hero `p-pad-lg` |
 | Kartenraster | Spalten + Zeilen | `gap-gap-card` (16) |
-| Gruppe | Elemente in einer Reihe/Spalte | `gap-inline` (8), `gap-component` (12), `gap-row-sm|md|lg` |
+| Gruppe | Elemente in einer Reihe/Spalte | `gap-inline` (8), `gap-component` (12), Tabs `gap-4` (16, A3), `gap-row-sm|md|lg` |
 | Liste | Zeile | horizontale `px-pad-md`, vertikal 10–12 px (`py-2.5`/`py-3` bzw. `py-row-md`) |
 | Mikro | Icon ↔ Label, Badge, Zähler | `gap-1`, `gap-1.5`, `gap-2`, `px-2.5`, `py-0.5` |
 

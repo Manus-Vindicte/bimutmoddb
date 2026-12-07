@@ -937,3 +937,24 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Abweichungen (bewusst):** Die zusaetzlichen Sidebar-Panels Links/Autoren/Details bleiben unterhalb der drei Blueprint-Panels, statt geloescht zu werden; die Sidebar bleibt 20 rem breit. Das Referenzbild ist ein Mockup, daher wurden reale Daten (Version, Umgebung, Scores) statt Platzhaltertexten eingesetzt.
 
 **Qualifikation:** Typecheck/Build gruen, 116/116 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Gemessen bei 1280: Kennzahlen 4 Spalten, Tabs 6 gleich breite Zellen, Content/Sidebar 24 Gap; mobil 390: Kennzahlen 2 Spalten, Tabs 2 Spalten, kein horizontaler Overflow. Geprueft in Dark und Light.
+
+## D-060 - 2026-12-07 - PT-BMD-005-A3: Überflüssige Leerflächen entfernt, Mod-Detail verdichtet (Owner-Task)
+
+**Owner-Task:** PT-BMD-005-A3 (Excessive Whitespace Correction): gestreckte Container und künstliche Leerflächen reduzieren, Informationsdichte erhöhen, tatsächlich verfügbare Inhaltsbreite nutzen. Nicht pauschal Abstände verkleinern.
+
+**Ursachen (an den tatsächlichen CSS-Regeln gemessen, 1920 px):**
+1. **Statistik-Karten:** `grid xl:grid-cols-4` liess jede `Card` als Grid-Item auf 1fr wachsen (372 px breit, 83 px hoch); der Inhalt (Label + Zahl, ~100-150 px) wurde durch das Flex-Spalten-Layout zusätzlich auf volle Kartenbreite gestreckt. Vier Karten belegten 1.536 px für ~500 px Inhalt.
+2. **Tabs:** Die `stretch`-Variante war `grid xl:grid-cols-6` mit zentrierten Links. Jede Zelle war 249 px breit, der Text nur 43-98 px - rund 1.050 px ungenutzte Fläche.
+3. **Sidebar:** `.panel-pad { padding: 24px }` galt auf allen sechs Sidebar-Karten; bei 320 px Breite blieben nur 272 px Inhalt, jede Karte verbrauchte 48 px horizontal für Padding.
+4. **Header-Aktionen:** `md:w-64` plus `w-full`-Buttons erzwangen eine 256-px-Spalte, obwohl der Inhalt (Download/Install/Hinweis) 155 px braucht.
+5. **Bewusst behalten (keine Streckung):** `max-w-prose` an der Kurzbeschreibung und 80ch am Beschreibungstext sind Lesemasse, keine gestreckten Container; `--shell-max: 1600px` ist Layout-Architektur. Beide wurden geprüft und bleiben (Begründung: Zeilenlänge). Bilder und Tabellen der Beschreibung nutzen weiterhin die volle Breite.
+
+**Umsetzung:**
+- `ModStatGrid` (vier Karten) ersetzt durch `ModStatsBar`: eine Inline-Leiste `w-fit max-w-full` mit Downloads, Upstream Follows, Kommentaren und Bismut Reviews. Gemessen: **633 x 44 px** statt 1.536 x 83 px (Desktop-Summe) - weniger Höhe und ~900 px weniger Horizontalfläche.
+- `Tabs` ohne `stretch`-Variante: `flex flex-wrap gap-4` (16 px), linksbündig. Gesamtbreite der sechs Tabs **707 px** statt 1.494 px; aktiver Tab bleibt `accent-soft`.
+- Sidebar-Karten nutzen `p-4` (16 px) statt `panel-pad` (24 px). Inhalt pro Karte: 288 statt 272 px; jede Karte ist 16 px flacher.
+- Header-Aktionsspalte `sm:w-fit` statt `md:w-64`: **155 px** statt 256 px, Buttons bleiben untereinander gleich breit (Spalte = max-content).
+- `Mod Intelligence`-Zeilen ohne `ml-auto` (Label: Wert inline), um nicht überall `justify-between` zu verwenden.
+- Keine Mindesthöhen, keine Card-in-Card-Struktur, keine Änderung der Geschäftslogik.
+
+**Qualifikation:** Typecheck/Build grün, 116/116 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Mobil 390 px: kein Overflow, Leiste bricht auf 74 px Höhe um, Tabs auf 159 px (Umbruch). Vorher/Nachher bei 1280x720 und 1920x1080 (dark/light): `evidence/screenshots/pt-bmd-005-a3-{before,after}-*`.
