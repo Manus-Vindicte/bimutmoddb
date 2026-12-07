@@ -11,20 +11,6 @@
       "pass": true
     },
     {
-      "route": "/admin/intelligence",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/account",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/admin/notes",
       "status": 200,
       "hasMain": true,
@@ -46,6 +32,27 @@
       "pass": true
     },
     {
+      "route": "/admin/intelligence",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/account",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/reports",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/admin/security",
       "status": 200,
       "hasMain": true,
@@ -60,14 +67,7 @@
       "pass": true
     },
     {
-      "route": "/admin/taxonomy",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/admin/reports",
+      "route": "/collections/beleuchtung-stimmung",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -88,14 +88,14 @@
       "pass": true
     },
     {
-      "route": "/login",
+      "route": "/admin/taxonomy",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/collections/beleuchtung-stimmung",
+      "route": "/login",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -116,13 +116,6 @@
       "pass": true
     },
     {
-      "route": "/settings",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/studio/analytics",
       "status": 200,
       "hasMain": true,
@@ -130,14 +123,7 @@
       "pass": true
     },
     {
-      "route": "/studio/drafts",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/drafts/d1",
+      "route": "/settings",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -151,7 +137,7 @@
       "pass": true
     },
     {
-      "route": "/studio/ingest",
+      "route": "/studio/drafts/d1",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -165,6 +151,13 @@
       "pass": true
     },
     {
+      "route": "/studio",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/studio/media",
       "status": 200,
       "hasMain": true,
@@ -172,7 +165,14 @@
       "pass": true
     },
     {
-      "route": "/studio",
+      "route": "/studio/ingest",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/drafts",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -193,7 +193,7 @@
       "pass": true
     },
     {
-      "route": "/studio/teams",
+      "route": "/u/sammlerin-mara",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -207,14 +207,7 @@
       "pass": true
     },
     {
-      "route": "/u/sammlerin-mara",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/workspace/collections/hof-und-haus",
+      "route": "/studio/teams",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -222,6 +215,13 @@
     },
     {
       "route": "/workspace/collections",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/collections/hof-und-haus",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -242,7 +242,7 @@
       "pass": true
     },
     {
-      "route": "/workspace/notifications",
+      "route": "/workspace",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -256,7 +256,7 @@
       "pass": true
     },
     {
-      "route": "/workspace",
+      "route": "/workspace/notifications",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -270,14 +270,14 @@
       "pass": true
     },
     {
-      "route": "/demo",
+      "route": "/collections",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/collections",
+      "route": "/demo",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -291,14 +291,14 @@
       "pass": true
     },
     {
-      "route": "/modpacks",
+      "route": "/mods",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/mods",
+      "route": "/modpacks",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -319,6 +319,13 @@
       "pass": true
     },
     {
+      "route": "/vintage-modpacks",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/search?q=acker",
       "status": 200,
       "hasMain": true,
@@ -327,13 +334,6 @@
     },
     {
       "route": "/terms",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/vintage-modpacks",
       "status": 200,
       "hasMain": true,
       "errors": [],

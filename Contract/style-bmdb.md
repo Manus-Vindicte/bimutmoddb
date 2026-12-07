@@ -246,6 +246,7 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 - **Kein Weichzeichner als Layout-Notlösung.** Logos sitzen scharf (`object-contain`) auf einer Token-Fläche (`bg-gradient-to-br from-surface-raised via-surface to-surface-raised`); der frühere `blur-2xl`-Backdrop ist entfallen.
 - **Keine neuen Tabs für Bilder.** Die Bildansicht ist eine In-Page-Lightbox (`src/ui/media-lightbox.tsx`, Esc/Pfeiltasten, Fokus-Rückgabe). Ein Bild öffnet nie einen neuen Browser-Tab.
 - **Community-HTML wird neu gestylt, nicht übernommen.** `sanitizeDescriptionHtml` entfernt Skripte, Styles, Klassen, IDs und fremde Attribute; `.mod-description` in `globals.css` gibt jedem erlaubten Element Mineral-Typografie. Alle dort gesetzten Abstände sind Vielfache von 2 px; Schriftgrößen nutzen `--text-*`.
+- **Normalisierung (D-061):** Bedeutungslose `span`-Wrapper entfallen (mit Trenner, wo Quellzeilen ohne Leerzeichen aneinanderstossen), leere `&nbsp;`-/`<br>`-Blöcke werden entfernt, `<center>` wird nicht übernommen (Text bleibt linksbündig), fehlende Leerzeichen nach fetten Zwischentiteln werden ergänzt. Tracking-Pixel (≤ 2 px) und kaputte Bilder entfernt der Client beim Laden.
 - **Beschreibungstext (D-058):** 16 px (`--text-base`), Zeilenhöhe 1.65, Fließtext (`p`, `li`) maximal 80ch. Bilder, Tabellen und andere Medien dürfen die volle Content-Breite nutzen.
 - **Beschreibungsbilder:** max. 100 % Breite, max. 30 rem Höhe, `object-fit: contain`, 1-px-Rahmen; Icons (`data-icon="true"`, ≤ 96 px) bleiben inline und ohne Rahmen.
 

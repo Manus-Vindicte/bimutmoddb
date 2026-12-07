@@ -407,11 +407,6 @@
   margin: 0 0 8px 16px;
 }
 
-.mod-description center {
-  display: block;
-  text-align: center;
-}
-
 .mod-description small {
   font-size: var(--text-2xs);
 }

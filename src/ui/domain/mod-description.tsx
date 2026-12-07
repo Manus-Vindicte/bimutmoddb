@@ -20,6 +20,7 @@ export function ModDescription({ html }: { html: string }) {
   useEffect(() => {
     const root = container.current;
     if (!root) return;
+
     for (const table of Array.from(root.querySelectorAll("table"))) {
       const parent = table.parentElement;
       if (!parent || parent.classList.contains("mod-table-scroll")) continue;
@@ -28,6 +29,36 @@ export function ModDescription({ html }: { html: string }) {
       parent.insertBefore(wrapper, table);
       wrapper.appendChild(table);
     }
+
+    // Tracking-Pixel (2x2) und kaputte Bilder entfernen (D-061): Sie tragen
+    // keinen Inhalt und hinterlassen nur leere Rahmen. Erst nach dem Laden
+    // entscheidbar, daher Listener fuer noch nicht geladene Bilder.
+    const listeners: Array<{ img: HTMLImageElement; load: () => void; error: () => void }> = [];
+    const prune = (img: HTMLImageElement) => {
+      if (!img.isConnected) return;
+      if (img.naturalWidth > 2 && img.naturalHeight > 2) return;
+      const link = img.closest("a");
+      img.remove();
+      if (link && !link.textContent.trim() && !link.querySelector("img")) link.remove();
+    };
+    for (const img of Array.from(root.querySelectorAll("img"))) {
+      if (img.complete) {
+        prune(img);
+        continue;
+      }
+      const load = () => prune(img);
+      const error = () => prune(img);
+      img.addEventListener("load", load, { once: true });
+      img.addEventListener("error", error, { once: true });
+      listeners.push({ img, load, error });
+    }
+
+    return () => {
+      for (const { img, load, error } of listeners) {
+        img.removeEventListener("load", load);
+        img.removeEventListener("error", error);
+      }
+    };
   }, [html]);
 
   function openImage(event: MouseEvent<HTMLDivElement>) {

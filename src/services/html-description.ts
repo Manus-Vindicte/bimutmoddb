@@ -16,7 +16,7 @@ const MAX_HTML_CHARS = 120_000;
 const MAX_SKIP_TOKENS = 20_000;
 
 const ALLOWED_TAGS = new Set([
-  "a", "abbr", "article", "b", "blockquote", "br", "caption", "center", "code",
+  "a", "abbr", "article", "b", "blockquote", "br", "caption", "code",
   "dd", "del", "details", "div", "dl", "dt", "em", "figcaption", "figure",
   "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "i", "img",
   "ins", "kbd", "li", "mark", "ol", "p", "pre", "q", "s", "samp", "section",
@@ -180,6 +180,9 @@ function sanitizeTag(tagName: string, attributes: Map<string, string>): string |
  * Bereinigt ModDB-Beschreibungs-HTML fuer die Ausgabe in `.mod-description`.
  * Unbekannte Tags werden entfernt, ihr Text bleibt; Skript-/Style-Bloecke
  * verschwinden komplett; `style`, `class` und `id` werden nie uebernommen.
+ * Anschliessend normalisiert (D-061): bedeutungslose Spans werden entfernt
+ * (mit Trenner, wo Zeilen ohne Leerzeichen aneinanderstossen), leere Bloecke
+ * mit `&nbsp;`/`<br>` entfallen, `<center>` wird nicht uebernommen (links).
  */
 export function sanitizeDescriptionHtml(html: string): string {
   if (!html.trim()) return "";
@@ -282,5 +285,25 @@ export function sanitizeDescriptionHtml(html: string): string {
     if (!append(open)) break;
   }
 
-  return output.trim();
+  // Community-Beschreibungen bestehen aus WordPress-Resten: bedeutungslose
+  // <span>-Wrapper, leere Absaetze mit &nbsp; und Zeilenketten ohne Trenner.
+  // 1) Wo zwei Spans ohne Leerzeichen aneinanderstossen (typisch fuer Quellzeilen
+  //    ohne <br>), wird ein Trenner eingefuegt - nur Text, nichts erfunden.
+  let cleaned = output.replace(/<\/span>(\s*)<span>/gi, (match, space: string) => (space ? match : "</span> <span>"));
+  // 2) Danach tragen die Spans keine Information mehr (Attribute sind entfernt).
+  cleaned = cleaned.replace(/<\/?span>/gi, "");
+  // 3) Leere Bloecke (nur Whitespace, &nbsp; oder <br>) mehrfach entfernen, weil
+  //    sie verschachtelt sind. Elemente mit Bildern bleiben erhalten.
+  const emptyBlock = /<(p|div|span|strong|em|b|i|u|s|small|section|header|footer|li|ul|ol|blockquote|details|summary|figure|figcaption)>((?:\s|&nbsp;|&#160;|&#xa0;|<br\s*\/?>)*)<\/\1>/gi;
+  for (let pass = 0; pass < 4; pass += 1) {
+    const next = cleaned.replace(emptyBlock, "");
+    if (next === cleaned) break;
+    cleaned = next;
+  }
+  // 4) Fette Zwischentitel enden in ModDB-Texten oft ohne Leerzeichen direkt vor
+  //    dem Fliesstext ("<strong>Titel</strong>Text"). Nur vor Buchstaben/Zahlen
+  //    einfuegen, nie vor Satzzeichen.
+  cleaned = cleaned.replace(/<\/strong>(?=[A-Za-z0-9ÄÖÜäöüß])/g, "</strong> ");
+
+  return cleaned.trim();
 }

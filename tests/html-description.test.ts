@@ -29,8 +29,46 @@ describe("ModDB-Beschreibung: Roh-HTML-Sanitizer (D-056)", () => {
     );
 
     expect(html).toBe(
-      `<p><img src="${buildMediaProxyPath("https://cdn.example.org/icon.png")}" alt="Discord" width="22" height="22" data-icon="true" loading="lazy" decoding="async"><span>Safe</span></p>`,
+      `<p><img src="${buildMediaProxyPath("https://cdn.example.org/icon.png")}" alt="Discord" width="22" height="22" data-icon="true" loading="lazy" decoding="async">Safe</p>`,
     );
+  });
+
+  it("entfernt leere Bloecke mit &nbsp; oder <br> (D-061)", () => {
+    const html = sanitizeDescriptionHtml(
+      '<p>Eins</p><p>&nbsp;</p><div>&nbsp;</div><p><strong>&nbsp;</strong></p><div><br></div><p>Zwei</p>',
+    );
+
+    expect(html).toBe("<p>Eins</p><p>Zwei</p>");
+  });
+
+  it("behaelt Bloecke mit Bildern, auch wenn kein Text darin steht", () => {
+    const html = sanitizeDescriptionHtml(
+      `<div><img src="https://cdn.example.org/shot.png" alt="Screenshot"></div>`,
+    );
+
+    expect(html).toBe(
+      `<div><img src="${buildMediaProxyPath("https://cdn.example.org/shot.png")}" alt="Screenshot" loading="lazy" decoding="async"></div>`,
+    );
+  });
+
+  it("trennt aneinandergeklebte Spans und entfernt die bedeutungslosen Wrapper", () => {
+    const glued = sanitizeDescriptionHtml("<p><span>Steam lines</span><span>Road, rail</span><span>Sea</span></p>");
+    const spaced = sanitizeDescriptionHtml("<p><span>I</span><span>The Workshop</span></p>");
+    const existing = sanitizeDescriptionHtml("<p><span>A</span> <span>B</span></p>");
+
+    expect(glued).toBe("<p>Steam lines Road, rail Sea</p>");
+    expect(spaced).toBe("<p>I The Workshop</p>");
+    expect(existing).toBe("<p>A B</p>");
+  });
+
+  it("setzt ein Leerzeichen zwischen fetten Zwischentitel und Fliesstext (D-061)", () => {
+    expect(sanitizeDescriptionHtml("<p><strong>Titel</strong>Text</p>")).toBe("<p><strong>Titel</strong> Text</p>");
+    expect(sanitizeDescriptionHtml("<p><strong>Titel</strong> Text</p>")).toBe("<p><strong>Titel</strong> Text</p>");
+    expect(sanitizeDescriptionHtml("<p><strong>Titel</strong>, Text</p>")).toBe("<p><strong>Titel</strong>, Text</p>");
+  });
+
+  it("uebernimmt <center> nicht: Text bleibt linksbuendig (D-061)", () => {
+    expect(sanitizeDescriptionHtml("<center>Mitte</center>")).toBe("Mitte");
   });
 
   it("entfernt Skripte, Styles, Klassen, IDs und Inline-Attribute komplett", () => {

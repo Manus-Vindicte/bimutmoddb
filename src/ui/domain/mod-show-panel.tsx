@@ -68,7 +68,7 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
             fileUrl={latest?.fileUrl ?? null}
             originalUrl={mod.originalUrl}
           />
-          <p className="text-center text-fluid-2xs text-ink-muted">Launcher-Integration geplant</p>
+          <p className="text-fluid-2xs text-ink-muted">Launcher-Integration geplant</p>
         </div>
       </div>
     </header>

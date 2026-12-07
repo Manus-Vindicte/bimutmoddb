@@ -958,3 +958,19 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - Keine Mindesthöhen, keine Card-in-Card-Struktur, keine Änderung der Geschäftslogik.
 
 **Qualifikation:** Typecheck/Build grün, 116/116 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Mobil 390 px: kein Overflow, Leiste bricht auf 74 px Höhe um, Tabs auf 159 px (Umbruch). Vorher/Nachher bei 1280x720 und 1920x1080 (dark/light): `evidence/screenshots/pt-bmd-005-a3-{before,after}-*`.
+
+## D-061 - 2026-12-07 - Importierte Beschreibungen konsistent normalisiert (Owner-Annotation)
+
+**Owner-Annotation:** Auf der Beschreibungs-Karte von `/vintage-mods/13423`: "Wir müssen diese Bereiche konsistent machen" und "dazu wird der Text centred allign to left".
+
+**Gemessene Ursachen (13423, bereinigtes HTML, 1280 px):** 15.026 Zeichen Text, Karte ca. 10.100 px hoch. 19 leere Blöcke (`<p>&nbsp;</p>`, `<div>&nbsp;</div>`) belegten ca. **717 px**; 99 bedeutungslose `<span>`-Wrapper; 6 Absätze mit aneinandergeklebten Span-Zeilen ("waterworksRoad, rail…"); 19 Stellen `<strong>Titel</strong>Text`; 3 Tracking-Pixel (2×2 px); `<center>` wurde bisher übernommen. Dieselben leeren Blöcke fanden sich bei Mod 15 (18) und 16 (22).
+
+**Umsetzung:**
+- **Sanitizer (`html-description.ts`):** Zwischen Spans ohne Leerzeichen wird ein Trenner eingefügt; danach werden alle Spans entfernt (sie tragen nach dem Attribut-Strip keine Information). Leere Blöcke mit nur Whitespace/`&nbsp;`/`<br>` werden in bis zu vier Durchläufen entfernt (verschachtelt); Elemente mit Bildern bleiben. Fehlendes Leerzeichen nach `</strong>` wird nur vor Buchstaben/Zahlen ergänzt.
+- **Links ausgerichtet:** `<center>` ist nicht mehr in der Whitelist (Text bleibt erhalten); die CSS-Regel `.mod-description center` ist entfernt. Der Hinweis "Launcher-Integration geplant" ist nicht mehr zentriert.
+- **Bild-Artefakte (`mod-description.tsx`):** Nach dem Laden werden Bilder mit ≤ 2 px natürlicher Größe sowie kaputte Bilder entfernt, inklusive leer zurückbleibender Links. Lazy-Bilder werden beim Laden geprüft.
+- **Nicht geändert (geprüft):** 80ch-Fliesstext-Mass und `--shell-max` sind Lesemasse bzw. Architektur; das Bild-Maximum (30 rem) und eine mögliche Zusammenklapp-Funktion bleiben offene Produktentscheidungen aus A3.
+
+**Verifikation (Live-DOM 13423):** Spans 99 → 0, leere Blöcke 19 → 0, aneinandergeklebte Strong-Titel 19 → 0, zentrierte Elemente → 0. Contract §3.6 ergänzt.
+
+**Qualifikation:** Typecheck/Build grün, **121/121 Tests** (5 neue Normalisierungs-Tests), 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
