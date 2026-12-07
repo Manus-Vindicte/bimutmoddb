@@ -1,6 +1,11 @@
 /**
  * Production-route smoke qualification. Requires `pnpm build` and a running
  * server. Usage: pnpm qualify:routes -- http://localhost:20020
+ *
+ * Routen kommen aus dem Build-Manifest (vollstaendig per Konstruktion), jede
+ * Route laeuft in einer frischen Seite, und Konsolen-/Page-Errors werden
+ * gesammelt. Bewusste Fremd-Meldungen (z. B. React DevTools-Hinweis) sind
+ * gefiltert; alles andere ist ein Finding.
  */
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -24,8 +29,13 @@ const DYNAMIC_SAMPLES = {
   "/workspace/modpacks/[slug]": "/workspace/modpacks/winterneuanfang",
 };
 
+// Bekannte, absichtliche Meldungen (keine App-Fehler):
+const ALLOWED_CONSOLE = [/Download the React DevTools/i];
+
 const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
 const routes = Object.keys(manifest)
+  // Nur Seiten-Routen testen; API-Routen (…/route) haben kein <main>.
+  .filter((appPath) => appPath.endsWith("/page"))
   .map((appPath) => appPath.replace(/\/page$/, "") || "/")
   .filter((route) => route !== "/_not-found")
   .map((route) => {
@@ -37,14 +47,16 @@ const routes = Object.keys(manifest)
 
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const results = [];
 
 for (const route of routes) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   const onPageError = (error) => errors.push(`page: ${error.message}`);
   const onConsole = (message) => {
-    if (message.type() === "error") errors.push(`console: ${message.text()}`);
+    if (message.type() === "error" && !ALLOWED_CONSOLE.some((pattern) => pattern.test(message.text()))) {
+      errors.push(`console: ${message.text()}`);
+    }
   };
   page.on("pageerror", onPageError);
   page.on("console", onConsole);
@@ -57,6 +69,7 @@ for (const route of routes) {
   } finally {
     page.off("pageerror", onPageError);
     page.off("console", onConsole);
+    await page.close();
   }
 }
 
