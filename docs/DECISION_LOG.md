@@ -715,3 +715,15 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Bewusst nicht geaendert (laut Review):** fixierte Kartenhoehen (D-035/D-036), URL als einziger State, Player Choice an Position 1, keine erfundenen Bewertungen, 4er-Standard und 17-rem-Panel, nur Design-Tokens.
 
 **Qualifikation:** Typecheck/Build gruen, 94/94 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-045 - 2026-12-07 - Karten und Mod-Ansicht nach Modrinth-Referenz, Mini-Preview entfaellt
+
+**Owner-Anforderung:** (1) Referenz fuer die Cards, (2) Referenz fuer die Mod-Ansicht, (3) die Mini-Preview entfaellt.
+
+**Umsetzung:**
+- Karte (`live-mod-card.tsx`): Cover oben, darunter quadratisches Logo + Titel/Autor, Kurzbeschreibung, Tag-Pillen (Seite + ModDB-Tags) und Fusszeile mit Downloads, Follows, Kommentaren und relativer Aktualisierung. Die Karte ist jetzt ein reiner Link auf `/vintage-mods/{id}` (Server-Komponente, kein `useState`/Modal mehr). `relativeReleased` ist exportiert und testbar.
+- Die Qualitaets-Badges bleiben im Kartencontent (D-042) und umbrechen statt abgeschnitten zu werden - im 8er-Grid war das zweite Badge vorher abgeschnitten (Review-Fund).
+- Detailseite (`vintage-mods/[id]`): Kopf mit Logo, Titel, Autoren, Kurzbeschreibung, Downloads/Follows/Kommentaren, Tags und Original-Button; darunter URL-Tabs (Beschreibung / Releases / Qualitaetsanalyse) und rechts eine Sidebar mit Kompatibilitaet (effektive Seite D-032), Links, Tags, Autoren und Details. Die Qualitaetsanalyse (Veroeffentlichungsbeitrag, Community, neutrale Zuverlaessigkeit, Pflegehinweise) liegt im eigenen Tab.
+- `MiniModDetail`/`Modal`-Nutzung im Mod-Kontext entfernt; das `Modal`-Primitive bleibt fuer andere Bereiche bestehen.
+
+**Qualifikation:** Typecheck/Build gruen, 94/94 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; gezielte Screenshots der Default-, 8er- und Listen-Ansicht sowie der Detail-Tabs geprueft.
