@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Search } from "lucide-react";
 import {
+  getVintageSideCounts,
   listVintageModpacks,
   listVintageMods,
   searchVintageModpacks,
@@ -40,13 +41,25 @@ export async function LiveModCatalog({
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   // Ansicht: 4 Karten (Standard), 8 Karten oder Liste.
   const view = query.view === "8" ? "8" : query.view === "list" ? "list" : "4";
-  // Server-Mods leben im eigenen Scope; der Hauptkatalog zeigt sie nicht.
-  // "installable" = alles, was ein Server tatsächlich installieren kann
-  // (server-only + both) — für Server-Betreiber die praktisch relevante Liste.
-  const sideScope: VintageSideScope = query.side === "server" ? "server" : query.side === "installable" ? "installable" : "player";
-  const result = isModpackCatalog
-    ? search.length > 0 ? await searchVintageModpacks(search, sort) : await listVintageModpacks(sort)
-    : search.length > 0 ? await searchVintageMods(search, sort, sideScope) : await listVintageMods(sort, sideScope);
+  // Scope kommt ausschliesslich aus dem offiziellen ModDB-`side`-Feld (D-055).
+  // "player" = Client-only + Universal (bisher „Mods“), "server" = Server-only,
+  // "installable" = Server + Universal, "all" = wirklich alle Einträge.
+  const sideScope: VintageSideScope = query.side === "all"
+    ? "all"
+    : query.side === "server"
+      ? "server"
+      : query.side === "installable"
+        ? "installable"
+        : "player";
+  // Liste und Scope-Zahlen parallel laden; der Pool-Abruf wird intern geteilt
+  // (in-flight-Dedupe), es entsteht kein zweiter Request.
+  const [result, countResult] = await Promise.all([
+    isModpackCatalog
+      ? (search.length > 0 ? searchVintageModpacks(search, sort) : listVintageModpacks(sort))
+      : (search.length > 0 ? searchVintageMods(search, sort, sideScope) : listVintageMods(sort, sideScope)),
+    isModpackCatalog ? Promise.resolve(null) : getVintageSideCounts(sort),
+  ]);
+  const counts = countResult && countResult.ok ? countResult.data : null;
 
   return (
     <div>
@@ -87,18 +100,29 @@ export async function LiveModCatalog({
                 <p id="filter-side-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Bereich</p>
                 <div className="grid grid-cols-2 gap-1.5">
                   {([
-                    ["Mods", undefined, sideScope === "player"],
-                    ["Server-Mods", "server", sideScope === "server"],
-                    ["Installierbar", "installable", sideScope === "installable"],
-                  ] as const).map(([label, value, active]) => (
-                    <Link key={label} href={makeHref(basePath, query, { side: value, page: undefined })}
-                      aria-current={active ? "page" : undefined}
-                      title={label === "Installierbar" ? "Für Server installierbar" : label === "Server-Mods" ? "Nur Server-Mods" : "Alle Mods"}
-                      className={cx("inline-flex justify-center rounded-full border px-2 py-1.5 text-fluid-2xs font-semibold transition-colors", active ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-                      {label}
-                    </Link>
-                  ))}
+                    ["Alle", "all", "Alle Mods aus der Live-ModDB"],
+                    ["Client & Universal", "player", "Client-only und Universal, ohne Server-only"],
+                    ["Nur Server", "server", "Nur Einträge mit dem offiziellen Feld side=\"server\""],
+                    ["Für Server", "installable", "Server-only und Universal – auf einem Server installierbar"],
+                  ] as const).map(([label, value, hint]) => {
+                    const active = sideScope === value;
+                    const count = counts?.[value];
+                    return (
+                      <Link key={value} href={makeHref(basePath, query, { side: value, page: undefined })}
+                        aria-current={active ? "page" : undefined}
+                        title={count === undefined ? hint : `${hint} · ${count.toLocaleString("de-DE")} Einträge`}
+                        className={cx("inline-flex flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-1.5 text-fluid-2xs font-semibold transition-colors", active ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                        <span>{label}</span>
+                        <span className={cx("tabular-nums font-normal", active ? "text-accent-ink/80" : "text-ink-muted")}>
+                          {count === undefined ? "–" : count.toLocaleString("de-DE")}
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
+                <p className="mt-row-sm text-fluid-2xs leading-relaxed text-ink-muted">
+                  Gezählt wird ausschließlich das offizielle ModDB-Feld <code className="font-mono">side</code> – keine Textdeutung.
+                </p>
               </div>
             )}
 
@@ -151,10 +175,12 @@ export async function LiveModCatalog({
               <h2 className="text-fluid-lg font-semibold">Keine Live-Treffer</h2>
               <p className="mt-row-sm text-fluid-sm text-ink-secondary">
                 {search
-                  ? `Für „${search}“ wurden keine ${isModpackCatalog ? "Modpack-Einträge" : sideScope === "server" ? "Server-Mods" : "Mods"} gefunden.`
+                  ? `Für „${search}“ wurden keine ${isModpackCatalog ? "Modpack-Einträge" : sideScope === "server" ? "Server-only-Mods" : sideScope === "installable" ? "für Server installierbaren Mods" : "Mods"} gefunden.`
                   : sideScope === "server"
-                    ? "In den aktuellen Top-Ergebnissen sind keine Server-Mods gelistet."
-                    : "Es wurden keine Mods gefunden."}
+                    ? "Keine Server-only-Mods im Live-Bestand."
+                    : sideScope === "installable"
+                      ? "Keine für Server installierbaren Mods im Live-Bestand."
+                      : "Es wurden keine Mods gefunden."}
               </p>
             </Card>
           ) : (
@@ -188,11 +214,13 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
     ? `Treffer für „${search}“`
     : isModpackCatalog
       ? "Echte Modpacks entdecken"
-      : sideScope === "server"
-        ? "Echte Server-Mods (nur Server) entdecken"
-        : sideScope === "installable"
-          ? "Für Server installierbar entdecken"
-          : "Echte Mods entdecken";
+      : sideScope === "all"
+        ? "Alle echten Mods entdecken"
+        : sideScope === "server"
+          ? "Echte Server-only-Mods entdecken"
+          : sideScope === "installable"
+            ? "Für Server installierbare Mods entdecken"
+            : "Client- und Universal-Mods entdecken";
 
   return (
     <section aria-label={resultsLabel}>
@@ -201,10 +229,12 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
       </ul>
 
       {pages > 1 && (
-        <nav className="mt-gap-card flex items-center justify-center gap-row-md" aria-label="Live-Mod-Seiten">
+        <nav className="mt-gap-card flex flex-wrap items-center justify-center gap-row-md" aria-label="Live-Mod-Seiten">
+          {safePage > 1 && <Link className="rounded-lg border border-border px-3 py-2 text-fluid-sm hover:bg-surface-raised" href={makeHref(basePath, query, { page: "1" })}>Erste</Link>}
           {safePage > 1 && <Link className="rounded-lg border border-border px-3 py-2 text-fluid-sm hover:bg-surface-raised" href={makeHref(basePath, query, { page: String(safePage - 1) })}>Zurück</Link>}
-          <span className="text-fluid-xs text-ink-muted">Seite {safePage} von {pages} · Top 40 Ergebnisse</span>
+          <span className="text-fluid-xs text-ink-muted">Seite {safePage} von {pages} · {mods.length.toLocaleString("de-DE")} Ergebnisse</span>
           {safePage < pages && <Link className="rounded-lg border border-border px-3 py-2 text-fluid-sm hover:bg-surface-raised" href={makeHref(basePath, query, { page: String(safePage + 1) })}>Weiter</Link>}
+          {safePage < pages && <Link className="rounded-lg border border-border px-3 py-2 text-fluid-sm hover:bg-surface-raised" href={makeHref(basePath, query, { page: String(pages) })}>Letzte</Link>}
         </nav>
       )}
     </section>
@@ -217,7 +247,7 @@ function makeHref(basePath: string, query: { q?: string; sort?: string; page?: s
   if (values.q) params.set("q", values.q);
   if (values.sort) params.set("sort", values.sort);
   if (values.page && values.page !== "1") params.set("page", values.page);
-  if (values.side === "server" || values.side === "installable") params.set("side", values.side);
+  if (values.side === "all" || values.side === "server" || values.side === "installable") params.set("side", values.side);
   if (values.view === "8" || values.view === "list") params.set("view", values.view);
   const search = params.toString();
   return search ? `${basePath}?${search}` : basePath;

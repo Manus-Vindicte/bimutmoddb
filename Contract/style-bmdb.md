@@ -214,6 +214,14 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 - **F7 — Uppercase nur Eyebrow/Label** (≤ 40 Zeichen), nie für Sätze.
 - **F8 — Skala folgt der Dichte.** Komponenten setzen keine festen px-Größen, damit `compact`/`comfortable` greifen.
 
+### 3.6 Bilder und importierte Beschreibungen (D-054/D-056)
+
+- **Bilder sind lokal.** Logos, Galerie-Vorschauen und Bilder aus Community-Beschreibungen laufen über `/media/[key]` (Datei-Cache in `.cache/media`). Kein direktes Laden vom Fremd-CDN im Browser, kein `unoptimized` mehr.
+- **Kein Weichzeichner als Layout-Notlösung.** Logos sitzen scharf (`object-contain`) auf einer Token-Fläche (`bg-gradient-to-br from-surface-raised via-surface to-surface-raised`); der frühere `blur-2xl`-Backdrop ist entfallen.
+- **Keine neuen Tabs für Bilder.** Die Bildansicht ist eine In-Page-Lightbox (`src/ui/media-lightbox.tsx`, Esc/Pfeiltasten, Fokus-Rückgabe). Ein Bild öffnet nie einen neuen Browser-Tab.
+- **Community-HTML wird neu gestylt, nicht übernommen.** `sanitizeDescriptionHtml` entfernt Skripte, Styles, Klassen, IDs und fremde Attribute; `.mod-description` in `globals.css` gibt jedem erlaubten Element Mineral-Typografie. Alle dort gesetzten Abstände sind Vielfache von 2 px; Schriftgrößen nutzen `--text-*`.
+- **Beschreibungsbilder:** max. 100 % Breite, max. 30 rem Höhe, `object-fit: contain`, 1-px-Rahmen; Icons (`data-icon="true"`, ≤ 96 px) bleiben inline und ohne Rahmen.
+
 ---
 
 ## 4. Offene Punkte (dokumentierte Abweichungen)
@@ -221,7 +229,7 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 | # | Befund | Ort | Vorschlag |
 | --- | --- | --- | --- |
 | 1 | `ore` auf `ore-soft` erreicht im Light-Theme nur **3.65:1** (AA verlangt 4.5). | `tokens.css` `--ore: #ad6522` | `--ore: #96551a` → 4.72 auf `ore-soft`, 5.15 auf `bg`; Kontrast bleibt Kupfer. Entscheidung im Decision Log. |
-| 2 | Zwei harte Hex-Werte außerhalb `tokens.css`. | `primitives.tsx:151` (`text-[#f6f3ec]`, Hero-Glas), `live-mod-card.tsx:86` (`to-[#0d1512]`, No-Logo-Verlauf) | In Tokens überführen (`--hero-ink`, `--cover-fallback-end`), sobald Hero/No-Logo wieder angefasst werden. |
+| 2 | Ein harter Hex-Wert außerhalb `tokens.css`. | `primitives.tsx:151` (`text-[#f6f3ec]`, Hero-Glas) | In Token überführen (`--hero-ink`), sobald der Hero wieder angefasst wird. Der frühere No-Logo-Verlauf in `live-mod-card.tsx` nutzt jetzt `from-surface-raised via-surface to-surface-raised` (D-054). |
 | 3 | Zwei Textgrößen unterhalb der Skala (`10px`, `11px`). | `shells.tsx:87`, `project-card.tsx:98` | Entweder `3xs`-Token einführen oder auf `2xs` heben. |
 | 4 | `compact` friert `2xl` bei 24 px ein, während balanced/comfortable fluid sind. | `tokens.css` | Bewusst (dichte Tabellen), nur ändern wenn Dichte-Tests angepasst werden. |
 
@@ -229,8 +237,8 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 
 ## 5. Prüfung (Definition of Done für Style-Änderungen)
 
-1. `pnpm typecheck` und `pnpm test` grün (aktuell 109/109).
-2. Keine neuen harten Farben: `grep -R "#[0-9a-fA-F]\{6\}" src --include=*.tsx` liefert nur die zwei Stellen aus §4.
+1. `pnpm typecheck` und `pnpm test` grün (aktuell 115/115).
+2. Keine neuen harten Farben: `grep -R "#[0-9a-fA-F]\{6\}" src --include=*.tsx` liefert nur die eine Stelle aus §4.
 3. Keine ungeraden Spacing-Werte: die `--row-*`/`--pad-*`/`--gap-*`-Tokens sind gerade px-Werte; neue Klassen nutzen `0.5`-Schritte (2 px) statt `[Npx]`.
 4. Keine neuen Spacing-/Typo-Arbitrary-Werte in `.tsx`.
 5. Kontraste der berührten Paare ≥ 4.5:1 (Formel: relative Luminanz nach WCAG 2.x; Werte in §2.4).
@@ -244,5 +252,6 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 - `src/ui/tokens.css` — Werte, Themes, Dichte, Areale, Motion.
 - `tailwind.config.ts` — Mapping der Tokens auf Utilities.
 - `src/ui/primitives.tsx` — Buttons, Badges, Cards, `SectionHeading`.
-- `docs/DECISION_LOG.md` — D-014 (Areale), D-015 (Motion), D-016 (Glas-Fallbacks), D-044 (Filter-Panel), D-048 (Panels), D-051 (Texte entfernt).
-- `src/app/globals.css` — `display-title`, `.glass-surface`, Grid-/Motion-Utilities.
+- `docs/DECISION_LOG.md` — D-014 (Areale), D-015 (Motion), D-016 (Glas-Fallbacks), D-044 (Filter-Panel), D-048 (Panels), D-051 (Texte entfernt), D-052 (2-px-Raster), D-053 (Show-Panel), D-054 (Bild-Cache/Lightbox), D-055 (Bereichsfilter), D-056 (Beschreibungs-Restyle).
+- `src/services/media-url.ts`, `src/services/media-cache.ts`, `src/ui/media-lightbox.tsx`, `src/services/html-description.ts` — Medien-Proxy und Beschreibungs-Sanitizer.
+- `src/app/globals.css` — `display-title`, `.glass-surface`, `.mod-description`, Grid-/Motion-Utilities.

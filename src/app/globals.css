@@ -118,6 +118,240 @@
   }
 }
 
+/* ------------------------------------------------------------------
+ * ModDB-Beschreibung: Roh-HTML, eigenes Restyle (D-056)
+ * Fremde Farben, Schriften, Klassen und Layouts sind bereits serverseitig
+ * entfernt. Hier bekommt jedes erlaubte Element eine ruhige Mineral-Typografie.
+ * ------------------------------------------------------------------ */
+.mod-description {
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--lh-normal);
+  overflow-wrap: anywhere;
+}
+
+.mod-description > :first-child {
+  margin-top: 0;
+}
+
+.mod-description > :last-child {
+  margin-bottom: 0;
+}
+
+.mod-description p {
+  margin: 12px 0;
+}
+
+.mod-description h1,
+.mod-description h2,
+.mod-description h3,
+.mod-description h4,
+.mod-description h5,
+.mod-description h6 {
+  margin: 24px 0 8px;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  letter-spacing: -0.01em;
+}
+
+.mod-description h1 {
+  font-size: var(--text-xl);
+}
+
+.mod-description h2 {
+  font-size: var(--text-lg);
+}
+
+.mod-description h3,
+.mod-description h4,
+.mod-description h5,
+.mod-description h6 {
+  font-size: var(--text-base);
+}
+
+.mod-description a {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mod-description a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.mod-description strong,
+.mod-description b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mod-description ul,
+.mod-description ol {
+  margin: 12px 0;
+  padding-left: 22px;
+}
+
+.mod-description ul {
+  list-style: disc;
+}
+
+.mod-description ol {
+  list-style: decimal;
+}
+
+.mod-description li {
+  margin: 4px 0;
+}
+
+.mod-description li > ul,
+.mod-description li > ol {
+  margin: 4px 0;
+}
+
+.mod-description blockquote {
+  margin: 16px 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--accent-soft);
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.mod-description code {
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.mod-description pre {
+  margin: 16px 0;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.mod-description pre code {
+  padding: 0;
+  background: none;
+  font-size: var(--text-xs);
+}
+
+.mod-description img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 30rem;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+/* Kleine Community-Icons (Discord, GitHub, ...) bleiben inline und still. */
+.mod-description img[data-icon="true"] {
+  display: inline;
+  max-height: 32px;
+  margin: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: default;
+  vertical-align: middle;
+}
+
+.mod-description figure {
+  margin: 16px 0;
+}
+
+.mod-description figcaption {
+  margin-top: 6px;
+  color: var(--ink-muted);
+  font-size: var(--text-2xs);
+}
+
+.mod-table-scroll {
+  margin: 16px 0;
+  overflow-x: auto;
+}
+
+.mod-description table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.mod-description th,
+.mod-description td {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.mod-description th {
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mod-description hr {
+  margin: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.mod-description details {
+  margin: 12px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+.mod-description summary {
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mod-description dl {
+  margin: 12px 0;
+}
+
+.mod-description dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mod-description dd {
+  margin: 0 0 8px 16px;
+}
+
+.mod-description center {
+  display: block;
+  text-align: center;
+}
+
+.mod-description small {
+  font-size: var(--text-2xs);
+}
+
+.mod-description mark {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
 /* ---------- Keyframes (disabled cleanly under prefers-reduced-motion) ---------- */
 
 @keyframes aurora-drift {

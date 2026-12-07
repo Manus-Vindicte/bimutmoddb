@@ -13,7 +13,10 @@ export const VintageModSummarySchema = z.object({
   modidstrs: textList,
   side: z.string().optional().default("unknown"),
   type: z.string().optional().default("mod"),
+  // Listen-Antwort: `logo`. Detail-Antwort: `logofile`/`logofilename` (D-054).
   logo: nullableText,
+  logofile: nullableText,
+  logofilename: nullableText,
   downloads: z.number().nonnegative().optional().default(0),
   follows: z.number().nonnegative().optional().default(0),
   trendingpoints: z.number().optional().default(0),
@@ -107,24 +110,6 @@ export type VintageModScreenshot = {
   createdAt: string | null;
 };
 
-/** Inline-Knoten der ModDB-Beschreibung (D-049); nur sichere, typisierte Tags. */
-export type DescriptionInline =
-  | { type: "text"; text: string }
-  | { type: "strong"; children: DescriptionInline[] }
-  | { type: "em"; children: DescriptionInline[] }
-  | { type: "code"; text: string }
-  | { type: "link"; href: string; children: DescriptionInline[] }
-  | { type: "image"; src: string; alt: string; width?: number; height?: number };
-
-/** Block-Knoten der ModDB-Beschreibung (D-049). */
-export type DescriptionBlock =
-  | { type: "heading"; level: 2 | 3; children: DescriptionInline[] }
-  | { type: "paragraph"; children: DescriptionInline[] }
-  | { type: "list"; ordered: boolean; items: DescriptionInline[][] }
-  | { type: "quote"; children: DescriptionInline[] }
-  | { type: "code"; text: string }
-  | { type: "divider" };
-
 export type VintageModDetail = VintageModSummary & {
   /** Asset-Owner aus der API plus Co-Autoren von der ModDB-Seite (D-039). */
   authors: string[];
@@ -133,8 +118,12 @@ export type VintageModDetail = VintageModSummary & {
   screenshots: VintageModScreenshot[];
   /** Plaintext der Beschreibung fuer Analyse und Fallback (D-028). */
   descriptionText: string;
-  /** Formatierte Beschreibung inkl. Bildern und Links fuer die Detailseite (D-049). */
-  descriptionBlocks: DescriptionBlock[];
+  /**
+   * Bereinigtes Roh-HTML der Originalbeschreibung (D-056). Skripte, Styles,
+   * Klassen und fremde Attribute sind entfernt; Bilder zeigen auf den lokalen
+   * `/media/[key]`-Proxy. Wird in `.mod-description` neu gestylt.
+   */
+  descriptionHtml: string;
   releases: VintageModRelease[];
   links: { label: string; url: string }[];
   originalDescriptionAvailable: boolean;

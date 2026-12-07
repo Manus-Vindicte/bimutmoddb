@@ -22,8 +22,9 @@ Status: ✅ implementiert · `/` und `/mods` zeigen echte Vintage-ModDB-Einträg
 | `/search` | PublicShell | Globale Suche (Projekte/Personen/Teams) | Header-Suche mit Vorschlägen |
 | `/u/[handle]` | PublicShell | Öffentliches Nutzerprofil | Follow |
 | `/creators/[handle]` | PublicShell | Creator-Profil: Stats, Trust, verknüpfte Dienste, öffentliche Evidence | Follow, Evidence-Deep-Links |
-| `/vintage-mods` | PublicShell | Offizieller Vintage-ModDB-Live-Katalog mit Trendliste und Suche | GET-Live-Liste, Suche, Sortierung, Moddetails öffnen |
-| `/vintage-mods/[id]` | PublicShell | **Mod-Detail**: normalisierte Live-Details eines offiziellen Vintage-ModDB-Projekts; Kopfbereich = **Show-Panel** | Originalseite und sichere Projektlinks öffnen |
+| `/vintage-mods` | PublicShell | Offizieller Vintage-ModDB-Live-Katalog mit Trendliste und Suche; Bereichsfilter ausschließlich über das deklarierte `side`-Feld (D-055) | GET-Live-Liste, Suche, Sortierung, Bereichsfilter mit echten Zahlen, vollständige Pagination, Moddetails öffnen |
+| `/vintage-mods/[id]` | PublicShell | **Mod-Detail**: normalisierte Live-Details eines offiziellen Vintage-ModDB-Projekts; Kopfbereich = **Show-Panel**; Beschreibung = bereinigtes Roh-HTML im eigenen Restyle (D-056) | Originalseite und sichere Projektlinks öffnen, Bildansicht in der Seite (D-054) |
+| `/media/[key]` | Route Handler (`nodejs`) | Lokaler Bild-Cache für Logos, Galerie und Beschreibungsbilder; Key = base64url der Original-URL, Ablage in `.cache/media` (D-054) | GET only, Cache-Header, SSRF-Schutz |
 | `/vintage-modpacks` | PublicShell | Read-only-Referenz der Vintage-ModDB-Projekte mit offiziellem „Modpack“-Tag; getrennt von Bismut-Pack-Manifesten | Tag-Filter, Suche, Sortierung, Original-Projekt und Live-Details öffnen |
 | `/teams/[slug]` | PublicShell | Öffentliches Teamprofil (Mitglieder, Projekte) | Navigation |
 | `/evidence/[id]` | PublicShell | Öffentliche Evidence-Detailseite (illustrativ) | Navigation |

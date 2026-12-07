@@ -9,15 +9,17 @@
 import Image from "next/image";
 import { Download, MessageSquare, UsersRound } from "lucide-react";
 import type { VintageModDetail } from "@/contracts/vintage-moddb";
+import { buildMediaProxyPath } from "@/services/media-url";
 import { Badge, buttonClass } from "@/ui/primitives";
 
 export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
+  const logoSrc = mod.logoUrl ? buildMediaProxyPath(mod.logoUrl) : "";
   return (
     <header className="overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-start gap-pad-md p-pad-lg">
         <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-surface-raised sm:size-24">
-          {mod.logoUrl ? (
-            <Image src={mod.logoUrl} alt="" width={96} height={96} unoptimized className="size-full object-contain p-1" />
+          {logoSrc ? (
+            <Image src={logoSrc} alt="" width={96} height={96} className="size-full object-contain p-1" />
           ) : (
             <span aria-hidden className="text-fluid-3xl font-bold text-accent/60">{mod.name.slice(0, 1).toUpperCase()}</span>
           )}

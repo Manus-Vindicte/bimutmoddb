@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.cache/
 out/
 test-results/
 playwright-report/
@@ -7,3 +8,4 @@ evidence/screenshots/*.png
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+server-3111.log

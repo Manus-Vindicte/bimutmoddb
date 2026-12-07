@@ -1,21 +1,53 @@
 /**
- * Beschreibungs-Renderer fuer Vintage-ModDB-Texte (D-049).
+ * Beschreibungs-Import der Vintage-ModDB (D-056).
  *
- * Die offizielle API liefert die Beschreibung als WordPress-HTML mit
- * Inline-Styles, Bildern und Links. Fruehere Fassungen warfen alles weg und
- * zeigten nur Plaintext. Dieser Parser erzeugt ein kleines, typisiertes AST aus
- * einer festen Whitelist (Ueberschriften, Absaetze, Listen, Zitate, Code,
- * Links, Bilder) - ohne HTML-Injection, ohne Skripte, ohne Inline-Styles.
+ * Die API liefert die Beschreibung als WordPress-HTML mit Inline-Styles,
+ * fremden Klassen, Bildern, Tabellen und gelegentlich Embeds. Wir importieren
+ * das Roh-HTML, bereinigen es einmal serverseitig (Whitelist, keine Skripte,
+ * keine Styles/Klassen, sichere Links, Bilder ueber den lokalen Proxy) und
+ * rendern es anschliessend in `.mod-description` mit unserem eigenen Layout.
  *
- * Er laeuft serverseitig; die UI rendert das AST als React-Baum.
+ * Damit bleiben Struktur und Inhalt der Community-Beschreibung erhalten,
+ * waehrend Farben, Schriften und wilde Layouts konsequent ersetzt werden.
  */
-import type { DescriptionBlock, DescriptionInline } from "@/contracts/vintage-moddb";
+import { buildMediaProxyPath } from "@/services/media-url";
 
-export type { DescriptionBlock, DescriptionInline };
+const MAX_HTML_CHARS = 120_000;
+const MAX_SKIP_TOKENS = 20_000;
 
-const MAX_BLOCKS = 400;
-const MAX_INLINE_NODES = 6000;
-const DROP_WITH_CONTENT = new Set(["script", "style", "iframe", "object", "embed", "svg", "noscript", "form"]);
+const ALLOWED_TAGS = new Set([
+  "a", "abbr", "article", "b", "blockquote", "br", "caption", "center", "code",
+  "dd", "del", "details", "div", "dl", "dt", "em", "figcaption", "figure",
+  "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "i", "img",
+  "ins", "kbd", "li", "mark", "ol", "p", "pre", "q", "s", "samp", "section",
+  "small", "span", "strike", "strong", "sub", "summary", "sup", "table",
+  "tbody", "td", "tfoot", "th", "thead", "time", "tr", "u", "ul", "var", "wbr",
+]);
+
+const VOID_TAGS = new Set(["br", "hr", "img", "wbr"]);
+
+/** Tags, deren kompletter Inhalt verschwindet (Skripte, Styles, Embeds ...). */
+const DROP_WITH_CONTENT = new Set([
+  "script", "style", "object", "embed", "svg", "math", "noscript", "form",
+  "button", "select", "option", "optgroup", "textarea", "video", "audio",
+  "canvas", "template", "frame", "frameset", "applet",
+]);
+
+/** Leere Elemente, die ohne Inhalt einfach uebersprungen werden. */
+const VOID_DROP = new Set(["input", "link", "meta", "base", "source", "track", "param"]);
+
+const ALLOWED_ATTRIBUTES: Record<string, Set<string>> = {
+  a: new Set(["href", "title"]),
+  abbr: new Set(["title"]),
+  details: new Set(["open"]),
+  img: new Set(["src", "alt", "title", "width", "height"]),
+  ol: new Set(["start"]),
+  td: new Set(["colspan", "rowspan"]),
+  th: new Set(["colspan", "rowspan", "scope"]),
+  time: new Set(["datetime"]),
+};
+
+const ATTRIBUTE_PATTERN = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
 /** Nur absolute http(s)-Links; relative Angaben werden gegen die ModDB aufgeloest. */
 export function safeDescriptionHref(raw: string): string | null {
@@ -41,27 +73,6 @@ export function safeDescriptionImage(raw: string): string | null {
   }
 }
 
-/** Pixelangaben aus dem Upstream-HTML; Prozente und Unsinn werden ignoriert. */
-function imageDimension(raw: string | null): number | undefined {
-  if (!raw) return undefined;
-  const value = raw.trim();
-  if (!/^\d{1,5}$/.test(value)) return undefined;
-  const size = Number(value);
-  return size > 0 && size <= 10_000 ? size : undefined;
-}
-
-/**
- * ModDB-Beschreibungen setzen Icon-Groessen oft nur im Inline-Style
- * (`style="width: 22px; height: 22px"`). Wir lesen ausschliesslich diese
- * Pixelmasse aus - der Style selbst wird weiterhin nicht uebernommen.
- */
-function styleDimension(tag: string, property: "width" | "height"): number | undefined {
-  const style = attr(tag, "style");
-  if (!style) return undefined;
-  const match = style.match(new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*(\\d{1,5})px`, "i"));
-  return match ? imageDimension(match[1]) : undefined;
-}
-
 function decodeEntities(value: string): string {
   return value
     .replace(/&#(x[\da-f]+|\d+);?/gi, (_entity, code: string) => {
@@ -76,287 +87,200 @@ function decodeEntities(value: string): string {
     .replace(/&#39;|&apos;/gi, "'");
 }
 
-function attr(tag: string, name: string): string | null {
-  const match = tag.match(new RegExp(`${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i"));
-  if (!match) return null;
-  return decodeEntities(match[1] ?? match[2] ?? match[3] ?? "");
+function escapeAttribute(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
-function cleanInlineText(value: string): string {
-  return value.replace(/[\t\f\v ]+/g, " ").replace(/ *\n */g, "\n");
+function pixelValue(raw: string | undefined): number | undefined {
+  if (!raw || !/^\d{1,5}$/.test(raw.trim())) return undefined;
+  const size = Number(raw);
+  return size > 0 && size <= 10_000 ? size : undefined;
 }
 
-/** Entfernt fuehrende/schliessende Leerraum-Textknoten aus Bloecken und Items. */
-function trimInline(nodes: DescriptionInline[]): DescriptionInline[] {
-  const trimmed = [...nodes];
-  while (trimmed.length > 0) {
-    const first = trimmed[0];
-    if (first.type !== "text") break;
-    const text = first.text.replace(/^[\s]+/, "");
-    if (text) { trimmed[0] = { ...first, text }; break; }
-    trimmed.shift();
+function parseAttributes(token: string): Map<string, string> {
+  const attributes = new Map<string, string>();
+  const body = token.replace(/^<\s*\/?\s*[^\s/>]+/, "").replace(/\/\s*>$|>$/, "");
+  ATTRIBUTE_PATTERN.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = ATTRIBUTE_PATTERN.exec(body))) {
+    const name = match[1].toLowerCase();
+    if (attributes.has(name)) continue;
+    attributes.set(name, decodeEntities(match[2] ?? match[3] ?? match[4] ?? ""));
   }
-  while (trimmed.length > 0) {
-    const last = trimmed[trimmed.length - 1];
-    if (last.type !== "text") break;
-    const text = last.text.replace(/[\s]+$/, "");
-    if (text) { trimmed[trimmed.length - 1] = { ...last, text }; break; }
-    trimmed.pop();
-  }
-  return trimmed;
+  return attributes;
 }
 
-interface ListFrame { ordered: boolean; items: DescriptionInline[][]; current: DescriptionInline[] }
+/** Liest nur Pixelmasse aus einem Inline-Style; der Style selbst wird verworfen. */
+function styleDimension(attributes: Map<string, string>, property: "width" | "height"): number | undefined {
+  const style = attributes.get("style");
+  if (!style) return undefined;
+  const match = style.match(new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*(\\d{1,5})px`, "i"));
+  return match ? pixelValue(match[1]) : undefined;
+}
+
+function tagNameOf(token: string): string {
+  return token.replace(/^<\s*\/?\s*/, "").replace(/[\s/>].*$/, "").toLowerCase();
+}
+
+function isClosing(token: string): boolean {
+  return /^<\s*\//.test(token);
+}
+
+function sanitizeTag(tagName: string, attributes: Map<string, string>): string | null {
+  const allowed = ALLOWED_ATTRIBUTES[tagName];
+  const parts: string[] = [tagName];
+
+  if (tagName === "img") {
+    const source = safeDescriptionImage(attributes.get("src") ?? "");
+    if (!source) return null;
+    parts.push(`src="${escapeAttribute(buildMediaProxyPath(source) || source)}"`);
+    parts.push(`alt="${escapeAttribute(attributes.get("alt") ?? "")}"`);
+    const width = pixelValue(attributes.get("width")) ?? styleDimension(attributes, "width");
+    const height = pixelValue(attributes.get("height")) ?? styleDimension(attributes, "height");
+    if (width) parts.push(`width="${width}"`);
+    if (height) parts.push(`height="${height}"`);
+    if (width !== undefined && height !== undefined && width <= 96 && height <= 96) parts.push('data-icon="true"');
+    const title = attributes.get("title");
+    if (title) parts.push(`title="${escapeAttribute(title)}"`);
+    parts.push('loading="lazy"', 'decoding="async"');
+    return `<${parts.join(" ")}>`;
+  }
+
+  if (tagName === "a") {
+    const href = safeDescriptionHref(attributes.get("href") ?? "");
+    if (!href) return null;
+    parts.push(`href="${escapeAttribute(href)}"`, 'target="_blank"', 'rel="noreferrer noopener"');
+    const title = attributes.get("title");
+    if (title) parts.push(`title="${escapeAttribute(title)}"`);
+    return `<${parts.join(" ")}>`;
+  }
+
+  if (!allowed) return `<${tagName}>`;
+
+  for (const [name, value] of attributes) {
+    if (!allowed.has(name)) continue;
+    if (name === "colspan" || name === "rowspan" || name === "start") {
+      if (!/^\d{1,3}$/.test(value.trim())) continue;
+    }
+    if (name === "open") {
+      parts.push("open");
+      continue;
+    }
+    parts.push(`${name}="${escapeAttribute(value)}"`);
+  }
+
+  return `<${parts.join(" ")}>`;
+}
 
 /**
- * Parst ModDB-Beschreibungs-HTML in Bloecke. Unbekannte Tags werden entfernt,
- * ihr Text bleibt erhalten; Skript-/Style-Bloecke verschwinden komplett.
+ * Bereinigt ModDB-Beschreibungs-HTML fuer die Ausgabe in `.mod-description`.
+ * Unbekannte Tags werden entfernt, ihr Text bleibt; Skript-/Style-Bloecke
+ * verschwinden komplett; `style`, `class` und `id` werden nie uebernommen.
  */
-export function parseDescriptionHtml(html: string): DescriptionBlock[] {
-  if (!html.trim()) return [];
-
-  const blocks: DescriptionBlock[] = [];
-  let inlineCount = 0;
-
-  // Aktueller Inline-Zielcontainer (Absatz, Item, Zitat, Ueberschrift).
-  type InlineTarget = { node: DescriptionInline | null; children: DescriptionInline[] };
-  let target: InlineTarget = { node: null, children: [] };
-  // Wurzel des offenen Blocks (Absatz/Heading/Zitat/ListItem). Format-Tags
-  // (strong, em, a) schachteln in `target`; nach dem Schliessen schreibt der
-  // Parser wieder in diese Wurzel, nicht in den zuletzt gepushten Block.
-  let baseChildren: DescriptionInline[] = target.children;
-  const formatStack: InlineTarget[] = [];
-  let paragraphOpen = false;
-  let quoteOpen = false;
-  let headingLevel: 2 | 3 | null = null;
-  const listStack: ListFrame[] = [];
-
-  const append = (node: DescriptionInline) => {
-    if (inlineCount >= MAX_INLINE_NODES) return;
-    inlineCount += 1;
-    target.children.push(node);
-  };
-
-  const appendText = (raw: string) => {
-    const text = cleanInlineText(decodeEntities(raw));
-    if (!text) return;
-    const last = target.children[target.children.length - 1];
-    if (last && last.type === "text") last.text += text;
-    else append({ type: "text", text });
-  };
-
-  const flush = () => {
-    const children = trimInline(baseChildren.filter((node) => node.type !== "text" || node.text.trim().length > 0));
-    target = { node: null, children: [] };
-    formatStack.length = 0;
-    baseChildren = target.children;
-    if (children.length === 0) { paragraphOpen = false; quoteOpen = false; headingLevel = null; return; }
-    if (blocks.length >= MAX_BLOCKS) return;
-    if (headingLevel) blocks.push({ type: "heading", level: headingLevel, children });
-    else if (quoteOpen) blocks.push({ type: "quote", children });
-    else blocks.push({ type: "paragraph", children });
-    paragraphOpen = false;
-    quoteOpen = false;
-    headingLevel = null;
-  };
-
-  const startParagraph = () => {
-    if (listStack.length > 0) return; // Absaetze innerhalb eines Listeneintrags bleiben im Item
-    if (paragraphOpen || headingLevel || quoteOpen) flush();
-    paragraphOpen = true;
-  };
-
-  const currentItem = (): DescriptionInline[] | null => listStack[listStack.length - 1]?.current ?? null;
-
-  // Text ausserhalb eines offenen Blocks landet in einem Absatz.
-  const ensureTarget = () => {
-    if (target.children.length > 0 || formatStack.length > 0) return;
-    const item = currentItem();
-    if (item && item.length > 0) {
-      baseChildren = item;
-      target = { node: null, children: item };
-      return;
-    }
-    if (!paragraphOpen && !headingLevel && !quoteOpen && listStack.length === 0) startParagraph();
-  };
-
-  const pushFormat = (node: DescriptionInline & { children: DescriptionInline[] }) => {
-    append(node);
-    formatStack.push({ node, children: node.children });
-    target = formatStack[formatStack.length - 1];
-  };
-
-  const popFormat = () => {
-    if (formatStack.length === 0) return;
-    formatStack.pop();
-    // Nach dem Schliessen eines Formats weiter in die offene Blockwurzel
-    // schreiben (D-049: frueher wurde hier faelschlich der letzte Block
-    // wieder geoeffnet und Text aus dem Folgeabsatz hineingezogen).
-    target = formatStack.length > 0
-      ? formatStack[formatStack.length - 1]
-      : { node: null, children: baseChildren };
-  };
+export function sanitizeDescriptionHtml(html: string): string {
+  if (!html.trim()) return "";
 
   const tokens = html.replace(/<!--[\s\S]*?-->/g, "").match(/<[^>]*>|[^<]+/g) ?? [];
+  let output = "";
+  // Verworfene Start-Tags (z. B. <a> ohne sicheres Ziel) merken sich ihren
+  // Zaehler, damit das passende End-Tag nicht als verwaistes "&lt;/a&gt;"
+  // in der Ausgabe landet.
+  const droppedOpen = new Map<string, number>();
+  const append = (value: string): boolean => {
+    if (!value) return true;
+    if (output.length + value.length > MAX_HTML_CHARS) return false;
+    output += value;
+    return true;
+  };
 
   for (let index = 0; index < tokens.length; index += 1) {
-    if (blocks.length >= MAX_BLOCKS) break;
     const token = tokens[index];
+    if (!token.startsWith("<")) {
+      // Text bleibt als HTML-Text erhalten: Entities werden NICHT dekodiert,
+      // sonst wuerde aus "&lt;script&gt;" ein echtes Tag. Nur nackte "&" werden
+      // escaped, damit sie gueltiges HTML bleiben.
+      const text = token
+        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+        .replace(/&(?!#[0-9]+;|#x[0-9a-f]+;|[a-z][a-z0-9]*;)/gi, "&amp;");
+      if (!append(text)) break;
+      continue;
+    }
 
-    if (!token.startsWith("<")) { ensureTarget(); appendText(token); continue; }
-
-    const closing = /^<\s*\//.test(token);
-    const tagName = token.replace(/^<\s*\/?\s*/, "").replace(/[\s/>].*$/, "").toLowerCase();
+    const tagName = tagNameOf(token);
     if (!tagName) continue;
+    const closing = isClosing(token);
 
-    if (DROP_WITH_CONTENT.has(tagName) && !closing) {
-      // Bis zum passenden Ende ueberspringen.
+    if (tagName === "iframe") {
+      if (closing) continue;
+      const source = safeDescriptionHref(parseAttributes(token).get("src") ?? "");
       let depth = 1;
-      while (index + 1 < tokens.length && depth > 0) {
+      let guard = 0;
+      while (index + 1 < tokens.length && depth > 0 && guard < MAX_SKIP_TOKENS) {
         index += 1;
+        guard += 1;
         const inner = tokens[index];
-        const innerName = inner.startsWith("<") ? inner.replace(/^<\s*\/?\s*/, "").replace(/[\s/>].*$/, "").toLowerCase() : "";
-        if (innerName === tagName) depth += /^<\s*\//.test(inner) ? -1 : 1;
+        if (!inner.startsWith("<")) continue;
+        const innerName = tagNameOf(inner);
+        if (innerName !== "iframe") continue;
+        depth += isClosing(inner) ? -1 : 1;
+      }
+      if (source) {
+        const href = escapeAttribute(source);
+        if (!append(`<p><a href="${href}" target="_blank" rel="noreferrer noopener">Externes Medium öffnen ↗</a></p>`)) break;
       }
       continue;
     }
 
-    if (tagName === "pre" && !closing) {
-      const parts: string[] = [];
-      while (index + 1 < tokens.length) {
+    if (!closing && (DROP_WITH_CONTENT.has(tagName) || VOID_DROP.has(tagName))) {
+      if (VOID_DROP.has(tagName) || /\/\s*>$/.test(token)) continue;
+      let depth = 1;
+      let guard = 0;
+      while (index + 1 < tokens.length && depth > 0 && guard < MAX_SKIP_TOKENS) {
         index += 1;
+        guard += 1;
         const inner = tokens[index];
-        if (inner.startsWith("<") && /^<\s*\/\s*pre\b/i.test(inner)) break;
-        parts.push(inner.startsWith("<") ? (inner.match(/>$/) ? "" : inner.replace(/<[^>]*>/g, "")) : decodeEntities(inner));
-      }
-      flush();
-      if (blocks.length < MAX_BLOCKS) {
-        const text = parts.join("").replace(/\u00a0/g, " ").trim();
-        if (text) blocks.push({ type: "code", text });
+        if (!inner.startsWith("<")) continue;
+        const innerName = tagNameOf(inner);
+        if (innerName !== tagName) continue;
+        depth += isClosing(inner) ? -1 : 1;
       }
       continue;
     }
 
-    if (tagName === "img" && !closing) {
-      ensureTarget();
-      const src = safeDescriptionImage(attr(token, "src") ?? "");
-      if (src) {
-        const width = imageDimension(attr(token, "width")) ?? styleDimension(token, "width");
-        const height = imageDimension(attr(token, "height")) ?? styleDimension(token, "height");
-        append({ type: "image", src, alt: (attr(token, "alt") ?? "").trim(), ...(width ? { width } : {}), ...(height ? { height } : {}) });
-      }
-      continue;
-    }
+    if (!ALLOWED_TAGS.has(tagName)) continue;
 
-    if (tagName === "br") {
-      ensureTarget();
-      appendText("\n");
-      continue;
-    }
-
-    if (tagName === "hr") {
-      flush();
-      if (blocks.length < MAX_BLOCKS) blocks.push({ type: "divider" });
-      continue;
-    }
-
-    if (["h1", "h2", "h3", "h4", "h5", "h6"].includes(tagName)) {
-      if (closing) { if (headingLevel) flush(); continue; }
-      flush();
-      headingLevel = ["h1", "h2"].includes(tagName) ? 2 : 3;
-      continue;
-    }
-
-    if (tagName === "ul" || tagName === "ol") {
-      if (closing) {
-        const frame = listStack.pop();
-        if (frame) {
-          const pending = trimInline(frame.current);
-          if (pending.length > 0) frame.items.push(pending);
-          if (frame.items.length > 0 && blocks.length < MAX_BLOCKS) blocks.push({ type: "list", ordered: frame.ordered, items: frame.items });
-        }
-        target = { node: null, children: [] };
-        baseChildren = target.children;
-        paragraphOpen = false;
-      } else {
-        flush();
-        listStack.push({ ordered: tagName === "ol", items: [], current: [] });
-        target = { node: null, children: listStack[listStack.length - 1].current };
-        baseChildren = target.children;
-      }
-      continue;
-    }
-
-    if (tagName === "li") {
-      const frame = listStack[listStack.length - 1];
-      if (!frame) continue;
-      if (closing) {
-        target = { node: null, children: frame.current };
-        baseChildren = frame.current;
+    if (closing) {
+      const dropped = droppedOpen.get(tagName) ?? 0;
+      if (dropped > 0) {
+        if (dropped === 1) droppedOpen.delete(tagName);
+        else droppedOpen.set(tagName, dropped - 1);
         continue;
       }
-      if (frame.current.length > 0) {
-        const pending = trimInline(frame.current);
-        if (pending.length > 0) frame.items.push(pending);
-        frame.current = [];
-      }
-      target = { node: null, children: frame.current };
-      baseChildren = frame.current;
-      paragraphOpen = false;
-      continue;
-    }
-
-    if (tagName === "blockquote" && !closing) { flush(); quoteOpen = true; continue; }
-    if (tagName === "blockquote" && closing) { if (quoteOpen) flush(); continue; }
-
-    if (["p", "div", "section", "article", "header", "footer", "figure", "figcaption", "table", "thead", "tbody", "tr", "td", "th", "center"].includes(tagName)) {
-      if (closing) flush();
-      else startParagraph();
-      continue;
-    }
-
-    if (tagName === "a") {
-      if (closing) { popFormat(); continue; }
-      const href = safeDescriptionHref(attr(token, "href") ?? "");
-      if (!href) continue; // Link ohne sicheres Ziel: Inhalt bleibt als Text
-      ensureTarget();
-      pushFormat({ type: "link", href, children: [] });
-      continue;
-    }
-
-    if (tagName === "strong" || tagName === "b") {
-      if (closing) popFormat();
-      else { ensureTarget(); pushFormat({ type: "strong", children: [] }); }
-      continue;
-    }
-
-    if (tagName === "em" || tagName === "i") {
-      if (closing) popFormat();
-      else { ensureTarget(); pushFormat({ type: "em", children: [] }); }
-      continue;
-    }
-
-    if (tagName === "code") {
-      if (closing) popFormat();
-      else {
-        ensureTarget();
-        // Inline-Code: Text bis zum Schliessen einsammeln.
-        const parts: string[] = [];
-        while (index + 1 < tokens.length) {
-          index += 1;
-          const inner = tokens[index];
-          if (inner.startsWith("<") && /^<\s*\/\s*code\b/i.test(inner)) break;
-          parts.push(inner.startsWith("<") ? "" : decodeEntities(inner));
-        }
-        const text = parts.join("").replace(/\s+/g, " ").trim();
-        if (text) append({ type: "code", text });
+      if (!VOID_TAGS.has(tagName)) {
+        if (!append(`</${tagName}>`)) break;
       }
       continue;
     }
 
-    // Alle uebrigen Tags (span, font, u, small, ...) werden entfernt, Inhalt bleibt.
+    if (tagName === "img") {
+      const image = sanitizeTag(tagName, parseAttributes(token));
+      if (image && !append(image)) break;
+      continue;
+    }
+
+    const open = sanitizeTag(tagName, parseAttributes(token));
+    if (!open) {
+      // Start-Tag verworfen (z. B. <a> ohne sicheres Ziel): Inhalt bleibt,
+      // das zugehoerige End-Tag wird spaeter uebersprungen.
+      droppedOpen.set(tagName, (droppedOpen.get(tagName) ?? 0) + 1);
+      continue;
+    }
+    if (!append(open)) break;
   }
 
-  flush();
-  return blocks;
+  return output.trim();
 }

@@ -11,14 +11,16 @@ import Link from "next/link";
 import { Clock, Download, MessageSquare, UsersRound } from "lucide-react";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
 import { analyzeVintageMod } from "@/services/mod-quality";
+import { buildMediaProxyPath } from "@/services/media-url";
 import { Badge, Card, cx } from "@/ui/primitives";
 
-/** Roh-Seite der ModDB als kurzes, deutsches Label. */
+/** Offizielles ModDB-`side`-Feld als kurzes, deutsches Label. */
 function sideLabel(side: string): string {
   const value = side.trim().toLowerCase();
-  if (value === "server") return "Server";
-  if (value === "client") return "Client";
-  return "Client + Server";
+  if (value === "server") return "Server-only";
+  if (value === "client") return "Client-only";
+  if (value === "both" || value === "universal") return "Universal";
+  return "Seite unbekannt";
 }
 
 /**
@@ -43,8 +45,9 @@ export function LiveModCard({ mod, variant = "default", className }: { mod: Vint
   const compact = variant === "compact";
   const row = variant === "row";
   const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
-  const tags = [sideLabel(mod.side), ...mod.tags.map((tag) => tag.trim()).filter(Boolean)].slice(0, compact ? 2 : 4);
+  const tags = mod.tags.map((tag) => tag.trim()).filter(Boolean).slice(0, compact ? 2 : 3);
   const initial = mod.name.slice(0, 1).toUpperCase();
+  const logoSrc = mod.logoUrl ? buildMediaProxyPath(mod.logoUrl) : "";
 
   return (
     <li className={cx("min-w-0 list-none", className)}>
@@ -53,37 +56,22 @@ export function LiveModCard({ mod, variant = "default", className }: { mod: Vint
           href={`/vintage-mods/${mod.id}`}
           className={cx("flex flex-1 flex-col focus-visible:outline-none", row && "sm:flex-row sm:items-stretch")}
         >
-          {/* Cover ohne Zuschnitt: Die ModDB verlangt Logos mit 480×320 oder
-              480×480 px (max. 1920×1080, png/jpg/gif/webp, 2 MB); Legacy-Logos
-              können beliebige Maße haben. Deshalb die kanonische 3:2-Fläche und
-              object-contain statt Beschnitt: 480×320 füllt exakt, 480×480 und
-              Legacy werden seitlich durch den unscharfen Backdrop ergänzt. */}
-          <div className={cx("relative aspect-[3/2] w-full shrink-0 overflow-hidden bg-surface-raised", row && "sm:w-56")}>
-            {mod.logoUrl ? (
-              <>
-                <Image
-                  src={mod.logoUrl}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  unoptimized
-                  aria-hidden
-                  className="scale-110 object-cover opacity-50 blur-2xl"
-                />
-                <div className="absolute inset-0 p-3">
-                  <Image
-                    src={mod.logoUrl}
-                    alt=""
-                    aria-hidden
-                    fill
-                    sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    unoptimized
-                    className="fluid-media-zoom object-contain drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
-                  />
-                </div>
-              </>
+          {/* Cover ohne Zuschnitt und ohne Weichzeichner (D-054): Die ModDB
+              verlangt 480×320 oder 480×480 px, Legacy-Logos haben beliebige
+              Maße. Die 3:2-Fläche bleibt, das Logo sitzt scharf auf einer
+              ruhigen Token-Fläche. */}
+          <div className={cx("relative aspect-[3/2] w-full shrink-0 overflow-hidden border-b border-border bg-gradient-to-br from-surface-raised via-surface to-surface-raised", row && "sm:w-56")}>
+            {logoSrc ? (
+              <Image
+                src={logoSrc}
+                alt=""
+                aria-hidden
+                fill
+                sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className="fluid-media-zoom object-contain p-pad-sm drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+              />
             ) : (
-              <div aria-hidden className="absolute inset-0 grid place-items-center bg-gradient-to-br from-surface-raised via-surface to-[#0d1512]">
+              <div aria-hidden className="absolute inset-0 grid place-items-center">
                 <span className="text-fluid-4xl font-bold text-accent/60">{initial}</span>
               </div>
             )}
@@ -92,8 +80,8 @@ export function LiveModCard({ mod, variant = "default", className }: { mod: Vint
           <div className={cx("flex flex-1 flex-col", compact ? "p-pad-sm pt-2" : "p-pad-md pt-row-md")}>
             <div className="flex items-start gap-2.5">
               <span className={cx("relative grid shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-raised", compact ? "size-8" : "size-10")}>
-                {mod.logoUrl ? (
-                  <Image src={mod.logoUrl} alt="" fill sizes="40px" unoptimized className="object-contain p-0.5" />
+                {logoSrc ? (
+                  <Image src={logoSrc} alt="" fill sizes="40px" className="object-contain p-0.5" />
                 ) : (
                   <span aria-hidden className="text-fluid-sm font-bold text-accent/60">{initial}</span>
                 )}
@@ -111,6 +99,9 @@ export function LiveModCard({ mod, variant = "default", className }: { mod: Vint
             </p>
 
             <div className="mt-2 flex flex-wrap gap-1">
+              <span title={`ModDB-Feld side="${mod.side}"`} className="rounded-full border border-border bg-surface px-2 py-0.5 text-fluid-2xs text-ink-secondary">
+                {sideLabel(mod.side)}
+              </span>
               {tags.map((tag, index) => (
                 <span key={`${tag}-${index}`} className="rounded-full border border-border bg-surface px-2 py-0.5 text-fluid-2xs text-ink-secondary">
                   {tag}

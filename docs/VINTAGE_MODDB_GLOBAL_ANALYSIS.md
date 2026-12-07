@@ -147,12 +147,27 @@ Detailseite umgesetzt.
 - `src/services/mod-quality.ts` — reine Heuristik-Funktionen
   (`analyzeVintageMod`, `matchesSideScope`), keine UI-Logik darin.
 - Katalog-Badges: „Wenig Pflegeinfos“ mit Tooltip;
-  Scope-Chips: Mods / Nur Server-Mods / Für Server installierbar.
+  Scope-Chips: Alle / Client & Universal / Nur Server / Für Server — jeweils mit
+  der echten Zahl aus dem gecachten Pool (D-055).
 - Detailseite (`/vintage-mods/[id]`): Analyse-Karte mit Risiko-Balken,
-  Einzelgründen und Server-Einordnung.
+  Einzelgründen und Server-Einordnung. Die Text-Heuristik bleibt dort ein
+  sichtbarer **Hinweis** (`deklariert` vs. `effektiv`), sie filtert nie.
 - Keine KI-Bewertung in der UI (D-028); Community-Tags bleiben sichtbar.
 - Tests: `tests/mod-quality.test.ts` (9 Fälle, inkl. Garantie, dass kein
   KI-Verdikt-Feld erzeugt wird, und „Entity Logic (AI)“ ungedeutet bleibt).
+
+### 5.1 Warum Textdeutung aus dem Filter entfernt wurde (D-055)
+
+Ein Abgleich über den ganzen Pool (10.002 Einträge) zeigte nur vier Kippfälle
+der alten Text-Heuristik, davon drei falsch positiv: „Niltrias's Sinister
+Cookery“, „Flawless Server Mod Downloader“ und „red clay to blue clay“ tragen
+`side = both`, werden im Text aber als serverspezifisch beschrieben; „ModCheck“
+trägt `side = client`. Der Nutzen war also minimal, der Schaden sichtbar: Die
+Karte zeigte „Universal“, der Filter zählte den Eintrag als Server-Mod. Seit
+D-055 filtert ausschließlich das offizielle Feld; die Chips zeigen die
+tatsächlichen Zahlen (8.130 Universal + 977 Client = 9.107 im Spielerkatalog,
+895 server-only, 9.025 für Server installierbar) und der Katalog paginiert
+über alle Treffer statt über eine „Top 40“-Stichprobe.
 
 ## 6. Grenzen dieser Analyse
 

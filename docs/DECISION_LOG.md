@@ -835,3 +835,49 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - Eyebrow nutzt jetzt die echten Token-Klassen; die bisher verwendete Klasse `eyebrow` existiert im CSS nicht und war wirkungslos.
 
 **Qualifikation:** Typecheck/Build gruen, 109/109 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Visuell geprueft: Desktop dunkel (1600 px), Mobil hell (390 px).
+
+## D-054 - 2026-12-07 - Bilder lokal ausgeliefert, In-Page-Bildansicht (Owner-Annotation)
+
+**Owner-Annotation:** "Wir sollten die bilder bei uns haben, blur und offnen in neuen tab ist nicht gut."
+
+**Umsetzung:**
+- Neuer lokaler Bild-Proxy `/media/[key]` (`src/app/media/[key]/route.ts`): Key ist die base64url-kodierte Original-URL. Erstaufruf holt das Bild einmal vom Original-Host, danach kommt es aus `.cache/media` (SHA-256-Dateiname, Sidecar mit Content-Type). `.cache/` ist in `.gitignore`.
+- Schutz in `src/services/media-cache.ts`: nur https, nur oeffentliche Hosts (DNS-Aufloesung gegen private/loopback/link-local Netze), max. 3 Redirects mit erneuter Pruefung, nur Bild-Content-Types, max. 12 MB, 15 s Timeout, parallele Anfragen teilen einen Fetch, Cache-Pruning ab 2.000 Dateien. Antwort mit `Cache-Control: immutable` und `X-Content-Type-Options: nosniff`.
+- `src/services/media-url.ts` kodiert/dekodiert Keys und lehnt Zugangsdaten, Sonderports, `localhost`, `.local`/`.internal`/`.lan` ab.
+- Karten (`live-mod-card.tsx`), Show-Panel (`mod-show-panel.tsx`), Galerie und Beschreibungsbilder laufen ueber den Proxy; `unoptimized` ist ueberall entfallen, der Next-Optimizer liefert verkleinerte Varianten aus dem Cache.
+- **Bugfix:** Die Detail-API der ModDB liefert kein `logo`, sondern `logofile`/`logofilename`. `normalizeSummary` liest jetzt die Fallback-Kette - vorher hatte **jede** Mod-Detailseite ein leeres Show-Panel-Logo, der Katalog dagegen Bilder. Test ergaenzt.
+- Weichzeichner entfernt: Der `blur-2xl`-Backdrop auf Karten und der Hex-Verlauf `to-[#0d1512]` sind ersetzt durch `object-contain` auf `from-surface-raised via-surface to-surface-raised`. Damit entfaellt eine der zwei Hex-Ausnahmen aus Contract §4.
+- Galerie: Statt der 55x60-Thumbnails (`thumbnailfilename`) dient das Original (`mainfile`) als Vorschau im 16:9-Rahmen; kein Upscaling mehr.
+- Kein neuer Tab mehr: `src/ui/media-lightbox.tsx` (Portal, `role="dialog"`, Esc/Pfeiltasten, Fokus-Rueckgabe, Body-Scroll-Lock). Galerie (`media-gallery.tsx`) und Beschreibungsbilder (`mod-description.tsx`) oeffnen sie; Klicks auf Bilder in Community-Links werden abgefangen. Die Copy "oeffnet in neuem Tab" ist entfernt.
+
+**Qualifikation:** Typecheck/Build gruen, 116/116 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live geprueft: `/vintage-mods` rendert Logo-`src` als `/media/...`; erster Proxy-Aufruf `miss` (268 KB PNG), zweiter `hit`; Optimizer `w=640` liefert 87 KB; Detailseite #7 zeigt Logo + 4 proxied Beschreibungs-Icons; Galerie #16 zeigt 7 Original-Screenshots; Klick oeffnet Dialog "Bild 1 von 7", Esc schliesst, kein Popup, URL unveraendert; Beschreibung #15: 27 Bilder, Klick oeffnet "Bild 1 von 27" ohne neue Seite.
+
+## D-055 - 2026-12-07 - Bereichsfilter nur ueber das deklarierte `side`-Feld (Owner-Annotation)
+
+**Owner-Annotation:** "Die Filtrirung von Server Mods ist nicht zu zuverlaessig."
+
+**Ursache:** Der Filter nutzte `effectiveSide`, also das `side`-Feld **plus** eine Text-Heuristik auf der Kurzbeschreibung (D-032). Ein Vollpool-Abgleich (10.002 Eintraege) zeigte vier Kippfaelle, davon drei falsch positiv: "Niltrias's Sinister Cookery", "Flawless Server Mod Downloader" und "red clay to blue clay" tragen `side = both`, der Text klingt server-only; "ModCheck" traegt `side = client`. Zusaetzlich schnitt der Katalog nach dem Filtern auf 40 Treffer: "Server-Mods" zeigte 40 von 895 als "Top 40" ueber vier Seiten - der Eindruck einer Stichprobe.
+
+**Umsetzung:**
+- `filterBySideScope` filtert ausschliesslich `matchesSideScope(mod.side, ...)`; `effectiveSide` bleibt nur als Hinweis auf der Detailseite ("deklariert" vs. "effektiv").
+- Vier Scopes mit echten Zahlen aus demselben gecachten Pool (`getVintageSideCounts`): "Alle" 10.002, "Client & Universal" 9.107, "Nur Server" 895, "Fuer Server" 9.025. Die Chips zeigen Label + Zahl, darunter der Satz "Gezaehlt wird ausschliesslich das offizielle ModDB-Feld side - keine Textdeutung."
+- Kein 40er-Deckel mehr: Der Katalog paginiert ueber alle Treffer (895 Server-Mods = 75 Seiten), mit "Erste/Zurueck/Weiter/Letzte" und der Gesamtzahl in der Seitenanzeige.
+- Karten labeln das Feld explizit ("Server-only", "Client-only", "Universal", "Seite unbekannt"); die Chip-Zeile hat `title` mit dem Rohwert (`side="server"`).
+- Leerzustaende und Ergebnisueberschriften nennen den Scope beim Namen ("Echte Server-only-Mods entdecken").
+
+**Qualifikation:** Typecheck/Build gruen, 116/116 Tests (neu: Filter ignoriert Textsignale; Zaehlung 60/15/45/52 aus einem einzigen Abruf; Deckel-Test auf 45 Zeilen umgestellt), 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live: `/vintage-mods` zeigt 10.002 / 9.107 / 895 / 9.025; `?side=server` zeigt "Seite 1 von 75" und 895 Ergebnisse, alle Karten "Server-only"; `?side=all` zaehlt 10.002.
+
+## D-056 - 2026-12-07 - Beschreibungen als bereinigtes Roh-HTML, eigenes Restyle (Owner-Annotation)
+
+**Owner-Annotation:** "Die beschreibungen sollen wir raw importiren und dan restylen wie die comminity hat wilde vorstellungen."
+
+**Umsetzung:**
+- `src/services/html-description.ts` ersetzt den Token-Parser durch `sanitizeDescriptionHtml`: Whitelist erlaubter Tags (p, br, strong, em, ul/ol/li, h1-h6, table/thead/tbody/tr/th/td, img, a, code, pre, blockquote, details/summary, figure/figcaption, dl/dt/dd, center, small, mark, sub/sup, hr, wbr ...), Attribut-Whitelist je Tag.
+- Entfernt werden Skripte, Styles, `class`, `id`, `on*`, fremde Attribute sowie komplette Bloecke fuer script/style/object/embed/svg/form/video/audio/canvas/template/iframe. Iframes werden zu einem externen Link ("Externes Medium oeffnen"), unsichere Links (`javascript:`, relative Ziele ohne Basis) zum reinen Text; ein verworfener Start-Tag zieht sein End-Tag mit (kein verwaistes `</a>`).
+- Text bleibt als HTML-Text erhalten (Entities werden nicht doppelt dekodiert), nur nackte `&` werden escaped; Laenge auf 120.000 Zeichen begrenzt.
+- Bilder: nur https, ueber den lokalen Proxy; Pixelmaße aus `width`/`height` oder Inline-Style werden uebernommen, Icons (<= 96 px) als `data-icon="true"` markiert, `loading="lazy"` + `decoding="async"` ergaenzt.
+- `VintageModDetail.descriptionHtml` ersetzt `descriptionBlocks` im Contract; `descriptionText` bleibt als Plaintext fuer Analyse/Fallback.
+- `src/ui/domain/mod-description.tsx` rendert das bereinigte HTML in `.mod-description` (`dangerouslySetInnerHTML` nur nach Server-Sanitizer), haengt breite Tabellen in einen Scrollrahmen und oeffnet Bilder in der In-Page-Ansicht (D-054).
+- `globals.css` erhaelt einen abgeschlossenen `.mod-description`-Block: Mineral-Typografie fuer alle erlaubten Elemente, Akzent-Links, ruhige Tabellen mit 1-px-Rahmen, Codebloecke auf `surface-raised`, Bilder max. 30 rem hoch mit 1-px-Rahmen, Inline-Icons ohne Rahmen. Alle Abstaende sind Vielfache von 2 px; Farben ausschliesslich Tokens.
+
+**Qualifikation:** Typecheck/Build gruen, 116/116 Tests (Sanitizer: Struktur/Text, Bild-Proxy, Icon-Masse, Skripte/Styles/Klassen, iframe-Ersatz, unsichere Links, Tabellen, Entity-Erhalt, Attribut-Drop, Laengenlimit; zusaetzlich Proxy-Kodierung und Key-Validierung), 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live: `/vintage-mods/7` rendert `<h3>`, Listen und Discord/GitHub/Crowdin-Icons aus der Originalbeschreibung, ohne `style=`/`class=` im Beschreibungs-Markup; `/vintage-mods/15` 27 Bilder, Klick oeffnet die Bildansicht in der Seite.

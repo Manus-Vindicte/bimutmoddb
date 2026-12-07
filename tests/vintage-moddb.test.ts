@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { getVintageMod, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
+import { getVintageMod, getVintageSideCounts, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
 
 const summary = {
   modid: 42,
@@ -121,30 +121,37 @@ describe("Vintage ModDB read-only adapter", () => {
     }
   });
 
-  it("uses the summary text when the declared side hides a server mod (D-032)", async () => {
-    const misleading = { ...summary, modid: 9, side: "client", summary: "Server-side only economy mod. Install it on the server." };
+  it("filters by the declared side only, even when the summary mentions another side (D-055)", async () => {
+    const clientWithServerText = { ...summary, modid: 9, side: "client", summary: "Server-side only economy mod. Install it on the server." };
     const plainClient = { ...summary, modid: 10, side: "client", summary: "Adds a small HUD." };
+    const bothWithServerText = { ...summary, modid: 11, side: "both", summary: "Server only - install on your dedicated server." };
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
       statuscode: 200,
-      mods: [misleading, plainClient],
+      mods: [clientWithServerText, plainClient, bothWithServerText],
     }), { status: 200, headers: { "content-type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
 
     const playerList = await searchVintageMods("sidefilter", "trendingpoints");
     const serverList = await searchVintageMods("sidefilter", "trendingpoints", "server");
     const installable = await searchVintageMods("sidefilter", "trendingpoints", "installable");
+    const all = await searchVintageMods("sidefilter", "trendingpoints", "all");
 
     expect(playerList.ok).toBe(true);
     expect(serverList.ok).toBe(true);
     expect(installable.ok).toBe(true);
-    if (playerList.ok && serverList.ok && installable.ok) {
-      expect(playerList.data.map((mod) => mod.id)).toEqual([10]);
-      expect(serverList.data.map((mod) => mod.id)).toEqual([9]);
-      expect(installable.data.map((mod) => mod.id)).toEqual([9]);
+    expect(all.ok).toBe(true);
+    if (playerList.ok && serverList.ok && installable.ok && all.ok) {
+      // Beide Client-Mods bleiben im Player-Scope; der Text aendert nichts.
+      expect(playerList.data.map((mod) => mod.id)).toEqual([9, 10, 11]);
+      // Kein deklarierter Server-only-Eintrag vorhanden.
+      expect(serverList.data).toEqual([]);
+      // "both" ist fuer Server installierbar, "client" nicht.
+      expect(installable.data.map((mod) => mod.id)).toEqual([11]);
+      expect(all.data.map((mod) => mod.id)).toEqual([9, 10, 11]);
     }
   });
 
-  it("loads a real ordered catalog without inventing a search term and caps the visible records", async () => {
+  it("loads the whole ordered catalog so the page can paginate every match", async () => {
     const mods = Array.from({ length: 45 }, (_, index) => ({ ...summary, modid: index + 1, name: `Live Mod ${index + 1}` }));
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ statuscode: 200, mods }), {
       status: 200,
@@ -156,7 +163,7 @@ describe("Vintage ModDB read-only adapter", () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.data).toHaveLength(40);
+      expect(result.data).toHaveLength(45);
       expect(result.data[0].name).toBe("Live Mod 1");
     }
     const requestedUrl = new URL(fetchMock.mock.calls[0][0] as string);
@@ -165,10 +172,11 @@ describe("Vintage ModDB read-only adapter", () => {
     expect(requestedUrl.searchParams.get("orderdirection")).toBe("desc");
   });
 
-  it("scopes the full pool before cutting to the top 40 (D-049)", async () => {
+  it("scopes the full pool and keeps every match for pagination (D-049/D-055)", async () => {
     // 45 Server-Mods zuerst, danach 15 normale Mods: Der fruehere Code schnitt
     // erst die Top 40 und liess dann Server-Mods weg - der Spielerkatalog hatte
-    // Luecken, "Server-Mods" zeigte fast nichts.
+    // Luecken, "Server-Mods" zeigte fast nichts. Seit D-055 wird nicht mehr
+    // gekuerzt: Der Katalog paginiert ueber alle Treffer.
     const mods = Array.from({ length: 60 }, (_, index) => ({
       ...summary,
       modid: index + 1,
@@ -192,10 +200,35 @@ describe("Vintage ModDB read-only adapter", () => {
       expect(player.data[0].name).toBe("Pool Mod 46");
     }
     if (server.ok) {
-      expect(server.data).toHaveLength(40);
+      expect(server.data).toHaveLength(45);
       expect(server.data.every((mod) => mod.side === "server")).toBe(true);
       expect(server.data[0].name).toBe("Pool Mod 1");
     }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("labels the scope chips with real counts from the shared pool (D-055)", async () => {
+    const mods = Array.from({ length: 60 }, (_, index) => ({
+      ...summary,
+      modid: index + 1,
+      name: `Count Mod ${index + 1}`,
+      side: index < 45 ? "server" : index % 2 === 0 ? "both" : "client",
+    }));
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ statuscode: 200, mods }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const [server, counts] = await Promise.all([listVintageMods("downloads", "server"), getVintageSideCounts("downloads")]);
+
+    expect(server.ok).toBe(true);
+    expect(counts.ok).toBe(true);
+    if (server.ok) expect(server.data).toHaveLength(45);
+    if (counts.ok) {
+      expect(counts.data).toEqual({ all: 60, player: 15, server: 45, installable: 52 });
+    }
+    // Ein Abruf: Liste und Zaehlung teilen sich denselben Pool (in-flight-Dedupe).
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -263,6 +296,37 @@ describe("Vintage ModDB read-only adapter", () => {
     if (result.ok) expect(result.data[0].logoUrl).toBeNull();
   });
 
+  it("reads the detail logo from logofile/logofilename (D-054)", async () => {
+    // Die Detail-Antwort der ModDB kennt kein `logo`; dort heissen die Felder
+    // `logofile` und `logofilename`. Vorher blieb das Show-Panel deshalb ohne Bild.
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
+      statuscode: 200,
+      mod: {
+        modid: 12,
+        assetid: 0,
+        name: "VSHUD",
+        summary: "HUD",
+        author: "Novocain",
+        urlalias: "vshud",
+        modidstrs: ["vshud"],
+        side: "client",
+        type: "mod",
+        logofile: "https://moddbcdn.vintagestory.at/vshudnew_test.png",
+        logofilename: "https://moddbcdn.vintagestory.at/vshudnew_test.png",
+        tags: [],
+        text: "",
+        releases: [],
+        screenshots: [],
+      },
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await getVintageMod(12);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.data.logoUrl).toBe("https://moddbcdn.vintagestory.at/vshudnew_test.png");
+  });
+
   it("orders release records newest-first and drops unsafe project links", async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
       statuscode: 200,
@@ -293,9 +357,7 @@ describe("Vintage ModDB read-only adapter", () => {
       expect(result.data.links).toEqual([{ label: "Quellcode", url: "https://code.example/testmod" }]);
       expect(result.data.originalDescriptionAvailable).toBe(true);
       expect(result.data.descriptionText).toBe("Upstream HTML is not rendered.");
-      expect(result.data.descriptionBlocks).toEqual([
-        { type: "paragraph", children: [{ type: "text", text: "Upstream HTML is not rendered." }] },
-      ]);
+      expect(result.data.descriptionHtml).toBe("<p>Upstream HTML is not rendered.</p>");
       expect(result.data.summary).toBe("Upstream HTML is not rendered.");
     }
   });

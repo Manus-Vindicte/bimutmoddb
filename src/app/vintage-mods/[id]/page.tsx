@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Card, ProgressBar } from "@/ui/primitives";
@@ -8,10 +7,12 @@ import { Tabs } from "@/ui/interactive";
 import { PublicShell } from "@/ui/shell/shells";
 import { ModDescription } from "@/ui/domain/mod-description";
 import { ModShowPanel } from "@/ui/domain/mod-show-panel";
+import { MediaGallery } from "@/ui/domain/media-gallery";
+import { buildMediaProxyPath } from "@/services/media-url";
 import { getVintageMod } from "@/services/vintage-moddb";
 import { analyzeVintageMod, effectiveSide, type GitActivitySignal } from "@/services/mod-quality";
 import { gitPreflight } from "@/services/git-preflight";
-import type { VintageModDetail } from "@/contracts/vintage-moddb";
+import type { VintageModDetail, VintageModScreenshot } from "@/contracts/vintage-moddb";
 
 export const metadata: Metadata = { title: "Vintage ModDB Mod-Detail" };
 
@@ -33,9 +34,23 @@ function SideCard({ title, children }: { title: string; children: ReactNode }) {
 
 function sideLabel(side: string): string {
   const value = side.trim().toLowerCase();
-  if (value === "server") return "Nur auf dem Server";
-  if (value === "client") return "Nur auf dem Client";
-  return "Client + Server";
+  if (value === "server") return "Server-only";
+  if (value === "client") return "Client-only";
+  if (value === "both" || value === "universal") return "Universal";
+  return "Seite unbekannt";
+}
+
+/** Galerie-Eintraege aus dem lokalen Bild-Cache; das Originalbild ist die Vorschau (D-054). */
+function galleryImages(shots: VintageModScreenshot[]) {
+  return shots.flatMap((shot) => {
+    const source = shot.url ?? shot.thumbnailUrl;
+    if (!source) return [];
+    return [{
+      src: buildMediaProxyPath(source) || source,
+      alt: shot.fileName ?? `Medium ${shot.id}`,
+      caption: `${shot.fileName ?? `Medium ${shot.id}`}${shot.createdAt ? ` · ${shot.createdAt.slice(0, 10)}` : ""}`,
+    }];
+  });
 }
 
 /**
@@ -183,10 +198,10 @@ export default async function VintageModDetailPage({ params, searchParams }: {
             <div className="min-w-0">
               {current === "description" && (
                 <Card className="p-pad-md">
-                  <ModDescription blocks={result.data.descriptionBlocks} />
+                  <ModDescription html={result.data.descriptionHtml} />
                   {result.data.originalDescriptionAvailable && (
                     <p className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
-                      Text, Links und Bilder stammen aus der Originalbeschreibung der ModDB; Bismut rendert sie read-only und hostet keine Dateien. Skripte und Inline-Styles werden entfernt. Die vollständige Beschreibung findest du
+                      Inhalt und Struktur stammen aus der Originalbeschreibung der ModDB. Bismut entfernt Skripte, Inline-Styles und fremde Klassen und rendert alles im eigenen Layout; Bilder liegen im lokalen Cache. Die vollständige Beschreibung findest du
                       {result.data.originalUrl ? <> auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a></> : " auf der ModDB (keine öffentliche Seite verlinkt)"}.
                     </p>
                   )}
@@ -195,34 +210,8 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
               {current === "gallery" && (
                 <Card className="p-pad-md">
-                  {result.data.screenshots.some((shot) => shot.url) ? (
-                    <ul className="grid gap-2.5 sm:grid-cols-2">
-                      {result.data.screenshots.filter((shot) => shot.url).map((shot) => (
-                        <li key={shot.id}>
-                          <a
-                            href={shot.url ?? undefined}
-                            target="_blank"
-                            rel="noreferrer noopener"
-                            title={shot.fileName ?? "Medium in voller Größe öffnen"}
-                            className="relative block aspect-[16/9] overflow-hidden rounded-lg border border-border bg-surface-raised transition-colors hover:border-accent"
-                          >
-                            <Image
-                              src={shot.thumbnailUrl ?? shot.url ?? ""}
-                              alt={shot.fileName ?? `Medium ${shot.id}`}
-                              fill
-                              sizes="(min-width: 640px) 50vw, 100vw"
-                              unoptimized
-                              className="object-contain"
-                            />
-                          </a>
-                          <p className="mt-1 truncate text-fluid-2xs text-ink-muted">{shot.fileName ?? `Medium ${shot.id}`}{shot.createdAt ? ` · ${shot.createdAt.slice(0, 10)}` : ""}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-fluid-sm text-ink-muted">Keine weiteren Medien in der ModDB-API enthalten.</p>
-                  )}
-                  <p className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">Medien liegen auf dem offiziellen ModDB-CDN; ein Klick öffnet das Originalbild in einem neuen Tab. Bismut hostet keine Dateien.</p>
+                  <MediaGallery items={galleryImages(result.data.screenshots)} />
+                  <p className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">Vorschauen und Vollbild kommen aus dem lokalen Bild-Cache; ein Klick öffnet die Ansicht in dieser Seite. Kein neuer Tab, keine Fremd-CDN im Browser.</p>
                 </Card>
               )}
 

@@ -1,6 +1,6 @@
 import { err, ok, type Result } from "@/contracts/common";
-import { effectiveSide, matchesSideScope } from "@/services/mod-quality";
-import { parseDescriptionHtml } from "@/services/html-description";
+import { matchesSideScope } from "@/services/mod-quality";
+import { sanitizeDescriptionHtml } from "@/services/html-description";
 import {
   VintageModDetailResponseSchema,
   VintageModListResponseSchema,
@@ -24,7 +24,7 @@ const MAX_CACHE_ENTRIES = 32;
 export type VintageModSort = "trendingpoints" | "downloads" | "lastreleased";
 /** Zielpublikum der Liste: Hauptkatalog (ohne Server-only), nur Server-only,
  *  oder alles auf einem Server Installierbare (server + both). */
-export type VintageSideScope = "player" | "server" | "installable";
+export type VintageSideScope = "all" | "player" | "server" | "installable";
 
 // The public list response is about 6 MB, beyond Next.js' 2 MB Data Cache cap.
 // Keep a process-local TTL cache instead of asking the framework cache to
@@ -75,7 +75,7 @@ function normalizeSummary(raw: ReturnType<typeof VintageModListResponseSchema.pa
     identifiers: raw.modidstrs,
     side: raw.side,
     kind: raw.type,
-    logoUrl: safeLogoUrl(raw.logo ?? null),
+    logoUrl: safeLogoUrl(raw.logo ?? raw.logofile ?? raw.logofilename ?? null),
     downloads: raw.downloads,
     follows: raw.follows,
     trendingPoints: raw.trendingpoints,
@@ -278,10 +278,10 @@ export async function listVintageMods(
   const response = await getJson(url.toString(), MAX_LIST_RESPONSE_BYTES);
   const normalized = normalizeListResponse(response, Number.MAX_SAFE_INTEGER);
   if (!normalized.ok) return normalized;
-  // Erst den ganzen Pool scopen, dann auf 40 kürzen (D-049): Sonst besteht
-  // "Server-Mods" nur aus den wenigen Server-Mods, die zufällig in den Top 40
-  // aller Mods liegen – und der Spielerkatalog hat Lücken.
-  return ok(filterBySideScope(normalized.data, sideScope).slice(0, MAX_RESULTS));
+  // Den ganzen Pool scopen (D-049) und NICHT auf 40 kürzen (D-055): Der
+  // Katalog paginiert über alle Treffer eines Scopes, sonst wirkt "Server-Mods"
+  // wie eine unvollständige Stichprobe der Top 40.
+  return ok(filterBySideScope(normalized.data, sideScope));
 }
 
 /** Official ModDB records carrying its live "Modpack" tag. */
@@ -305,7 +305,7 @@ export async function searchVintageMods(
   const response = await getJson(url.toString());
   const normalized = normalizeListResponse(response, Number.MAX_SAFE_INTEGER);
   if (!normalized.ok) return normalized;
-  return ok(filterBySideScope(normalized.data, sideScope).slice(0, MAX_RESULTS));
+  return ok(filterBySideScope(normalized.data, sideScope));
 }
 
 /** Search inside records that the official ModDB itself tags as modpacks. */
@@ -374,18 +374,44 @@ export async function listVintageDiscoveryPool(sort: VintageModSort = "trendingp
 }
 
 /**
- * Filtert nach effektiver Seite (D-032): deklariertes `side`-Feld, korrigiert
- * durch starke Formulierungen in der Kurzbeschreibung ("server-only",
- * "install on the server", "client and server", ...). Reine Erwähnung von
- * "Server" genügt nicht.
+ * Filtert ausschliesslich nach dem offiziellen `side`-Feld (D-055). Die
+ * frueheren Text-Heuristiken (D-032) wanderten Mods zwischen Scopes, obwohl
+ * Karte und ModDB etwas anderes anzeigten ("Flawless Server Mod Downloader"
+ * ist ein Client-Tool, nennt aber im Text "server-only"). Die Heuristik bleibt
+ * nur als Hinweis auf der Detailseite erhalten, nie als Filterkriterium.
  */
 function filterBySideScope(mods: VintageModSummary[], scope: VintageSideScope): VintageModSummary[] {
-  return mods.filter((mod) => {
-    const { effective } = effectiveSide(mod.side, mod.summary);
-    if (scope === "server") return matchesSideScope(effective, "server-only");
-    if (scope === "installable") return matchesSideScope(effective, "server-installable");
-    return matchesSideScope(effective, "player");
-  });
+  const target = scope === "server" ? "server-only" : scope === "installable" ? "server-installable" : scope;
+  return mods.filter((mod) => matchesSideScope(mod.side, target));
+}
+
+export interface VintageSideCounts {
+  /** Alle Einträge der Live-ModDB. */
+  all: number;
+  /** Client-only + Universal (Spielerkatalog). */
+  player: number;
+  /** Deklariert server-only. */
+  server: number;
+  /** Server + Universal (auf einem Server installierbar). */
+  installable: number;
+}
+
+/**
+ * Zahl der Einträge je Scope aus demselben gecachten Pool (D-055). Damit kann
+ * die Oberfläche ihre Filter mit echten Zahlen beschriften, statt „Top 40“ zu
+ * suggerieren. Es entsteht kein zusätzlicher Abruf, wenn der gleiche Sort
+ * bereits geladen wurde.
+ */
+export async function getVintageSideCounts(sort: VintageModSort = "trendingpoints"): Promise<Result<VintageSideCounts>> {
+  const pool = await listVintageDiscoveryPool(sort);
+  if (!pool.ok) return pool;
+  const counts: VintageSideCounts = { all: pool.data.length, player: 0, server: 0, installable: 0 };
+  for (const mod of pool.data) {
+    if (matchesSideScope(mod.side, "player")) counts.player += 1;
+    if (matchesSideScope(mod.side, "server-only")) counts.server += 1;
+    if (matchesSideScope(mod.side, "server-installable")) counts.installable += 1;
+  }
+  return ok(counts);
 }
 
 /** Live-Moddetails; Beschreibung bleibt auf der Originalseite, Releases werden normalisiert. */
@@ -406,9 +432,9 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
   const pageAuthors = summary.originalUrl ? await getModPageAuthors(summary.originalUrl) : [];
   const authors = [...new Set([summary.author, ...pageAuthors].map((name) => name.trim()).filter(Boolean))];
   const descriptionText = htmlToPlainText(raw.text);
-  // Formatierte Fassung mit Bildern/Links fuer die Detailseite (D-049). Die
-  // Plaintext-Variante bleibt fuer Analyse, Kurzbeschreibung und Fallback.
-  const descriptionBlocks = parseDescriptionHtml(raw.text);
+  // Bereinigtes Roh-HTML fuer die Detailseite (D-056). Die Plaintext-Variante
+  // bleibt fuer Analyse, Kurzbeschreibung und Fallback.
+  const descriptionHtml = sanitizeDescriptionHtml(raw.text);
   if (!summary.summary && descriptionText) {
     summary.summary = descriptionText.slice(0, 280).trim();
   }
@@ -430,7 +456,7 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
       createdAt: shot.created ?? null,
     })),
     descriptionText,
-    descriptionBlocks,
+    descriptionHtml,
     releases: [...raw.releases]
       .sort((a, b) => b.releaseid - a.releaseid)
       .slice(0, 8)
@@ -443,6 +469,6 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
         fileName: release.filename ?? null,
       })),
     links,
-    originalDescriptionAvailable: descriptionBlocks.length > 0 || descriptionText.length > 0,
+    originalDescriptionAvailable: descriptionHtml.length > 0 || descriptionText.length > 0,
   });
 }
