@@ -881,3 +881,20 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - `globals.css` erhaelt einen abgeschlossenen `.mod-description`-Block: Mineral-Typografie fuer alle erlaubten Elemente, Akzent-Links, ruhige Tabellen mit 1-px-Rahmen, Codebloecke auf `surface-raised`, Bilder max. 30 rem hoch mit 1-px-Rahmen, Inline-Icons ohne Rahmen. Alle Abstaende sind Vielfache von 2 px; Farben ausschliesslich Tokens.
 
 **Qualifikation:** Typecheck/Build gruen, 116/116 Tests (Sanitizer: Struktur/Text, Bild-Proxy, Icon-Masse, Skripte/Styles/Klassen, iframe-Ersatz, unsichere Links, Tabellen, Entity-Erhalt, Attribut-Drop, Laengenlimit; zusaetzlich Proxy-Kodierung und Key-Validierung), 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live: `/vintage-mods/7` rendert `<h3>`, Listen und Discord/GitHub/Crowdin-Icons aus der Originalbeschreibung, ohne `style=`/`class=` im Beschreibungs-Markup; `/vintage-mods/15` 27 Bilder, Klick oeffnet die Bildansicht in der Seite.
+
+## D-057 - 2026-12-07 - Mod-Detail nach Layout-Blueprint V2, Demo-Aktionen klar markiert (Owner-Freigabe)
+
+**Owner-Freigabe:** Auf die Rueckfrage zur Reichweite des Blueprints: "Blueprint komplett als Demo".
+
+**Umsetzung (nur Mod-Detail, `/vintage-mods/[id]`):**
+- **Show-Panel:** Primaeraktion heisst jetzt **Download** (Deep-Link zur neuesten Release-Datei, sonst ModDB-Seite) und zeigt die Version. Daneben **Install in Bismut** als Konzept-Demo (`src/ui/domain/install-demo.tsx`): Der Dialog sagt offen, dass nichts heruntergeladen, entpackt oder gespeichert wird, und verlinkt Datei, ModDB-Seite und "Wie Bismut arbeitet". Die ModDB-Originalseite bleibt als leiser Textlink.
+- **Kennzahlenzeile:** Downloads, Upstream-Follows, Kommentare und **Bismut Review**. Der Review-Wert ist ehrlich "keine Bewertung" mit Tooltip - fuer Live-Mods existieren keine Bismut-Reviews, es werden keine Zahlen erfunden.
+- **Tabs in Blueprint-Reihenfolge:** Beschreibung, Versionen, Galerie, Player Choice, Intelligenz, Abhaengigkeiten. Alte Links bleiben gueltig (`?tab=releases` -> Versionen, `?tab=quality` -> Intelligenz).
+- **Beschreibung:** Karte traegt die Ueberschrift "Ueber diesen Mod".
+- **Player Choice:** eigener Tab mit "Konzept-Demo"-Badge, ehrlichem Leerzustand (keine strukturierten Spielerfahrungen zu diesem Live-Mod) und einer kurzen Liste, was dort spaeter steht (Erfahrungen mit Begruendung, Trade-offs, getrennte redaktionelle Einordnung) plus Link `/player-choice`.
+- **Intelligenz:** bisherige Qualitaetskarten (Veroeffentlichungsqualitaet, Community-Qualitaet, Zuverlaessigkeit, Pflegehinweise); die Analyse wird jetzt einmal pro Seite berechnet und von Tab und Seitenleiste geteilt.
+- **Abhaengigkeiten:** eigener Tab, der sagt, dass die ModDB-API keine maschinenlesbare Abhaengigkeitsliste liefert und Beschreibungstexte wie "Requires CommonLib" redaktionell sind; kein Raten.
+- **Seitenleiste:** Kompatibilitaet, **Mod Intelligence** (kompakter Score + Link auf den Tab), **Player Choice** (Leerzustand + Erklaerung), danach unveraendert Links, Autoren, Details.
+- Alle neuen Bloecke nutzen bestehende Tokens/Klassen (`Card`, `Badge`, `ProgressBar`, `buttonClass`), Abstaende auf dem 2-px-Raster; keine neuen Farben.
+
+**Qualifikation:** Typecheck/Build gruen, 116/116 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live geprueft: `/vintage-mods/7` zeigt die sechs Tabs in Blueprint-Reihenfolge, Download "1.14.4", Install-Dialog ("Installation ist simuliert", Esc schliesst), Kennzahlenzeile mit "Bismut Review - keine Bewertung", Seitenleisten Mod Intelligence (100/100, Community 90/100) und Player Choice; `?tab=releases` rendert Versionen, `?tab=quality` die Analyse; Player-Choice- und Abhaengigkeiten-Tab gerendert und gesichtet.

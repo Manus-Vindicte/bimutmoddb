@@ -252,6 +252,6 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 - `src/ui/tokens.css` — Werte, Themes, Dichte, Areale, Motion.
 - `tailwind.config.ts` — Mapping der Tokens auf Utilities.
 - `src/ui/primitives.tsx` — Buttons, Badges, Cards, `SectionHeading`.
-- `docs/DECISION_LOG.md` — D-014 (Areale), D-015 (Motion), D-016 (Glas-Fallbacks), D-044 (Filter-Panel), D-048 (Panels), D-051 (Texte entfernt), D-052 (2-px-Raster), D-053 (Show-Panel), D-054 (Bild-Cache/Lightbox), D-055 (Bereichsfilter), D-056 (Beschreibungs-Restyle).
+- `docs/DECISION_LOG.md` — D-014 (Areale), D-015 (Motion), D-016 (Glas-Fallbacks), D-044 (Filter-Panel), D-048 (Panels), D-051 (Texte entfernt), D-052 (2-px-Raster), D-053 (Show-Panel), D-054 (Bild-Cache/Lightbox), D-055 (Bereichsfilter), D-056 (Beschreibungs-Restyle), D-057 (Mod-Detail-Blueprint).
 - `src/services/media-url.ts`, `src/services/media-cache.ts`, `src/ui/media-lightbox.tsx`, `src/services/html-description.ts` — Medien-Proxy und Beschreibungs-Sanitizer.
 - `src/app/globals.css` — `display-title`, `.glass-surface`, `.mod-description`, Grid-/Motion-Utilities.

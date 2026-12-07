@@ -11,14 +11,7 @@
       "pass": true
     },
     {
-      "route": "/admin/moderation",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/admin/notes",
+      "route": "/admin/appeals",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -32,14 +25,14 @@
       "pass": true
     },
     {
-      "route": "/admin/appeals",
+      "route": "/admin/notes",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/admin",
+      "route": "/admin/moderation",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -53,7 +46,14 @@
       "pass": true
     },
     {
-      "route": "/admin/taxonomy",
+      "route": "/admin",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/sources",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -67,7 +67,7 @@
       "pass": true
     },
     {
-      "route": "/admin/sources",
+      "route": "/admin/taxonomy",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -109,13 +109,6 @@
       "pass": true
     },
     {
-      "route": "/mods/grubenlampe-plus",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/settings",
       "status": 200,
       "hasMain": true,
@@ -123,7 +116,7 @@
       "pass": true
     },
     {
-      "route": "/studio/drafts/d1",
+      "route": "/mods/grubenlampe-plus",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -131,6 +124,13 @@
     },
     {
       "route": "/studio/analytics",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/drafts/d1",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -151,13 +151,6 @@
       "pass": true
     },
     {
-      "route": "/studio/ingest",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/studio/integrations",
       "status": 200,
       "hasMain": true,
@@ -165,7 +158,7 @@
       "pass": true
     },
     {
-      "route": "/studio/media",
+      "route": "/studio/releases/r3",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -173,13 +166,6 @@
     },
     {
       "route": "/studio",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/releases/r3",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -200,13 +186,6 @@
       "pass": true
     },
     {
-      "route": "/u/sammlerin-mara",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/teams/grubenlicht-kollektiv",
       "status": 200,
       "hasMain": true,
@@ -214,14 +193,21 @@
       "pass": true
     },
     {
-      "route": "/workspace/collections/hof-und-haus",
+      "route": "/u/sammlerin-mara",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/workspace/collections",
+      "route": "/studio/ingest",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/media",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -235,7 +221,21 @@
       "pass": true
     },
     {
+      "route": "/workspace/collections",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/workspace/modpacks/winterneuanfang",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/collections/hof-und-haus",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -249,28 +249,7 @@
       "pass": true
     },
     {
-      "route": "/workspace/modpacks",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/workspace",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/about",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/collections",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -284,14 +263,7 @@
       "pass": true
     },
     {
-      "route": "/how-it-works",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/mods",
+      "route": "/workspace/modpacks",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -305,14 +277,35 @@
       "pass": true
     },
     {
-      "route": "/",
+      "route": "/collections",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/search?q=acker",
+      "route": "/mods",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/how-it-works",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -326,6 +319,13 @@
       "pass": true
     },
     {
+      "route": "/vintage-modpacks",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/terms",
       "status": 200,
       "hasMain": true,
@@ -333,7 +333,7 @@
       "pass": true
     },
     {
-      "route": "/vintage-modpacks",
+      "route": "/vintage-mods/12",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -347,7 +347,7 @@
       "pass": true
     },
     {
-      "route": "/vintage-mods/12",
+      "route": "/search?q=acker",
       "status": 200,
       "hasMain": true,
       "errors": [],

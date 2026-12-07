@@ -10,18 +10,27 @@ import { ModShowPanel } from "@/ui/domain/mod-show-panel";
 import { MediaGallery } from "@/ui/domain/media-gallery";
 import { buildMediaProxyPath } from "@/services/media-url";
 import { getVintageMod } from "@/services/vintage-moddb";
-import { analyzeVintageMod, effectiveSide, type GitActivitySignal } from "@/services/mod-quality";
+import { analyzeVintageMod, effectiveSide, type ModQualityAnalysis } from "@/services/mod-quality";
 import { gitPreflight } from "@/services/git-preflight";
 import type { VintageModDetail, VintageModScreenshot } from "@/contracts/vintage-moddb";
 
 export const metadata: Metadata = { title: "Vintage ModDB Mod-Detail" };
 
+/** Tab-Reihenfolge des Layout-Blueprints V2 (D-057). */
 const TABS = [
   { key: "description", label: "Beschreibung" },
+  { key: "versions", label: "Versionen" },
   { key: "gallery", label: "Galerie" },
-  { key: "releases", label: "Releases" },
-  { key: "quality", label: "Qualitätsanalyse" },
+  { key: "player-choice", label: "Player Choice" },
+  { key: "intelligence", label: "Intelligenz" },
+  { key: "dependencies", label: "Abhängigkeiten" },
 ] as const;
+
+/** Alte Links bleiben gueltig (vor D-057: releases / quality). */
+const TAB_ALIASES: Record<string, (typeof TABS)[number]["key"]> = {
+  releases: "versions",
+  quality: "intelligence",
+};
 
 function SideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -58,24 +67,7 @@ function galleryImages(shots: VintageModScreenshot[]) {
  * beitrags, Community-Qualitaet und eine rein informative Zuverlaessigkeit.
  * KI-Erstellung wird nicht automatisch bewertet (D-028).
  */
-function QualityAnalysisPanel({ mod, git }: { mod: VintageModDetail; git: GitActivitySignal | null }) {
-  const analysis = analyzeVintageMod({
-    name: mod.name,
-    summary: mod.summary,
-    author: mod.author,
-    side: mod.side,
-    kind: mod.kind,
-    logoUrl: mod.logoUrl,
-    downloads: mod.downloads,
-    follows: mod.follows,
-    commentCount: mod.commentCount,
-    tags: mod.tags,
-    lastReleased: mod.lastReleased,
-    descriptionText: mod.descriptionText,
-    releaseCount: mod.releases.length,
-    linkLabels: mod.links.map((link) => link.label),
-    screenshotCount: mod.screenshotCount,
-  }, { git });
+function QualityAnalysisPanel({ analysis }: { analysis: ModQualityAnalysis }) {
   const { reliability, publicationQuality: publication, communityQuality: community } = analysis;
 
   return (
@@ -177,7 +169,27 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
   // Effektive Seite: deklariertes Feld, per Text korrigiert (D-032).
   const sideInfo = result.ok ? effectiveSide(result.data.side, result.data.summary, result.data.descriptionText) : null;
-  const current = (TABS.find((entry) => entry.key === tab)?.key ?? "description");
+  const current = TABS.find((entry) => entry.key === tab)?.key ?? TAB_ALIASES[tab ?? ""] ?? "description";
+  // Eine Berechnung fuer Intelligenz-Tab und die kompakte Seitenleiste (D-057).
+  const analysis = result.ok
+    ? analyzeVintageMod({
+        name: result.data.name,
+        summary: result.data.summary,
+        author: result.data.author,
+        side: result.data.side,
+        kind: result.data.kind,
+        logoUrl: result.data.logoUrl,
+        downloads: result.data.downloads,
+        follows: result.data.follows,
+        commentCount: result.data.commentCount,
+        tags: result.data.tags,
+        lastReleased: result.data.lastReleased,
+        descriptionText: result.data.descriptionText,
+        releaseCount: result.data.releases.length,
+        linkLabels: result.data.links.map((link) => link.label),
+        screenshotCount: result.data.screenshotCount,
+      }, { git })
+    : null;
 
   return (
     <PublicShell wide>
@@ -198,6 +210,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
             <div className="min-w-0">
               {current === "description" && (
                 <Card className="p-pad-md">
+                  <h2 className="mb-row-md text-fluid-lg font-semibold">Über diesen Mod</h2>
                   <ModDescription html={result.data.descriptionHtml} />
                   {result.data.originalDescriptionAvailable && (
                     <p className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">
@@ -215,8 +228,9 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                 </Card>
               )}
 
-              {current === "releases" && (
+              {current === "versions" && (
                 <Card className="p-pad-md">
+                  <h2 className="mb-row-md text-fluid-lg font-semibold">Versionen ({result.data.releases.length})</h2>
                   {result.data.releases.length ? (
                     <ul className="grid gap-2.5 sm:grid-cols-2">
                       {result.data.releases.map((release) => (
@@ -247,7 +261,47 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                 </Card>
               )}
 
-              {current === "quality" && <QualityAnalysisPanel mod={result.data} git={git} />}
+              {current === "player-choice" && (
+                <Card className="p-pad-md">
+                  <div className="flex flex-wrap items-center justify-between gap-row-md">
+                    <h2 className="text-fluid-lg font-semibold">Player Choice</h2>
+                    <Badge tone="warning">Konzept-Demo</Badge>
+                  </div>
+                  <p className="mt-row-sm text-fluid-sm text-ink-secondary">
+                    Für diesen Live-Mod gibt es noch keine strukturierten Spielerfahrungen in Bismut. Hier
+                    erscheinen später begründete Empfehlungen und Trade-offs aus der Community – getrennt
+                    von Downloads und Popularität, ohne erfundene Stimmen.
+                  </p>
+                  <ul className="mt-row-md space-y-row-sm text-fluid-xs text-ink-muted" aria-label="Geplante Player-Choice-Inhalte">
+                    <li>· Erfahrungen mit Begründung („funktioniert im Mehrspieler“, „braucht viel Speicher“)</li>
+                    <li>· Trade-offs statt Daumen-Zahlen: was der Mod gut kann, was er kostet</li>
+                    <li>· Getrennte redaktionelle Einordnung, sichtbar als solche markiert</li>
+                  </ul>
+                  <Link href="/player-choice" className="mt-row-md inline-flex text-fluid-sm font-semibold text-accent hover:underline">
+                    Player Choice im Community-Bereich ansehen →
+                  </Link>
+                </Card>
+              )}
+
+              {current === "intelligence" && analysis && <QualityAnalysisPanel analysis={analysis} />}
+
+              {current === "dependencies" && (
+                <Card className="p-pad-md">
+                  <div className="flex flex-wrap items-center justify-between gap-row-md">
+                    <h2 className="text-fluid-lg font-semibold">Abhängigkeiten</h2>
+                    <Badge tone="neutral">keine Daten in der ModDB-API</Badge>
+                  </div>
+                  <p className="mt-row-sm text-fluid-sm text-ink-secondary">
+                    Die offizielle ModDB liefert zu diesem Eintrag keine maschinenlesbare Abhängigkeitsliste.
+                    Was in der Beschreibung steht (z. B. „Requires CommonLib“), ist redaktioneller Text und
+                    keine geprüfte Anforderung – Bismut rät hier deshalb nichts hinzu.
+                  </p>
+                  <p className="mt-row-md text-fluid-2xs leading-relaxed text-ink-muted">
+                    Sobald ein Mod mit Bismut-Manifest vorliegt, zeigt dieser Tab echte Anforderungen,
+                    Versionsbereiche und Konflikte statt Vermutungen.
+                  </p>
+                </Card>
+              )}
             </div>
 
             <aside className="space-y-gap-card" aria-label="Details und Metadaten">
@@ -264,6 +318,28 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                     ? " Auf dem Server installieren; Clients brauchen die Mod nicht zwingend."
                     : sideInfo?.effective === "client" ? " Nur auf dem Client nötig." : " Auf Client und Server nutzbar."}
                 </p>
+              </SideCard>
+
+              {analysis && (
+                <SideCard title="Mod Intelligence">
+                  <p className="text-fluid-2xs text-ink-muted">Veröffentlichungsqualität</p>
+                  <div className="mt-1"><ProgressBar value={analysis.publicationQuality.score} label="Veröffentlichungsqualität" /></div>
+                  <p className="mt-1 text-fluid-xs text-ink-secondary">
+                    <strong className="tabular-nums">{analysis.publicationQuality.score}/100</strong> · Community <strong className="tabular-nums">{analysis.communityQuality.score}/100</strong>
+                  </p>
+                  <p className="mt-1 text-fluid-2xs leading-relaxed text-ink-muted">
+                    Pflege-Risiko {analysis.effortRisk}/100 · {analysis.flags.length} Hinweise. Rein informativ, keine Strafe.
+                  </p>
+                  <Link href={`/vintage-mods/${result.data.id}?tab=intelligence`} className="mt-row-sm inline-flex text-fluid-xs font-semibold text-accent hover:underline">Analyse öffnen →</Link>
+                </SideCard>
+              )}
+
+              <SideCard title="Player Choice">
+                <p className="text-fluid-xs text-ink-secondary">Noch keine Spielerfahrungen zu diesem Live-Mod.</p>
+                <p className="mt-1 text-fluid-2xs leading-relaxed text-ink-muted">
+                  Das ist kein Urteil: Es gibt hier nur keine begründeten Stimmen. Popularität ersetzt keine Erfahrung.
+                </p>
+                <Link href="/player-choice" className="mt-row-sm inline-flex text-fluid-xs font-semibold text-accent hover:underline">Was Player Choice ist →</Link>
               </SideCard>
 
               <SideCard title="Links">
