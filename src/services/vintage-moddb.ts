@@ -366,6 +366,13 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
     ...summary,
     authors,
     screenshotCount: raw.screenshots.length,
+    screenshots: raw.screenshots.map((shot) => ({
+      id: shot.fileid,
+      url: safeLogoUrl(shot.mainfile ?? null),
+      thumbnailUrl: safeLogoUrl(shot.thumbnailfilename ?? null),
+      fileName: shot.filename ?? null,
+      createdAt: shot.created ?? null,
+    })),
     descriptionText,
     releases: [...raw.releases]
       .sort((a, b) => b.releaseid - a.releaseid)

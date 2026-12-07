@@ -727,3 +727,14 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - `MiniModDetail`/`Modal`-Nutzung im Mod-Kontext entfernt; das `Modal`-Primitive bleibt fuer andere Bereiche bestehen.
 
 **Qualifikation:** Typecheck/Build gruen, 94/94 Tests, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; gezielte Screenshots der Default-, 8er- und Listen-Ansicht sowie der Detail-Tabs geprueft.
+
+## D-046 - 2026-12-07 - Galerie-Tab auf der Mod-Detailseite
+
+**Anlass:** Die Modrinth-Referenz (D-045) hat einen Gallery-Tab; die ModDB-API liefert Screenshots, die bisher verworfen wurden.
+
+**Umsetzung:**
+- Contract: `VintageModScreenshot` (`url`, `thumbnailUrl`, `fileName`, `createdAt`) und `screenshots` in `VintageModDetail`; Schema validiert `fileid/mainfile/thumbnailfilename/created`.
+- Service: Screenshot-URLs laufen durch dieselbe Host-Allowlist wie Logos (nur ModDB-CDN/https), sonst null. `screenshotCount` bleibt fuer die Medien-Qualitaet erhalten.
+- Detailseite: vierter Tab "Galerie" mit 16:9-Kacheln (object-contain), Klick oeffnet das Originalbild im neuen Tab; Hinweis auf CDN und keine Datei-Hosting.
+
+**Qualifikation:** Typecheck/Build gruen, 94/94 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; Galerie-Tab live geprueft (4 Tabs, 2 Medien von moddbcdn).

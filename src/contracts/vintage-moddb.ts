@@ -46,6 +46,14 @@ export const VintageModReleaseSchema = z.object({
   filename: nullableText,
 }).passthrough();
 
+export const VintageModScreenshotSchema = z.object({
+  fileid: z.number().int().positive(),
+  mainfile: nullableText,
+  filename: nullableText,
+  thumbnailfilename: nullableText,
+  created: nullableText,
+}).passthrough();
+
 export const VintageModDetailSchema = VintageModSummarySchema.extend({
   text: z.string().optional().default(""),
   homepageurl: nullableText,
@@ -53,7 +61,7 @@ export const VintageModDetailSchema = VintageModSummarySchema.extend({
   issuetrackerurl: nullableText,
   wikiurl: nullableText,
   releases: z.array(VintageModReleaseSchema).optional().default([]),
-  screenshots: z.array(z.unknown()).optional().default([]),
+  screenshots: z.array(VintageModScreenshotSchema).optional().default([]),
 }).passthrough();
 
 export const VintageModDetailResponseSchema = z.object({
@@ -91,11 +99,20 @@ export type VintageModRelease = {
   fileName: string | null;
 };
 
+export type VintageModScreenshot = {
+  id: number;
+  url: string | null;
+  thumbnailUrl: string | null;
+  fileName: string | null;
+  createdAt: string | null;
+};
+
 export type VintageModDetail = VintageModSummary & {
   /** Asset-Owner aus der API plus Co-Autoren von der ModDB-Seite (D-039). */
   authors: string[];
   /** Anzahl weiterer Medien auf der ModDB-Seite (Screenshots). */
   screenshotCount: number;
+  screenshots: VintageModScreenshot[];
   descriptionText: string;
   releases: VintageModRelease[];
   links: { label: string; url: string }[];

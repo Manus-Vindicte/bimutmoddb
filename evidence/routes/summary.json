@@ -46,13 +46,6 @@
       "pass": true
     },
     {
-      "route": "/admin/reports",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/admin/security",
       "status": 200,
       "hasMain": true,
@@ -60,7 +53,7 @@
       "pass": true
     },
     {
-      "route": "/admin/sources",
+      "route": "/admin/reports",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -68,6 +61,13 @@
     },
     {
       "route": "/admin/taxonomy",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/sources",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -95,7 +95,21 @@
       "pass": true
     },
     {
+      "route": "/modpacks/neuanfang-ueberlebenspaket",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/login",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/mods/grubenlampe-plus",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -109,14 +123,14 @@
       "pass": true
     },
     {
-      "route": "/studio/analytics",
+      "route": "/studio/drafts/d1",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/studio/drafts",
+      "route": "/studio/analytics",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -130,7 +144,7 @@
       "pass": true
     },
     {
-      "route": "/studio/ingest",
+      "route": "/studio/drafts",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -138,6 +152,13 @@
     },
     {
       "route": "/studio/integrations",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/ingest",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -158,35 +179,7 @@
       "pass": true
     },
     {
-      "route": "/mods/grubenlampe-plus",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/drafts/d1",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/teams",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/studio/releases",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/modpacks/neuanfang-ueberlebenspaket",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -200,7 +193,7 @@
       "pass": true
     },
     {
-      "route": "/u/sammlerin-mara",
+      "route": "/studio/teams",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -214,7 +207,7 @@
       "pass": true
     },
     {
-      "route": "/workspace/collections",
+      "route": "/u/sammlerin-mara",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -228,28 +221,14 @@
       "pass": true
     },
     {
-      "route": "/workspace/modpacks",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/workspace",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/workspace/notifications",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/workspace/collections/hof-und-haus",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/collections",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -263,7 +242,14 @@
       "pass": true
     },
     {
-      "route": "/how-it-works",
+      "route": "/workspace/modpacks",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/notifications",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -277,7 +263,7 @@
       "pass": true
     },
     {
-      "route": "/demo",
+      "route": "/workspace",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -291,6 +277,13 @@
       "pass": true
     },
     {
+      "route": "/demo",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/modpacks",
       "status": 200,
       "hasMain": true,
@@ -298,28 +291,14 @@
       "pass": true
     },
     {
+      "route": "/how-it-works",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/mods",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/terms",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/vintage-modpacks",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/vintage-mods",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -341,6 +320,27 @@
     },
     {
       "route": "/search?q=acker",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/terms",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/vintage-modpacks",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/vintage-mods",
       "status": 200,
       "hasMain": true,
       "errors": [],

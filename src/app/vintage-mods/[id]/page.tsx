@@ -16,6 +16,7 @@ export const metadata: Metadata = { title: "Vintage ModDB Moddetails" };
 
 const TABS = [
   { key: "description", label: "Beschreibung" },
+  { key: "gallery", label: "Galerie" },
   { key: "releases", label: "Releases" },
   { key: "quality", label: "Qualitätsanalyse" },
 ] as const;
@@ -211,6 +212,39 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                       {result.data.originalUrl ? <> auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a></> : " auf der ModDB (keine öffentliche Seite verlinkt)"}.
                     </p>
                   )}
+                </Card>
+              )}
+
+              {current === "gallery" && (
+                <Card className="p-pad-md">
+                  {result.data.screenshots.some((shot) => shot.url) ? (
+                    <ul className="grid gap-2.5 sm:grid-cols-2">
+                      {result.data.screenshots.filter((shot) => shot.url).map((shot) => (
+                        <li key={shot.id}>
+                          <a
+                            href={shot.url ?? undefined}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            title={shot.fileName ?? "Medium in voller Größe öffnen"}
+                            className="relative block aspect-[16/9] overflow-hidden rounded-lg border border-border bg-surface-raised transition-colors hover:border-accent"
+                          >
+                            <Image
+                              src={shot.thumbnailUrl ?? shot.url ?? ""}
+                              alt={shot.fileName ?? `Medium ${shot.id}`}
+                              fill
+                              sizes="(min-width: 640px) 50vw, 100vw"
+                              unoptimized
+                              className="object-contain"
+                            />
+                          </a>
+                          <p className="mt-1 truncate text-fluid-2xs text-ink-muted">{shot.fileName ?? `Medium ${shot.id}`}{shot.createdAt ? ` · ${shot.createdAt.slice(0, 10)}` : ""}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-fluid-sm text-ink-muted">Keine weiteren Medien in der ModDB-API enthalten.</p>
+                  )}
+                  <p className="mt-row-md border-t border-border pt-row-md text-fluid-2xs text-ink-muted">Medien liegen auf dem offiziellen ModDB-CDN; ein Klick öffnet das Originalbild in einem neuen Tab. Bismut hostet keine Dateien.</p>
                 </Card>
               )}
 
