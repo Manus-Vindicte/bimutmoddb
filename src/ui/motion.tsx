@@ -47,7 +47,7 @@ export function ScrollProgressBar() {
     <div
       aria-hidden
       ref={barRef}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] origin-left bg-gradient-to-r from-accent via-ore to-trust opacity-0 transition-opacity duration-200"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-accent via-ore to-trust opacity-0 transition-opacity duration-200"
       style={{ transform: "scaleX(0)" }}
     />
   );

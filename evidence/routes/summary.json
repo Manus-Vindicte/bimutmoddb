@@ -18,7 +18,7 @@
       "pass": true
     },
     {
-      "route": "/admin",
+      "route": "/admin/intelligence",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -32,14 +32,21 @@
       "pass": true
     },
     {
-      "route": "/admin/intelligence",
+      "route": "/admin/notes",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/admin/notes",
+      "route": "/admin",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/reports",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -60,7 +67,7 @@
       "pass": true
     },
     {
-      "route": "/admin/reports",
+      "route": "/collections/beleuchtung-stimmung",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -68,13 +75,6 @@
     },
     {
       "route": "/admin/sources",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/collections/beleuchtung-stimmung",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -95,14 +95,14 @@
       "pass": true
     },
     {
-      "route": "/modpacks/neuanfang-ueberlebenspaket",
+      "route": "/login",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/login",
+      "route": "/modpacks/neuanfang-ueberlebenspaket",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -130,6 +130,13 @@
       "pass": true
     },
     {
+      "route": "/studio/drafts",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/studio/drafts/d1",
       "status": 200,
       "hasMain": true,
@@ -144,7 +151,7 @@
       "pass": true
     },
     {
-      "route": "/studio/integrations",
+      "route": "/studio/ingest",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -158,7 +165,14 @@
       "pass": true
     },
     {
-      "route": "/studio/ingest",
+      "route": "/studio/integrations",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/releases/r3",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -179,28 +193,7 @@
       "pass": true
     },
     {
-      "route": "/studio/releases/r3",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/drafts",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/studio/teams",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/teams/grubenlicht-kollektiv",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -214,7 +207,7 @@
       "pass": true
     },
     {
-      "route": "/workspace/collections/hof-und-haus",
+      "route": "/teams/grubenlicht-kollektiv",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -228,7 +221,21 @@
       "pass": true
     },
     {
+      "route": "/workspace/collections/hof-und-haus",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/workspace/following",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/modpacks/winterneuanfang",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -249,13 +256,6 @@
       "pass": true
     },
     {
-      "route": "/workspace/modpacks/winterneuanfang",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/workspace",
       "status": 200,
       "hasMain": true,
@@ -270,7 +270,7 @@
       "pass": true
     },
     {
-      "route": "/how-it-works",
+      "route": "/demo",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -284,21 +284,14 @@
       "pass": true
     },
     {
+      "route": "/how-it-works",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/modpacks",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/demo",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -313,6 +306,13 @@
     },
     {
       "route": "/mods",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/",
       "status": 200,
       "hasMain": true,
       "errors": [],

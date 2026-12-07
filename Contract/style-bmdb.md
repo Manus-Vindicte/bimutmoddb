@@ -9,7 +9,7 @@
 ## 0. Kurzregeln
 
 1. **Keine harten Farben in Komponenten.** Immer semantische Tokens (`bg-surface`, `text-ink`, `border-border`, `text-accent` …).
-2. **Layout-Abstände nur über die Rhythmus-Tokens** `row-*`, `pad-*`, `gap-card`, `gap-page`. Zahlen aus der Tailwind-Skala sind nur für Mikro-Abstände (< 8 px) erlaubt.
+2. **Layout-Abstände nur über die Rhythmus-Tokens** `row-*`, `pad-*`, `gap-card`, `gap-page`. Zahlen aus der Tailwind-Skala sind nur für Mikro-Abstände (< 8 px) erlaubt. Alle Werte liegen auf dem **2-px-Raster**.
 3. **Dichte steuert alles.** `data-density="compact|balanced|comfortable"` ändert Abstände *und* Schriftgrößen. Keine Komponente darf das lokal überschreiben.
 4. **Schriftgrößen nur `text-fluid-*`** (2xs … 4xl). Keine `text-sm`/`text-lg` aus Tailwinds Default-Skala, kein `text-[Npx]` (zwei dokumentierte Ausnahmen, siehe §3.5).
 5. **Akzentfarbe = Handlung.** `accent` markiert Aktion, Auswahl, aktive Links – nicht große Flächen. Flächen bekommen `accent-soft`.
@@ -19,7 +19,16 @@
 
 ## 1. Gaps-Strategie (Abstände)
 
-### 1.1 Zwei Ebenen
+### 1.1 Das 2-px-Raster
+
+**Jeder Abstand ist ein Vielfaches von 2 px** — 2, 4, 6, 8, 10, 12, … Ungerade Pixelwerte (1, 3, 5, 7, 9 …) sind im Layout verboten.
+
+- Gilt für Margin, Padding, Gap, Breiten, Höhen, Radien und Positions-Offsets.
+- Tailwinds Skala passt: `0.5` = 2 px, `1` = 4 px, `1.5` = 6 px, `2` = 8 px, `2.5` = 10 px, `3` = 12 px …
+- Ausnahmen sind nur: **1-px-Ränder/Linien** (z. B. `border`, Grid-Linien), **Schatten** und die **Typografie-Skala** (eigene Stufen, siehe §3).
+- Konsequenz für Tokens: keine ungeraden Werte in `tokens.css`; `compact` nutzt jetzt 6/10/8 statt 5/9/7.
+
+### 1.2 Zwei Ebenen
 
 | Ebene | Mittel | Werte |
 | --- | --- | --- |
@@ -28,22 +37,22 @@
 
 Alles ab 8 px ist strukturell und gehört auf die Token-Ebene.
 
-### 1.2 Die sieben Rhythmus-Tokens
+### 1.3 Die sieben Rhythmus-Tokens
 
 | Token | balanced | compact | comfortable | Einsatz |
 | --- | --- | --- | --- | --- |
 | `--row-sm` | 4 px | 2 px | 6 px | Icon ↔ Text, Badge-intern, feinste Stapel |
-| `--row-md` | 8 px | 5 px | 12 px | Standard-Zeile/Stack in Karten, Label ↔ Wert |
-| `--row-lg` | 14 px | 9 px | 18 px | Absätze innerhalb einer Karte, größere Blöcke |
-| `--pad-sm` | 12 px | 7 px | 16 px | kompakte Karte, Input, dichte Zeile |
+| `--row-md` | 8 px | 6 px | 12 px | Standard-Zeile/Stack in Karten, Label ↔ Wert |
+| `--row-lg` | 14 px | 10 px | 18 px | Absätze innerhalb einer Karte, größere Blöcke |
+| `--pad-sm` | 12 px | 8 px | 16 px | kompakte Karte, Input, dichte Zeile |
 | `--pad-md` | 18 px | 12 px | 24 px | **Standard-Innenabstand** von Karten und Shell |
 | `--pad-lg` | 26 px | 18 px | 34 px | Hero-/Feature-Fläche, große Panels |
 | `--gap-card` | 18 px | 12 px | 24 px | Kartenraster, Abstand Kopf → Inhalt |
 | `--gap-page` | 32 px | 22 px | 42 px | Abschnitte, Spalten, Seitenränder vertikal |
 
-> Hinweis: `compact` ist die dichteste Stufe (Tabellen, Verwaltung), `comfortable` die luftigste (Leseflächen). Die Werte sind bewusst nicht linear skaliert, sondern an die jeweilige Aufgabe angepasst.
+> Alle Werte sind Vielfache von 2 px. `compact` ist die dichteste Stufe (Tabellen, Verwaltung), `comfortable` die luftigste (Leseflächen). Die Stufen sind bewusst nicht linear skaliert, sondern an die jeweilige Aufgabe angepasst.
 
-### 1.3 Wofür welcher Token (Muster)
+### 1.4 Wofür welcher Token (Muster)
 
 | Ebene | Muster | Klassen |
 | --- | --- | --- |
@@ -56,8 +65,9 @@ Alles ab 8 px ist strukturell und gehört auf die Token-Ebene.
 | Liste | Zeile | horizontale `px-pad-md`, vertikal 10–12 px (`py-2.5`/`py-3` bzw. `py-row-md`) |
 | Mikro | Icon ↔ Label, Badge, Zähler | `gap-1`, `gap-1.5`, `gap-2`, `px-2.5`, `py-0.5` |
 
-### 1.4 Regeln
+### 1.5 Regeln
 
+- **G0 — 2-px-Raster.** Kein ungerader Pixelwert für Abstände, Größen, Radien oder Offsets (siehe §1.1).
 - **G1 — Container trägt den Rhythmus.** Abschnitte bekommen `space-y-gap-page`; die erste Karte bekommt kein `mt-*`.
 - **G2 — Kartenraster immer `gap-gap-card`**, nie `gap-4` oder Pixelwerte.
 - **G3 — Innenabstand sitzt auf der Karte**, nicht auf deren Kindern; Kinder erben über den Container.
@@ -66,7 +76,7 @@ Alles ab 8 px ist strukturell und gehört auf die Token-Ebene.
 - **G6 — Dichte nicht überschreiben.** Kein `p-6` „weil es hier besser aussieht“; wenn die Dichte nicht passt, ist der Token falsch.
 - **G7 — Panelbreiten sind Layout, keine Gaps:** Startseiten-Sidebar `22rem` ab `xl`, `26rem` ab `2xl` (D-048).
 
-### 1.5 Gemessene Verteilung (Ist)
+### 1.6 Gemessene Verteilung (Ist)
 
 Häufigste Klassen in `src/**/*.tsx`: `p-pad-md` (86), `mt-row-md` (63), `gap-row-md` (54), `mb-row-md` (43), `gap-gap-card` (32), `space-y-gap-card` (26), `space-y-gap-page` (9). Mikro: `gap-2` (85), `gap-1` (37), `gap-1.5` (34). Das bestätigt die Zwei-Ebenen-Regel.
 
@@ -157,6 +167,8 @@ Jede Statusfarbe hat eine `-soft`-Variante für die Fläche. Paarung ist Pflicht
 
 Kein Webfont-Laden: System-Stack, kein FOUT, keine externen Font-Requests. Wird je ein Webfont eingeführt, gilt: selbst hosten, `font-display: swap`, Fallback-Stack behalten.
 
+Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px sind bewusst gewählt, um Hierarchie ohne Rundungsverlust zu erhalten. Spacing und Typografie werden nicht gegeneinander gerundet.
+
 ### 3.2 Skala
 
 | Klasse | Token | balanced | compact | comfortable |
@@ -219,10 +231,11 @@ Kein Webfont-Laden: System-Stack, kein FOUT, keine externen Font-Requests. Wird 
 
 1. `pnpm typecheck` und `pnpm test` grün (aktuell 109/109).
 2. Keine neuen harten Farben: `grep -R "#[0-9a-fA-F]\{6\}" src --include=*.tsx` liefert nur die zwei Stellen aus §4.
-3. Keine neuen Spacing-/Typo-Arbitrary-Werte in `.tsx`.
-4. Kontraste der berührten Paare ≥ 4.5:1 (Formel: relative Luminanz nach WCAG 2.x; Werte in §2.4).
-5. `node tools/qualify-screenshots.mjs http://localhost:3111` → 0 Findings; `qualify-interactions` und `qualify-keyboard` unverändert PASS.
-6. Bei Token-Änderungen: Dichte `compact` **und** `comfortable` sowie Light **und** Dark visuell prüfen.
+3. Keine ungeraden Spacing-Werte: die `--row-*`/`--pad-*`/`--gap-*`-Tokens sind gerade px-Werte; neue Klassen nutzen `0.5`-Schritte (2 px) statt `[Npx]`.
+4. Keine neuen Spacing-/Typo-Arbitrary-Werte in `.tsx`.
+5. Kontraste der berührten Paare ≥ 4.5:1 (Formel: relative Luminanz nach WCAG 2.x; Werte in §2.4).
+6. `node tools/qualify-screenshots.mjs http://localhost:3111` → 0 Findings; `qualify-interactions` und `qualify-keyboard` unverändert PASS.
+7. Bei Token-Änderungen: Dichte `compact` **und** `comfortable` sowie Light **und** Dark visuell prüfen.
 
 ---
 

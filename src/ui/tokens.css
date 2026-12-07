@@ -62,9 +62,9 @@
 
 [data-density="compact"] {
   --row-sm: 2px;
-  --row-md: 5px;
-  --row-lg: 9px;
-  --pad-sm: 7px;
+  --row-md: 6px;
+  --row-lg: 10px;
+  --pad-sm: 8px;
   --pad-md: 12px;
   --pad-lg: 18px;
   --gap-card: 12px;

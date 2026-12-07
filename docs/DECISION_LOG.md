@@ -803,3 +803,16 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Nicht markiert, daher unveraendert:** Eyebrow "Community-Entdeckung", Karteninhalte, Panel-Ueberschriften, "Positive und kritische Aspekte gleichwertig".
 
 **Qualifikation:** Typecheck/Build gruen, 109/109 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; `/` geprueft: keiner der neun Texte ist im HTML enthalten.
+
+## D-052 - 2026-12-07 - 2-px-Raster als verbindliche Abstands-Skalierung (Owner-Direktive)
+
+**Owner-Direktive:** "als skala benutzen, ab jetzt immer 2px".
+
+**Umsetzung:**
+- Alle Spacing-Tokens sind jetzt Vielfache von 2 px. In `compact` wurden die drei ungeraden Werte angepasst: `--row-md` 5 -> 6, `--row-lg` 9 -> 10, `--pad-sm` 7 -> 8. Balanced und comfortable waren bereits gerade.
+- `dense-table` in `globals.css`: vertikales Zellen-Padding compact 3 -> 4 px.
+- Fortschrittsbalken in `motion.tsx`: 2.5 -> 2 px.
+- Tailwind-Zahlen sind konform, weil 0.5 Schritte 2 px entsprechen (`gap-1.5` = 6 px, `py-2.5` = 10 px); es gibt keine ungeraden Spacing-Klassen.
+- `Contract/style-bmdb.md`: neuer Abschnitt 1.1 "2-px-Raster", Regel G0, aktualisierte Token-Tabelle und Pruefschritt. Ausgenommen bleiben 1-px-Raender/Linien, Schatten und die Typografie-Skala (11 / 12.5 px), weil sie eine eigene, bewusst feinere Hierarchie bildet.
+
+**Qualifikation:** Typecheck/Build gruen, 109/109 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live geprueft: `compact` liefert `--gap-page: 22px`, `--row-md: 6px`, `--pad-sm: 8px`; `comfortable` unveraendert 42/12/16 px. Katalog in beiden Dichten visuell ohne Bruch.

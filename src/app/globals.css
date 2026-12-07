@@ -22,8 +22,8 @@
   }
   [data-density="compact"] .dense-table th,
   [data-density="compact"] .dense-table td {
-    padding-top: 3px;
-    padding-bottom: 3px;
+    padding-top: 4px;
+    padding-bottom: 4px;
     font-size: var(--text-xs);
   }
   [data-density="comfortable"] .dense-table th,
