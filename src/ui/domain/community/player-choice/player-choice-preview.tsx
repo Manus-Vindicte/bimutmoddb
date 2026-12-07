@@ -54,9 +54,7 @@ export function PlayerChoicePreview({ data, projects, variant = "band" }: { data
                   <ProjectCard key={project.id} p={project} variant="compact" rank={index + 1} />
                 ))}
               </ol>
-              <p className="mt-row-md text-fluid-2xs text-ink-muted">{ranking.description}</p>
-              <div className="mt-row-lg flex flex-wrap items-center justify-between gap-row-md border-t border-border pt-row-md">
-                <p className="text-fluid-2xs text-ink-muted">Community-Ranking · fiktive Demo-Daten · Reihenfolge ohne Autorität</p>
+              <div className="mt-row-lg flex flex-wrap items-center justify-end gap-row-md border-t border-border pt-row-md">
                 <Link href="/player-choice#rankings" className={buttonClass("primary", "md")}>
                   Gib deine Stimme ab <ArrowRight className="size-4" aria-hidden />
                 </Link>

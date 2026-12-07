@@ -4,16 +4,9 @@
  * services/home-discovery.ts, nicht in der UI.
  */
 import Link from "next/link";
-import { RefreshCw, Sparkles, TrendingUp } from "lucide-react";
 import { homeDiscovery, type DiscoverySection } from "@/services/home-discovery";
 import { Card, SectionHeading, buttonClass } from "@/ui/primitives";
 import { LiveModCard } from "@/ui/domain/live-mod-card";
-
-const ICONS: Record<DiscoverySection["key"], React.ReactNode> = {
-  rising: <TrendingUp className="size-4" aria-hidden />,
-  "new-releases": <Sparkles className="size-4" aria-hidden />,
-  updates: <RefreshCw className="size-4" aria-hidden />,
-};
 
 const SORT_LINKS: Record<DiscoverySection["key"], string> = {
   rising: "/vintage-mods?sort=trendingpoints",
@@ -38,7 +31,6 @@ export async function HomeDiscoverySections() {
         <section key={section.key} aria-labelledby={`home-discovery-${section.key}`}>
           <SectionHeading
             title={section.title}
-            sub={section.rationale}
             action={
               <Link href={SORT_LINKS[section.key]} className={buttonClass("quiet", "sm")}>
                 Alle ansehen →
@@ -64,10 +56,6 @@ export async function HomeDiscoverySections() {
           )}
         </section>
       ))}
-      <p className="flex items-center gap-2 text-fluid-2xs text-ink-muted">
-        {ICONS.rising}
-        Abgeleitet aus {result.data.poolSize.toLocaleString("de-DE")} Live-Einträgen · Heuristiken erklärt je Liste · read-only
-      </p>
     </div>
   );
 }

@@ -790,3 +790,16 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Umsetzung:** Das Eyebrow `<p>` in `home-discovery.tsx` ist entfernt; die Hauptspalte beginnt direkt mit der ersten Rail ("Aufsteigend"). Das Eyebrow im Top-Mods-Seitenpanel bleibt bestehen, weil es dort die Live-Herkunft der Liste kennzeichnet und nicht markiert war.
 
 **Qualifikation:** Typecheck/Build gruen, 109/109 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; `/` geprueft: kein Eyebrow in der Hauptspalte, Sidebar-Panels unveraendert.
+
+## D-051 - 2026-12-07 - Erklaer- und Fussnotentexte auf der Startseite entfernt (Owner-Annotation)
+
+**Owner-Annotation:** "Die texte loeschen" auf neun markierten Absaetzen der Startseite.
+
+**Umsetzung:**
+- Discovery-Rails (`home-discovery.tsx`): Die Begruendungszeilen unter den Ueberschriften (`sub={section.rationale}`) entfallen; jede Rail zeigt nur noch Titel und "Alle ansehen". Die Fussnote "Abgeleitet aus 10.001 Live-Eintraegen - Heuristiken erklaert je Liste - read-only" samt Icon-Importen ist entfernt. Die `rationale`-Daten bleiben im Service erhalten (Datenmodell unveraendert), werden aber nicht mehr gerendert.
+- Top Mods / Top Autoren (`home-tops.tsx`): `PanelHeading` hat kein Eyebrow mehr, dadurch verschwinden "Live aus der Vintage ModDB" und "Co-Autoren der ModDB-Seiten". Die Basis-Fussnote unter Top Autoren ("Basis: Top 300 Mods nach Downloads ...") ist entfernt; `creatorSnapshotInfo()` wird hier nicht mehr aufgerufen. Die Band-Variante (ungenutzt) bleibt unveraendert.
+- Player Choice (`player-choice-preview.tsx`): Die Ranking-Beschreibung ("Viele geteilte Erfahrungen mit hoher Zustimmung.") und die Fussnote "Community-Ranking - fiktive Demo-Daten - Reihenfolge ohne Autoritaet" sind entfernt. Die CTA "Gib deine Stimme ab" bleibt und ist jetzt rechtsbuendig.
+
+**Nicht markiert, daher unveraendert:** Eyebrow "Community-Entdeckung", Karteninhalte, Panel-Ueberschriften, "Positive und kritische Aspekte gleichwertig".
+
+**Qualifikation:** Typecheck/Build gruen, 109/109 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; `/` geprueft: keiner der neun Texte ist im HTML enthalten.
