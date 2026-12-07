@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { homeReadModels, listProjectsByIds, playerChoiceReadModels } from "@/services/catalog";
-import { LiveModCatalog } from "@/ui/domain/live-mod-catalog";
+import { listProjectsByIds, playerChoiceReadModels } from "@/services/catalog";
 import { HomeDiscoverySections } from "@/ui/domain/home-discovery";
 import { HomeTops } from "@/ui/domain/home-tops";
 import { PublicShell } from "@/ui/shell/shells";
 import { PlayerChoicePreview } from "@/ui/domain/community/player-choice/player-choice-preview";
 
-export const metadata: Metadata = { title: "ModDB-Katalog" };
+export const metadata: Metadata = { title: "Mods entdecken" };
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ q?: string; sort?: string; page?: string; side?: string; view?: string }> }) {
-  const query = await searchParams;
+/**
+ * Startseite (D-047): Kuratierte Einstiege statt des vollen Live-Katalogs.
+ * Der Katalog mit Suche, Filtern und Ansichten lebt vollstaendig unter /mods.
+ */
+export default function HomePage() {
   const choiceData = playerChoiceReadModels();
   const choiceProjects = listProjectsByIds(choiceData.experiences.map((experience) => experience.projectId));
 
@@ -22,8 +24,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <HomeDiscoverySections />
 
       <HomeTops />
-
-      <LiveModCatalog basePath="/" title="ModDB-Katalog" showHeading={false} query={query} />
     </PublicShell>
   );
 }

@@ -18,14 +18,14 @@
       "pass": true
     },
     {
-      "route": "/admin/intelligence",
+      "route": "/admin/moderation",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/admin/moderation",
+      "route": "/admin/intelligence",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -46,13 +46,6 @@
       "pass": true
     },
     {
-      "route": "/admin/security",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/admin/reports",
       "status": 200,
       "hasMain": true,
@@ -60,7 +53,7 @@
       "pass": true
     },
     {
-      "route": "/admin/taxonomy",
+      "route": "/admin/security",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -74,14 +67,21 @@
       "pass": true
     },
     {
-      "route": "/creators/steinmetzin",
+      "route": "/collections/beleuchtung-stimmung",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/collections/beleuchtung-stimmung",
+      "route": "/admin/taxonomy",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/creators/steinmetzin",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -95,14 +95,14 @@
       "pass": true
     },
     {
-      "route": "/modpacks/neuanfang-ueberlebenspaket",
+      "route": "/login",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/login",
+      "route": "/modpacks/neuanfang-ueberlebenspaket",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -116,28 +116,7 @@
       "pass": true
     },
     {
-      "route": "/settings",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/studio/drafts/d1",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/analytics",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/feedback",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -151,7 +130,7 @@
       "pass": true
     },
     {
-      "route": "/studio/integrations",
+      "route": "/studio/analytics",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -159,6 +138,34 @@
     },
     {
       "route": "/studio/ingest",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/integrations",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/feedback",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/settings",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/releases/r3",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -186,13 +193,6 @@
       "pass": true
     },
     {
-      "route": "/studio/releases/r3",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/studio/teams",
       "status": 200,
       "hasMain": true,
@@ -214,13 +214,6 @@
       "pass": true
     },
     {
-      "route": "/workspace/following",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/workspace/collections/hof-und-haus",
       "status": 200,
       "hasMain": true,
@@ -235,7 +228,7 @@
       "pass": true
     },
     {
-      "route": "/workspace/modpacks/winterneuanfang",
+      "route": "/workspace/following",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -243,6 +236,20 @@
     },
     {
       "route": "/workspace/modpacks",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace/modpacks/winterneuanfang",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -263,13 +270,6 @@
       "pass": true
     },
     {
-      "route": "/workspace",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/collections",
       "status": 200,
       "hasMain": true,
@@ -284,28 +284,7 @@
       "pass": true
     },
     {
-      "route": "/modpacks",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/how-it-works",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/mods",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/player-choice",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -319,6 +298,27 @@
       "pass": true
     },
     {
+      "route": "/player-choice",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/modpacks",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/mods",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/search?q=acker",
       "status": 200,
       "hasMain": true,
@@ -326,14 +326,14 @@
       "pass": true
     },
     {
-      "route": "/terms",
+      "route": "/vintage-modpacks",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/vintage-modpacks",
+      "route": "/terms",
       "status": 200,
       "hasMain": true,
       "errors": [],

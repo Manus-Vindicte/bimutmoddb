@@ -738,3 +738,16 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - Detailseite: vierter Tab "Galerie" mit 16:9-Kacheln (object-contain), Klick oeffnet das Originalbild im neuen Tab; Hinweis auf CDN und keine Datei-Hosting.
 
 **Qualifikation:** Typecheck/Build gruen, 94/94 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; Galerie-Tab live geprueft (4 Tabs, 2 Medien von moddbcdn).
+
+## D-047 - 2026-12-07 - Startseite ohne Vollkatalog, globale Kopf-Suche entfaellt (Owner-Annotationen)
+
+**Owner-Annotationen:** "löschen" auf der globalen Suche im Kopfbereich; "Dieses Teil aus dem Homescreen löschen" auf dem eingebetteten Live-Katalog der Startseite.
+
+**Umsetzung:**
+- Startseite (`src/app/page.tsx`): `LiveModCatalog` entfernt; die Seite zeigt nur Player Choice, Discovery-Rails sowie Top Mods/Top Autoren. Kein `searchParams`-State mehr auf `/`. Der vollstaendige Katalog mit Suche, Filtern, Sortierung und Ansichten bleibt unter `/mods`; alle Deep-Links (`?q=...&side=...&sort=...&view=...`) sind unveraendert.
+- Kopfbereich (`shells.tsx`, `interactive.tsx`): `SearchBox` (Desktop und mobiles Menue) sowie die Komponente selbst entfernt; nicht mehr benoetigte Imports (`globalSearch`, `Input`, `Search`, `Link`, `useRef`) bereinigt. Die globale Suche bleibt als Route `/search` erhalten, der Katalog bringt seine eigene Suche mit.
+- Seitentitel der Startseite von "ModDB-Katalog" auf "Mods entdecken" korrigiert.
+
+**Begruendung:** Beide Bloecke wurden vom Owner im Preview markiert. Die Startseite wirkt dadurch als kuratierter Einstieg statt als zweiter Katalog; der Kopf bleibt auf Navigation, Theme und Konto beschraenkt. Reversibel: der D-046-Stand stellt beide Komponenten wieder her.
+
+**Qualifikation:** Typecheck/Build gruen, 94/94 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS; `/` enthaelt Player Choice und die Top-Sektionen ohne Katalog-Grid, `/mods` bleibt vollstaendig, der Kopf enthaelt kein Suchfeld.

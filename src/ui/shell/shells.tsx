@@ -12,7 +12,7 @@ import { useUi } from "@/ui/UiProvider";
 import { useDemoState } from "@/services/store";
 import { logout } from "@/services/account";
 import { Badge, Button, cx } from "@/ui/primitives";
-import { DemoBanner, SearchBox, ThemeControls } from "@/ui/interactive";
+import { DemoBanner, ThemeControls } from "@/ui/interactive";
 import { FluidAurora, ScrollProgressBar } from "@/ui/motion";
 import { Avatar } from "@/ui/media";
 import { Box, Boxes, LayoutGrid, Menu, Shield, Sparkles, User, X, PackageOpen, Bell, Upload } from "lucide-react";
@@ -72,7 +72,6 @@ export function NavBar() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 lg:flex">
-          <SearchBox />
           <span className="hidden xl:inline-flex"><ThemeControls dense /></span>
         </div>
 
@@ -124,7 +123,6 @@ export function NavBar() {
 
       {open && (
         <div className="animate-reveal border-t border-border bg-surface px-pad-md py-row-lg md:hidden">
-          <div className="mb-row-md"><SearchBox compact /></div>
           <div className="mb-row-md"><ThemeControls /></div>
           <nav aria-label={t("nav.srMain")} className="grid gap-1">
             {[
