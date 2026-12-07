@@ -168,6 +168,13 @@
     padding-inline: var(--pad-panel);
   }
 
+  /* Lesespalte: 1000 px, horizontal zentriert, Text bleibt linksbuendig (D-062). */
+  .reading-measure {
+    width: 100%;
+    max-width: var(--reading-measure);
+    margin-inline: auto;
+  }
+
   @media (min-width: 1280px) {
     .layout-body {
       grid-template-columns: minmax(0, 1fr) 20rem;
@@ -190,15 +197,24 @@
  * entfernt. Hier bekommt jedes erlaubte Element eine ruhige Mineral-Typografie.
  * ------------------------------------------------------------------ */
 .mod-description {
+  max-width: var(--reading-measure);
   color: var(--ink-secondary);
   font-size: var(--text-base);
   line-height: 1.65;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
-/* Fließtext bleibt lesbar; Bilder, Tabellen und Medien nutzen die volle Breite. */
-.mod-description :is(p, li) {
-  max-width: 80ch;
+/* Eingeklappte Beschreibung (D-062): volle Höhe erst nach "Mehr anzeigen". */
+.mod-description-clamp {
+  position: relative;
+  max-height: var(--desc-clamp);
+  overflow: hidden;
+}
+
+.mod-description-clamp[data-expanded="true"] {
+  max-height: none;
+  overflow: visible;
 }
 
 .mod-description > :first-child {
@@ -318,7 +334,7 @@
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: 30rem;
+  max-height: 20rem;
   margin: 12px 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);

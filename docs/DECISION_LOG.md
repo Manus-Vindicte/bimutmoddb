@@ -974,3 +974,17 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Verifikation (Live-DOM 13423):** Spans 99 → 0, leere Blöcke 19 → 0, aneinandergeklebte Strong-Titel 19 → 0, zentrierte Elemente → 0. Contract §3.6 ergänzt.
 
 **Qualifikation:** Typecheck/Build grün, **121/121 Tests** (5 neue Normalisierungs-Tests), 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-062 - 2026-12-08 - Beschreibung: 1000-px-Lesespalte zentriert, Einklappen, konsistente Panel-Hierarchie (Owner)
+
+**Owner-Vorgaben:** "Setze die maximale breite von beschreibung auf 1000px", "Zusätzlich Beschreibungsposition zentriert. Textausrichtung zu links" und die Freigabe des Konsistenz-Pakets.
+
+**Umsetzung:**
+- **Lesespalte:** neues Token `--reading-measure: 1000px`. `.reading-measure` ist `width:100%; max-width:1000px; margin-inline:auto`; die Beschreibung (inkl. Überschrift und Quellen-Fussnote) sitzt darin. Text bleibt explizit `text-align:left`. Messung bei 1920: Karte 1192 px, Lesespalte 1000 px, links/rechts je 72 px Innenabstand - mittig, nicht gestreckt.
+- **Einklappen:** neues Token `--desc-clamp: 2400px`. `.mod-description-clamp` begrenzt die Höhe; `ModDescription` misst `scrollHeight` gegen `clientHeight`, blendet einen Verlauf ein und bietet "Mehr anzeigen"/"Weniger anzeigen" (`aria-expanded`, `aria-controls`). Auf 13423: eingeklappt 2400 von 8390 px; aufklappen zeigt 8390 px, zuklappen wieder 2400 px.
+- **Titel-Hierarchie:** Lesefläche 16 px (`Über diesen Mod`, Tabellen-Inhalte), Metadaten-Panels 14 px, Analyse-Mikrolabels 11 px uppercase. Panel-Padding: Lesefläche 24 px, Metadaten-Panels 16 px (bewusste Rollen, dokumentiert).
+- **Bilder in Beschreibungen:** max. Höhe 20 rem statt 30 rem; Vollbild weiterhin über die Lightbox/Galerie.
+
+**Nicht geändert:** Inhalte, Sanitizer-Whitelist, Datenmodell. Das 1000-px-Mass ersetzt die 80ch-Regel aus D-058.
+
+**Qualifikation:** Typecheck/Build gruen, 121/121 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live geprüft: zentrierte 1000-px-Spalte, Clamp/Toggle, Bildhöhe 320 px, Text linksbündig, kein Overflow.

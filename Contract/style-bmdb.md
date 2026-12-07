@@ -80,6 +80,7 @@ Daraus abgeleitet: `--gap-inline` (8), `--gap-component` (12), `--gap-layout` (2
 | Abschnitt | vertikaler Rhythmus | `layout-stack`, `space-y-gap-page`, `mt-section` |
 | Abschnittskopf | Abstand zum Inhalt | `layout-stack-tight` (16), `mb-gap-card` (`SectionHeading`) |
 | Zweispalter | Content + Sidebar | `layout-body` (24 px Gap, ab `xl` 2 Spalten) |
+| Lesespalte | Beschreibung | `reading-measure` (1000 px, horizontal zentriert) |
 | Kartenstapel | Karten in einer Spalte | `stack-content` (12), `flex flex-col gap-4` (16) |
 | Sidebar | Panels untereinander | `stack-panels` (16); Panel-Padding `p-4` (16, A3) |
 | Kennzahlen | kompakte Inline-Leiste | `flex w-fit max-w-full flex-wrap ... gap-x-6 gap-y-2` (A3) |
@@ -247,7 +248,8 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 - **Keine neuen Tabs für Bilder.** Die Bildansicht ist eine In-Page-Lightbox (`src/ui/media-lightbox.tsx`, Esc/Pfeiltasten, Fokus-Rückgabe). Ein Bild öffnet nie einen neuen Browser-Tab.
 - **Community-HTML wird neu gestylt, nicht übernommen.** `sanitizeDescriptionHtml` entfernt Skripte, Styles, Klassen, IDs und fremde Attribute; `.mod-description` in `globals.css` gibt jedem erlaubten Element Mineral-Typografie. Alle dort gesetzten Abstände sind Vielfache von 2 px; Schriftgrößen nutzen `--text-*`.
 - **Normalisierung (D-061):** Bedeutungslose `span`-Wrapper entfallen (mit Trenner, wo Quellzeilen ohne Leerzeichen aneinanderstossen), leere `&nbsp;`-/`<br>`-Blöcke werden entfernt, `<center>` wird nicht übernommen (Text bleibt linksbündig), fehlende Leerzeichen nach fetten Zwischentiteln werden ergänzt. Tracking-Pixel (≤ 2 px) und kaputte Bilder entfernt der Client beim Laden.
-- **Beschreibungstext (D-058):** 16 px (`--text-base`), Zeilenhöhe 1.65, Fließtext (`p`, `li`) maximal 80ch. Bilder, Tabellen und andere Medien dürfen die volle Content-Breite nutzen.
+- **Beschreibung (D-062):** Lesespalte `--reading-measure` = **1000 px**, horizontal zentriert, Text ausdrücklich linksbündig; 16 px (`--text-base`), Zeilenhöhe 1.65. Sehr lange Beschreibungen werden ab `--desc-clamp` (2400 px) eingeklappt und über „Mehr anzeigen“ vollständig geöffnet. Bilder max. 20 rem hoch, Vollbild über die Lightbox.
+- **Panel-Titel (D-062):** Lesefläche 16 px, Metadaten-Panels 14 px, Mikrolabels 11 px uppercase. Padding: Lesefläche 24 px, Metadaten-Panels 16 px.
 - **Beschreibungsbilder:** max. 100 % Breite, max. 30 rem Höhe, `object-fit: contain`, 1-px-Rahmen; Icons (`data-icon="true"`, ≤ 96 px) bleiben inline und ohne Rahmen.
 
 ---

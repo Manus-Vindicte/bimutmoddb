@@ -1,25 +1,39 @@
 "use client";
 /**
- * Roh importierte ModDB-Beschreibung, neu gestylt (D-056).
+ * Roh importierte ModDB-Beschreibung, neu gestylt (D-056, normalisiert in D-061).
  *
  * `html` ist serverseitig bereinigt (Whitelist, keine Skripte/Styles/Klassen,
  * Bilder ueber den lokalen Proxy) und wird in `.mod-description` gerendert.
  * Ein Klick auf ein echtes Bild oeffnet die In-Page-Ansicht; Icons und
  * Textlinks behalten ihr normales Verhalten.
+ *
+ * D-062: Sehr lange Beschreibungen werden bei 2400 px eingeklappt und mit
+ * "Mehr anzeigen" vollstaendig geoeffnet. Die Lesespalte ist 1000 px breit und
+ * horizontal zentriert; der Text bleibt linksbuendig.
  */
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { MediaLightbox, type LightboxImage } from "@/ui/media-lightbox";
+import { buttonClass } from "@/ui/primitives";
 
 export function ModDescription({ html }: { html: string }) {
   const container = useRef<HTMLDivElement>(null);
+  const clamp = useRef<HTMLDivElement>(null);
   const [images, setImages] = useState<LightboxImage[]>([]);
   const [index, setIndex] = useState<number | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [collapsible, setCollapsible] = useState(false);
 
-  // Breite Community-Tabellen bekommen einen horizontalen Scrollrahmen,
-  // ohne das Tabellenlayout selbst zu veraendern.
+  // Tabellen-Scrollrahmen, Tracking-Pixel entfernen und Einklapp-Grenze messen.
   useEffect(() => {
     const root = container.current;
-    if (!root) return;
+    const frame = clamp.current;
+    if (!root || !frame) return;
+
+    const measure = () => {
+      if (expanded) return;
+      setCollapsible(frame.scrollHeight > frame.clientHeight + 8);
+    };
 
     for (const table of Array.from(root.querySelectorAll("table"))) {
       const parent = table.parentElement;
@@ -30,8 +44,8 @@ export function ModDescription({ html }: { html: string }) {
       wrapper.appendChild(table);
     }
 
-    // Tracking-Pixel (2x2) und kaputte Bilder entfernen (D-061): Sie tragen
-    // keinen Inhalt und hinterlassen nur leere Rahmen. Erst nach dem Laden
+    // Tracking-Pixel (2x2) und kaputte Bilder entfernen: Sie tragen keinen
+    // Inhalt und hinterlassen nur leere Rahmen. Erst nach dem Laden
     // entscheidbar, daher Listener fuer noch nicht geladene Bilder.
     const listeners: Array<{ img: HTMLImageElement; load: () => void; error: () => void }> = [];
     const prune = (img: HTMLImageElement) => {
@@ -46,20 +60,23 @@ export function ModDescription({ html }: { html: string }) {
         prune(img);
         continue;
       }
-      const load = () => prune(img);
-      const error = () => prune(img);
+      const load = () => { prune(img); measure(); };
+      const error = () => { prune(img); measure(); };
       img.addEventListener("load", load, { once: true });
       img.addEventListener("error", error, { once: true });
       listeners.push({ img, load, error });
     }
 
+    measure();
+    window.addEventListener("resize", measure);
     return () => {
+      window.removeEventListener("resize", measure);
       for (const { img, load, error } of listeners) {
         img.removeEventListener("load", load);
         img.removeEventListener("error", error);
       }
     };
-  }, [html]);
+  }, [html, expanded]);
 
   function openImage(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement | null;
@@ -80,13 +97,30 @@ export function ModDescription({ html }: { html: string }) {
 
   return (
     <>
-      <div
-        ref={container}
-        className="mod-description"
-        onClick={openImage}
-        // Serverseitig durch sanitizeDescriptionHtml bereinigt; hier liegt kein Roh-HTML vom Browser vor.
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      <div ref={clamp} id="mod-description-body" data-expanded={expanded} className="mod-description-clamp">
+        <div
+          ref={container}
+          className="mod-description"
+          onClick={openImage}
+          // Serverseitig durch sanitizeDescriptionHtml bereinigt; hier liegt kein Roh-HTML vom Browser vor.
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+        {collapsible && !expanded && (
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface to-transparent" />
+        )}
+      </div>
+      {collapsible && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls="mod-description-body"
+          onClick={() => setExpanded((value) => !value)}
+          className={buttonClass("secondary", "sm", "self-start")}
+        >
+          {expanded ? <ChevronUp className="size-3.5" aria-hidden /> : <ChevronDown className="size-3.5" aria-hidden />}
+          {expanded ? "Weniger anzeigen" : "Mehr anzeigen"}
+        </button>
+      )}
       <MediaLightbox images={images} index={index} onClose={() => setIndex(null)} onIndexChange={setIndex} />
     </>
   );

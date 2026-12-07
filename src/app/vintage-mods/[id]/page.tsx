@@ -81,7 +81,7 @@ function QualityAnalysisPanel({ analysis }: { analysis: ModQualityAnalysis }) {
       <Card className="panel-pad">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Qualität des Veröffentlichungsbeitrags</h2>
+            <h2 className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Qualität des Veröffentlichungsbeitrags</h2>
             <span className="flex items-center gap-1.5">
               {publication.lowEffort && (
                 <Badge tone="danger" title={publication.lowEffortReasons.join("; ")}>Low effort · kein Bild</Badge>
@@ -107,7 +107,7 @@ function QualityAnalysisPanel({ analysis }: { analysis: ModQualityAnalysis }) {
       <Card className="panel-pad">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Community-Qualität</h2>
+            <h2 className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Community-Qualität</h2>
             <Badge tone="info">{community.score}/100</Badge>
           </div>
           <ul className="flex flex-col gap-0.5 text-fluid-2xs text-ink-muted" aria-label="Teilwerte der Community-Qualität">
@@ -126,7 +126,7 @@ function QualityAnalysisPanel({ analysis }: { analysis: ModQualityAnalysis }) {
       <Card className="panel-pad">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Zuverlässigkeit (neutral)</h2>
+            <h2 className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Zuverlässigkeit (neutral)</h2>
             <Badge tone="neutral">Info</Badge>
           </div>
           {reliability.factors.length > 0 && (
@@ -148,7 +148,7 @@ function QualityAnalysisPanel({ analysis }: { analysis: ModQualityAnalysis }) {
 
       <Card className="panel-pad">
         <div className="flex flex-col gap-3">
-          <h2 className="text-fluid-xs font-semibold uppercase tracking-wide text-ink-muted">Pflegehinweise ({analysis.flags.length})</h2>
+          <h2 className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Pflegehinweise ({analysis.flags.length})</h2>
           <p className="text-fluid-2xs text-ink-muted">Pflege-Risiko {analysis.effortRisk}/100 – {analysis.effortBand === "low-effort-verdacht" ? "auffällig wenige Pflegeartefakte" : analysis.effortBand === "auffallend" ? "einige Pflegeartefakte fehlen" : analysis.effortBand === "unauffaellig" ? "kein auffälliges Muster" : "zu wenige Daten"}.</p>
           {analysis.flags.length > 0 && (
             <ul className="flex flex-col gap-0.5 text-fluid-2xs text-ink-muted" aria-label="Fehlende Pflegeartefakte im Einzelnen">
@@ -232,8 +232,8 @@ export default async function VintageModDetailPage({ params, searchParams }: {
             <div className="stack-content min-w-0">
               {current === "description" && (
                 <Card className="panel-pad">
-                  <div className="flex flex-col gap-3">
-                    <h2 className="text-fluid-lg font-semibold">Über diesen Mod</h2>
+                  <div className="reading-measure flex flex-col gap-3">
+                    <h2 className="text-fluid-base font-semibold">Über diesen Mod</h2>
                     <ModDescription html={result.data.descriptionHtml} />
                     {result.data.originalDescriptionAvailable && (
                       <p className="border-t border-border pt-3 text-fluid-2xs text-ink-muted">
@@ -257,7 +257,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
               {current === "versions" && (
                 <Card className="panel-pad">
                   <div className="flex flex-col gap-4">
-                    <h2 className="text-fluid-lg font-semibold">Versionen ({result.data.releases.length})</h2>
+                    <h2 className="text-fluid-base font-semibold">Versionen ({result.data.releases.length})</h2>
                     {result.data.releases.length ? (
                       <ul className="grid gap-4 sm:grid-cols-2">
                         {result.data.releases.map((release) => (
@@ -293,7 +293,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                 <Card className="panel-pad">
                   <div className="flex flex-col gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-4">
-                      <h2 className="text-fluid-lg font-semibold">Player Choice</h2>
+                      <h2 className="text-fluid-base font-semibold">Player Choice</h2>
                       <Badge tone="warning">Konzept-Demo</Badge>
                     </div>
                     <p className="text-fluid-sm text-ink-secondary">
@@ -319,7 +319,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                 <Card className="panel-pad">
                   <div className="flex flex-col gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-4">
-                      <h2 className="text-fluid-lg font-semibold">Abhängigkeiten</h2>
+                      <h2 className="text-fluid-base font-semibold">Abhängigkeiten</h2>
                       <Badge tone="neutral">keine Daten in der ModDB-API</Badge>
                     </div>
                     <p className="text-fluid-sm text-ink-secondary">

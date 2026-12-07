@@ -39,6 +39,10 @@
   --pad-panel: var(--space-6);       /* Panel-Innenabstand */
   --pad-page: var(--space-8);        /* Seitenrand Desktop */
 
+  /* Lesespalte der importierten ModDB-Beschreibung und Einklapp-Grenze (D-062). */
+  --reading-measure: 1000px;
+  --desc-clamp: 2400px;
+
   /* Gemeinsame Layoutgrenzen: Navigation, Footer und Inhalt. */
   --shell-max: 1600px;
   --shell-max-narrow: 1280px;
