@@ -1017,3 +1017,19 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Nicht geändert:** globale Shell (1600/1280), Katalog- und Projektseiten, Sanitizer, Inhalte. Die Lesespalte bleibt als Token bei 1000 px, wird in der 800-px-Content-Spalte aber ohnehin unterschritten.
 
 **Qualifikation:** Typecheck/Build gruen, 121/121 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-066 - 2026-12-08 - Raw-Content-Standard am Beispiel Alegacy SteamWorks 2.0 (Owner)
+
+**Owner-Vorgabe:** "benutze den beispiel von Alegacy SteamWorks 2.0 Content Bereich und erstelle ein standard layout für raw implementirung".
+
+**Referenz:** Mod 13423 ("Alegacy SteamWorks 2.0", DreadMob) - 61.528 Zeichen Roh-HTML; nach der Bereinigung 32 Wrapper-`div`, 53 `p`, 115 `strong`, 43 `br`, 20 `a`, 9 `img`, 3 `ul` mit 9 `li`, 1 `code`. Die dekorierten WordPress-Container tragen keine eigene Gestaltung mehr.
+
+**Umsetzung (`globals.css`, Abschnitt `.mod-description`):**
+- **Wrapper transparent:** `div`/`section`/`article`/`header`/`footer` haben 0 Margin, leere Wrapper sind ausgeblendet; reiner Text in kindlosen `div`s erhält 12 px Absatzluft.
+- **Inline-Semantik vollständig:** `em`/`i`/`cite`/`dfn` kursiv, `u`/`ins` unterstrichen, `s`/`strike`/`del` gedämpft durchgestrichen, `abbr` gepunktet, `sub`/`sup` ohne Zeilenversatz, `kbd`/`samp`/`var` in Mono, `kbd` als Chip, `time` mit Tabellenziffern.
+- **Medien und Tabellen:** `figure img` ohne Float und zentriert, `caption` linksbündig 11 px, Zellpadding 8 px, `hr` 24 px, `details` 8/16 px.
+- **Raster:** Listen-Einzug 24 px (vorher 22), alle Abstände weiterhin Vielfache von 2 px.
+
+**Contract:** neuer Abschnitt §3.7 "Raw-Content-Standard" mit der verbindlichen Element-zu-Regel-Tabelle für alle `ALLOWED_TAGS`.
+
+**Verifikation:** Beschreibungshöhe auf 13423 bei 1280 px unverändert 7379 px (keine unbeabsichtigte Streckung), Lesespalte 750 px in der 800-px-Content-Spalte, Bilder schweben rechts (375 px). Typecheck/Build gruen, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

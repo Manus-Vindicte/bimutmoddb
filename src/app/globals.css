@@ -196,9 +196,15 @@
 }
 
 /* ------------------------------------------------------------------
- * ModDB-Beschreibung: Roh-HTML, eigenes Restyle (D-056)
+ * Raw-Content-Standard fuer importiertes ModDB-HTML (D-056, D-061, D-066)
  * Fremde Farben, Schriften, Klassen und Layouts sind bereits serverseitig
  * entfernt. Hier bekommt jedes erlaubte Element eine ruhige Mineral-Typografie.
+ *
+ *   1. Container: Lesemaß, linksbündig, 16 px / 1.65.
+ *   2. Rhythmus: Blöcke 12 px, Überschriften 24/8, erstes/letztes Kind 0.
+ *   3. Wrapper (div/section/article/header/footer) sind layout-transparent.
+ *   4. Medien: Bilder schweben rechts, figures zentrieren, Tabellen scrollen.
+ *   5. Inline: erbt Typografie; nur semantische Abweichungen werden sichtbar.
  * ------------------------------------------------------------------ */
 .mod-description {
   max-width: var(--reading-measure);
@@ -227,6 +233,77 @@
 
 .mod-description > :last-child {
   margin-bottom: 0;
+}
+
+/* Wrapper sind layout-transparent: Abstände kommen aus den Inhaltsblöcken. */
+.mod-description :is(article, section, header, footer, div) {
+  margin: 0;
+}
+
+.mod-description :is(article, section, header, footer, div):empty {
+  display: none;
+}
+
+/* Reiner Text in einem div ohne Kind-Elemente bekommt Absatzluft. */
+.mod-description div:not(:has(*)) {
+  margin-block: 12px;
+}
+
+/* Inline-Semantik: erbt Typografie, nur die Bedeutung wird sichtbar. */
+.mod-description :is(em, i, cite, dfn) {
+  font-style: italic;
+}
+
+.mod-description :is(u, ins) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mod-description :is(s, strike, del) {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+.mod-description ins {
+  color: var(--ink);
+}
+
+.mod-description abbr[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+.mod-description sub,
+.mod-description sup {
+  position: relative;
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+.mod-description sup {
+  top: -0.4em;
+}
+
+.mod-description sub {
+  bottom: -0.25em;
+}
+
+.mod-description :is(kbd, samp, var) {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.mod-description kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.mod-description time {
+  font-variant-numeric: tabular-nums;
 }
 
 .mod-description p {
@@ -281,7 +358,7 @@
 .mod-description ul,
 .mod-description ol {
   margin: 12px 0;
-  padding-left: 22px;
+  padding-left: 24px;
 }
 
 .mod-description ul {
@@ -374,6 +451,13 @@
   margin: 16px 0;
 }
 
+/* Figures sind eigenständige Medienblöcke: kein Float, volle Breite. */
+.mod-description figure img {
+  float: none;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
 .mod-description figcaption {
   margin-top: 6px;
   color: var(--ink-muted);
@@ -391,9 +475,16 @@
   font-size: var(--text-xs);
 }
 
+.mod-description caption {
+  padding: 8px 0;
+  color: var(--ink-muted);
+  font-size: var(--text-2xs);
+  text-align: left;
+}
+
 .mod-description th,
 .mod-description td {
-  padding: 6px 8px;
+  padding: 8px;
   border: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
@@ -406,14 +497,14 @@
 }
 
 .mod-description hr {
-  margin: 20px 0;
+  margin: 24px 0;
   border: 0;
   border-top: 1px solid var(--border);
 }
 
 .mod-description details {
   margin: 12px 0;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
