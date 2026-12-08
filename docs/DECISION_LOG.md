@@ -1004,3 +1004,16 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Umsetzung:** `.mod-description img` nutzt `float: right`, `max-width: min(50%, 30rem)`, `max-height: 20rem`, `margin: 4px 0 12px 16px`. Inline-Icons (`data-icon="true"`) bleiben ungefloated im Textfluss (`margin: 0 2px`). Unter 640 px wird nicht gefloatet: Bild volle Breite, zentriert.
 
 **Verifikation:** 1280 px - Lesespalte 822 px, Bild 411 px, rechter Abstand 0; 1920 px - Spalte 1000 px, Bild 480 px. Kein Overflow, kein Umbruch durch das Float. Typecheck, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-065 - 2026-12-08 - Mod-Detail: 1124-px-Gesamtbreite, 800 px Content, 300 px Sidebar (Owner-Referenz)
+
+**Owner-Vorgabe:** Referenzbild der Mod-Detail-Seite mit den Annotationen "800 px (Content)", "24 px", "300 px (Sidebar)" und "Gesamtbreite: max. 1124 px"; Text links, Bild rechts in einer Linie.
+
+**Umsetzung:**
+- Neues Token `--shell-max-detail: 1124px`; der Mod-Detail-Inhalt (`layout-stack`) ist darauf zentriert. NavBar/Footer bleiben in der breiten Shell.
+- Neues Token `--sidebar-detail: 300px`; `.layout-body.mod-detail-layout` nutzt ab xl `minmax(0, 1fr) 300px` bei 24 px Gap, darunter eine Spalte.
+- Ergebnis bei 1280 und 1920 px gemessen: Gesamt 1124, Content 800, Gap 24, Sidebar 300, Beschreibung 750 (800 minus 2x24 Padding und Rahmen), kein Overflow.
+
+**Nicht geändert:** globale Shell (1600/1280), Katalog- und Projektseiten, Sanitizer, Inhalte. Die Lesespalte bleibt als Token bei 1000 px, wird in der 800-px-Content-Spalte aber ohnehin unterschritten.
+
+**Qualifikation:** Typecheck/Build gruen, 121/121 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

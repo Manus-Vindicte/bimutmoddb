@@ -218,7 +218,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
           </Card>
         </div>
       ) : (
-        <div className="layout-stack">
+        <div className="layout-stack mx-auto w-full max-w-[var(--shell-max-detail)]">
           <Breadcrumbs items={[{ href: "/vintage-mods", label: "Live-Katalog" }, { label: result.data.name }]} />
 
           <div className="layout-stack-tight">
@@ -228,7 +228,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
           <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} />
 
-          <div className="layout-body">
+          <div className="layout-body mod-detail-layout">
             <div className="stack-content min-w-0">
               {current === "description" && (
                 <Card className="panel-pad">

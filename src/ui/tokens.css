@@ -46,6 +46,9 @@
   /* Gemeinsame Layoutgrenzen: Navigation, Footer und Inhalt. */
   --shell-max: 1600px;
   --shell-max-narrow: 1280px;
+  /* Mod-Detail (Owner-Referenz D-065): 800 Content + 24 Gap + 300 Sidebar. */
+  --shell-max-detail: 1124px;
+  --sidebar-detail: 300px;
 
   /* Type scale (fluid, density-adjusted) */
   --text-2xs: 0.6875rem;

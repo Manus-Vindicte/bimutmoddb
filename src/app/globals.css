@@ -179,6 +179,10 @@
     .layout-body {
       grid-template-columns: minmax(0, 1fr) 20rem;
     }
+    /* Mod-Detail: Sidebar 300 px, Content erhält den Rest (800 px bei 1124). */
+    .layout-body.mod-detail-layout {
+      grid-template-columns: minmax(0, 1fr) var(--sidebar-detail);
+    }
   }
 
   @media (max-width: 640px) {
