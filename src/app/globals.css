@@ -331,11 +331,12 @@
 
 .mod-description img {
   display: block;
+  float: right;
   width: auto;
-  max-width: 100%;
+  max-width: min(50%, 30rem);
   height: auto;
   max-height: 20rem;
-  margin: 12px auto;
+  margin: 4px 0 12px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
@@ -346,6 +347,7 @@
 /* Kleine Community-Icons (Discord, GitHub, ...) bleiben inline und still. */
 .mod-description img[data-icon="true"] {
   display: inline;
+  float: none;
   max-height: 32px;
   margin: 0 2px;
   border: 0;
@@ -353,6 +355,15 @@
   background: none;
   cursor: default;
   vertical-align: middle;
+}
+
+/* Schmale Ansichten: kein Umbruch, Bild volle Breite und zentriert. */
+@media (max-width: 640px) {
+  .mod-description img:not([data-icon="true"]) {
+    float: none;
+    max-width: 100%;
+    margin: 12px auto;
+  }
 }
 
 .mod-description figure {

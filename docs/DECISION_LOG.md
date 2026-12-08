@@ -996,3 +996,11 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Umsetzung:** `.mod-description img` nutzt `margin: 12px auto` statt `12px 0`; Block-Bilder sitzen damit horizontal mittig in der 1000-px-Lesespalte. Inline-Icons (`data-icon="true"`) behalten ihr `margin: 0 2px` und bleiben im Textfluss.
 
 **Verifikation:** 1920 px, Lesespalte 1000 px, erstes Bild 614 px breit → links/rechts je 193 px Abstand, kein Overflow. Typecheck, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-064 - 2026-12-08 - Beschreibungsbilder schweben rechts, Text umfliesst sie (Owner)
+
+**Owner-Vorgabe:** "hmm doch Text left foto recht in einer linie" - nach Rueckfrage gewaehlt: "Bild schwebt rechts, Text umfließt es".
+
+**Umsetzung:** `.mod-description img` nutzt `float: right`, `max-width: min(50%, 30rem)`, `max-height: 20rem`, `margin: 4px 0 12px 16px`. Inline-Icons (`data-icon="true"`) bleiben ungefloated im Textfluss (`margin: 0 2px`). Unter 640 px wird nicht gefloatet: Bild volle Breite, zentriert.
+
+**Verifikation:** 1280 px - Lesespalte 822 px, Bild 411 px, rechter Abstand 0; 1920 px - Spalte 1000 px, Bild 480 px. Kein Overflow, kein Umbruch durch das Float. Typecheck, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
