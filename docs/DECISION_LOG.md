@@ -988,3 +988,11 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Nicht geändert:** Inhalte, Sanitizer-Whitelist, Datenmodell. Das 1000-px-Mass ersetzt die 80ch-Regel aus D-058.
 
 **Qualifikation:** Typecheck/Build gruen, 121/121 Tests, 50/50 Produktionsrouten, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Live geprüft: zentrierte 1000-px-Spalte, Clamp/Toggle, Bildhöhe 320 px, Text linksbündig, kein Overflow.
+
+## D-063 - 2026-12-08 - Bilder in Beschreibungen zentriert (Owner)
+
+**Owner-Vorgabe:** "Centrire die bilder".
+
+**Umsetzung:** `.mod-description img` nutzt `margin: 12px auto` statt `12px 0`; Block-Bilder sitzen damit horizontal mittig in der 1000-px-Lesespalte. Inline-Icons (`data-icon="true"`) behalten ihr `margin: 0 2px` und bleiben im Textfluss.
+
+**Verifikation:** 1920 px, Lesespalte 1000 px, erstes Bild 614 px breit → links/rechts je 193 px Abstand, kein Overflow. Typecheck, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

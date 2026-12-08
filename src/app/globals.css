@@ -335,7 +335,7 @@
   max-width: 100%;
   height: auto;
   max-height: 20rem;
-  margin: 12px 0;
+  margin: 12px auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
