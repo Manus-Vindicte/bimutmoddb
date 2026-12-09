@@ -6,6 +6,7 @@ import { Badge, Breadcrumbs, Card, ProgressBar, StatusDot, buttonClass } from "@
 import { Tabs } from "@/ui/interactive";
 import { PublicShell } from "@/ui/shell/shells";
 import { ModDescription } from "@/ui/domain/mod-description";
+import { ExperienceShareButton } from "@/ui/domain/experience-share-panel";
 import { ModShowPanel, ModStatsBar } from "@/ui/domain/mod-show-panel";
 import { MediaGallery } from "@/ui/domain/media-gallery";
 import { sideLabel } from "@/ui/domain/mod-side-label";
@@ -361,9 +362,13 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
               <SideCard title="Player Choice">
                 <p className="text-fluid-xs text-ink-secondary">Noch keine Bismut-Bewertungen</p>
-                <Link href="/player-choice" className={buttonClass("secondary", "sm", "w-full text-accent")}>
-                  Erfahrung teilen
-                </Link>
+                <ExperienceShareButton
+                  modId={result.data.id}
+                  modName={result.data.name}
+                  commentCount={result.data.commentCount}
+                  variant="secondary"
+                  className="w-full text-accent"
+                />
               </SideCard>
 
               {analysis && (

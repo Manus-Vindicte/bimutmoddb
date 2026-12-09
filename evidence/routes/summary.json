@@ -4,13 +4,6 @@
   "passCount": 50,
   "results": [
     {
-      "route": "/admin/intelligence",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/account",
       "status": 200,
       "hasMain": true,
@@ -25,28 +18,14 @@
       "pass": true
     },
     {
+      "route": "/admin/intelligence",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/admin/moderation",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/admin",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/admin/reports",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/admin/security",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -60,7 +39,7 @@
       "pass": true
     },
     {
-      "route": "/admin/sources",
+      "route": "/admin",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -68,6 +47,27 @@
     },
     {
       "route": "/admin/taxonomy",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/security",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/reports",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/admin/sources",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -95,14 +95,14 @@
       "pass": true
     },
     {
-      "route": "/modpacks/neuanfang-ueberlebenspaket",
+      "route": "/login",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/login",
+      "route": "/modpacks/neuanfang-ueberlebenspaket",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -116,14 +116,14 @@
       "pass": true
     },
     {
-      "route": "/settings",
+      "route": "/studio/drafts/d1",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/studio/drafts/d1",
+      "route": "/settings",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -144,6 +144,13 @@
       "pass": true
     },
     {
+      "route": "/studio/feedback",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/studio/integrations",
       "status": 200,
       "hasMain": true,
@@ -152,13 +159,6 @@
     },
     {
       "route": "/studio/ingest",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/feedback",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -179,14 +179,14 @@
       "pass": true
     },
     {
-      "route": "/studio/releases/r3",
+      "route": "/studio/releases",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/studio/releases",
+      "route": "/studio/releases/r3",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -200,14 +200,14 @@
       "pass": true
     },
     {
-      "route": "/u/sammlerin-mara",
+      "route": "/teams/grubenlicht-kollektiv",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/teams/grubenlicht-kollektiv",
+      "route": "/u/sammlerin-mara",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -221,7 +221,7 @@
       "pass": true
     },
     {
-      "route": "/workspace/following",
+      "route": "/workspace/collections",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -235,7 +235,7 @@
       "pass": true
     },
     {
-      "route": "/workspace/collections",
+      "route": "/workspace/following",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -298,6 +298,13 @@
       "pass": true
     },
     {
+      "route": "/",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/mods",
       "status": 200,
       "hasMain": true,
@@ -306,13 +313,6 @@
     },
     {
       "route": "/player-choice",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/",
       "status": 200,
       "hasMain": true,
       "errors": [],

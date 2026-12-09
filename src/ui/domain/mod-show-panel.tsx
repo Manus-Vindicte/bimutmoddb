@@ -10,10 +10,12 @@
  * 8 px in der Aktionsgruppe, 16 px zwischen den Kennzahl-Karten.
  */
 import Image from "next/image";
+import { Fragment } from "react";
 import { Download, MessageSquare, Sparkles, UsersRound } from "lucide-react";
 import type { VintageModDetail } from "@/contracts/vintage-moddb";
 import { buildMediaProxyPath } from "@/services/media-url";
 import { InstallDemoButton } from "@/ui/domain/install-demo";
+import { ExperienceShareButton } from "@/ui/domain/experience-share-panel";
 import { sideLabel } from "@/ui/domain/mod-side-label";
 import { Badge, buttonClass } from "@/ui/primitives";
 
@@ -91,12 +93,17 @@ export function ModStatsBar({ mod }: { mod: VintageModDetail }) {
   return (
     <div className="flex w-fit max-w-full flex-wrap items-center gap-x-6 gap-y-2 self-start rounded-lg border border-border bg-surface px-4 py-2.5">
       {items.map((item) => (
-        <span key={item.label} className="inline-flex items-baseline gap-1.5 whitespace-nowrap" title={item.hint}>
-          <span className={item.word ? "text-fluid-sm font-semibold text-ink-secondary" : "tabular-nums text-fluid-sm font-bold text-ink"}>
-            {item.value}
+        <Fragment key={item.label}>
+          <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap" title={item.hint}>
+            <span className={item.word ? "text-fluid-sm font-semibold text-ink-secondary" : "tabular-nums text-fluid-sm font-bold text-ink"}>
+              {item.value}
+            </span>
+            <span className="text-fluid-2xs uppercase tracking-wide text-ink-muted">{item.label}</span>
           </span>
-          <span className="text-fluid-2xs uppercase tracking-wide text-ink-muted">{item.label}</span>
-        </span>
+          {item.label === "Kommentare" && (
+            <ExperienceShareButton modId={mod.id} modName={mod.name} commentCount={mod.commentCount} className="-my-1" />
+          )}
+        </Fragment>
       ))}
     </div>
   );

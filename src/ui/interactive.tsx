@@ -14,7 +14,7 @@ import type { Density, ThemeChoice } from "@/contracts/common";
 
 /* ---------------- Modal ---------------- */
 
-export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+export function Modal({ open, onClose, title, children, wide, side }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; /** side: rechtes Seitenpanel statt zentriertem Dialog */ side?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   // onClose per Ref, damit ein Effect-Lauf die Fokus-Rückgabe nicht bei jedem Render wiederholt.
   const onCloseRef = useRef(onClose);
@@ -61,7 +61,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
 
   // Portal an <body>: verhindert Clipping durch overflow-hidden der Karten-Listen.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation">
+    <div className={cx("fixed inset-0 z-50 flex p-4", side ? "justify-end p-0" : "items-center justify-center")} role="presentation">
       <div className="absolute inset-0 bg-overlay backdrop-blur-sm transition-opacity" onClick={onClose} aria-hidden />
       <div
         ref={ref}
@@ -70,8 +70,10 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
         aria-modal="true"
         aria-label={title}
         className={cx(
-          "animate-modal-pop relative z-10 max-h-[85vh] w-full overflow-auto rounded-xl border border-border-strong bg-surface p-pad-md shadow-[var(--shadow-elevated)]",
-          wide ? "max-w-2xl" : "max-w-lg",
+          "animate-modal-pop relative z-10 w-full overflow-auto bg-surface shadow-[var(--shadow-elevated)]",
+          side
+            ? "h-full max-w-md border-l border-border-strong p-pad-md"
+            : cx("max-h-[85vh] rounded-xl border border-border-strong p-pad-md", wide ? "max-w-2xl" : "max-w-lg"),
         )}
       >
         <div className="mb-row-lg flex items-center justify-between gap-4 border-b border-border pb-row-md">
@@ -205,6 +207,7 @@ export function ThemeControls({ dense }: { dense?: boolean }) {
 export function ToggleChip({ label, active, onClick, title }: { label: string; active: boolean; onClick: () => void; title?: string }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       aria-pressed={active}
       title={title}

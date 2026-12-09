@@ -1046,3 +1046,15 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - **Klickverhalten unverändert:** Das Bild öffnet die In-Page-Lightbox; der Hinweis ist dekorativ (`aria-hidden`, `pointer-events: none`).
 
 **Verifikation (13423, 1280/1920 px):** 9 Rahmen und 9 Icons, Rahmen 375 px, Icon 28 px, kein Overflow, Beschreibungshöhe unverändert 7379 px; Bild-Knoten bleiben nach dem Aufklappen erhalten. Typecheck/Build gruen, 121/121 Tests (3 Bild-Erwartungen angepasst), 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-068 - 2026-12-09 - "Erfahrung teilen" als rechtes Seitenpanel (Owner)
+
+**Owner-Vorgabe:** "Erfahrung teilen sollte ein modal sein neben kommentaren, das könnten wir als ein Seitenpanel darstellen".
+
+**Umsetzung:**
+- **Modal-Primitive (`interactive.tsx`):** neuer `side`-Modus. Statt zentriertem Dialog erscheint das Panel rechtsbuendig, volle Hoehe, `max-w-md` (448 px), linke Kante und 24 px Padding. Fokus-Falle, Escape, Scroll-Lock und Fokus-Rueckgabe bleiben identisch. `ToggleChip` hat jetzt `type="button"`, damit Chips in Formularen nichts absenden.
+- **Neues Panel (`ui/domain/experience-share-panel.tsx`):** Trigger `ExperienceShareButton` + Formular mit Aspekt-Chips (Fun, Balance, Performance, Mehrspieler, Kompatibilitaet), Einordnung (Positive Erfahrung/Trade-off), Textfeld (20-800 Zeichen) und Validierung. Die Demo speichert lokal (`experience-entries-v1`) und zeigt einen Danke-Zustand; nichts wird an einen Server geschickt.
+- **Platzierung:** eine Trigger direkt neben der Kennzahl "Kommentare" in der Statistikleiste, eine im Player-Choice-Panel der Sidebar (ersetzt den Link auf `/player-choice`). Im Panel steht der Bezug: ModDB-Kommentare und getrennte Bismut-Erfahrungen.
+- **Nicht geaendert:** ModDB-Kommentare werden weiterhin nur als Anzahl gezeigt (keine API fuer Inhalte), Player-Choice-Seite bleibt bestehen.
+
+**Verifikation (13423, 1280 px):** Panel 448 x 868 px rechts, Fokus im Dialog, `body`-Scroll gesperrt, Speichern legt den Eintrag lokal ab, Escape schliesst und gibt den Fokus zurueck. Typecheck/Build gruen, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
