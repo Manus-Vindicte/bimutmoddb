@@ -7,7 +7,7 @@
  * nur lokal im Browser - keine Server-Mutation, keine erfundenen Stimmen.
  */
 import { useState, type FormEvent } from "react";
-import { MessageSquare, Plus } from "lucide-react";
+import { MessageSquare, Pencil, Plus } from "lucide-react";
 import { Modal, ToggleChip } from "@/ui/interactive";
 import { Button, Field, Textarea, type ButtonSize, type ButtonVariant } from "@/ui/primitives";
 
@@ -31,6 +31,7 @@ export function ExperienceShareButton({
   size = "sm",
   className,
   label = "Erfahrung teilen",
+  icon = "plus",
 }: {
   modId: number;
   modName: string;
@@ -39,12 +40,13 @@ export function ExperienceShareButton({
   size?: ButtonSize;
   className?: string;
   label?: string;
+  icon?: "plus" | "pencil";
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button variant={variant} size={size} className={className} onClick={() => setOpen(true)}>
-        <Plus className="size-3.5" aria-hidden /> {label}
+        {icon === "pencil" ? <Pencil className="size-3.5" aria-hidden /> : <Plus className="size-3.5" aria-hidden />} {label}
       </Button>
       <ExperienceSharePanel
         open={open}

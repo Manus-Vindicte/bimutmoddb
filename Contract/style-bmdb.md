@@ -80,7 +80,7 @@ Daraus abgeleitet: `--gap-inline` (8), `--gap-component` (12), `--gap-layout` (2
 | Abschnitt | vertikaler Rhythmus | `layout-stack`, `space-y-gap-page`, `mt-section` |
 | Abschnittskopf | Abstand zum Inhalt | `layout-stack-tight` (16), `mb-gap-card` (`SectionHeading`) |
 | Zweispalter | Content + Sidebar | `layout-body` (24 px Gap, ab `xl` 2 Spalten) |
-| Mod-Detail-Spalte | Detailseite | `--shell-max-detail` 1124 px = 800 Content + 24 Gap + 300 Sidebar (D-065) |
+| Mod-Detail-Spalte | Detailseite | `--shell-max-detail` 1600 px, Sidebar `min(30rem, 32%)` (D-069) |
 | Lesespalte | Beschreibung | `reading-measure` (max. 1000 px, horizontal zentriert) |
 | Kartenstapel | Karten in einer Spalte | `stack-content` (12), `flex flex-col gap-4` (16) |
 | Sidebar | Panels untereinander | `stack-panels` (16); Panel-Padding `p-4` (16, A3) |

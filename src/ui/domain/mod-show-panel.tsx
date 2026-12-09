@@ -1,23 +1,22 @@
 /**
  * Show-Panel und Statistikleiste der Mod-Detailseite.
  *
- * Aufbau nach der Panel-Vorgabe (D-059): Kopfkarte mit Logo, Identitaet
+ * Aufbau nach der Owner-Referenz (D-069): Kopfkarte mit Logo, Identitaet
  * (Titel, Autorenzeile, Kurzbeschreibung, Tags) und gestapelten Aktionen
- * (Download, simuliertes "Install in Bismut", Hinweis auf die geplante
- * Launcher-Integration). Darunter vier eigenstaendige Kennzahl-Karten.
+ * (Download, simuliertes "Install in Bismut"). Die Kennzahlen sitzen als
+ * abgesetzte Zeile am Boden derselben Karte.
  *
- * Spacing (PT-BMD-005): 24 px Panel-Padding, 16 px Gap zwischen den Zonen,
- * 8 px in der Aktionsgruppe, 16 px zwischen den Kennzahl-Karten.
+ * Spacing (PT-BMD-005): 24 px Panel-Padding, 24 px Gap zwischen den Zonen,
+ * 8 px in der Aktionsgruppe.
  */
 import Image from "next/image";
-import { Fragment } from "react";
-import { Download, MessageSquare, Sparkles, UsersRound } from "lucide-react";
+import { Download, MessageSquare, Star, ThumbsUp, UsersRound } from "lucide-react";
 import type { VintageModDetail } from "@/contracts/vintage-moddb";
 import { buildMediaProxyPath } from "@/services/media-url";
 import { InstallDemoButton } from "@/ui/domain/install-demo";
 import { ExperienceShareButton } from "@/ui/domain/experience-share-panel";
 import { sideLabel } from "@/ui/domain/mod-side-label";
-import { Badge, buttonClass } from "@/ui/primitives";
+import { Badge, buttonClass, cx } from "@/ui/primitives";
 
 export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
   const logoSrc = mod.logoUrl ? buildMediaProxyPath(mod.logoUrl) : "";
@@ -26,10 +25,10 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
 
   return (
     <header className="panel-pad rounded-lg border border-border bg-surface shadow-[var(--shadow-card)]">
-      <div className="flex flex-wrap items-start gap-4">
-        <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-surface-raised sm:size-20">
+      <div className="flex flex-wrap items-start gap-6">
+        <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-surface-raised sm:size-24">
           {logoSrc ? (
-            <Image src={logoSrc} alt="" width={80} height={80} className="size-full object-contain p-1" />
+            <Image src={logoSrc} alt="" width={96} height={96} className="size-full object-contain p-1" />
           ) : (
             <span aria-hidden className="text-fluid-3xl font-bold text-accent/60">{mod.name.slice(0, 1).toUpperCase()}</span>
           )}
@@ -52,7 +51,7 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
           </div>
         </div>
 
-        <div className="flex w-full flex-col gap-2 sm:w-fit">
+        <div className="flex w-full flex-col gap-2 sm:w-52">
           {downloadHref && (
             <a
               href={downloadHref}
@@ -73,37 +72,36 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
           <p className="text-fluid-2xs text-ink-muted">Launcher-Integration geplant</p>
         </div>
       </div>
+
+      <ModStatsBar mod={mod} className="mt-6 border-t border-border pt-4" />
     </header>
   );
 }
 
 /**
- * Kompakte Kennzahlen-Leiste (PT-BMD-005-A3): eine Zeile statt vier
- * gestreckter Karten. Die Leiste ist so breit wie ihr Inhalt (`w-fit`) und
- * bricht nur auf schmalen Viewports um.
+ * Kennzahlen-Zeile (D-069): Icons, Wert und Label in einer Reihe, direkt am
+ * Boden der Kopfkarte. Nicht verfuegbare Werte werden benannt, nicht erfunden.
  */
-export function ModStatsBar({ mod }: { mod: VintageModDetail }) {
+export function ModStatsBar({ mod, className }: { mod: VintageModDetail; className?: string }) {
   const items = [
-    { label: "Downloads", value: mod.downloads.toLocaleString("de-DE"), hint: "Downloads in der ModDB" },
-    { label: "Upstream Follows", value: mod.follows.toLocaleString("de-DE"), hint: "Follows in der ModDB" },
-    { label: "Kommentare", value: mod.commentCount.toLocaleString("de-DE"), hint: "Kommentare in der ModDB" },
-    { label: "Bismut Reviews", value: "Unbewertet", hint: "Für Live-Mods gibt es noch keine Bismut-Bewertungen", word: true },
+    { icon: Download, label: "Downloads", value: mod.downloads.toLocaleString("de-DE"), hint: "Downloads in der ModDB" },
+    { icon: UsersRound, label: "Follows", value: mod.follows.toLocaleString("de-DE"), hint: "Follows in der ModDB" },
+    { icon: Star, label: "Bewertung", value: "Unbewertet", hint: "Für Live-Mods gibt es noch keine Bismut-Bewertungen" },
+    { icon: MessageSquare, label: "Kommentare", value: mod.commentCount.toLocaleString("de-DE"), hint: "Kommentare in der ModDB" },
+    { icon: ThumbsUp, label: "Empfehlungen", value: "Keine Daten", hint: "Die ModDB-API liefert keine Empfehlungen" },
   ];
 
   return (
-    <div className="flex w-fit max-w-full flex-wrap items-center gap-x-6 gap-y-2 self-start rounded-lg border border-border bg-surface px-4 py-2.5">
+    <div className={cx("flex flex-wrap items-center gap-x-6 gap-y-2", className)}>
       {items.map((item) => (
-        <Fragment key={item.label}>
-          <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap" title={item.hint}>
-            <span className={item.word ? "text-fluid-sm font-semibold text-ink-secondary" : "tabular-nums text-fluid-sm font-bold text-ink"}>
-              {item.value}
-            </span>
-            <span className="text-fluid-2xs uppercase tracking-wide text-ink-muted">{item.label}</span>
-          </span>
+        <span key={item.label} className="inline-flex items-center gap-1.5 whitespace-nowrap" title={item.hint}>
+          <item.icon className="size-3.5 text-ink-muted" aria-hidden />
+          <span className="text-fluid-sm font-bold tabular-nums text-ink">{item.value}</span>
+          <span className="text-fluid-2xs uppercase tracking-wide text-ink-muted">{item.label}</span>
           {item.label === "Kommentare" && (
-            <ExperienceShareButton modId={mod.id} modName={mod.name} commentCount={mod.commentCount} className="-my-1" />
+            <ExperienceShareButton modId={mod.id} modName={mod.name} commentCount={mod.commentCount} className="-my-1 ml-1" />
           )}
-        </Fragment>
+        </span>
       ))}
     </div>
   );

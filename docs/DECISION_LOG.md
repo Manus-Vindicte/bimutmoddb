@@ -1058,3 +1058,17 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - **Nicht geaendert:** ModDB-Kommentare werden weiterhin nur als Anzahl gezeigt (keine API fuer Inhalte), Player-Choice-Seite bleibt bestehen.
 
 **Verifikation (13423, 1280 px):** Panel 448 x 868 px rechts, Fokus im Dialog, `body`-Scroll gesperrt, Speichern legt den Eintrag lokal ab, Escape schliesst und gibt den Fokus zurueck. Typecheck/Build gruen, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-069 - 2026-12-09 - Mod-Detail nach verbindlicher Owner-Referenz (1920x1080)
+
+**Owner-Vorgabe:** "Das ist dein verbindliches Layout ... halte es auf 1920x1080p". Die Referenz zeigt Kopfkarte mit integrierter Kennzahlenzeile, sechs Tabs (Uebersicht, Versionen, Galerie, Community, Intelligence, Abhaengigkeiten), Community-Chips, Galerie-Vorschau, "Auf einen Blick", Beschreibung, Community-Feedback und eine fuenfzonige Sidebar.
+
+**Umsetzung:**
+- **Breiten:** `--shell-max-detail` 1600 px (volle breite Shell), Sidebar `min(30rem, 32%)`. Bei 1920 gemessen: Inhalt 1032 px, Sidebar 480 px, Gap 24 px, kein Overflow.
+- **Kopfkarte (`ModShowPanel`):** Titel, Autorenzeile, Kurzbeschreibung, Tags, gestapelte Aktionen (Download, Install in Bismut) und eine Kennzahlenzeile mit Icons am Kartenboden (Downloads, Follows, Bewertung, Kommentare, Empfehlungen). Die separate Statistik-Karte entfaellt.
+- **Tabs:** neue Reihenfolge und Namen; alte URLs bleiben ueber Aliase gueltig (`description` -> `overview`, `player-choice` -> `community`, `releases`, `quality`). Auf dem Community-Tab stehen die Chips "Bewertungen (0)" und "Diskussion (n)" (letzterer verlinkt die ModDB-Seite).
+- **Uebersicht:** Galerie-Vorschau als Karussell mit Zaehler, Pfeilen und Thumbnail-Leiste (Lightbox bleibt), "Auf einen Blick" mit vier ModDB-Tags und Icon-Zuordnung, Beschreibung, Community-Feedback-Karte.
+- **Sidebar:** Kompatibilitaet (inkl. Abhaengigkeiten-Zeile), Player Choice mit Sterne-Platzhalter und "Bewertung schreiben" (bestehendes Seitenpanel), Mod Intelligence, Autoren mit Initialen-Avataren, Details (Release, Medien, Zuletzt aktualisiert, Lizenz, Quelle/Links). Das separate Links-Panel entfaellt.
+- **Ehrliche Platzhalter statt erfundener Zahlen:** Die ModDB-API liefert keine Bewertung, keine Empfehlungen und keine Aspektwerte. Statt "4,6 / 5", "+284 Empfehlungen" oder "92 %" stehen "Unbewertet", "Keine Daten" und "0 Bewertungen"; die Flaeche bleibt fuer echte Daten sichtbar.
+
+**Verifikation:** Typecheck/Build gruen, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Messung bei 1920: Kopfkarte 1536 px, Content 1032, Sidebar 480, Gap 24, Tabs korrekt, kein horizontaler Overflow.
