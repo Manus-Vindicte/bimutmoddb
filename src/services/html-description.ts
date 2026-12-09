@@ -305,5 +305,15 @@ export function sanitizeDescriptionHtml(html: string): string {
   //    einfuegen, nie vor Satzzeichen.
   cleaned = cleaned.replace(/<\/strong>(?=[A-Za-z0-9ÄÖÜäöüß])/g, "</strong> ");
 
+  // 5) Zoom-Hinweis: Block-Bilder bekommen einen Rahmen mit Vergroessern-Icon
+  //    (das Icon selbst zeichnet CSS). Bewusst NACH der Normalisierung, damit
+  //    der Wrapper nicht als bedeutungsloser Span entfernt wird. Community-
+  //    Icons bleiben inline und ohne Rahmen.
+  cleaned = cleaned.replace(/<img\b[^>]*>/gi, (image) =>
+    image.includes('data-icon="true"')
+      ? image
+      : `<span class="mod-image-frame">${image}<span class="mod-image-zoom" aria-hidden="true"></span></span>`,
+  );
+
   return cleaned.trim();
 }

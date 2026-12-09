@@ -44,6 +44,9 @@ export function ModDescription({ html }: { html: string }) {
       wrapper.appendChild(table);
     }
 
+    // Vergroessern-Hinweis und Bildrahmen kommen bereits aus dem Sanitizer
+    // (D-067); hier wird nur noch aufgeraeumt.
+
     // Tracking-Pixel (2x2) und kaputte Bilder entfernen: Sie tragen keinen
     // Inhalt und hinterlassen nur leere Rahmen. Erst nach dem Laden
     // entscheidbar, daher Listener fuer noch nicht geladene Bilder.
@@ -52,7 +55,9 @@ export function ModDescription({ html }: { html: string }) {
       if (!img.isConnected) return;
       if (img.naturalWidth > 2 && img.naturalHeight > 2) return;
       const link = img.closest("a");
+      const frame = img.closest(".mod-image-frame");
       img.remove();
+      if (frame && !frame.querySelector("img")) frame.remove();
       if (link && !link.textContent.trim() && !link.querySelector("img")) link.remove();
     };
     for (const img of Array.from(root.querySelectorAll("img"))) {

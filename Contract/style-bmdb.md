@@ -251,7 +251,7 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 - **Normalisierung (D-061):** Bedeutungslose `span`-Wrapper entfallen (mit Trenner, wo Quellzeilen ohne Leerzeichen aneinanderstossen), leere `&nbsp;`-/`<br>`-Blöcke werden entfernt, `<center>` wird nicht übernommen (Text bleibt linksbündig), fehlende Leerzeichen nach fetten Zwischentiteln werden ergänzt. Tracking-Pixel (≤ 2 px) und kaputte Bilder entfernt der Client beim Laden.
 - **Beschreibung (D-062):** Lesespalte `--reading-measure` = **1000 px**, horizontal zentriert, Text ausdrücklich linksbündig; 16 px (`--text-base`), Zeilenhöhe 1.65. Sehr lange Beschreibungen werden ab `--desc-clamp` (2400 px) eingeklappt und über „Mehr anzeigen“ vollständig geöffnet. Bilder schweben rechts (max. 50 % / 30 rem breit, 20 rem hoch), der Text umfließt sie; unter 640 px volle Breite zentriert (D-064). Vollbild über die Lightbox.
 - **Panel-Titel (D-062):** Lesefläche 16 px, Metadaten-Panels 14 px, Mikrolabels 11 px uppercase. Padding: Lesefläche 24 px, Metadaten-Panels 16 px.
-- **Beschreibungsbilder:** Block-Bilder schweben rechts (max. 50 % / 30 rem breit, max. 20 rem hoch, D-064), `object-fit: contain`, 1-px-Rahmen; in `figure` stehen sie zentriert ohne Float. Icons (`data-icon="true"`, ≤ 96 px) bleiben inline und ohne Rahmen.
+- **Beschreibungsbilder:** Block-Bilder schweben rechts (max. 50 % / 30 rem breit, max. 20 rem hoch, D-064), `object-fit: contain`, 1-px-Rahmen; in `figure` stehen sie zentriert ohne Float. Jedes Block-Bild trägt unten rechts einen Zoom-Hinweis (Lupe-Plus, D-067) und öffnet die Lightbox; Icons (`data-icon="true"`, ≤ 96 px) bleiben inline und ohne Rahmen.
 
 ### 3.7 Raw-Content-Standard (D-066)
 
@@ -267,7 +267,7 @@ Verbindliche Zuordnung für jedes erlaubte Element aus `ALLOWED_TAGS` (`src/serv
 | Zitate | `blockquote` | 16 px links, 2-px-Akzentkante, gedämpfte Kursivschrift |
 | Code | `code`, `pre`, `kbd`, `samp`, `var` | Mono; `pre` scrollt horizontal; `kbd` als 2/6-px-Chip |
 | Inline | `a`, `strong`/`b`, `em`/`i`, `u`/`ins`, `s`/`strike`/`del`, `mark`, `small`, `sub`, `sup`, `q`, `abbr`, `time` | erben Typografie; nur Bedeutung wird sichtbar (Unterstrich, Durchstreichen, Akzentmarkierung, hoch/tief ohne Zeilenversatz) |
-| Medien | `img`, `figure`, `figcaption` | Bild rechts im Textfluss, `figure`-Bilder zentriert, Bildunterschrift 11 px gedämpft |
+| Medien | `img`, `figure`, `figcaption` | Bild rechts im Textfluss, `figure`-Bilder zentriert, Bildunterschrift 11 px gedämpft; Block-Bilder tragen einen Zoom-Hinweis (Lupe-Plus) und öffnen die Lightbox |
 | Tabellen | `table`, `caption`, `thead`/`tbody`/`tfoot`, `tr`, `th`, `td` | Scrollrahmen 16 px, Zellen 8 px, Kopf fett auf `surface-raised`, `caption` linksbündig 11 px |
 | Struktur | `hr`, `br`, `wbr`, `details`, `summary` | `hr` 24 px; `details` als 12/16-px-Feld mit Cursor auf `summary` |
 | Bilder-Interaktion | `MediaLightbox` | Klick auf echtes Bild öffnet die In-Page-Ansicht; Icons und Textlinks nicht |

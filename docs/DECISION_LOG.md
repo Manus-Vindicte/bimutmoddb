@@ -1033,3 +1033,16 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Contract:** neuer Abschnitt §3.7 "Raw-Content-Standard" mit der verbindlichen Element-zu-Regel-Tabelle für alle `ALLOWED_TAGS`.
 
 **Verifikation:** Beschreibungshöhe auf 13423 bei 1280 px unverändert 7379 px (keine unbeabsichtigte Streckung), Lesespalte 750 px in der 800-px-Content-Spalte, Bilder schweben rechts (375 px). Typecheck/Build gruen, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-067 - 2026-12-09 - Zoom-Hinweis auf Beschreibungsbildern (Owner)
+
+**Owner-Vorgabe:** "Die bilder sollten eine icon zu vergrößern bekommen".
+
+**Umsetzung:**
+- **Markup im Sanitizer (`html-description.ts`):** Nach der Normalisierung wird jedes Block-Bild in `<span class="mod-image-frame">…<span class="mod-image-zoom" aria-hidden="true"></span></span>` gefasst. Community-Icons (`data-icon="true"`) bleiben inline und unverpackt.
+- **Warum im Sanitizer:** DOM-Mutationen im `dangerouslySetInnerHTML`-Container überleben React-Re-Renders nicht (belegt: manuell eingefügter Rahmen war nach dem Aufklappen verschwunden, das `img`-Knotenobjekt war ersetzt). Der Rahmen muss Teil des HTML-Strings sein.
+- **CSS (`globals.css`):** Der Rahmen trägt den Float (`max-width: min(50%, 30rem)`, 4/12/16-px-Ränder), das Bild füllt ihn. Das Zoom-Icon sitzt 8 px von rechts/unten, ist 28 px groß, halbtransparent auf `--surface` und zeichnet eine Lupe mit Plus per CSS-Maske (kein Icon-Font, kein Fremd-SVG im Markup). In `figure` steht der Rahmen zentriert ohne Float; unter 640 px volle Breite.
+- **Aufräumen (`mod-description.tsx`):** Der bestehende Prune-Schritt entfernt bei Tracking-Pixeln und kaputten Bildern auch den leeren Rahmen.
+- **Klickverhalten unverändert:** Das Bild öffnet die In-Page-Lightbox; der Hinweis ist dekorativ (`aria-hidden`, `pointer-events: none`).
+
+**Verifikation (13423, 1280/1920 px):** 9 Rahmen und 9 Icons, Rahmen 375 px, Icon 28 px, kein Overflow, Beschreibungshöhe unverändert 7379 px; Bild-Knoten bleiben nach dem Aufklappen erhalten. Typecheck/Build gruen, 121/121 Tests (3 Bild-Erwartungen angepasst), 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

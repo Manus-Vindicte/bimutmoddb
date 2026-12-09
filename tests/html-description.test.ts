@@ -19,7 +19,7 @@ describe("ModDB-Beschreibung: Roh-HTML-Sanitizer (D-056)", () => {
     );
 
     expect(html).toBe(
-      `<p><img src="${buildMediaProxyPath("https://cdn.example.org/shot.png")}" alt="Screenshot" width="640" height="360" loading="lazy" decoding="async"></p>`,
+      `<p><span class="mod-image-frame"><img src="${buildMediaProxyPath("https://cdn.example.org/shot.png")}" alt="Screenshot" width="640" height="360" loading="lazy" decoding="async"><span class="mod-image-zoom" aria-hidden="true"></span></span></p>`,
     );
   });
 
@@ -47,7 +47,7 @@ describe("ModDB-Beschreibung: Roh-HTML-Sanitizer (D-056)", () => {
     );
 
     expect(html).toBe(
-      `<div><img src="${buildMediaProxyPath("https://cdn.example.org/shot.png")}" alt="Screenshot" loading="lazy" decoding="async"></div>`,
+      `<div><span class="mod-image-frame"><img src="${buildMediaProxyPath("https://cdn.example.org/shot.png")}" alt="Screenshot" loading="lazy" decoding="async"><span class="mod-image-zoom" aria-hidden="true"></span></span></div>`,
     );
   });
 
