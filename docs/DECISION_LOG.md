@@ -1072,3 +1072,19 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 - **Ehrliche Platzhalter statt erfundener Zahlen:** Die ModDB-API liefert keine Bewertung, keine Empfehlungen und keine Aspektwerte. Statt "4,6 / 5", "+284 Empfehlungen" oder "92 %" stehen "Unbewertet", "Keine Daten" und "0 Bewertungen"; die Flaeche bleibt fuer echte Daten sichtbar.
 
 **Verifikation:** Typecheck/Build gruen, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Messung bei 1920: Kopfkarte 1536 px, Content 1032, Sidebar 480, Gap 24, Tabs korrekt, kein horizontaler Overflow.
+
+## D-070 - 2026-12-10 - Feedback nach oben, Beschreibung gekuerzt, 1920x1080 geprueft (Owner)
+
+**Owner-Vorgabe:** "Backe Community feedback in den linken Spalte als neues Feedback. Kuerze die Beschreibung. Stelle sicher dass die Seite auf 1920x1080 alle wichtigen Elemente anzeigt."
+
+**Umsetzung:**
+- **Feedback zuerst:** Die Karte steht jetzt direkt unter den Tabs in der linken Spalte (vor Galerie, "Auf einen Blick" und Beschreibung) und heisst "Neuestes Feedback". Sie bleibt ein ehrlicher Leerzustand mit CTA "Bewertung schreiben".
+- **Kurze Beschreibung:** `--desc-clamp` von 2400 px auf **480 px**. Auf 13423 sind das 480 von 6388 px; "Mehr anzeigen" oeffnet die volle Beschreibung weiterhin.
+- **Kompaktere Galerie:** Hauptbild auf 21:9 und max. 18 rem Hoehe begrenzt (statt freiem 16:9).
+- **Dichterer Rhythmus:** `.layout-stack-detail` nutzt 16 px statt 24 px zwischen Kopfkarte, Tabs und Inhalt.
+
+**Messung bei 1920x1080 (13423):** Kopfkarte endet 466, Tabs 533. Im ersten Screen voll sichtbar: Neuestes Feedback (549-719), Kompatibilitaet (549-715), Player Choice (731-918), Mod Intelligence (934-1066). Angeschnitten: Galerie (731-1190). Darunter (Scroll): Auf einen Blick, Beschreibung, Autoren (ab 1082), Details (ab 1226). Kein horizontaler Overflow.
+
+**Grenze der Referenz:** Die Owner-Referenz selbst ist bei 1200 px Breite 1250 px hoch; alle fuenf Sidebar-Panels und die volle linke Spalte passen bei 1080 px Hoehe nicht ohne massive Verluste zusammen in den ersten Screen. Die Verdichtung bringt die Kernbereiche in Sicht, der Rest bleibt normal scrollbar.
+
+**Qualifikation:** Typecheck/Build gruen, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.

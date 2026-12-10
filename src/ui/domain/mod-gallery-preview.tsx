@@ -27,7 +27,7 @@ export function ModGalleryPreview({ items }: { items: LightboxImage[] }) {
           type="button"
           onClick={() => setOpen(active)}
           aria-label={`Bild öffnen: ${current.caption ?? current.alt}`}
-          className="group relative block aspect-[16/9] w-full focus-visible:outline-2 focus-visible:outline-accent"
+          className="group relative block aspect-[21/9] max-h-72 w-full focus-visible:outline-2 focus-visible:outline-accent"
         >
           <Image src={current.src} alt={current.alt} fill sizes="(min-width: 1280px) 60vw, 100vw" className="object-cover" />
           <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-overlay/70 px-2 py-0.5 text-fluid-2xs font-semibold text-ink">

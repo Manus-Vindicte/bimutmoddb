@@ -134,6 +134,11 @@
     gap: var(--gap-layout);
   }
 
+  /* Mod-Detail: dichterer Rhythmus, damit bei 1920x1080 mehr in den ersten Screen passt (D-070). */
+  .layout-stack-detail {
+    gap: var(--space-4);
+  }
+
   /* Kopfblock: Header, Statistik und Tabs hängen enger zusammen. */
   .layout-stack-tight {
     display: flex;

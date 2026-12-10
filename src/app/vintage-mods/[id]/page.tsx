@@ -224,7 +224,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
           </Card>
         </div>
       ) : (
-        <div className="layout-stack mx-auto w-full max-w-[var(--shell-max-detail)]">
+        <div className="layout-stack layout-stack-detail mx-auto w-full max-w-[var(--shell-max-detail)]">
           <Breadcrumbs items={[{ href: "/vintage-mods", label: "Live-Katalog" }, { label: result.data.name }]} />
 
           <div className="layout-stack-tight">
@@ -253,6 +253,12 @@ export default async function VintageModDetailPage({ params, searchParams }: {
             <div className="stack-content min-w-0">
               {current === "overview" && (
                 <>
+                  <CommunityFeedback
+                    modId={result.data.id}
+                    modName={result.data.name}
+                    commentCount={result.data.commentCount}
+                  />
+
                   {gallery.length > 0 && (
                     <Card className="panel-pad">
                       <ModGalleryPreview items={gallery} />
@@ -273,12 +279,6 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                       )}
                     </div>
                   </Card>
-
-                  <CommunityFeedback
-                    modId={result.data.id}
-                    modName={result.data.name}
-                    commentCount={result.data.commentCount}
-                  />
                 </>
               )}
 
@@ -537,7 +537,7 @@ function CommunityFeedback({ modId, modName, commentCount }: { modId: number; mo
     <Card className="panel-pad">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-fluid-base font-semibold">
-          <UsersRound className="size-4 text-ink-muted" aria-hidden /> Community-Feedback
+          <UsersRound className="size-4 text-ink-muted" aria-hidden /> Neuestes Feedback
         </h2>
         <p className="text-fluid-2xs text-ink-muted">
           0 Bewertungen · {commentCount.toLocaleString("de-DE")} Kommentare · Keine Empfehlungen
