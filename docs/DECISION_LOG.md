@@ -1088,3 +1088,33 @@ ole=region) laedt Details bei Bedarf vom neuen lokalen read-only Endpunkt src/ap
 **Grenze der Referenz:** Die Owner-Referenz selbst ist bei 1200 px Breite 1250 px hoch; alle fuenf Sidebar-Panels und die volle linke Spalte passen bei 1080 px Hoehe nicht ohne massive Verluste zusammen in den ersten Screen. Die Verdichtung bringt die Kernbereiche in Sicht, der Rest bleibt normal scrollbar.
 
 **Qualifikation:** Typecheck/Build gruen, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS.
+
+## D-071 - 2026-12-10 - PT-BMD-008: Single-Screen Project Overview V3
+
+**Owner-Vorgabe:** PT-BMD-008 (UX_REFINEMENT, Mod-Detail, Ziel 1920x1080, Single Screen First) als verbindliches Layout.
+
+**Umsetzung:**
+- **Layout Contract:** 1124 px gesamt (800 Content + 24 Gap + 300 Sidebar), Abschnittsgap 16 px. Vertikales Budget (Shell 56, Breadcrumb 32, Header 160, Tabs 44, Galerie 300, Kurzbeschreibung 100, Community 180, Abstaende 96 = max. 968) ist im Contract dokumentiert.
+- **Project Header:** kompakter Kopf mit Logo, Titel + Autor in einer Zeile, dreizeilig gekappter Kurzbeschreibung, platzsparenden Tags (max. 5 + Sammelbadge), gestapelten Download-Aktionen und einzeiliger Inline-Statistik (Downloads, Follows, Bewertung, Kommentare, +1-Empfehlungen). Keine Erklarungstexte.
+- **Tabs:** Uebersicht, Versionen, Galerie, Community, Intelligence, Abhaengigkeiten; alte URLs bleiben Aliase. Auf Community die Chips Bewertungen (0) und Diskussion (n).
+- **Content:** Galerie-Karussell mit Zaehler und Thumbnails, Kurzbeschreibung mit Disclosure (96 px, "Vollstaendige Beschreibung anzeigen"), Community-Bereich mit Bewertungsuebersicht (Positiv/Trade-off, kein Sterne-System) und Diskussionsblock nebeneinander.
+- **Decision Sidebar:** Kompatibilitaet & Abhaengigkeiten (Versionen und Abhaengigkeiten als Disclosure), Player Choice (Erfahrungsaspekte + Bewertungsaktion), Mod Intelligence, Projektinformationen/Autoren/Quellen als ein kompakter Accordion-Bereich.
+- **Wiederverwendbar:** neues `Disclosure`-Primitive in `ui/primitives.tsx`, `ModGalleryPreview` in `ui/domain/mod-gallery-preview.tsx`, Beschreibungs-Disclosure erweitert (`footer` nur im geoeffneten Zustand).
+- **Ehrliche Datenlage:** Die ModDB-API liefert keine Bewertung, Empfehlungen oder Aspektwerte. Es stehen "Unbewertet", "Keine Daten", "0 Bewertungen" statt erfundener Zahlen.
+
+**Qualification (`tools/qualify-overview.mjs`, drei Mods: 13423 mit Galerie, 42 ohne Galerie, 16 langer Name):**
+
+| Viewport | Mod | X-Overflow | Entscheidungsbereich bis | Vertikaler Overflow |
+|---|---|---:|---:|---:|
+| 1920x1080 CSS | 13423 | 0 | 1069 px | 0 px |
+| 1920x1080 CSS | 42 | 0 | 1062 px | 0 px |
+| 1920x1080 CSS | 16 | 0 | 1069 px | 0 px |
+| 1920x950 (Browserleisten ca. 130 px) | 13423 | 0 | 1069 px | 119 px |
+| 1280x720 | 13423 | 0 | 1069 px | 349 px |
+| 390x844 mobil | 13423 | 0 | 2077 px | 1233 px |
+
+Beschreibung oeffnen/schliessen: 96 -> 7180 -> 96 px (13423); 96 -> 118 -> 96 (42); 96 -> 9115 -> 96 (16). Auf 1920x1080 passt der komplette Entscheidungsbereich in den ersten Screen; mit realen Browserleisten, bei 1280x720 und mobil ist natuerliches Scrollen noetig (wie im Contract erlaubt). Die Browserleisten-Hoehe ist eine Annahme (130 px), da sie von Browser und Zoom abhaengt.
+
+**Regression:** Typecheck/Build gruen, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Vorher/Nachher-Screenshots liegen unter `evidence/screenshots/pt-bmd-008-*` (gitignored).
+
+**Status: STOP FOR OWNER REVIEW.**

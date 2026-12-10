@@ -5,6 +5,7 @@
  */
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import clsx from "clsx";
+import { ChevronDown } from "lucide-react";
 
 export const cx = clsx;
 
@@ -297,5 +298,25 @@ export function Pagination({ page, pages, makeHref }: { page: number; pages: num
       <span className="rounded-full border border-border bg-surface px-3 py-1 tabular-nums text-fluid-xs text-ink-secondary">{page} / {pages}</span>
       {page < pages && <a className={buttonClass("secondary", "sm")} href={makeHref(page + 1)}>›</a>}
     </nav>
+  );
+}
+
+/* ---------------- Disclosure ---------------- */
+
+/** Natives <details> im Mineral-Look: wiederverwendbar fuer Accordion-Inhalte. */
+export function Disclosure({ summary, children, defaultOpen, className }: {
+  summary: ReactNode;
+  children: ReactNode;
+  defaultOpen?: boolean;
+  className?: string;
+}) {
+  return (
+    <details open={defaultOpen} className={cx("group rounded-md border border-border bg-surface-raised/40", className)}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1.5 text-fluid-2xs font-semibold text-ink-secondary hover:text-ink">
+        <span>{summary}</span>
+        <ChevronDown className="size-3.5 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="border-t border-border px-2.5 py-2">{children}</div>
+    </details>
   );
 }

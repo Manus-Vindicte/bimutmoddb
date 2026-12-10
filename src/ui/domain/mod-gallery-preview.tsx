@@ -27,7 +27,7 @@ export function ModGalleryPreview({ items }: { items: LightboxImage[] }) {
           type="button"
           onClick={() => setOpen(active)}
           aria-label={`Bild öffnen: ${current.caption ?? current.alt}`}
-          className="group relative block aspect-[21/9] max-h-72 w-full focus-visible:outline-2 focus-visible:outline-accent"
+          className="group relative block aspect-[21/9] max-h-52 w-full focus-visible:outline-2 focus-visible:outline-accent"
         >
           <Image src={current.src} alt={current.alt} fill sizes="(min-width: 1280px) 60vw, 100vw" className="object-cover" />
           <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-overlay/70 px-2 py-0.5 text-fluid-2xs font-semibold text-ink">
@@ -61,7 +61,7 @@ export function ModGalleryPreview({ items }: { items: LightboxImage[] }) {
         )}
       </div>
       {items.length > 1 && (
-        <ul className="mt-3 grid grid-cols-5 gap-2" aria-label="Vorschaubilder">
+        <ul className="mt-2 grid grid-cols-5 gap-1.5" aria-label="Vorschaubilder">
           {items.slice(0, 5).map((item, position) => (
             <li key={`${item.src}-${position}`}>
               <button
@@ -70,11 +70,11 @@ export function ModGalleryPreview({ items }: { items: LightboxImage[] }) {
                 aria-label={`Vorschau ${position + 1}: ${item.caption ?? item.alt}`}
                 aria-current={position === active ? "true" : undefined}
                 className={cx(
-                  "relative block aspect-[16/9] w-full overflow-hidden rounded-md border bg-surface-raised",
+                  "relative block h-10 w-full overflow-hidden rounded-md border bg-surface-raised",
                   position === active ? "border-accent" : "border-border hover:border-border-glow",
                 )}
               >
-                <Image src={item.src} alt="" fill sizes="20vw" className="object-cover" />
+                <Image src={item.src} alt="" fill sizes="15vw" className="object-cover" />
               </button>
             </li>
           ))}

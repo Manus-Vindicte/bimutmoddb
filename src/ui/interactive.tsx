@@ -89,9 +89,9 @@ export function Modal({ open, onClose, title, children, wide, side }: { open: bo
 
 /* ---------------- Tabs (URL-syncfähig via query) ---------------- */
 
-export function Tabs({ tabs, current, baseHref }: { tabs: { key: string; label: string }[]; current: string; baseHref: string }) {
+export function Tabs({ tabs, current, baseHref, compact }: { tabs: { key: string; label: string }[]; current: string; baseHref: string; compact?: boolean }) {
   return (
-    <div role="tablist" aria-label="Abschnitte" className="flex flex-wrap gap-4 border-b border-border pb-3">
+    <div role="tablist" aria-label="Abschnitte" className={cx("flex flex-wrap border-b border-border", compact ? "gap-3 pb-1" : "gap-4 pb-3")}>
       {tabs.map((t) => {
         const active = t.key === current;
         return (
@@ -101,7 +101,8 @@ export function Tabs({ tabs, current, baseHref }: { tabs: { key: string; label: 
             aria-selected={active}
             href={`${baseHref}${baseHref.includes("?") ? "&" : "?"}tab=${t.key}`}
             className={cx(
-              "fluid-press relative rounded-full px-4 py-2 text-fluid-sm whitespace-nowrap transition-all",
+              "fluid-press relative rounded-full whitespace-nowrap transition-all",
+              compact ? "px-3 py-1.5 text-fluid-xs" : "px-4 py-2 text-fluid-sm",
               active
                 ? "bg-accent-soft font-semibold text-accent"
                 : "text-ink-secondary hover:bg-surface-raised hover:text-ink",

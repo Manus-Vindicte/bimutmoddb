@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Boxes, Cog, Hammer, MessageSquare, Star, Tag, Train, UsersRound, Wrench } from "lucide-react";
-import { Badge, Breadcrumbs, Card, ProgressBar, StatusDot, buttonClass } from "@/ui/primitives";
+import { MessageSquare, Star, ThumbsUp, UsersRound } from "lucide-react";
+import { Badge, Breadcrumbs, Card, Disclosure, ProgressBar, StatusDot, buttonClass } from "@/ui/primitives";
 import { Tabs } from "@/ui/interactive";
 import { PublicShell } from "@/ui/shell/shells";
 import { ModDescription } from "@/ui/domain/mod-description";
@@ -44,7 +44,7 @@ const TAB_ALIASES: Record<string, (typeof TABS)[number]["key"]> = {
  */
 function SideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card className="p-4">
+    <Card className="p-3">
       <section className="flex flex-col gap-2">
         <h2 className="text-fluid-sm font-semibold text-ink">{title}</h2>
         {children}
@@ -66,12 +66,8 @@ function galleryImages(shots: VintageModScreenshot[]) {
   });
 }
 
-/** Kompakte Spielversions-Anzeige fuer die Kompatibilitaets-Karte. */
-function versionLabel(versions: string[]): string {
-  if (versions.length === 0) return "unbekannt";
-  const visible = versions.slice(0, 2).join(", ");
-  return versions.length > 2 ? `${visible} +${versions.length - 2}` : visible;
-}
+/** Zentrale Erfahrungsaspekte der Player-Choice-Sidebar (PT-BMD-008). */
+const EXPERIENCE_ASPECTS = ["Fun", "Balance", "Performance", "Mehrspieler", "Kompatibilität"] as const;
 
 /**
  * Erklaerbare Heuristik (D-027/D-028/D-042): Qualitaet des Veroeffentlichungs-
@@ -231,7 +227,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
             <ModShowPanel mod={result.data} />
           </div>
 
-          <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} />
+          <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} compact />
 
           {current === "community" && (
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -250,35 +246,38 @@ export default async function VintageModDetailPage({ params, searchParams }: {
           )}
 
           <div className="layout-body mod-detail-layout">
-            <div className="stack-content min-w-0">
+            <div className="stack-content min-w-0 gap-2">
               {current === "overview" && (
                 <>
-                  <CommunityFeedback
-                    modId={result.data.id}
-                    modName={result.data.name}
-                    commentCount={result.data.commentCount}
-                  />
-
                   {gallery.length > 0 && (
-                    <Card className="panel-pad">
+                    <Card className="p-4">
                       <ModGalleryPreview items={gallery} />
                     </Card>
                   )}
 
-                  {result.data.tags.length > 0 && <ModGlance tags={result.data.tags} />}
-
-                  <Card className="panel-pad">
-                    <div className="reading-measure flex flex-col gap-3">
-                      <h2 className="text-fluid-base font-semibold">Über diesen Mod</h2>
-                      <ModDescription html={result.data.descriptionHtml} />
-                      {result.data.originalDescriptionAvailable && (
-                        <p className="border-t border-border pt-3 text-fluid-2xs text-ink-muted">
-                          Inhalt und Struktur stammen aus der Originalbeschreibung der ModDB. Bismut entfernt Skripte, Inline-Styles und fremde Klassen und rendert alles im eigenen Layout; Bilder liegen im lokalen Cache. Die vollständige Beschreibung findest du
-                          {result.data.originalUrl ? <> auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a></> : " auf der ModDB (keine öffentliche Seite verlinkt)"}.
-                        </p>
-                      )}
+                  <Card className="p-3">
+                    <div className="flex flex-col gap-2">
+                      <h2 className="text-fluid-sm font-semibold">Kurzbeschreibung</h2>
+                      <ModDescription
+                        html={result.data.descriptionHtml}
+                        expandLabel="Vollständige Beschreibung anzeigen"
+                        collapseLabel="Beschreibung einklappen"
+                        footer={result.data.originalDescriptionAvailable ? (
+                          <p className="text-fluid-2xs leading-relaxed text-ink-muted">
+                            Inhalt und Struktur stammen aus der Originalbeschreibung der ModDB. Bismut entfernt Skripte, Inline-Styles und fremde Klassen und rendert alles im eigenen Layout; Bilder liegen im lokalen Cache. Die vollständige Beschreibung findest du
+                            {result.data.originalUrl ? <> auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a></> : " auf der ModDB (keine öffentliche Seite verlinkt)"}.
+                          </p>
+                        ) : undefined}
+                      />
                     </div>
                   </Card>
+
+                  <CommunityOverview
+                    modId={result.data.id}
+                    modName={result.data.name}
+                    commentCount={result.data.commentCount}
+                    originalUrl={result.data.originalUrl}
+                  />
                 </>
               )}
 
@@ -373,42 +372,50 @@ export default async function VintageModDetailPage({ params, searchParams }: {
               )}
             </div>
 
-            <aside className="stack-panels" aria-label="Details und Metadaten">
-              <SideCard title="Kompatibilität">
-                <dl className="flex flex-col gap-2 text-fluid-xs">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-ink-muted">Spielversion</dt>
-                    <dd className="text-right font-semibold tabular-nums text-ink-secondary" title={compatibleVersions.join(", ") || "keine Angabe"}>
-                      {versionLabel(compatibleVersions)}
-                    </dd>
-                  </div>
+            <aside className="stack-panels" aria-label="Entscheidungshilfe">
+              <SideCard title="Kompatibilität & Abhängigkeiten">
+                <dl className="flex flex-col gap-1.5 text-fluid-xs">
                   <div className="flex items-baseline justify-between gap-4">
                     <dt className="text-ink-muted">Umgebung</dt>
                     <dd className="font-semibold text-accent">{sideLabel(result.data.side)}</dd>
                   </div>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-ink-muted">Abhängigkeiten</dt>
-                    <dd className="text-right font-semibold text-ink-secondary">Keine Angaben</dd>
-                  </div>
                 </dl>
-                <p className="text-fluid-2xs leading-relaxed text-ink-muted">
-                  Deklariert <code className="font-mono">{sideInfo?.declared ?? result.data.side}</code>
-                  {sideInfo?.adjusted ? <> · aus dem Text abgeleitet <code className="font-mono">{sideInfo.effective}</code></> : null}.
-                  {sideInfo?.effective === "server"
-                    ? " Auf dem Server installieren; Clients brauchen die Mod nicht zwingend."
-                    : sideInfo?.effective === "client" ? " Nur auf dem Client nötig." : " Auf Client und Server nutzbar."}
-                </p>
+                <Disclosure summary={`Spielversionen (${compatibleVersions.length})`}>
+                  {compatibleVersions.length > 0 ? (
+                    <div className="flex flex-wrap gap-1">
+                      {compatibleVersions.map((version) => <Badge key={version} tone="accent">{version}</Badge>)}
+                    </div>
+                  ) : (
+                    <p className="text-fluid-2xs text-ink-muted">Keine Spielversion angegeben.</p>
+                  )}
+                </Disclosure>
+                <Disclosure summary="Abhängigkeiten">
+                  <p className="text-fluid-2xs leading-relaxed text-ink-muted">
+                    Keine maschinenlesbare Abhängigkeitsliste in der ModDB-API. Details im Tab „Abhängigkeiten“.
+                  </p>
+                  <p className="mt-1 text-fluid-2xs leading-relaxed text-ink-muted">
+                    Umgebung deklariert <code className="font-mono">{sideInfo?.declared ?? result.data.side}</code>
+                    {sideInfo?.adjusted ? <> · aus dem Text abgeleitet <code className="font-mono">{sideInfo.effective}</code></> : null}.
+                    {sideInfo?.effective === "server"
+                      ? " Auf dem Server installieren; Clients brauchen die Mod nicht zwingend."
+                      : sideInfo?.effective === "client" ? " Nur auf dem Client nötig." : " Auf Client und Server nutzbar."}
+                  </p>
+                </Disclosure>
               </SideCard>
 
               <SideCard title="Player Choice">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-fluid-2xl font-bold leading-none text-ink">–</span>
-                  <span className="text-fluid-2xs text-ink-muted">/ 5</span>
+                <div className="flex items-center justify-between text-fluid-2xs">
+                  <span className="text-ink-muted">Bismut-Bewertungen</span>
+                  <span className="font-semibold tabular-nums text-ink-secondary">0</span>
                 </div>
-                <div className="flex items-center gap-0.5 text-ink-muted" aria-label="Keine Sterne-Bewertung vorhanden">
-                  {Array.from({ length: 5 }).map((_, index) => <Star key={index} className="size-4" aria-hidden />)}
-                </div>
-                <p className="text-fluid-2xs text-ink-muted">0 Bewertungen</p>
+                <ul className="flex flex-col gap-1 text-fluid-2xs" aria-label="Erfahrungsaspekte ohne Bewertung">
+                  {EXPERIENCE_ASPECTS.map((aspect) => (
+                    <li key={aspect} className="flex items-baseline justify-between gap-3">
+                      <span className="text-ink-muted">{aspect}</span>
+                      <span className="font-semibold tabular-nums text-ink-secondary">–</span>
+                    </li>
+                  ))}
+                </ul>
                 <ExperienceShareButton
                   modId={result.data.id}
                   modName={result.data.name}
@@ -422,69 +429,64 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
               {analysis && (
                 <SideCard title="Mod Intelligence">
-                  <ul className="flex flex-col gap-2 text-fluid-2xs">
+                  <ul className="flex flex-col gap-1.5 text-fluid-2xs">
                     <li className="flex items-center gap-2">
                       <StatusDot state={analysis.publicationQuality.score >= 70 ? "ok" : analysis.publicationQuality.score >= 40 ? "warn" : "error"} />
-                      <span className="text-ink-muted">Veröffentlichungsqualität:</span>
-                      <span className="font-semibold tabular-nums text-ink-secondary">{analysis.publicationQuality.score}/100</span>
+                      <span className="text-ink-muted">Veröffentlichungsqualität</span>
+                      <span className="ml-auto font-semibold tabular-nums text-ink-secondary">{analysis.publicationQuality.score}/100</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <StatusDot state={analysis.effortRisk <= 30 ? "ok" : analysis.effortRisk <= 60 ? "warn" : "error"} />
-                      <span className="text-ink-muted">Pflege-Risiko:</span>
-                      <span className="font-semibold tabular-nums text-ink-secondary">{analysis.effortRisk}/100</span>
+                      <span className="text-ink-muted">Pflege-Risiko</span>
+                      <span className="ml-auto font-semibold tabular-nums text-ink-secondary">{analysis.effortRisk}/100</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <StatusDot state="idle" />
-                      <span className="text-ink-muted">Performance:</span>
-                      <span className="font-semibold text-ink-secondary">Keine Daten</span>
+                      <span className="text-ink-muted">Performance</span>
+                      <span className="ml-auto font-semibold text-ink-secondary">Keine Daten</span>
                     </li>
                   </ul>
+                  <Link href={`/vintage-mods/${id}?tab=intelligence`} className="text-fluid-2xs font-semibold text-accent hover:underline">
+                    Analysebericht öffnen →
+                  </Link>
                 </SideCard>
               )}
 
-              <SideCard title="Autoren">
-                <ul className="flex flex-col gap-2">
-                  {result.data.authors.map((author) => (
-                    <li key={author} className="flex items-center gap-2.5 text-fluid-sm text-ink-secondary">
-                      <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-fluid-2xs font-semibold text-accent">{author.slice(0, 1).toUpperCase()}</span>
-                      <span className="truncate">{author}</span>
-                    </li>
-                  ))}
-                  {result.data.authors.length === 0 && <li className="text-fluid-xs text-ink-muted">Keine Autor:innen gemeldet.</li>}
-                </ul>
-              </SideCard>
-
-              <SideCard title="Details">
-                <dl className="flex flex-col gap-1.5 text-fluid-xs">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-ink-muted">Release</dt>
-                    <dd className="font-semibold tabular-nums text-ink-secondary">{result.data.releases.length}</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-ink-muted">Weitere Medien</dt>
-                    <dd className="font-semibold tabular-nums text-ink-secondary">{result.data.screenshotCount}</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-ink-muted">Zuletzt aktualisiert</dt>
-                    <dd className="font-semibold tabular-nums text-ink-secondary">{result.data.lastReleased?.slice(0, 10) ?? "unbekannt"}</dd>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-ink-muted">Lizenz</dt>
-                    <dd className="font-semibold text-ink-secondary">–</dd>
-                  </div>
-                  {result.data.originalUrl && (
-                    <div className="flex items-baseline justify-between gap-4">
-                      <dt className="text-ink-muted">Quelle</dt>
-                      <dd><a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="font-semibold text-accent hover:underline">ModDB-Seite ↗</a></dd>
+              <SideCard title="Projektinformationen">
+                <Disclosure summary="Projektinformationen, Autoren & Quellen">
+                  <div className="flex flex-col gap-3">
+                    <dl className="flex flex-col gap-1 text-fluid-2xs">
+                      <div className="flex justify-between gap-3"><dt className="text-ink-muted">Release</dt><dd className="font-semibold tabular-nums text-ink-secondary">{result.data.releases.length}</dd></div>
+                      <div className="flex justify-between gap-3"><dt className="text-ink-muted">Weitere Medien</dt><dd className="font-semibold tabular-nums text-ink-secondary">{result.data.screenshotCount}</dd></div>
+                      <div className="flex justify-between gap-3"><dt className="text-ink-muted">Zuletzt aktualisiert</dt><dd className="font-semibold tabular-nums text-ink-secondary">{result.data.lastReleased?.slice(0, 10) ?? "unbekannt"}</dd></div>
+                      <div className="flex justify-between gap-3"><dt className="text-ink-muted">Lizenz</dt><dd className="font-semibold text-ink-secondary">–</dd></div>
+                    </dl>
+                    <div className="flex flex-col gap-1">
+                      <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Autoren</p>
+                      <ul className="flex flex-col gap-1.5">
+                        {result.data.authors.map((author) => (
+                          <li key={author} className="flex items-center gap-2 text-fluid-2xs text-ink-secondary">
+                            <span aria-hidden className="grid size-5 place-items-center rounded-full bg-accent-soft text-[0.625rem] font-semibold text-accent">{author.slice(0, 1).toUpperCase()}</span>
+                            <span className="truncate">{author}</span>
+                          </li>
+                        ))}
+                        {result.data.authors.length === 0 && <li className="text-fluid-2xs text-ink-muted">Keine Autor:innen gemeldet.</li>}
+                      </ul>
                     </div>
-                  )}
-                  {result.data.links.map((link) => (
-                    <div key={link.label} className="flex items-baseline justify-between gap-4">
-                      <dt className="text-ink-muted">{link.label}</dt>
-                      <dd><a href={link.url} target="_blank" rel="noreferrer noopener" className="font-semibold text-accent hover:underline">Öffnen ↗</a></dd>
+                    <div className="flex flex-col gap-1">
+                      <p className="text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Quellen</p>
+                      <ul className="flex flex-col gap-1 text-fluid-2xs">
+                        {result.data.originalUrl && (
+                          <li><a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="font-semibold text-accent hover:underline">ModDB-Seite ↗</a></li>
+                        )}
+                        {result.data.links.map((link) => (
+                          <li key={link.label}><a href={link.url} target="_blank" rel="noreferrer noopener" className="font-semibold text-accent hover:underline">{link.label} ↗</a></li>
+                        ))}
+                        {result.data.links.length === 0 && !result.data.originalUrl && <li className="text-ink-muted">Keine Quellen gemeldet.</li>}
+                      </ul>
                     </div>
-                  ))}
-                </dl>
+                  </div>
+                </Disclosure>
               </SideCard>
             </aside>
           </div>
@@ -493,70 +495,60 @@ export default async function VintageModDetailPage({ params, searchParams }: {
     </PublicShell>
   );
 }
-
-/** Icon fuer die "Auf einen Blick"-Leiste: nur aus dem ModDB-Tag abgeleitet. */
-function glanceIcon(tag: string) {
-  const key = tag.toLowerCase();
-  if (/vehicle|transport|train|ship|air/.test(key)) return Train;
-  if (/tool/.test(key)) return Wrench;
-  if (/craft/.test(key)) return Hammer;
-  if (/build|construction|block|decor/.test(key)) return Boxes;
-  if (/tech|machine|industrial/.test(key)) return Cog;
-  return Tag;
-}
-
-/** Vier ModDB-Tags als ruhige Merkmalsleiste (D-069). */
-function ModGlance({ tags }: { tags: string[] }) {
-  return (
-    <Card className="panel-pad">
-      <h2 className="text-fluid-base font-semibold">Auf einen Blick</h2>
-      <ul className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {tags.slice(0, 4).map((tag) => {
-          const Icon = glanceIcon(tag);
-          return (
-            <li key={tag} className="flex items-center gap-2.5">
-              <Icon className="size-5 shrink-0 text-accent" aria-hidden />
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate text-fluid-sm font-semibold text-ink">{tag}</span>
-                <span className="text-fluid-2xs text-ink-muted">ModDB-Tag</span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </Card>
-  );
-}
-
 /**
- * Community-Feedback (D-069): der Platz fuer Bewertungen bleibt sichtbar,
- * aber ohne erfundene Prozentwerte. Live-Mods haben keine Bismut-Bewertungen.
+ * Community-Übersicht (PT-BMD-008): Bewertungen und Diskussion stehen
+ * nebeneinander. Das positive/negative Player-Choice-Modell bleibt – ohne
+ * Fünf-Sterne-System und ohne erfundene Werte.
  */
-function CommunityFeedback({ modId, modName, commentCount }: { modId: number; modName: string; commentCount: number }) {
+function CommunityOverview({ modId, modName, commentCount, originalUrl }: {
+  modId: number;
+  modName: string;
+  commentCount: number;
+  originalUrl: string | null;
+}) {
   return (
-    <Card className="panel-pad">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-fluid-base font-semibold">
-          <UsersRound className="size-4 text-ink-muted" aria-hidden /> Neuestes Feedback
-        </h2>
-        <p className="text-fluid-2xs text-ink-muted">
-          0 Bewertungen · {commentCount.toLocaleString("de-DE")} Kommentare · Keine Empfehlungen
-        </p>
-      </div>
-      <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline gap-2">
-            <span className="text-fluid-2xl font-bold leading-none text-ink">–</span>
-            <span className="text-fluid-xs text-ink-muted">Noch keine Bewertungen in Bismut</span>
-          </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-raised" aria-hidden>
+    <Card className="p-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <section aria-labelledby="community-ratings" className="flex flex-col gap-2">
+          <h2 id="community-ratings" className="flex items-center gap-1.5 text-fluid-sm font-semibold">
+            <ThumbsUp className="size-4 text-ink-muted" aria-hidden /> Community-Bewertungen
+          </h2>
+          <p className="text-fluid-2xs text-ink-muted">Noch keine Bewertungen in Bismut.</p>
+          <div className="h-1.5 overflow-hidden rounded-full bg-surface-raised" aria-hidden>
             <div className="h-full w-0 bg-accent" />
           </div>
-          <p className="mt-3 text-fluid-2xs leading-relaxed text-ink-muted">
-            Aspekte wie Umfang, Atmosphäre, Komplexität oder Performance erscheinen hier, sobald Spieler:innen sie begründet bewerten.
+          <div className="flex items-center justify-between text-fluid-2xs text-ink-muted">
+            <span>Positiv 0</span>
+            <span>Trade-offs 0</span>
+          </div>
+          <ExperienceShareButton
+            modId={modId}
+            modName={modName}
+            commentCount={commentCount}
+            variant="secondary"
+            size="sm"
+            className="self-start"
+            label="Bewertung schreiben"
+            icon="pencil"
+          />
+        </section>
+
+        <section aria-labelledby="community-discussion" className="flex flex-col gap-2 border-t border-border pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+          <h2 id="community-discussion" className="flex items-center gap-1.5 text-fluid-sm font-semibold">
+            <MessageSquare className="size-4 text-ink-muted" aria-hidden /> Aktuelle Diskussion
+          </h2>
+          <p className="text-fluid-2xs text-ink-muted">{commentCount.toLocaleString("de-DE")} Kommentare in der ModDB</p>
+          <p className="text-fluid-2xs leading-relaxed text-ink-muted">
+            Die Diskussion läuft auf der offiziellen ModDB-Seite; Bismut importiert keine Kommentare.
           </p>
-        </div>
-        <ExperienceShareButton modId={modId} modName={modName} commentCount={commentCount} variant="secondary" label="Bewertung schreiben" icon="pencil" />
+          {originalUrl ? (
+            <a href={originalUrl} target="_blank" rel="noreferrer noopener" className={buttonClass("secondary", "sm", "self-start")}>
+              Diskussion öffnen ↗
+            </a>
+          ) : (
+            <span className="text-fluid-2xs text-ink-muted">Keine öffentliche Seite verlinkt.</span>
+          )}
+        </section>
       </div>
     </Card>
   );

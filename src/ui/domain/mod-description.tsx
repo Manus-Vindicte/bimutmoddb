@@ -11,12 +11,23 @@
  * "Mehr anzeigen" vollstaendig geoeffnet. Die Lesespalte ist 1000 px breit und
  * horizontal zentriert; der Text bleibt linksbuendig.
  */
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { MediaLightbox, type LightboxImage } from "@/ui/media-lightbox";
 import { buttonClass } from "@/ui/primitives";
 
-export function ModDescription({ html }: { html: string }) {
+export function ModDescription({
+  html,
+  expandLabel = "Mehr anzeigen",
+  collapseLabel = "Weniger anzeigen",
+  footer,
+}: {
+  html: string;
+  expandLabel?: string;
+  collapseLabel?: string;
+  /** Zusatzinhalt, der erst mit der vollstaendigen Beschreibung erscheint. */
+  footer?: ReactNode;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const clamp = useRef<HTMLDivElement>(null);
   const [images, setImages] = useState<LightboxImage[]>([]);
@@ -123,9 +134,10 @@ export function ModDescription({ html }: { html: string }) {
           className={buttonClass("secondary", "sm", "self-start")}
         >
           {expanded ? <ChevronUp className="size-3.5" aria-hidden /> : <ChevronDown className="size-3.5" aria-hidden />}
-          {expanded ? "Weniger anzeigen" : "Mehr anzeigen"}
+          {expanded ? collapseLabel : expandLabel}
         </button>
       )}
+      {expanded && footer}
       <MediaLightbox images={images} index={index} onClose={() => setIndex(null)} onIndexChange={setIndex} />
     </>
   );

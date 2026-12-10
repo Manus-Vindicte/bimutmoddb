@@ -10,13 +10,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { Download, ShieldCheck } from "lucide-react";
 import { Modal } from "@/ui/interactive";
-import { Badge, buttonClass } from "@/ui/primitives";
+import { Badge, buttonClass, type ButtonSize } from "@/ui/primitives";
 
-export function InstallDemoButton({ modName, version, fileUrl, originalUrl }: {
+export function InstallDemoButton({ modName, version, fileUrl, originalUrl, size = "md" }: {
   modName: string;
   version: string | null;
   fileUrl: string | null;
   originalUrl: string | null;
+  size?: ButtonSize;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -26,7 +27,7 @@ export function InstallDemoButton({ modName, version, fileUrl, originalUrl }: {
         type="button"
         onClick={() => setOpen(true)}
         title="Konzept-Demo: Bismut installiert nichts"
-        className={buttonClass("secondary", "md", "w-full")}
+        className={buttonClass("secondary", size, "w-full")}
       >
         <Download className="size-4" aria-hidden /> Install in Bismut
       </button>

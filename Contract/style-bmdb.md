@@ -80,8 +80,10 @@ Daraus abgeleitet: `--gap-inline` (8), `--gap-component` (12), `--gap-layout` (2
 | Abschnitt | vertikaler Rhythmus | `layout-stack`, `space-y-gap-page`, `mt-section` |
 | Abschnittskopf | Abstand zum Inhalt | `layout-stack-tight` (16), `mb-gap-card` (`SectionHeading`) |
 | Zweispalter | Content + Sidebar | `layout-body` (24 px Gap, ab `xl` 2 Spalten) |
-| Mod-Detail-Spalte | Detailseite | `--shell-max-detail` 1600 px, Sidebar `min(30rem, 32%)` (D-069) |
+| Mod-Detail-Spalte | Detailseite | `--shell-max-detail` 1124 px = 800 Content + 24 Gap + 300 Sidebar (PT-BMD-008) |
 | Lesespalte | Beschreibung | `reading-measure` (max. 1000 px, horizontal zentriert) |
+
+**Vertikales Budget der Mod-Detail-Übersicht (PT-BMD-008):** Application Shell 56 px, Breadcrumb 32 px, Project Header 160 px, Tabs 44 px, Galerie 300 px, Kurzbeschreibung 100 px, Community-Bereich 180 px, Abstände 96 px – Ziel max. 968 px. Die tatsächlich verfügbare Browser-Viewport-Höhe ist maßgeblich; auf kleineren Viewports ist natürliches Scrollen erlaubt.
 | Kartenstapel | Karten in einer Spalte | `stack-content` (12), `flex flex-col gap-4` (16) |
 | Sidebar | Panels untereinander | `stack-panels` (16); Panel-Padding `p-4` (16, A3) |
 | Kennzahlen | kompakte Inline-Leiste | `flex w-fit max-w-full flex-wrap ... gap-x-6 gap-y-2` (A3) |
@@ -249,7 +251,7 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 - **Keine neuen Tabs für Bilder.** Die Bildansicht ist eine In-Page-Lightbox (`src/ui/media-lightbox.tsx`, Esc/Pfeiltasten, Fokus-Rückgabe). Ein Bild öffnet nie einen neuen Browser-Tab.
 - **Community-HTML wird neu gestylt, nicht übernommen.** `sanitizeDescriptionHtml` entfernt Skripte, Styles, Klassen, IDs und fremde Attribute; `.mod-description` in `globals.css` gibt jedem erlaubten Element Mineral-Typografie. Alle dort gesetzten Abstände sind Vielfache von 2 px; Schriftgrößen nutzen `--text-*`.
 - **Normalisierung (D-061):** Bedeutungslose `span`-Wrapper entfallen (mit Trenner, wo Quellzeilen ohne Leerzeichen aneinanderstossen), leere `&nbsp;`-/`<br>`-Blöcke werden entfernt, `<center>` wird nicht übernommen (Text bleibt linksbündig), fehlende Leerzeichen nach fetten Zwischentiteln werden ergänzt. Tracking-Pixel (≤ 2 px) und kaputte Bilder entfernt der Client beim Laden.
-- **Beschreibung (D-062):** Lesespalte `--reading-measure` = **1000 px**, horizontal zentriert, Text ausdrücklich linksbündig; 16 px (`--text-base`), Zeilenhöhe 1.65. Sehr lange Beschreibungen werden ab `--desc-clamp` (480 px, D-070) eingeklappt und über „Mehr anzeigen“ vollständig geöffnet. Bilder schweben rechts (max. 50 % / 30 rem breit, 20 rem hoch), der Text umfließt sie; unter 640 px volle Breite zentriert (D-064). Vollbild über die Lightbox.
+- **Beschreibung (D-062):** Lesespalte `--reading-measure` = **1000 px**, horizontal zentriert, Text ausdrücklich linksbündig; 16 px (`--text-base`), Zeilenhöhe 1.65. Sehr lange Beschreibungen werden ab `--desc-clamp` (96 px, PT-BMD-008) eingeklappt und über „Vollständige Beschreibung anzeigen“ vollständig geöffnet. Bilder schweben rechts (max. 50 % / 30 rem breit, 20 rem hoch), der Text umfließt sie; unter 640 px volle Breite zentriert (D-064). Vollbild über die Lightbox.
 - **Panel-Titel (D-062):** Lesefläche 16 px, Metadaten-Panels 14 px, Mikrolabels 11 px uppercase. Padding: Lesefläche 24 px, Metadaten-Panels 16 px.
 - **Beschreibungsbilder:** Block-Bilder schweben rechts (max. 50 % / 30 rem breit, max. 20 rem hoch, D-064), `object-fit: contain`, 1-px-Rahmen; in `figure` stehen sie zentriert ohne Float. Jedes Block-Bild trägt unten rechts einen Zoom-Hinweis (Lupe-Plus, D-067) und öffnet die Lightbox; Icons (`data-icon="true"`, ≤ 96 px) bleiben inline und ohne Rahmen.
 
