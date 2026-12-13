@@ -7,6 +7,9 @@ const nextConfig = {
       { protocol: "https", hostname: "mods.vintagestory.at" },
     ],
   },
+  outputFileTracingIncludes: {
+    "/*": ["./.next/server/app/**/page_client-reference-manifest.js"],
+  },
 };
 
 export default nextConfig;
