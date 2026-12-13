@@ -51,7 +51,7 @@ and route/interaction checks do not equal an approved public release.
 | Responsive display qualification | PASS | 230 screenshots, 9 viewports, Light/Dark; 0 overflow and browser-error findings |
 | Player Choice flows | PASS | 24 screenshots; 7/7 interactions |
 | Keyboard/focus | PASS | Skip link first; 10 focus stops; visible focus indicator |
-| External preview/deployment | Not performed | No host target or public release authorization in scope |
+| External preview/deployment | PARTIAL | Protected Preview deployment `bismut/bismut-moddb-preview` at `https://bismut-moddb-preview-9w3de455e-bismut.vercel.app`, built from `90f1eb05d85df4b77f13b0f94757bd7021490692`; Vercel Authentication is enabled. Authenticated CLI requests returned HTTP 200 for `/`, `/vintage-mods`, and `/vintage-mods/1745` (live ModDB record “ImGui”). Interactive browser login and post-login route checks remain unverified. |
 
 ## Local production preview
 
