@@ -142,8 +142,8 @@ export async function LiveModCatalog({
 
             <div className="mt-row-sm flex flex-col gap-row-sm">
               <p className="text-fluid-xs text-ink-muted">{isModpackCatalog ? "Vintage ModDB · offizieller Modpack-Tag · read-only" : "Offizieller Read-only-Katalog · keine erfundenen Community-Wertungen"}</p>
-              <Link href={isModpackCatalog ? "/modpacks" : "/mods?source=community"} className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">
-                {isModpackCatalog ? "Bismut-Modpacks ansehen" : "Bismut-Community-Demo ansehen"}
+              <Link href={isModpackCatalog ? "/modpacks" : "/player-choice"} className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">
+                {isModpackCatalog ? "Bismut-Modpacks ansehen" : "Player Choice ansehen"}
               </Link>
             </div>
 
