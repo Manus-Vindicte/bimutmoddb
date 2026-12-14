@@ -1,0 +1,36 @@
+# Zustands- und Sichtprüfung Katalog · Detail · Creator (PT-BMD-021)
+
+**Datum:** 2026-12-14 · **Basis:** `main` nach `a956d07` · **Methode:** Playwright gegen den laufenden Produktions-Build auf echten Routen und echten VS-Daten, `reducedMotion: reduce`, 1920×1080 und 390×844.
+
+## Fokus
+
+Tastatur-Durchlauf mit je 14 Tab-Stops auf `/vintage-mods`, `/vintage-mods/13423` und `/studio/ingest`:
+
+- **0 Elemente ohne sichtbaren Fokusindikator** (Outline oder Box-Shadow vorhanden).
+
+## Leer- und Fehlerzustände
+
+| Fall | Route | Befund |
+|---|---|---|
+| Suche ohne Treffer | `/vintage-mods?q=zzzzzzzzzzzz` | ehrlicher Leerzustand „Keine Live-Treffer" |
+| Unbekannte Mod-ID | `/vintage-mods/999999` | ehrlicher Fehler-/Nicht-gefunden-Zustand, kein Mock-Datenersatz |
+| Ungültiges ZIP | `/studio/ingest` | „Struktur mit Fehlern" + konkreter Grund (fflate-Prüfung) |
+| Gültiges ZIP | `/studio/ingest` | „Struktur bestanden" + modinfo; Entfernen räumt den Bericht ab |
+| Reduced Motion | alle drei Routen | `animate-pulse` → `none` |
+
+Hinweis: die unbekannte Mod-ID bietet in der geprüften Ansicht keinen erneuten Versuch-Link; der Fehler ist aber klar benannt.
+
+## Visuelle Regression
+
+`node tools/qualify-visual.mjs http://localhost:3111 pt-bmd-021`:
+
+- **6/6 Aufnahmen bestanden** (Startseite, Katalog, Detail × Desktop 1920×1080 / Mobile 390×844).
+- **Horizontaler Overflow: 0 px** in allen Fällen.
+- **Reduced Motion aktiv** (`pulseAnimation: none`).
+- Aufnahmen lagen zur Prüfung in `evidence/visual/pt-bmd-021/` (nicht committet; frühere Vorher/Nachher-Sätze sind unter `evidence/visual/pt-bmd-014-*` und `pt-bmd-015-after` committet).
+
+## Grenzen
+
+- Ladezustände sind flüchtig und wurden nicht als Screenshot eingefangen.
+- Katalog/Detail-Pixelvergleiche bleiben durch Live-Daten und Bildlade-Zeitpunkte verrauscht; bewertet werden Strukturmetriken, nicht Pixelgleichheit.
+- Auth, Kommentare und offizieller Upload bleiben gated (kein Provider/DB in diesem Checkout).
