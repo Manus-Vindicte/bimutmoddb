@@ -34,3 +34,15 @@ Hinweis: die unbekannte Mod-ID bietet in der geprüften Ansicht keinen erneuten 
 - Ladezustände sind flüchtig und wurden nicht als Screenshot eingefangen.
 - Katalog/Detail-Pixelvergleiche bleiben durch Live-Daten und Bildlade-Zeitpunkte verrauscht; bewertet werden Strukturmetriken, nicht Pixelgleichheit.
 - Auth, Kommentare und offizieller Upload bleiben gated (kein Provider/DB in diesem Checkout).
+
+## Deterministischer Ladezustands-Nachweis (PT-BMD-022)
+
+Eine temporäre Vorschau-Route (nach der Aufnahme wieder entfernt) rendert die echten `loading.tsx`-Komponenten von Katalog und Detail isoliert.
+
+- **Desktop 1920×1080 und Mobile 390×844:**
+  - `aria-busy`-Labels: `["Live-Katalog wird geladen","Mod-Details werden geladen"]`
+  - 42 Skeleton-Blöcke
+  - `pulseAnimation: none` unter Reduced Motion
+  - horizontaler Overflow: 0 px
+- Aufnahmen: `evidence/visual/loading-desktop.png`, `evidence/visual/loading-mobile.png` (nicht committet).
+- Ein echter Navigationsübergang ließ sich im laufenden Build nicht deterministisch einfrieren (Prefetch/Hydration); die isolierte Darstellung der produktiven Lade-Komponenten ist der belastbare Nachweis.
