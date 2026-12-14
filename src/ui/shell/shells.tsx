@@ -179,7 +179,9 @@ export function Footer({ wide }: { wide?: boolean }) {
             <nav aria-label="Arbeitsbereiche" className="grid gap-1.5">
               <Link href="/workspace" className="hover:text-accent transition-colors">{t("nav.workspace")}</Link>
               <Link href="/studio" className="hover:text-accent transition-colors">{t("nav.studio")}</Link>
-              <Link href="/admin" className="hover:text-accent transition-colors">{t("nav.admin")}</Link>
+              {process.env.NODE_ENV !== "production" && (
+                <Link href="/admin" className="hover:text-accent transition-colors">{t("nav.admin")}</Link>
+              )}
               <Link href="/settings" className="hover:text-accent transition-colors">{t("nav.settings")}</Link>
             </nav>
           </div>

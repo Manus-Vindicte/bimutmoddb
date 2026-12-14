@@ -64,13 +64,15 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
               <Download className="size-4" aria-hidden /> Download
             </a>
           )}
-          <InstallDemoButton
-            modName={mod.name}
-            version={latest?.version ?? null}
-            fileUrl={latest?.fileUrl ?? null}
-            originalUrl={mod.originalUrl}
-            size="sm"
-          />
+          {process.env.NODE_ENV !== "production" && (
+            <InstallDemoButton
+              modName={mod.name}
+              version={latest?.version ?? null}
+              fileUrl={latest?.fileUrl ?? null}
+              originalUrl={mod.originalUrl}
+              size="sm"
+            />
+          )}
         </div>
       </div>
 

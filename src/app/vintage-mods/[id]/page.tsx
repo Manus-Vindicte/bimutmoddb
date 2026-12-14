@@ -416,15 +416,17 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                     </li>
                   ))}
                 </ul>
-                <ExperienceShareButton
-                  modId={result.data.id}
-                  modName={result.data.name}
-                  commentCount={result.data.commentCount}
-                  variant="secondary"
-                  className="w-full"
-                  label="Bewertung schreiben"
-                  icon="pencil"
-                />
+                {process.env.NODE_ENV !== "production" && (
+                  <ExperienceShareButton
+                    modId={result.data.id}
+                    modName={result.data.name}
+                    commentCount={result.data.commentCount}
+                    variant="secondary"
+                    className="w-full"
+                    label="Bewertung schreiben"
+                    icon="pencil"
+                  />
+                )}
               </SideCard>
 
               {analysis && (
@@ -521,16 +523,18 @@ function CommunityOverview({ modId, modName, commentCount, originalUrl }: {
             <span>Positiv 0</span>
             <span>Trade-offs 0</span>
           </div>
-          <ExperienceShareButton
-            modId={modId}
-            modName={modName}
-            commentCount={commentCount}
-            variant="secondary"
-            size="sm"
-            className="self-start"
-            label="Bewertung schreiben"
-            icon="pencil"
-          />
+          {process.env.NODE_ENV !== "production" && (
+            <ExperienceShareButton
+              modId={modId}
+              modName={modName}
+              commentCount={commentCount}
+              variant="secondary"
+              size="sm"
+              className="self-start"
+              label="Bewertung schreiben"
+              icon="pencil"
+            />
+          )}
         </section>
 
         <section aria-labelledby="community-discussion" className="flex flex-col gap-2 border-t border-border pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
