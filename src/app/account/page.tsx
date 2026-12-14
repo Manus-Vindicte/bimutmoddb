@@ -11,7 +11,8 @@ import {
 import { useDemoState } from "@/services/store";
 import { COMMUNITY_ELIGIBILITY_VARIANTS, FIXTURE_PROJECTS } from "@/fixtures/registry";
 import { ToggleChip } from "@/ui/interactive";
-import { BadgeCheck, CircleHelp, IdCard, KeyRound, ShieldQuestion } from "lucide-react";
+import { BadgeCheck, CircleHelp, IdCard, KeyRound, ShieldQuestion, User } from "lucide-react";
+import { ProfileTypeChoice } from "@/ui/domain/profile-type-choice";
 import { getProjectDetail } from "@/services/catalog";
 
 export default function AccountPage() {
@@ -51,6 +52,12 @@ export default function AccountPage() {
       {msg && <p className={msg.ok ? "mb-gap-card text-fluid-sm text-success" : "mb-gap-card text-fluid-sm text-danger"} role="alert">{msg.text}</p>}
 
       <div className="grid gap-gap-card lg:grid-cols-2">
+        {/* Profil-Onboarding (PT-BMD-010): getrennt von Rolle und Grants */}
+        <Card className="p-pad-md">
+          <h2 className="mb-row-md flex items-center gap-2 text-fluid-lg font-semibold"><User className="size-5" /> Profiltyp</h2>
+          <ProfileTypeChoice />
+        </Card>
+
         {/* Bismut-Identität */}
         <Card className="p-pad-md">
           <h2 className="mb-row-md flex items-center gap-2 text-fluid-lg font-semibold"><IdCard className="size-5" /> {t("account.bismut")}</h2>

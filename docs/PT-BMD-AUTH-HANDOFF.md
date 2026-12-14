@@ -75,3 +75,10 @@ Danach: serverseitige Session-Tabelle in PostgreSQL, Cookie-Session, Gast-Lesen,
 
 - `pnpm typecheck` grün.
 - `pnpm test`: 11 Testdateien, **122/122 Tests** (1 neuer Fail-closed-Test).
+
+## 7. PT-BMD-010: Profil-Onboarding (2026-12-14)
+
+- **Gebaut:** Nutzer-/Creator-Auswahl (`src/ui/domain/profile-type-choice.tsx`), PostgreSQL-Migration (`db/migrations/0001_account_profile.sql`), sessiongeschützter Endpunkt `GET/PUT /api/account/profile` (`src/services/profile-api.ts`).
+- **Trennung:** Profiltyp ist kein Auth-Rollenmerkmal; keine Grants, keine Moderations- oder Publishing-Rechte. Account-ID ausschliesslich aus der verifizierten Session (`src/services/web-session.ts`), nie aus dem Body.
+- **Ohne Provider/DB:** Der Endpunkt antwortet fail-closed mit 401 (keine Session) bzw. 503 (kein Profil-Speicher). Zwei Profiltypen, ungültiger Typ und Rechte-Isolation sind über einen isolierten Session-Resolver im Test belegt (`tests/profile-onboarding.test.ts`).
+- **Offen:** echter Bismut-Web-Login (Provider konfigurieren) und Live-Persistenz gegen PostgreSQL; danach Browser-E2E mit zwei Konten.
