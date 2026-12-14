@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
-import { listProjectsByIds, playerChoiceReadModels } from "@/services/catalog";
 import { HomeDiscoverySections } from "@/ui/domain/home-discovery";
 import { HomeTops } from "@/ui/domain/home-tops";
 import { PublicShell } from "@/ui/shell/shells";
-import { PlayerChoicePreview } from "@/ui/domain/community/player-choice/player-choice-preview";
+import { Card } from "@/ui/primitives";
 
 export const metadata: Metadata = { title: "Mods entdecken" };
 
 /**
  * Startseite (D-047/D-048): Kuratierte Einstiege mit zwei Spalten. Links die
  * Discovery-Rails (Aufsteigend, Neue Releases, Updates), rechts die
- * Seitenleiste mit Player Choice, Top Mods und Top Autoren. Unter xl stapelt
- * alles; der Katalog mit Suche, Filtern und Ansichten lebt unter /mods.
+ * Seitenleiste mit Player Choice und Top Mods/Autoren.
+ *
+ * PT-BMD-014: Die Player-Choice-Vorschau kommt nicht mehr aus Fixtures.
+ * Ohne echte Bewertungen bleibt der Platz ehrlich leer – echte VS-Daten
+ * (Discovery, Top Mods, Top Autoren) bleiben unverändert.
  */
 export default function HomePage() {
-  const choiceData = playerChoiceReadModels();
-  const choiceProjects = listProjectsByIds(choiceData.experiences.map((experience) => experience.projectId));
-
   return (
     <PublicShell wide>
       <h1 className="sr-only">Bismut ModDB — Mods entdecken</h1>
@@ -25,7 +24,13 @@ export default function HomePage() {
         <HomeDiscoverySections />
 
         <aside aria-label="Kuratierte Panels" className="space-y-gap-page">
-          <PlayerChoicePreview data={choiceData} projects={choiceProjects} variant="panel" />
+          <Card className="p-pad-md">
+            <h2 className="display-title text-fluid-xl font-bold leading-[var(--lh-tight)]">Player Choice</h2>
+            <p className="mt-row-sm text-fluid-sm text-ink-secondary">
+              Noch keine echten Bewertungen. Sobald Spieler:innen Mods begründet bewerten, erscheinen hier Aspekte
+              und Trade-offs – Bismut zeigt an dieser Stelle keine Demo-Erfahrungen.
+            </p>
+          </Card>
           <HomeTops variant="panel" />
         </aside>
       </div>
