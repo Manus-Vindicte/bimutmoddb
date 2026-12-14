@@ -2,6 +2,7 @@
 /** Draft-Editor: Abschnitte togglen, Texte speichern, Validierung → Release. */
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { bumpVersion, type VersionPart } from "@/services/version";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { DraftSectionKey, ReleaseRecord } from "@/contracts/studio";
 import { toggleSection, updateDraftText, validateDraft } from "@/services/studio";
@@ -158,6 +159,24 @@ export function DraftEditor({ draftId }: { draftId: string }) {
           <Field label={t("studio.release.version")} required>
             <Input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="z. B. 1.7.0" className="w-40" />
           </Field>
+          <div className="flex items-end gap-1" aria-label="Version erhöhen">
+            {(["patch", "minor", "major"] as VersionPart[]).map((part) => (
+              <Button
+                key={part}
+                variant="quiet"
+                size="sm"
+                onClick={() => {
+                  const result = bumpVersion(version, part);
+                  if (!result.ok) { setValidateError(result.error.message); return; }
+                  setValidateError(null);
+                  setVersion(result.data);
+                }}
+                title={`Version erhöhen (${part})`}
+              >
+                +{part}
+              </Button>
+            ))}
+          </div>
           <Field label={t("studio.release.channel")} required>
             <Select value={channel} onChange={(e) => setChannel(e.target.value as typeof channel)} className="w-32">
               <option value="stable">stable</option>

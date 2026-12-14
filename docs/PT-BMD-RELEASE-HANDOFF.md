@@ -10,10 +10,10 @@ Quelle: `C:\Project Development\.worktrees\moddb-companion-correction` (lokaler 
 
 | Funktion | Launcher (lokal) | Web-ModDB (hier) |
 |---|---|---|
-| ZIP/Paket prüfen | CreatorMod-Engine validiert Paket/Manifest | Nur Endung `.zip`/`.dll`, SHA-256 und IndexedDB-Ablage (`src/services/package-intake.ts`); **keine ZIP-Strukturvalidierung** |
+| ZIP/Paket prüfen | CreatorMod-Engine validiert Paket/Manifest | ZIP-Struktur (lesbar, sichere Pfade, `modinfo.json`, Pflichtfelder) + Endung/Größe/SHA-256 (`src/services/package-validation.ts`); **keine Signatur-/Manifest-Tiefe** |
 | Entwurf lokal | CreatorMod-Draft | Studio-Draft im Demo-Store |
 | Entwurf synchronisieren | Optionaler Draft-Sync in das offizielle ModDB-Formular über authentifizierte WebContentsView (Owner-gated) | **Nicht möglich** – keine ModDB-Session in der Web-App |
-| Release-Version erhöhen | Release-Management im Launcher | Version im Draft-Editor; keine automatische Erhöhung |
+| Release-Version erhöhen | Release-Management im Launcher | +patch/+minor/+major im Draft-Editor (`src/services/version.ts`); Vorab-Suffixe entfallen |
 | Texte bearbeiten | Ja | Ja (Draft-Editor) |
 | Veröffentlichen | Nur manuell durch den Owner im offiziellen Formular (`https://mods.vintagestory.at/edit/mod/?assetid=<id>`); `actionToken publish: false` | **Kein Schreibzugang**; nur offizieller Handoff-Link + Readback |
 | Bindung/Readback | `confirmLink` über die öffentliche API **erst nach** Publish; Drafts bleiben UNBOUND | Readback implementiert; Binding nur bei spiegelgleichem Mod-ID/Versions-Paar |
@@ -48,7 +48,7 @@ Der Launcher belegt: Das ModDB-Transport hat keinen verifizierten Upload-, Publi
 
 - **Echter Upload/Publish:** nur manuell durch den Owner im offiziellen ModDB-Formular; dafür ist eine ModDB-Session und eine Owner-Freigabe nötig. Es wurde kein öffentlicher Test-Release angelegt.
 - **Draft-Sync:** benötigt die authentifizierte ModDB-Session; ohne Provider in der Web-App nicht umsetzbar.
-- **ZIP-Strukturvalidierung:** der Launcher prüft mehr als die Web-App; offener Parity-Punkt.
+- **ZIP-Strukturvalidierung:** die Web-App prüft jetzt Archiv-Lesbarkeit, unsichere Pfade, `modinfo.json` und Pflichtfelder; der Launcher prüft zusätzlich Manifest/Signatur-Tiefe. Offener Parity-Punkt bleibt die Signaturprüfung.
 - **Binding nach Publish:** erst mit einem echt veröffentlichten Release prüfbar.
 
 ## 5. Exakt benötigte Owner-Aktion

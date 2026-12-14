@@ -107,3 +107,21 @@ export interface StudioTeam {
   members: StudioTeamMember[];
   grants: { projectId: string; role: string }[];
 }
+
+/** Strukturprüfung eines importierten Modpakets (PT-BMD-012). */
+export interface ModInfoSummary {
+  modid: string;
+  name: string;
+  version: string;
+  type: string;
+}
+
+export interface PackageStructureReport {
+  kind: "zip" | "dll";
+  fileCount: number;
+  uncompressedBytes: number;
+  modInfo: ModInfoSummary | null;
+  issues: ValidationIssue[];
+  /** true, wenn kein Befund der Stufe "error" vorliegt. */
+  ok: boolean;
+}

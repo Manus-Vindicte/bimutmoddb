@@ -5,8 +5,9 @@ import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { ArrowLeft, CheckCircle2, FileArchive, ShieldCheck, Upload, X } from "lucide-react";
 import { createDraft } from "@/services/studio";
 import { removeModPackage, storeModPackage, validateModPackage, MAX_MOD_PACKAGE_BYTES } from "@/services/package-intake";
-import type { LocalPackageAsset } from "@/contracts/studio";
-import { Button, Card, Field, Input } from "@/ui/primitives";
+import { validatePackageStructure } from "@/services/package-validation";
+import type { LocalPackageAsset, PackageStructureReport } from "@/contracts/studio";
+import { Badge, Button, Card, Field, Input } from "@/ui/primitives";
 
 function formatBytes(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -20,18 +21,22 @@ export function ModIntake({ backLabel }: { backLabel: string }) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [structure, setStructure] = useState<PackageStructureReport | null>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
 
-  const chooseFile = (candidate?: File) => {
+  const chooseFile = async (candidate?: File) => {
     setError(null);
+    setStructure(null);
     if (!candidate) return;
     const invalid = validateModPackage(candidate.name, candidate.size);
     if (invalid) { setFile(null); setError(invalid); return; }
+    const report = validatePackageStructure(new Uint8Array(await candidate.arrayBuffer()), candidate.name);
     setFile(candidate);
-    setName((current) => current || nameFromFile(candidate.name));
+    setStructure(report);
+    setName((current) => current || report.modInfo?.name || nameFromFile(candidate.name));
   };
 
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -45,6 +50,7 @@ export function ModIntake({ backLabel }: { backLabel: string }) {
     setError(null);
     if (!name.trim()) { setError("Bitte einen Modnamen eingeben."); return; }
     if (!file) { setError("Bitte zuerst ein Modpaket auswählen."); return; }
+    if (structure && !structure.ok) { setError("Das Modpaket hat Strukturfehler. Bitte beheben und erneut auswählen."); return; }
 
     setBusy(true);
     let asset: LocalPackageAsset | null = null;
@@ -109,6 +115,27 @@ export function ModIntake({ backLabel }: { backLabel: string }) {
               </div>
             )}
           </div>
+
+          {structure && (
+            <div className="rounded-lg border border-border bg-surface-raised/60 p-pad-sm">
+              <div className="flex flex-wrap items-center gap-2 text-fluid-xs">
+                <Badge tone={structure.ok ? "success" : "danger"}>{structure.ok ? "Struktur bestanden" : "Struktur mit Fehlern"}</Badge>
+                <span className="text-ink-muted">{structure.fileCount} Dateien · {formatBytes(structure.uncompressedBytes)} entpackt</span>
+                {structure.modInfo && (
+                  <span className="font-mono text-ink-secondary">{structure.modInfo.modid} · v{structure.modInfo.version} · {structure.modInfo.type}</span>
+                )}
+              </div>
+              {structure.issues.length > 0 && (
+                <ul className="mt-row-sm flex flex-col gap-1 text-fluid-2xs">
+                  {structure.issues.map((entry, index) => (
+                    <li key={`${entry.code}-${index}`} className={entry.severity === "error" ? "text-danger" : entry.severity === "warning" ? "text-ink-secondary" : "text-ink-muted"}>
+                      {entry.severity === "error" ? "Fehler" : entry.severity === "warning" ? "Hinweis" : "Info"}: {entry.message}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
 
           <div className="flex gap-row-md rounded-lg border border-border bg-surface-raised/60 p-pad-sm text-fluid-xs text-ink-secondary">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />

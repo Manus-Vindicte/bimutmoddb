@@ -1,4 +1,5 @@
 import type { LocalPackageAsset } from "@/contracts/studio";
+import { validatePackageStructure } from "@/services/package-validation";
 
 export const MAX_MOD_PACKAGE_BYTES = 100 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set([".zip", ".dll"]);
@@ -39,6 +40,11 @@ export async function storeModPackage(file: File): Promise<LocalPackageAsset> {
   if (!globalThis.crypto?.subtle) throw new Error("SHA-256-Prüfung wird von diesem Browser nicht unterstützt.");
 
   const bytes = await file.arrayBuffer();
+  const structure = validatePackageStructure(new Uint8Array(bytes), file.name);
+  if (!structure.ok) {
+    const firstError = structure.issues.find((entry) => entry.severity === "error");
+    throw new Error(firstError?.message ?? "Das Modpaket ist strukturell ungültig.");
+  }
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const id = `pkg-${crypto.randomUUID()}`;
