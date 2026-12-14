@@ -61,6 +61,9 @@ export const DEFAULT_IDENTITY: IdentityState = {
 };
 
 export function initialIdentity(): IdentityState {
+  // PT-BMD-028: In Produktion sind Demo-Identitaet und Demo-Schreibpfade
+  // unerreichbar. Entwicklungs- und Testlaeufe behalten die lokale Persona.
+  if (process.env.NODE_ENV === "production") return { ...DEFAULT_IDENTITY };
   return {
     signedIn: true,
     userId: DEMO_USER_ID,
