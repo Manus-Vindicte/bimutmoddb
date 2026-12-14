@@ -11,6 +11,7 @@ import { exportHtmlPreview, publishRelease } from "@/services/studio";
 import { useDemoState } from "@/services/store";
 import { Badge, Button, Card, Checkbox, EmptyState, cx } from "@/ui/primitives";
 import { ChannelBadge, ReceiptStateBadge, ReleaseStateBadge, SeverityBadge } from "./badges";
+import { UpstreamReleaseCheck } from "./upstream-release-check";
 
 const TARGET_LABEL: Record<PublishTarget, string> = {
   "bismut-moddb": "Bismut ModDB (primär)",
@@ -76,6 +77,16 @@ export function ReleaseDetailView({ releaseId }: { releaseId: string }) {
         <p className="mt-row-sm text-fluid-2xs text-ink-muted">
           angelegt {release.createdAt} · aktualisiert {release.updatedAt} · Konzept-Demo, alle Werte illustrativ
         </p>
+      </Card>
+
+      {/* Offizieller Upstream-Status (PT-BMD-011) */}
+      <Card className="p-pad-md">
+        <h3 className="mb-row-md text-fluid-base font-semibold">Offizieller Upstream-Status</h3>
+        <p className="mb-row-md text-fluid-2xs leading-relaxed text-ink-muted">
+          Der Abgleich liest nur die öffentliche ModDB. „Offiziell bestätigt“ gilt ausschließlich bei spiegelgleichem
+          Mod-ID/Versions-Paar; veröffentlicht wird manuell über das offizielle Formular (Opt-in des Owners).
+        </p>
+        <UpstreamReleaseCheck defaultVersion={release.version} />
       </Card>
 
       {/* Validierungsreport */}
