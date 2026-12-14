@@ -51,6 +51,13 @@ export default function AccountPage() {
 
       {msg && <p className={msg.ok ? "mb-gap-card text-fluid-sm text-success" : "mb-gap-card text-fluid-sm text-danger"} role="alert">{msg.text}</p>}
 
+      <Card className="mb-gap-card border-warning/40 p-pad-sm">
+        <p className="text-fluid-2xs leading-relaxed text-ink-secondary">
+          <strong>Demo-Identität:</strong> Diese Persona ist lokal simuliert – in diesem Checkout gibt es keinen Bismut-Web-Login.
+          Der Vintage-Story-Login ist davon getrennt und dient nur dem opt-in Publishing.
+        </p>
+      </Card>
+
       <div className="grid gap-gap-card lg:grid-cols-2">
         {/* Profil-Onboarding (PT-BMD-010): getrennt von Rolle und Grants */}
         <Card className="p-pad-md">
