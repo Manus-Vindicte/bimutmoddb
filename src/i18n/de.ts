@@ -13,7 +13,7 @@ export const de = {
   "nav.admin": "Intelligence & Moderation",
   "nav.account": "Konto",
   "nav.settings": "Einstellungen",
-  "nav.login": "Anmelden (Demo)",
+  "nav.login": "Anmelden",
   "nav.logout": "Abmelden",
   "nav.about": "Über",
   "nav.demo": "Demo-Info",

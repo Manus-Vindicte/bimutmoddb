@@ -14,7 +14,7 @@ export const en: Dictionary = {
   "nav.admin": "Intelligence & Moderation",
   "nav.account": "Account",
   "nav.settings": "Settings",
-  "nav.login": "Sign in (demo)",
+  "nav.login": "Sign in",
   "nav.logout": "Sign out",
   "nav.about": "About",
   "nav.demo": "Demo info",

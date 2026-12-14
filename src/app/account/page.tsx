@@ -27,7 +27,7 @@ export default function AccountPage() {
     return (
       <PublicShell>
         <SectionHeading title={t("account.title")} />
-        <EmptyState title="Nicht angemeldet" hint="Die Demo-Anmeldung setzt eine lokale Persona (keine reale Authentifizierung)."
+        <EmptyState title="Nicht angemeldet" hint="Es ist kein Auth-Provider konfiguriert. Der Vintage-Story-Login ist davon getrennt und dient nur dem opt-in Publishing."
           action={<Link href="/login" className="inline-flex items-center rounded-md bg-accent px-3.5 py-2 text-fluid-sm font-medium text-accent-ink">{t("nav.login")}</Link>} />
       </PublicShell>
     );
