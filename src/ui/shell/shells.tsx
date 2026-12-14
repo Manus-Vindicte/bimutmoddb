@@ -186,16 +186,18 @@ export function Footer({ wide }: { wide?: boolean }) {
           <div>
             <div className="mb-2 text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Konzept & Info</div>
             <nav aria-label="Fußzeile" className="grid gap-1.5">
-              <Link href="/demo" className="hover:text-accent transition-colors">{t("nav.demo")}</Link>
+              {process.env.NODE_ENV !== "production" && (
+                <Link href="/demo" className="hover:text-accent transition-colors">{t("nav.demo")}</Link>
+              )}
               <Link href="/how-it-works" className="hover:text-accent transition-colors">{t("nav.howItWorks")}</Link>
               <Link href="/about" className="hover:text-accent transition-colors">{t("nav.about")}</Link>
-              <Link href="/terms" className="hover:text-accent transition-colors">AGB (Demo)</Link>
+              <Link href="/terms" className="hover:text-accent transition-colors">AGB</Link>
               <a href="https://github.com/Manus-Vindicte" className="hover:text-accent transition-colors" rel="noreferrer noopener">GitHub (Referenz)</a>
             </nav>
           </div>
         </div>
         <div className="mt-pad-md flex flex-wrap items-center justify-between gap-2 border-t border-border pt-pad-sm text-fluid-2xs">
-          <span>Bismut ModDB · Mineral Motion Portfolio · Konzept-Demo</span>
+          <span>Bismut ModDB · Mineral Motion Portfolio{process.env.NODE_ENV !== "production" ? " · Konzept-Demo" : ""}</span>
           <span>{new Date().getFullYear()}</span>
         </div>
       </div>
@@ -216,7 +218,7 @@ export function PublicShell({ children, wide }: { children: ReactNode; wide?: bo
   return (
     <div className="flex min-h-dvh flex-col">
       <ScrollProgressBar />
-      <DemoBanner wide={wide} />
+      {process.env.NODE_ENV !== "production" && <DemoBanner wide={wide} />}
       <NavBar wide={wide} />
       <main id="main" className={cx("page-gutter mx-auto w-full flex-1 py-section", wide ? "max-w-[var(--shell-max)]" : "max-w-[var(--shell-max-narrow)]")}>
         {children}
@@ -321,7 +323,7 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
   return (
     <div className="flex min-h-dvh flex-col">
       <ScrollProgressBar />
-      <DemoBanner />
+      {process.env.NODE_ENV !== "production" && <DemoBanner />}
       <NavBar />
       <div className="page-gutter mx-auto w-full max-w-[var(--shell-max-narrow)] flex-1 py-section">
         {/* Kontextstreifen: macht die Ansichtsfamilie sofort erkennbar (D-014/D-015) */}

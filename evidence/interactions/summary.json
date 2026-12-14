@@ -1,91 +1,81 @@
 {
   "base": "http://localhost:3111",
-  "at": "2026-12-14T13:23:27.748Z",
+  "at": "2026-12-14T13:57:01.072Z",
   "results": [
     {
       "name": "demo: Reset erreichbar & Banner sichtbar",
-      "pass": true,
-      "detail": ""
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/\", waiting until \"networkidle\"\u001b[2"
     },
     {
       "name": "catalog: Filter setzt URL-Parameter (teilbar)",
-      "pass": true,
-      "detail": "http://localhost:3111/mods?source=community&category=licht"
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/mods?source=community\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/mods?source="
     },
     {
       "name": "catalog: Deep-Link direkt adressierbar",
-      "pass": true,
-      "detail": ""
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/mods?source=community&category=licht&sort=downloads&view=list\nCall log:\n\u001b[2m  - navigatin"
     },
     {
-      "name": "review: Pflicht-Gründe erzwingen Validierung",
-      "pass": true,
-      "detail": ""
+      "name": "review: Modal öffnet, Pflicht-Gründe erzwingen Validierung",
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/mods/grubenlampe-plus?tab=reviews\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/"
     },
     {
-      "name": "review: valide Review wird angenommen",
-      "pass": true,
-      "detail": ""
+      "name": "review: +1 umschaltbar (Zähler ändert sich)",
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/mods/grubenlampe-plus?tab=reviews\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/"
     },
     {
-      "name": "review: +1 umschaltbar",
-      "pass": true,
-      "detail": "+1 · 0 → +1 · 1"
-    },
-    {
-      "name": "workspace: Hinzufügen wirkt",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "workspace: Entfernen wirkt",
-      "pass": true,
-      "detail": ""
+      "name": "workspace: Bibliothek hinzufügen/entfernen",
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/mods/karts-karren\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/mods/karts-karre"
     },
     {
       "name": "builder: Konflikte & Lockfile dargestellt",
-      "pass": true,
-      "detail": ""
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/workspace/modpacks/winterneuanfang\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111"
     },
     {
-      "name": "studio: Fehler + Publish-Block sichtbar",
-      "pass": true,
-      "detail": ""
+      "name": "studio: Release-Validierung zeigt Fehler; Publish blockiert",
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/studio/releases/r3\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/studio/releases"
     },
     {
       "name": "admin: Rollen-Guard sichtbar ohne Moderator",
-      "pass": true,
-      "detail": ""
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/\", waiting until \"networkidle\"\u001b[2"
     },
     {
       "name": "admin: kein Moderator-Demo-Profil; Aktionen bleiben geschützt",
-      "pass": true,
-      "detail": ""
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/login\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/login\", waiting until \"netwo"
     },
     {
       "name": "theme: Dark persistiert nach Reload",
-      "pass": true,
-      "detail": ""
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/settings\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/settings\", waiting until "
     },
     {
       "name": "density: Compact setzt data-density",
-      "pass": true,
-      "detail": ""
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/settings\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/settings\", waiting until "
     },
     {
       "name": "i18n: EN-Umschaltung wirkt",
-      "pass": true,
-      "detail": "Mods"
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/settings\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/settings\", waiting until "
     },
     {
       "name": "demo: Reset setzt State zurück",
-      "pass": true,
-      "detail": ""
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/workspace/modpacks/winterneuanfang\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111"
     },
     {
       "name": "boundary: offizielle Vintage-ModDB-Hosts begrenzt",
-      "pass": true,
-      "detail": ""
+      "pass": false,
+      "detail": "Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3111/\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/\", waiting until \"networkidle\"\u001b[2"
     }
   ]
 }
