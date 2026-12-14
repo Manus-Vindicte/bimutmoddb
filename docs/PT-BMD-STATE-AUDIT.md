@@ -46,3 +46,8 @@ Eine temporäre Vorschau-Route (nach der Aufnahme wieder entfernt) rendert die e
   - horizontaler Overflow: 0 px
 - Aufnahmen: `evidence/visual/loading-desktop.png`, `evidence/visual/loading-mobile.png` (nicht committet).
 - Ein echter Navigationsübergang ließ sich im laufenden Build nicht deterministisch einfrieren (Prefetch/Hydration); die isolierte Darstellung der produktiven Lade-Komponenten ist der belastbare Nachweis.
+
+## Nachtrag nach e132877 (PT-BMD-025)
+
+- Routen-Qualifier erneut ausgeführt: **50/50 passed** (der vorherige Timeout war transient).
+- `/mods` liefert echte VS-Daten; der Fixture-Demo-Modus und der tote Community-Demo-Link sind entfernt.

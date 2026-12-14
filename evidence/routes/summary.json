@@ -1,7 +1,7 @@
 {
   "base": "http://localhost:3111",
   "routeCount": 50,
-  "passCount": 49,
+  "passCount": 50,
   "results": [
     {
       "route": "/account",
@@ -320,14 +320,10 @@
     },
     {
       "route": "/",
-      "status": null,
-      "hasMain": false,
-      "errors": [
-        "console: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
-        "console: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
-        "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3111/\", waiting until \"networkidle\"\u001b[22m\n"
-      ],
-      "pass": false
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
     },
     {
       "route": "/vintage-modpacks",
