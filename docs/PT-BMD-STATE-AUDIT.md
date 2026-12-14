@@ -51,3 +51,8 @@ Eine temporäre Vorschau-Route (nach der Aufnahme wieder entfernt) rendert die e
 
 - Routen-Qualifier erneut ausgeführt: **50/50 passed** (der vorherige Timeout war transient).
 - `/mods` liefert echte VS-Daten; der Fixture-Demo-Modus und der tote Community-Demo-Link sind entfernt.
+
+## Studio-Listen nach der Fixture-Entkopplung (PT-BMD-026)
+
+- `/studio/drafts` und `/studio/releases` enthalten keine Fixture-Detail-Links mehr (0) und zeigen einen Leerzustand.
+- Echte lokale Entwürfe erscheinen erst nach dem Intake im Browser; ohne Session gibt es keine Demo-Liste.
