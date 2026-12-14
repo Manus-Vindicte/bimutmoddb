@@ -40,10 +40,22 @@ export function toggleNoteHelpful(noteId: string): void {
   });
 }
 
+/** Gemeinsamer Schreib-Guard: ohne Sitzung wird nichts geschrieben (fail-closed). */
+function requireWriter(): Result<void> {
+  const identity = getDemoState().identity;
+  if (!identity.signedIn) return err("forbidden", "Anmeldung erforderlich.");
+  if (identity.communityEligibility === "ineligible") {
+    return err("forbidden", "Community-Teilnahme ist für dieses Konto nicht freigegeben.");
+  }
+  return ok(undefined);
+}
+
 /** Review mit Pflicht-Gründen (klickbar, ≥ 1) — PT Wave 3.2. */
 export function submitReview(input: {
   projectId: string; rating: 1 | 2 | 3 | 4 | 5; reasons: ReviewReason[]; body?: string;
 }): Result<Review> {
+  const allowed = requireWriter();
+  if (!allowed.ok) return allowed;
   if (!input.reasons.length) return err("validation", "Mindestens ein passender Grund ist Pflicht.");
   if (input.reasons.length > 3) return err("validation", "Höchstens drei Gründe.");
   const review: Review = {
@@ -94,6 +106,8 @@ export function replyToReview(reviewId: string, projectId: string, body: string)
 }
 
 export function postNote(input: { projectId: string; kind: NoteKind; body: string }): Result<CommunityNote> {
+  const allowed = requireWriter();
+  if (!allowed.ok) return allowed;
   if (input.body.trim().length < 10) return err("validation", "Note braucht wenigstens 10 Zeichen.");
   const note: CommunityNote = {
     id: `un-${Date.now().toString(36)}`,

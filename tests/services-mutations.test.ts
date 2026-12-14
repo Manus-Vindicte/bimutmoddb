@@ -40,6 +40,16 @@ beforeEach(async () => {
 import { vi } from "vitest";
 
 describe("Community", () => {
+  it("Schreiben ist ohne Anmeldung fail-closed", () => {
+    accountSvc.logout();
+    const review = community.submitReview({ projectId: "m1", rating: 4, reasons: ["works"] });
+    expect(review.ok).toBe(false);
+    if (!review.ok) expect(review.error.code).toBe("forbidden");
+    const note = community.postNote({ projectId: "m1", kind: "heads_up", body: "Ohne Sitzung kein Schreiben." });
+    expect(note.ok).toBe(false);
+    if (!note.ok) expect(note.error.code).toBe("forbidden");
+  });
+
   it("Review ohne Pflicht-Gründe wird abgelehnt", () => {
     const r = community.submitReview({ projectId: "m1", rating: 5, reasons: [] });
     expect(r.ok).toBe(false);
