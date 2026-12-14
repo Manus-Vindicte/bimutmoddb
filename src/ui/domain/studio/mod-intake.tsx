@@ -25,6 +25,7 @@ export function ModIntake({ backLabel }: { backLabel: string }) {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [validating, setValidating] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   const chooseFile = async (candidate?: File) => {
@@ -33,10 +34,18 @@ export function ModIntake({ backLabel }: { backLabel: string }) {
     if (!candidate) return;
     const invalid = validateModPackage(candidate.name, candidate.size);
     if (invalid) { setFile(null); setError(invalid); return; }
-    const report = validatePackageStructure(new Uint8Array(await candidate.arrayBuffer()), candidate.name);
-    setFile(candidate);
-    setStructure(report);
-    setName((current) => current || report.modInfo?.name || nameFromFile(candidate.name));
+    setValidating(true);
+    try {
+      const report = validatePackageStructure(new Uint8Array(await candidate.arrayBuffer()), candidate.name);
+      setFile(candidate);
+      setStructure(report);
+      setName((current) => current || report.modInfo?.name || nameFromFile(candidate.name));
+    } catch {
+      setFile(null);
+      setError("Das Modpaket konnte nicht gelesen werden.");
+    } finally {
+      setValidating(false);
+    }
   };
 
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -109,9 +118,9 @@ export function ModIntake({ backLabel }: { backLabel: string }) {
                 <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent"><FileArchive className="size-5" aria-hidden /></span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-fluid-sm font-medium" title={file.name}>{file.name}</p>
-                  <p className="text-fluid-xs text-ink-muted">{formatBytes(file.size)} · wird beim Einreichen lokal abgelegt</p>
+                  <p className="text-fluid-xs text-ink-muted">{formatBytes(file.size)} · {validating ? "wird geprüft…" : "wird beim Einreichen lokal abgelegt"}</p>
                 </div>
-                <Button type="button" variant="ghost" size="sm" onClick={() => { setFile(null); if (fileInput.current) fileInput.current.value = ""; }} aria-label="Ausgewählte Datei entfernen"><X className="size-4" aria-hidden /></Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => { setFile(null); setStructure(null); if (fileInput.current) fileInput.current.value = ""; }} aria-label="Ausgewählte Datei entfernen"><X className="size-4" aria-hidden /></Button>
               </div>
             )}
           </div>
@@ -145,7 +154,7 @@ export function ModIntake({ backLabel }: { backLabel: string }) {
           {error && <p className="text-fluid-sm text-danger" role="alert">{error}</p>}
           <div className="flex flex-wrap items-center justify-between gap-row-md border-t border-border pt-row-lg">
             <p className="inline-flex items-center gap-1.5 text-fluid-xs text-ink-muted"><CheckCircle2 className="size-3.5 text-accent" aria-hidden />Erstellt einen lokalen Entwurf, keinen öffentlichen Eintrag</p>
-            <Button type="submit" variant="primary" disabled={busy}>{busy ? "Paket wird eingelesen…" : "Mod-Entwurf erstellen"}</Button>
+            <Button type="submit" variant="primary" disabled={busy || validating}>{validating ? "Paket wird geprüft…" : busy ? "Paket wird eingelesen…" : "Mod-Entwurf erstellen"}</Button>
           </div>
         </form>
       </Card>
