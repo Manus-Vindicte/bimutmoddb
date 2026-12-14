@@ -11,6 +11,13 @@
       "pass": true
     },
     {
+      "route": "/admin/moderation",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/admin/appeals",
       "status": 200,
       "hasMain": true,
@@ -25,7 +32,7 @@
       "pass": true
     },
     {
-      "route": "/admin/moderation",
+      "route": "/admin/reports",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -39,13 +46,6 @@
       "pass": true
     },
     {
-      "route": "/admin/intelligence",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/admin/security",
       "status": 200,
       "hasMain": true,
@@ -53,14 +53,7 @@
       "pass": true
     },
     {
-      "route": "/admin/sources",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/admin/reports",
+      "route": "/admin/intelligence",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -74,7 +67,21 @@
       "pass": true
     },
     {
+      "route": "/admin/sources",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/collections/beleuchtung-stimmung",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/creators/steinmetzin",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -88,21 +95,7 @@
       "pass": true
     },
     {
-      "route": "/login",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
       "route": "/modpacks/neuanfang-ueberlebenspaket",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/creators/steinmetzin",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -123,7 +116,7 @@
       "pass": true
     },
     {
-      "route": "/settings",
+      "route": "/studio/drafts/d1",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -137,14 +130,14 @@
       "pass": true
     },
     {
-      "route": "/studio/drafts/d1",
+      "route": "/studio/feedback",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/studio/feedback",
+      "route": "/studio/media",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -172,7 +165,7 @@
       "pass": true
     },
     {
-      "route": "/studio/media",
+      "route": "/studio/releases",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -186,14 +179,7 @@
       "pass": true
     },
     {
-      "route": "/studio/teams",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/studio/releases",
+      "route": "/settings",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -207,14 +193,14 @@
       "pass": true
     },
     {
-      "route": "/u/sammlerin-mara",
+      "route": "/studio/teams",
       "status": 200,
       "hasMain": true,
       "errors": [],
       "pass": true
     },
     {
-      "route": "/workspace/collections/hof-und-haus",
+      "route": "/u/sammlerin-mara",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -228,7 +214,7 @@
       "pass": true
     },
     {
-      "route": "/workspace/modpacks/winterneuanfang",
+      "route": "/workspace/collections/hof-und-haus",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -242,7 +228,14 @@
       "pass": true
     },
     {
-      "route": "/workspace/notifications",
+      "route": "/workspace/modpacks/winterneuanfang",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/workspace",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -256,7 +249,7 @@
       "pass": true
     },
     {
-      "route": "/workspace",
+      "route": "/workspace/notifications",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -277,6 +270,13 @@
       "pass": true
     },
     {
+      "route": "/login",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/demo",
       "status": 200,
       "hasMain": true,
@@ -284,7 +284,21 @@
       "pass": true
     },
     {
+      "route": "/how-it-works",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
       "route": "/modpacks",
+      "status": 200,
+      "hasMain": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "route": "/",
       "status": 200,
       "hasMain": true,
       "errors": [],
@@ -299,20 +313,6 @@
     },
     {
       "route": "/mods",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/",
-      "status": 200,
-      "hasMain": true,
-      "errors": [],
-      "pass": true
-    },
-    {
-      "route": "/how-it-works",
       "status": 200,
       "hasMain": true,
       "errors": [],
