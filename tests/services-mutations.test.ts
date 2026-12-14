@@ -38,6 +38,7 @@ beforeEach(async () => {
 });
 
 import { vi } from "vitest";
+import { FIXTURE_DRAFTS, FIXTURE_RELEASES } from "@/fixtures/registry";
 
 describe("Community", () => {
   it("Schreiben ist ohne Anmeldung fail-closed", () => {
@@ -125,6 +126,15 @@ describe("Workspace: Builder", () => {
 });
 
 describe("Studio: Validierung & Publishing", () => {
+  // PT-BMD-023: Der App-Store startet ohne Fixture-Entwuerfe/-Releases. Diese
+  // Tests brauchen sie und richten sie deshalb explizit ein.
+  beforeEach(() => {
+    store.updateDemoState((state) => ({
+      ...state,
+      drafts: structuredClone(FIXTURE_DRAFTS),
+      releases: structuredClone(FIXTURE_RELEASES),
+    }));
+  });
   it("Ungültige Version wird abgelehnt", () => {
     const r = studioSvc.validateDraft("d1", "abc", "stable");
     expect(r.ok).toBe(false);

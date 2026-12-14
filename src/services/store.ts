@@ -84,8 +84,8 @@ export function initialState(): DemoState {
     reports: structuredClone(FIXTURE_REPORTS),
     library: structuredClone(FIXTURE_LIBRARY),
     userCollections: structuredClone(FIXTURE_USER_COLLECTIONS),
-    drafts: structuredClone(FIXTURE_DRAFTS),
-    releases: structuredClone(FIXTURE_RELEASES),
+    drafts: [],
+    releases: [],
     integrations: structuredClone([
       { kind: "github", label: "GitHub", state: "connected", detail: "Repo verknüpft: Releases-Tags aktiv (Demo)." },
       { kind: "patronite", label: "Patronite", state: "not_connected", detail: "Keine Verknüpfung eingerichtet." },
