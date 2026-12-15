@@ -81,9 +81,10 @@ function currentDetail(inventory, id) {
   if (detail.id === id && detail.fetched >= inventory.fetched) return detail;
 }
 
-async function details(inventory) {
+async function details(inventory, raw) {
+  mkdirSync(root + 'raw', { recursive: true });
   const priority = m => Number(m.tags.includes("Server-Specific")) * 2 + Number(/server/i.test(m.summary));
-  const queue = inventory.items.filter(m => !currentDetail(inventory, m.id))
+  const queue = inventory.items.filter(m => !currentDetail(inventory, m.id) || (raw && (!existsSync(root + 'raw/' + m.id + '.json') || load('raw/' + m.id).fetched < inventory.fetched)))
     .sort((a,b) => priority(b) - priority(a));
   let next = 0, completed = 0, stopped = false;
   const failures = [];
@@ -96,6 +97,7 @@ async function details(inventory) {
         const { mod } = await get("mod/" + id);
         if (Number(mod.modid) !== id) throw new Error("Mismatched id");
         const versions = [...new Set(mod.releases.flatMap(r => r.tags ?? []).filter(versionGroup))];
+        if (raw) save("raw/" + id, { id, fetched: new Date().toISOString(), html: mod.text ?? "", logs: mod.releases.filter(r => r.changelog).map(r => ({ id: r.releaseid, html: r.changelog })) });
         save("details/" + id, { id, fetched: new Date().toISOString(), versions, text: plainText(mod.text) });
         if (++completed % 500 === 0) console.log(completed, "/", queue.length);
       } catch (e) {
@@ -119,7 +121,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (process.argv.includes("--refresh") || !existsSync(root + "inventory.json")) await collect();
     if (process.argv.includes("--details")) {
       const inventory = load("inventory");
-      await details(inventory);
+      await details(inventory, process.argv.includes("--raw"));
       report(root, inventory, currentDetail);
     }
   }

@@ -96,6 +96,7 @@ async function fetchRemote(raw: string): Promise<{ body: Buffer; contentType: st
     const announced = Number(response.headers.get("content-length"));
     if (Number.isFinite(announced) && announced > MAX_MEDIA_BYTES) throw new Error("media too large");
     const body = Buffer.from(await response.arrayBuffer());
+    if (body.byteLength === 0) throw new Error("media empty");
     if (body.byteLength > MAX_MEDIA_BYTES) throw new Error("media too large");
     return { body, contentType };
   }
@@ -108,9 +109,12 @@ function cacheKey(url: string): string {
 
 async function readCache(hash: string): Promise<CachedMedia | null> {
   try {
-    const meta = JSON.parse(await fs.readFile(path.join(MEDIA_CACHE_DIR, `${hash}.json`), "utf8")) as { contentType?: string };
+    const meta = JSON.parse(await fs.readFile(path.join(MEDIA_CACHE_DIR, `${hash}.json`), "utf8")) as { contentType?: string; size?: number };
     if (!meta.contentType || !MEDIA_TYPES.has(meta.contentType)) return null;
     const body = await fs.readFile(path.join(MEDIA_CACHE_DIR, `${hash}.bin`));
+    // Leere/verstümmelte Einträge (z. B. leere Upstream-Antwort vor dieser
+    // Prüfung) gelten als Miss statt als defekter Hit (Befund 2026-12-15).
+    if (body.byteLength === 0 || (typeof meta.size === "number" && body.byteLength !== meta.size)) return null;
     return { body, contentType: meta.contentType, cache: "hit" };
   } catch {
     return null;
@@ -150,7 +154,7 @@ async function writeCache(hash: string, body: Buffer, contentType: string): Prom
   try {
     await fs.mkdir(MEDIA_CACHE_DIR, { recursive: true });
     const binary = path.join(MEDIA_CACHE_DIR, `${hash}.bin`);
-    const temporary = path.join(MEDIA_CACHE_DIR, `${hash}.${process.pid}.${Date.now()}.tmp`);
+    const temporary = path.join(MEDIA_CACHE_DIR, `${hash}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`);
     await fs.writeFile(temporary, body);
     await fs.rename(temporary, binary);
     await fs.writeFile(path.join(MEDIA_CACHE_DIR, `${hash}.json`), JSON.stringify({ contentType, size: body.byteLength }));

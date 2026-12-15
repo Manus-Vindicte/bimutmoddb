@@ -1289,3 +1289,21 @@ Bei geänderten Metadaten können Vorschläge und ihre URLs entfallen.
 
 Prüfung mit node tools/qualify-server-projects.mjs und
 node tools/qualify-catalog-scopes.mjs gegen den lokalen Produktionsbuild.
+
+## D-087 – 2026-12-15 – Semantische Darstellung von ModDB-Inhalten (BMD-CE-001)
+
+Volltext: `docs/BMD-CE-001.md`. Der Server erzeugt aus Original-HTML eine
+bereinigte Dokumentstruktur, Klartext und einen geordneten Index erkannter
+Inhaltsblöcke (`compileContent` in `src/services/content-engine.ts`, Palette
+Editorial/Technical/Media/Community/Release); der Browser erhält nur das
+aufbereitete HTML. Verlinkte Bilder behalten ihr Ziel (Lightbox nur für
+eigenständige Bilder), Release-Changelogs werden vollständig übernommen.
+Die Erkennung verändert weder Katalog noch Ranking und persistiert nichts.
+
+Qualifikation: Offline-Audit über den vollständigen lokalen Corpus
+(7.944 Mods, 40.556 Changelogs; 0 Textdifferenzen, 0 verlorene zulässige
+Link-/Bildziele, 0 unsichere Tags) und Browser-Qualifikation
+(`tools/qualify-content.mjs`, 42 Messungen Mods 322/890/8900, Dark/Light,
+320–2560 px, Banner-Link nicht abgefangen, Changelog-Disclosure bedienbar).
+Media-Cache verwirft leere/verstümmelte Einträge (Größenprüfung gegen die
+Meta-Datei) statt sie als Hit auszuliefern.
