@@ -6,7 +6,8 @@ import { MessageSquare, Star, ThumbsUp, UsersRound } from "lucide-react";
 import { Badge, Breadcrumbs, Card, Disclosure, ProgressBar, StatusDot, buttonClass } from "@/ui/primitives";
 import { Tabs } from "@/ui/interactive";
 import { PublicShell } from "@/ui/shell/shells";
-import { ModDescription } from "@/ui/domain/mod-description";
+import { ModDescription, ReleaseNotes } from "@/ui/domain/mod-description";
+import { compileContent } from "@/services/content-engine";
 import { ExperienceShareButton } from "@/ui/domain/experience-share-panel";
 import { ModShowPanel } from "@/ui/domain/mod-show-panel";
 import { ModGalleryPreview } from "@/ui/domain/mod-gallery-preview";
@@ -257,16 +258,14 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
                   <Card className="p-3">
                     <div className="flex flex-col gap-2">
-                      <h2 className="text-fluid-sm font-semibold">Kurzbeschreibung</h2>
+                      <h2 className="text-fluid-sm font-semibold">Beschreibung</h2>
                       <ModDescription
                         html={result.data.descriptionHtml}
                         expandLabel="Vollständige Beschreibung anzeigen"
                         collapseLabel="Beschreibung einklappen"
-                        footer={result.data.originalDescriptionAvailable ? (
-                          <p className="text-fluid-2xs leading-relaxed text-ink-muted">
-                            Inhalt und Struktur stammen aus der Originalbeschreibung der ModDB. Bismut entfernt Skripte, Inline-Styles und fremde Klassen und rendert alles im eigenen Layout; Bilder liegen im lokalen Cache. Die vollständige Beschreibung findest du
-                            {result.data.originalUrl ? <> auf der <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">ModDB-Seite</a></> : " auf der ModDB (keine öffentliche Seite verlinkt)"}.
-                          </p>
+                        footer={result.data.originalUrl ? (
+                          <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener"
+                            className="text-fluid-xs text-accent hover:underline">Original auf der ModDB ↗</a>
                         ) : undefined}
                       />
                     </div>
@@ -295,9 +294,9 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                   <div className="flex flex-col gap-4">
                     <h2 className="text-fluid-base font-semibold">Versionen ({result.data.releases.length})</h2>
                     {result.data.releases.length ? (
-                      <ul className="grid gap-4 sm:grid-cols-2">
+                      <ul className="grid gap-pad-md">
                         {result.data.releases.map((release) => (
-                          <li key={release.id} className="flex flex-col gap-3 rounded-md border border-border bg-surface-raised/40 p-4">
+                          <li key={release.id} className="min-w-0 flex flex-col gap-pad-sm rounded-md border border-border bg-surface-raised/40 p-pad-md break-words">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <strong>{release.version}</strong>
                               <span className="text-fluid-2xs text-ink-muted">{release.createdAt ?? "Datum unbekannt"}</span>
@@ -313,8 +312,10 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                               ) : (
                                 <span className="text-fluid-xs text-ink-muted">Kein Download-Link hinterlegt</span>
                               )}
-                              <p className="text-fluid-2xs text-ink-muted">Direkter Tief-Link zur offiziellen ModDB-Quelle; Bismut hostet und verändert keine Dateien.</p>
                             </div>
+                            {release.changelog ? (
+                              <ReleaseNotes releaseId={release.id} html={compileContent(release.changelog, "release:" + release.id).html} />
+                            ) : null}
                           </li>
                         ))}
                       </ul>

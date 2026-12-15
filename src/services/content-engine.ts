@@ -4,7 +4,7 @@ import { sanitizeDescriptionHtml } from "./html-description";
 type Element = DefaultTreeAdapterMap["element"];
 type Node = DefaultTreeAdapterMap["childNode"];
 export const palette = {
-  heading: "editorial", text: "editorial", list: "editorial", quote: "editorial",
+  features: "editorial", commands: "technical", heading: "editorial", text: "editorial", list: "editorial", quote: "editorial",
   table: "editorial", disclosure: "editorial", installation: "technical",
   dependencies: "technical", compatibility: "technical", configuration: "technical",
   code: "technical", warning: "technical", issues: "technical", screenshot: "media",
@@ -23,14 +23,16 @@ export type ContentBlock = {
   context?: Kind;
 };
 const headings: Partial<Record<Kind, RegExp>> = {
-  installation: /^(installation( guide| instructions)?|install|how to install|einrichtung|установка|安装)$/,
+  features: /^((key |core )?features|funktionen|возможности)$/,
+  commands: /^((admin |player )?commands|befehle|команды|玩家命令|管理员命令)$/,
+  installation: /^(installation( guide| instructions)?|install|how to install|einrichtung|установка|встановлення|安装)$/,
   dependencies: /^(dependencies|required mods|requirements|abhängigkeiten|voraussetzungen|зависимости|依赖)$/,
   compatibility: /^(compatibility|kompatibilität|incompatibilities|совместимость|兼容性)$/,
   configuration: /^(config(uration)?|settings|konfiguration|einstellungen|настройки|配置)$/,
   warning: /^(warning[s]?|achtung|warnung|important|wichtig|внимание|注意)$/,
   issues: /^(known (issues|bugs)|bekannte (probleme|fehler)|известные проблемы)$/,
   credits: /^(credits|danksagung|contributors|acknowledgements|mitwirkende)$/,
-  license: /^(licen[cs]e|lizenz|лицензия)$/,
+  license: /^(licen[cs]e|lizenz|лицензия|licencia)$/,
   source: /^(source code|quellcode|github)$/,
   server: /^(our server|unser server|server project|serverprojekt)$/,
   discord: /^discord$/, support: /^(support me|donations|unterstützen|spenden)$/,
@@ -49,7 +51,7 @@ function label(nodes: Node[]): string {
   return nodes.map(n => "value" in n ? n.value : "childNodes" in n ? label(n.childNodes) : "").join("");
 }
 function contextFor(text: string): Kind | undefined {
-  const name = text.trim().toLowerCase().replace(/[:!：]+$/,"").trim();
+  const name = text.normalize("NFC").trim().toLowerCase().replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,"").replace(/\s+/g," ").replace(/[:!：]+$/,"").trim();
   return (Object.keys(headings) as Kind[]).find(k => headings[k]?.test(name));
 }
 function destination(href: string): Kind | undefined {
@@ -72,6 +74,20 @@ function plain(nodes: Node[]): string {
     }
   }
   return values.join("");
+}
+
+// Native elements keep the author's order, including nested lists and tables.
+function renderBlock(el: Element, block: ContentBlock) {
+  const {kind,context,tag,family} = block;
+  if (kind !== "text") {
+    set(el,"data-content",kind);
+    set(el,"data-family",family);
+  }
+  if (context && !/^h[1-6]$/.test(tag) && kind!==context) set(el,"data-context",context);
+  if (kind==="screenshot") {
+    set(el,"role","button");
+    set(el,"tabindex","0");
+  }
 }
 
 /** Only trusted palette keys reach attributes. Source and ordinal remain metadata. */
@@ -119,17 +135,22 @@ export function compileContent(raw: string, source: string) {
           el.childNodes = [img];
         } else if (img) {
           kind = "screenshot";
-          set(el,"role","button");
-          set(el,"tabindex","0");
           set(el,"aria-label","Bild vergrößern" + (attr(img,"alt") ? " · " + attr(img,"alt") : ""));
         }
       }
-      if (tag==="img" && attr(el,"data-icon")) kind="icon";
+      if (tag==="img" && attr(el,"data-icon")) {
+        kind="icon";
+        if (link && !label(link.childNodes).trim()) set(link,"aria-label",attr(el,"alt") || new URL(attr(link,"href")!).hostname);
+      }
+      if (tag==="p" && !context && /^.{0,80}\b(?:made|created|developed|built|designed) (?:specifically )?for (?:the )?[A-Z][\p{L}\d' -]{1,48} (?:mp |rp )?server\b/u.test(label(el.childNodes))) {
+        kind="server";
+        explicit=true;
+      }
       if (kind) {
-        if (kind !== "text") set(el,"data-content",kind);
-        if (context && !heading && kind!==context) set(el,"data-context",context);
-        blocks.push({kind,family:palette[kind],tag,source,ordinal:blocks.length,context,
-          confidence:explicit ? "explicit" : kind==="text" ? "fallback" : "structure"});
+        const block: ContentBlock = {kind,family:palette[kind],tag,source,ordinal:blocks.length,context,
+          confidence:explicit ? "explicit" : kind==="text" ? "fallback" : "structure"};
+        blocks.push(block);
+        renderBlock(el,block);
       }
       visit(el.childNodes,context,tag==="a" ? el : link,depth+1);
     }

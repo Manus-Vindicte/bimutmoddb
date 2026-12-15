@@ -52,7 +52,7 @@ const ATTRIBUTE_PATTERN = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*(?:=\s*(?:"([^"]*)"|'(
 /** Nur absolute http(s)-Links; relative Angaben werden gegen die ModDB aufgeloest. */
 export function safeDescriptionHref(raw: string): string | null {
   const value = raw.trim();
-  if (!value || value.startsWith("#")) return null;
+  if (!value || /[<>]/.test(value) || value.startsWith("#")) return null;
   try {
     const url = new URL(value, "https://mods.vintagestory.at");
     return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
@@ -64,7 +64,7 @@ export function safeDescriptionHref(raw: string): string | null {
 /** Bilder nur ueber https; data:, javascript: und relative Pfade werden verworfen. */
 export function safeDescriptionImage(raw: string): string | null {
   const value = raw.trim();
-  if (!value) return null;
+  if (!value || /[<>]/.test(value)) return null;
   try {
     const url = new URL(value);
     return url.protocol === "https:" ? url.toString() : null;

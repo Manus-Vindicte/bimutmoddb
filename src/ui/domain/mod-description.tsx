@@ -7,11 +7,11 @@
  * Ein Klick auf ein echtes Bild oeffnet die In-Page-Ansicht; Icons und
  * Textlinks behalten ihr normales Verhalten.
  *
- * D-062: Sehr lange Beschreibungen werden bei 2400 px eingeklappt und mit
+ * D-062: Sehr lange Beschreibungen werden bei der festgelegten Leseschwelle eingeklappt und mit
  * "Mehr anzeigen" vollstaendig geoeffnet. Die Lesespalte ist 1000 px breit und
  * horizontal zentriert; der Text bleibt linksbuendig.
  */
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { MediaLightbox, type LightboxImage } from "@/ui/media-lightbox";
 import { buttonClass } from "@/ui/primitives";
@@ -21,18 +21,21 @@ export function ModDescription({
   expandLabel = "Mehr anzeigen",
   collapseLabel = "Weniger anzeigen",
   footer,
+  full = false,
 }: {
   html: string;
+  full?: boolean;
   expandLabel?: string;
   collapseLabel?: string;
   /** Zusatzinhalt, der erst mit der vollstaendigen Beschreibung erscheint. */
   footer?: ReactNode;
 }) {
+  const bodyId = useId();
   const container = useRef<HTMLDivElement>(null);
   const clamp = useRef<HTMLDivElement>(null);
   const [images, setImages] = useState<LightboxImage[]>([]);
   const [index, setIndex] = useState<number | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(full);
   const [collapsible, setCollapsible] = useState(false);
 
   // Tabellen-Scrollrahmen, Tracking-Pixel entfernen und Einklapp-Grenze messen.
@@ -51,6 +54,9 @@ export function ModDescription({
       if (!parent || parent.classList.contains("mod-table-scroll")) continue;
       const wrapper = document.createElement("div");
       wrapper.className = "mod-table-scroll";
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute("role", "region");
+      wrapper.setAttribute("aria-label", table.caption?.textContent?.trim() || "Tabelle");
       parent.insertBefore(wrapper, table);
       wrapper.appendChild(table);
     }
@@ -64,12 +70,19 @@ export function ModDescription({
     const listeners: Array<{ img: HTMLImageElement; load: () => void; error: () => void }> = [];
     const prune = (img: HTMLImageElement) => {
       if (!img.isConnected) return;
-      if (img.naturalWidth > 2 && img.naturalHeight > 2) return;
+      if (img.naturalWidth > 2 && img.naturalHeight > 2) {
+        if (img.naturalWidth <= 96 && img.naturalHeight <= 96) {
+          img.dataset.icon = "true";
+          const frame = img.closest(".mod-image-frame");
+          if (frame) frame.replaceWith(img);
+        }
+        return;
+      }
       const link = img.closest("a");
       const frame = img.closest(".mod-image-frame");
       img.remove();
       if (frame && !frame.querySelector("img")) frame.remove();
-      if (link && !link.textContent.trim() && !link.querySelector("img")) link.remove();
+      if (link && !link.textContent.trim() && !link.querySelector("img")) link.textContent = img.alt || link.hostname;
     };
     for (const img of Array.from(root.querySelectorAll("img"))) {
       if (img.complete) {
@@ -84,8 +97,11 @@ export function ModDescription({
     }
 
     measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
     window.addEventListener("resize", measure);
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", measure);
       for (const { img, load, error } of listeners) {
         img.removeEventListener("load", load);
@@ -96,13 +112,11 @@ export function ModDescription({
 
   function openImage(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement | null;
-    const image = target?.closest("img");
+    const image = target?.closest('[data-content="screenshot"]')?.querySelector("img");
     if (!image || image.dataset.icon === "true") return;
-    const nodes = Array.from(container.current?.querySelectorAll<HTMLImageElement>("img:not([data-icon])") ?? []);
+    const nodes = Array.from(container.current?.querySelectorAll<HTMLImageElement>('[data-content="screenshot"] img') ?? []);
     const position = nodes.indexOf(image as HTMLImageElement);
     if (position < 0) return;
-    // Bilder in Community-Links sollen die Ansicht oeffnen, nicht extern navigieren.
-    if (image.closest("a")) event.preventDefault();
     setImages(nodes.map((node) => ({ src: node.getAttribute("src") ?? node.src, alt: node.alt || "Bild aus der ModDB-Beschreibung" })));
     setIndex(position);
   }
@@ -113,11 +127,21 @@ export function ModDescription({
 
   return (
     <>
-      <div ref={clamp} id="mod-description-body" data-expanded={expanded} className="mod-description-clamp">
+      <div ref={clamp} id={bodyId} data-expanded={expanded} className="mod-description-clamp">
         <div
           ref={container}
           className="mod-description"
+          onFocusCapture={(event) => {
+            if (!expanded && clamp.current && event.target.getBoundingClientRect().bottom > clamp.current.getBoundingClientRect().bottom) setExpanded(true);
+          }}
           onClick={openImage}
+          onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+            const target = event.target as HTMLElement;
+            if ((event.key === "Enter" || event.key === " ") && target.matches('[data-content="screenshot"]')) {
+              event.preventDefault();
+              target.click();
+            }
+          }}
           // Serverseitig durch sanitizeDescriptionHtml bereinigt; hier liegt kein Roh-HTML vom Browser vor.
           dangerouslySetInnerHTML={{ __html: html }}
         />
@@ -129,7 +153,7 @@ export function ModDescription({
         <button
           type="button"
           aria-expanded={expanded}
-          aria-controls="mod-description-body"
+          aria-controls={bodyId}
           onClick={() => setExpanded((value) => !value)}
           className={buttonClass("secondary", "sm", "self-start")}
         >
@@ -137,8 +161,21 @@ export function ModDescription({
           {expanded ? collapseLabel : expandLabel}
         </button>
       )}
-      {expanded && footer}
+      {(expanded || !collapsible) && footer}
       <MediaLightbox images={images} index={index} onClose={() => setIndex(null)} onIndexChange={setIndex} />
     </>
+  );
+}
+
+/** Closed release notes avoid creating image observers for the entire history. */
+export function ReleaseNotes({ html, releaseId }: { html: string; releaseId: number }) {
+  const [opened, setOpened] = useState(false);
+  if (!html) return null;
+  return (
+    <details data-release={releaseId} className="min-w-0 border-t border-border pt-pad-sm"
+      onToggle={event => { if (event.currentTarget.open) setOpened(true); }}>
+      <summary className="cursor-pointer text-fluid-xs font-semibold text-ink-secondary">Changelog</summary>
+      {opened && <div className="mt-row-md"><ModDescription html={html} full /></div>}
+    </details>
   );
 }

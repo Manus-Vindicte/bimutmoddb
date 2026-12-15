@@ -1,7 +1,7 @@
 import { classifyServerMod, type ServerCategory } from "@/services/server-categories";
 import { err, ok, type Result } from "@/contracts/common";
 import { hasServerTag, matchesSideScope } from "@/services/mod-quality";
-import { sanitizeDescriptionHtml } from "@/services/html-description";
+import { compileContent } from "@/services/content-engine";
 import {
   VintageModDetailResponseSchema,
   VintageModListResponseSchema,
@@ -175,35 +175,6 @@ async function getModPageAuthors(modUrl: string): Promise<string[]> {
   }
 }
 
-/** Entfernt Upstream-Markup und liefert nur begrenzten, escaped React-Text. */
-function htmlToPlainText(html: string): string {
-  const text = html
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
-    .replace(/<\/(?:p|div|li|ul|ol|h[1-6]|blockquote|tr)\s*>/gi, "\n")
-    .replace(/<(?:br|hr)\b[^>]*>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#(x[\da-f]+|\d+);?/gi, (_entity, code: string) => {
-      const point = code[0]?.toLowerCase() === "x"
-        ? Number.parseInt(code.slice(1), 16)
-        : Number.parseInt(code, 10);
-      return Number.isInteger(point) && point >= 0 && point <= 0x10ffff
-        ? String.fromCodePoint(point)
-        : "";
-    })
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/\u00a0/g, " ")
-    .replace(/[\t\f\v ]+/g, " ")
-    .replace(/ *\n */g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-  return text.slice(0, MAX_DESCRIPTION_CHARS);
-}
 
 async function getJson(url: string, maxResponseBytes = MAX_RESPONSE_BYTES): Promise<Result<unknown>> {
   const cached = responseCache.get(url);
@@ -478,10 +449,10 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
   const summary = normalizeSummary(raw);
   const pageAuthors = summary.originalUrl ? await getModPageAuthors(summary.originalUrl) : [];
   const authors = [...new Set([summary.author, ...pageAuthors].map((name) => name.trim()).filter(Boolean))];
-  const descriptionText = htmlToPlainText(raw.text);
   // Bereinigtes Roh-HTML fuer die Detailseite (D-056). Die Plaintext-Variante
   // bleibt fuer Analyse, Kurzbeschreibung und Fallback.
-  const descriptionHtml = sanitizeDescriptionHtml(raw.text);
+  const { html: descriptionHtml, text } = compileContent(raw.text, "mod:" + raw.modid);
+  const descriptionText = text.slice(0, MAX_DESCRIPTION_CHARS);
   if (!summary.summary && descriptionText) {
     summary.summary = descriptionText.slice(0, 280).trim();
   }
@@ -506,7 +477,6 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
     descriptionHtml,
     releases: [...raw.releases]
       .sort((a, b) => b.releaseid - a.releaseid)
-      .slice(0, 8)
       .map((release) => ({
         id: release.releaseid,
         version: release.modversion,
@@ -514,6 +484,7 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
         createdAt: release.created ?? null,
         fileUrl: safeReleaseFileUrl(release.mainfile ?? null),
         fileName: release.filename ?? null,
+        changelog: release.changelog ?? null,
       })),
     links,
     originalDescriptionAvailable: descriptionHtml.length > 0 || descriptionText.length > 0,

@@ -47,6 +47,7 @@ export const VintageModReleaseSchema = z.object({
   created: nullableText,
   mainfile: nullableText,
   filename: nullableText,
+  changelog: nullableText,
 }).passthrough();
 
 export const VintageModScreenshotSchema = z.object({
@@ -100,6 +101,7 @@ export type VintageModRelease = {
   createdAt: string | null;
   fileUrl: string | null;
   fileName: string | null;
+  changelog: string | null;
 };
 
 export type VintageModScreenshot = {
