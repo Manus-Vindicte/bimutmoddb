@@ -2,11 +2,22 @@ import type { Metadata } from "next";
 import { CatalogView, catalogMetadata, type CatalogQuery } from "@/ui/domain/catalog-view";
 import Link from "next/link";
 import { PublicShell } from "@/ui/shell/shells";
+import { EmptyState } from "@/ui/primitives";
 
 export const metadata: Metadata = catalogMetadata("modpack");
 
 export default async function ModpacksPage({ searchParams }: { searchParams: Promise<CatalogQuery> }) {
   const query = await searchParams;
+  if (process.env.NODE_ENV === "production") {
+    return (
+      <PublicShell wide>
+        <EmptyState
+          title="Noch keine öffentlichen Modpacks"
+          hint="Bismut zeigt hier keine Beispiel-Pakete oder erfundenen Kennzahlen. Modpacks erscheinen, sobald Creator:innen sie veröffentlichen."
+        />
+      </PublicShell>
+    );
+  }
   return (
     <PublicShell wide>
       <CatalogView
