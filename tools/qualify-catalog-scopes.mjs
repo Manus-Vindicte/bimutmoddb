@@ -54,6 +54,38 @@ try {
     await page.goto("/mods?side=" + side, { waitUntil: "domcontentloaded" });
     assert.equal(await page.locator('[aria-labelledby="filter-side-label"] a[aria-current="page"]').getAttribute("href"), "/mods?side=" + side);
   }
+  const categories = page.getByRole("navigation", { name: "Server-Kategorien" });
+  assert.equal(await page.locator('[aria-label="Server-Kategorien"]').count(), 0);
+  await page.goto("/server-mods?filter=server-only&view=8&sort=downloads&page=2", { waitUntil: "domcontentloaded" });
+  const disclosure = page.locator("aside details");
+  await disclosure.locator("summary").click();
+  assert.equal(await categories.locator("a").count(), 10);
+  console.log("Server-only", await categories.innerText());
+  for (const width of [320, 390, 1280, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  }
+  await categories.locator('a[href*="category=content"]').click();
+  await page.waitForURL(/category=content/);
+  const state = new URL(page.url()).searchParams;
+  assert.equal(state.has("page"), false);
+  assert.equal(state.get("filter"), "server-only");
+  assert.equal(state.get("view"), "8");
+  assert.equal(state.get("sort"), "downloads");
+  const proof = page.locator(".mod-tile details").first();
+  await proof.locator("summary").click();
+  assert.match(await proof.innerText(), /ModDB-Tag .Server-Specific/i);
+  await page.locator("#live-mod-search").fill("map");
+  await page.locator("#live-mod-search").press("Enter");
+  await page.waitForURL(/q=map/);
+  assert.equal(new URL(page.url()).searchParams.get("category"), "content");
+  if (!(await disclosure.evaluate(el => el.open))) await disclosure.locator("summary").click();
+  await categories.getByRole("link", { name: /^Alle/ }).click();
+  await page.waitForURL(url => !url.searchParams.has("category"));
+  assert.equal(new URL(page.url()).searchParams.get("q"), "map");
+  await page.goto("/server-mods?category=chat", { waitUntil: "domcontentloaded" });
+  assert.ok(await page.locator(".mod-tile details summary").count());
+  assert.ok((await page.locator(".mod-tile details summary").allTextContents()).every(t => t.includes("Kommunikation")));
   assert.deepEqual(errors, []);
   console.log("Catalog scopes, responsive widths, search, pagination and legacy links passed");
 } finally {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Search } from "lucide-react";
 import {
   catalogSelection,
+  serverSelection,
   listVintageModpacks,
   listVintageMods,
   searchVintageModpacks,
@@ -12,6 +13,7 @@ import {
 import { groupModsByServerRequirement } from "@/services/mod-quality";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
 import { Card, SectionHeading, cx } from "@/ui/primitives";
+import { categoryKeys, parseCategory, serverCategories } from "@/services/server-categories";
 import { LiveModCard } from "@/ui/domain/live-mod-card";
 
 const SORTS: { value: VintageModSort; label: string }[] = [
@@ -21,7 +23,7 @@ const SORTS: { value: VintageModSort; label: string }[] = [
 ];
 const PAGE_SIZE = 12;
 
-export type LiveQuery = { q?: string; sort?: string; page?: string; side?: string; filter?: string; view?: string };
+export type LiveQuery = { category?: string; q?: string; sort?: string; page?: string; side?: string; filter?: string; view?: string };
 type Option = [label: string, value: string, scope: CatalogScope, hint: string];
 const globalOptions: Option[] = [
   ["Alle", "all", "all", "Alle Mods"],
@@ -68,7 +70,9 @@ export async function LiveModCatalog({
   const result = isModpackCatalog
     ? await (search ? searchVintageModpacks(search, sort) : listVintageModpacks(sort))
     : await (search ? searchVintageMods(search, sort, "all") : listVintageMods(sort, "all"));
-  const selection = result.ok && !isModpackCatalog ? catalogSelection(result.data, sideScope) : null;
+  const category = server ? parseCategory(query.category) : undefined;
+  const facets = server && result.ok ? serverSelection(result.data, sideScope, category) : null;
+  const selection = facets ?? (result.ok && !isModpackCatalog ? catalogSelection(result.data, sideScope) : null);
   const counts = selection?.counts;
 
   return (
@@ -102,6 +106,7 @@ export async function LiveModCatalog({
                   placeholder={isModpackCatalog ? "Modpacks suchen …" : "Mods suchen …"} className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
                 <input type="hidden" name="sort" value={sort} />
                 {!isModpackCatalog && <input type="hidden" name={param} value={selected[1]} />}
+                {category && <input type="hidden" name="category" value={category} />}
                 {view !== "4" && <input type="hidden" name="view" value={view} />}
               </div>
               <button type="submit" className="shrink-0 rounded-lg bg-accent px-3 py-2.5 text-fluid-2xs font-semibold text-accent-ink hover:brightness-105">Suchen</button>
@@ -129,6 +134,25 @@ export async function LiveModCatalog({
                 </div>
 
               </div>
+            )}
+
+            {facets && (
+              <details className="min-w-0 border-t border-border pt-row-md min-[880px]:col-span-2 2xl:col-span-1">
+                <summary className="cursor-pointer text-fluid-sm font-semibold text-accent">
+                  {category ? serverCategories[category] : "Kategorien"} · {facets.items.length.toLocaleString("de-DE")}
+                </summary>
+                <nav aria-label="Server-Kategorien" className="mt-row-sm flex flex-wrap gap-2">
+                  {[undefined, ...categoryKeys].map(key => (
+                    <Link key={key ?? "all"} href={makeHref(basePath, query, { category: key, page: undefined })}
+                      prefetch={false} aria-current={key === category ? "page" : undefined}
+                      className={cx("inline-flex min-w-0 items-center gap-2 rounded-full border px-3 py-2 text-fluid-xs",
+                        key === category ? "border-accent bg-accent-soft text-accent" : "border-border hover:bg-surface-raised")}>
+                      {key ? serverCategories[key] : "Alle"}
+                      <span className="tabular-nums">{(key ? facets.categoryCounts.get(key) ?? 0 : facets.total).toLocaleString("de-DE")}</span>
+                    </Link>
+                  ))}
+                </nav>
+              </details>
             )}
 
             <div role="group" aria-labelledby="filter-sort-label" className="border-t border-border pt-row-md min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block">
@@ -240,7 +264,7 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
                 {index === 0 && <Link href="/collections" className="ml-auto text-fluid-xs font-semibold text-accent hover:underline">Kollektionen ↗</Link>}
               </div>
               <ul className={gridClass}>
-                {group.mods.map((mod) => <LiveModCard key={mod.id} mod={mod} variant={view === "list" ? "row" : view === "8" ? "compact" : "default"} />)}
+                {group.mods.map((mod) => <LiveModCard serverContext={basePath === "/server-mods"} activeCategory={parseCategory(query.category)} key={mod.id} mod={mod} variant={view === "list" ? "row" : view === "8" ? "compact" : "default"} />)}
               </ul>
             </section>
           ))}
@@ -271,6 +295,8 @@ function makeHref(basePath: string, query: LiveQuery, patch: LiveQuery) {
   if (values.sort) params.set("sort", values.sort);
   if (values.page && values.page !== "1") params.set("page", values.page);
   if (basePath === "/server-mods") {
+    const category = parseCategory(values.category);
+    if (category) params.set("category", category);
     if (serverOptions.some(option => option[1] === values.filter) && values.filter) params.set("filter", values.filter);
   } else if (values.side && ["all", "client", "universal", "server", "installable", "player"].includes(values.side)) {
     params.set("side", values.side);

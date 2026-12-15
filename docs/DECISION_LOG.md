@@ -1233,3 +1233,19 @@ Beschreibungen verändern die Auswahl nicht.
 Die Zähler verwenden denselben normalisierten Suchbestand wie die Treffer,
 vor Bereichsfilter und Seitenteilung. Browserabgleich mit der Live-API über
 `node tools/qualify-catalog-scopes.mjs http://127.0.0.1:20020`.
+
+## D-084 – 2026-12-15 – Server-Kategorien, Phase 2
+
+Neun optionale Themen ergänzen ausschließlich /server-mods. Pro Thema gilt
+ModDB-Tag vor Titel vor Kurzbeschreibung. Exakte Tags sind Quellenangaben,
+keine Prüfung durch Bismut. Texttreffer sind unbestätigte Vorschläge. Die
+Karte nennt die Fundstelle. Ohne Treffer bleibt die Mod unter Alle sichtbar.
+Server-Specific allein belegt weder Administration noch die Zugehörigkeit zu
+einem bestimmten Server. D-083 und die offizielle Installationsseite bleiben
+unverändert. Kein Schreibzugriff, kein zusätzlicher Abruf, kein KI-Dienst.
+
+Ein Thema pro URL (category), mehrere Themen pro Mod. Themen zählen innerhalb
+des Bereichs, Bereiche innerhalb des gewählten Themas, jeweils nach der Suche
+und vor der Paginierung. Die Summe der Themen ist daher keine Gesamtzahl.
+Die deutsch- und englischsprachigen Regeln sind konservativ und unvollständig.
+Weitere Begriffe nur mit Gegenbeispielen in tests/server-categories.test.ts.

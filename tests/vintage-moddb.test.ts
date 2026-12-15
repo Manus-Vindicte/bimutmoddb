@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { catalogSelection, getVintageMod, getVintageSideCounts, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
+import { serverSelection, catalogSelection, getVintageMod, getVintageSideCounts, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
 
 const summary = {
   modid: 42,
@@ -34,6 +34,18 @@ describe("Vintage ModDB read-only adapter", () => {
     const pool = await searchVintageMods("map", "downloads", "all");
     if (!pool.ok) throw new Error(pool.error.message);
     const { counts } = catalogSelection(pool.data, "all");
+    const plain = serverSelection(pool.data, "discover");
+    expect(plain.items).toEqual(catalogSelection(pool.data, "discover").items);
+    expect(plain.categoryCounts.get("content")).toBe(3);
+    const tagged = serverSelection(pool.data, "server", "content");
+    expect(tagged.total).toBe(1);
+    expect(tagged.items.map(mod => mod.id)).toEqual([1]);
+    expect(tagged.counts.specific).toBe(4);
+    expect(tagged.counts.discover).toBe(3);
+    const empty = serverSelection(pool.data, "discover", "admin");
+    expect(empty.items).toEqual([]);
+    expect(empty.total).toBe(3);
+    expect(empty.categoryCounts.get("content")).toBe(3);
     expect(counts).toEqual({ all: 6, client: 1, universal: 3, server: 1, discover: 3, specific: 4, installable: 4, player: 5 });
     for (const key of Object.keys(counts) as (keyof typeof counts)[]) {
       expect(catalogSelection(pool.data, key).items).toHaveLength(counts[key]);

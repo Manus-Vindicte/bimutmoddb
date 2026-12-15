@@ -1,4 +1,5 @@
 /** Gemeinsame Projektkarte für Discovery, Raster und Liste. */
+import { classifyServerMod, serverCategories, type ServerCategory } from "@/services/server-categories";
 import Link from "next/link";
 import { Clock, Download, MessageSquare, UsersRound } from "lucide-react";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
@@ -25,7 +26,9 @@ export function relativeReleased(value: string | null, now: Date = new Date()): 
   return `vor ${Math.max(1, Math.round(months / 12))} Jahren`;
 }
 
-export function LiveModCard({ mod, variant = "default", className }: { mod: VintageModSummary; variant?: "default" | "compact" | "row"; className?: string }) {
+export function LiveModCard({ mod, variant = "default", className, serverContext, activeCategory }: { serverContext?: boolean; activeCategory?: ServerCategory; mod: VintageModSummary; variant?: "default" | "compact" | "row"; className?: string }) {
+  const evidence = serverContext ? classifyServerMod(mod) : [];
+  const primary = evidence.find(hit => hit.category === activeCategory) ?? evidence[0];
   const compact = variant === "compact";
   const row = variant === "row";
   const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
@@ -86,6 +89,21 @@ export function LiveModCard({ mod, variant = "default", className }: { mod: Vint
             )}
           </div>
         </Link>
+        {primary && (
+          <details className="border-t border-border px-pad-sm py-2 text-fluid-xs">
+            <summary className="cursor-pointer text-accent">
+              {serverCategories[primary.category]} · {primary.source === "Tag" ? "ModDB-Tag" : "Vorschlag"}
+              {evidence.length > 1 && <span> +{evidence.length - 1}</span>}
+            </summary>
+            <ul className="mt-row-sm space-y-1 text-ink-secondary">
+              {evidence.map(hit => (
+                <li key={hit.category}>
+                  {serverCategories[hit.category]} · {hit.source === "Tag" ? "ModDB-Tag" : "Vorschlag aus " + hit.source} „{hit.match}“
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
 
         <div className="mt-auto flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-pad-sm py-2 text-fluid-2xs text-ink-muted">
           <span className="inline-flex items-center gap-1 tabular-nums" title="Downloads"><Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")}</span>

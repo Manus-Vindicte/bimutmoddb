@@ -1,3 +1,4 @@
+import { classifyServerMod, type ServerCategory } from "@/services/server-categories";
 import { err, ok, type Result } from "@/contracts/common";
 import { hasServerTag, matchesSideScope } from "@/services/mod-quality";
 import { sanitizeDescriptionHtml } from "@/services/html-description";
@@ -402,6 +403,24 @@ export function catalogSelection(mods: VintageModSummary[], scope: CatalogScope)
     for (const key of keys) if (matchesCatalog(mod, key)) counts[key]++;
   }
   return { items: filterBySideScope(mods, scope), counts };
+}
+
+/** Count each facet with the other facet applied, before pagination. */
+export function serverSelection(mods: VintageModSummary[], scope: CatalogScope, category?: ServerCategory) {
+  const categoryCounts = new Map<ServerCategory, number>();
+  const pool: VintageModSummary[] = [];
+  let total = 0;
+  for (const mod of mods) {
+    const inScope = matchesCatalog(mod, scope);
+    if (!inScope && !category) continue;
+    const evidence = classifyServerMod(mod);
+    if (inScope) {
+      total++;
+      for (const hit of evidence) categoryCounts.set(hit.category, (categoryCounts.get(hit.category) ?? 0) + 1);
+    }
+    if (category && evidence.some(hit => hit.category === category)) pool.push(mod);
+  }
+  return { ...catalogSelection(category ? pool : mods, scope), categoryCounts, total };
 }
 
 export interface VintageSideCounts {
