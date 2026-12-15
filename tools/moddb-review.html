@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>ModDB · Lokale Prüfung</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#101615;color:#ebf1ef}
+body{max-width:72rem;margin:auto;padding:1rem}
+header{position:sticky;top:0;background:#101615;padding:.7rem 0}
+input,select,button{padding:.6rem;max-width:100%;margin:.2rem;border:1px solid #536762;border-radius:.6rem;font:inherit;background:#1a2422}
+article{border-top:1px solid #344841;padding:1rem 0;overflow-wrap:anywhere}
+a,output{color:#7bdfc1}p{margin:.4rem 0}small{color:#b4c6c1}
+</style>
+<h1>ModDB · Lokale Prüfung</h1>
+<p id="coverage"></p>
+<header>
+<input id="query" type="search" aria-label="Suche" placeholder="Name, Autor, Volltext …" value="server">
+<select id="version" aria-label="Spielversion"><option value="">Alle Versionen</option><option>1.21</option><option>1.22</option><option>unstable</option></select>
+<select id="tag" aria-label="Server-Specific"><option value="">Alle Tags</option><option value="yes">Server-Specific</option><option value="no">Ohne Server-Specific</option></select>
+<select id="source" aria-label="Textquelle"><option value="">Alle Felder</option><option value="only">Nur im Langtext</option><option value="short">Titel oder Kurztext</option></select>
+<output aria-live="polite"></output>
+</header>
+<main></main>
+<button type="button">Mehr anzeigen</button>
+<script>
+const rows = /*DATA*/[];
+const el = selector => document.querySelector(selector);
+const fold = s => s.toLowerCase();
+let limit = 50;
+function render() {
+  const q = fold(el('#query').value.trim());
+  const source = el('#source').value, tag = el('#tag').value, v = el('#version').value;
+  const results = rows.filter(m => {
+    if (v && !m.versions.includes(v)) return false;
+    if (tag && m.tagged !== (tag === 'yes')) return false;
+    const short = fold(m.name + ' ' + m.summary).includes(q);
+    if (source === 'short') return short;
+    if (source === 'only') return !short && fold(m.text).includes(q);
+    return short || fold(m.text).includes(q) || fold(m.author || '').includes(q) || String(m.id) === q;
+  });
+  el('output').textContent = results.length + ' Treffer';
+  el('main').replaceChildren();
+  for (const m of results.slice(0,limit)) {
+    const row = document.createElement('article');
+    function add(type, text, parent = row) {
+      const node = document.createElement(type);
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    const link = add('a',m.name + ' · #' + m.id);
+    link.href = 'https://moddb.bismutsystem.com/vintage-mods/' + m.id;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    add('p',[m.author,m.side,m.versions.join(', '),m.tagged ? 'Server-Specific' : 'ohne Tag'].join(' · '));
+    add('small',m.summary);
+    if (m.text) {
+      const pos = Math.max(0,fold(m.text).indexOf(q));
+      const d = add('details','');
+      add('summary',m.text.slice(Math.max(0,pos-80),pos+120),d);
+      add('p',m.text,d);
+    } else add('p',m.loaded ? 'Langtext leer' : 'Noch nicht abgerufen');
+    el('main').append(row);
+  }
+  el('button').hidden = results.length <= limit;
+}
+el('#coverage').textContent = rows.filter(m=>m.loaded).length + ' / ' + rows.length + ' Details · Texttreffer sind Prüfhinweise';
+document.addEventListener('input',()=>{limit=50;render()});
+el('button').onclick=()=>{limit+=50;render()};
+render();
+</script>
+</html>
