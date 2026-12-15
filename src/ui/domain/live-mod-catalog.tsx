@@ -101,9 +101,9 @@ export async function LiveModCatalog({
             </form>
 
             {!isModpackCatalog && (
-              <div role="group" aria-labelledby="filter-side-label" className="border-t border-border pt-row-md">
-                <p id="filter-side-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Bereich</p>
-                <div className="grid grid-cols-2 gap-1.5">
+              <div role="group" aria-labelledby="filter-side-label" className="border-t border-border pt-row-md min-[880px]:col-span-2 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 min-[880px]:gap-y-1.5 2xl:col-span-1 2xl:block">
+                <p id="filter-side-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 2xl:mb-1.5">Bereich</p>
+                <div className="grid grid-cols-2 gap-1.5 min-[880px]:flex-1 min-[880px]:grid-cols-4 2xl:grid-cols-2">
                   {([
                     ["Alle", "all", "Alle Mods aus der Live-ModDB"],
                     ["Client & Universal", "player", "Client-only und Universal, ohne Server-only"],
@@ -116,8 +116,8 @@ export async function LiveModCatalog({
                       <Link key={value} href={makeHref(basePath, query, { side: value, page: undefined })}
                         aria-current={active ? "page" : undefined}
                         title={count === undefined ? hint : `${hint} · ${count.toLocaleString("de-DE")} Einträge`}
-                        className={cx("inline-flex flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-1.5 text-fluid-2xs font-semibold transition-colors", active ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-                        <span>{label}</span>
+                        className={cx("inline-flex flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-1.5 text-fluid-2xs font-semibold transition-colors min-[880px]:flex-row min-[880px]:gap-1.5 2xl:flex-col 2xl:gap-0.5", active ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                        <span className="min-[880px]:whitespace-nowrap 2xl:whitespace-normal">{label}</span>
                         <span className={cx("tabular-nums font-normal", active ? "text-accent-ink/80" : "text-ink-muted")}>
                           {count === undefined ? "–" : count.toLocaleString("de-DE")}
                         </span>
@@ -125,15 +125,15 @@ export async function LiveModCatalog({
                     );
                   })}
                 </div>
-                <p className="mt-row-sm text-fluid-2xs leading-relaxed text-ink-muted">
+                <p className="mt-row-sm text-fluid-2xs leading-relaxed text-ink-muted min-[880px]:mt-0 min-[880px]:basis-full">
                   Gezählt wird ausschließlich das offizielle ModDB-Feld <code className="font-mono">side</code> – keine Textdeutung.
                 </p>
               </div>
             )}
 
-            <div role="group" aria-labelledby="filter-sort-label" className="border-t border-border pt-row-md">
-              <p id="filter-sort-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Sortierung</p>
-              <div className="grid grid-cols-3 gap-1.5">
+            <div role="group" aria-labelledby="filter-sort-label" className="border-t border-border pt-row-md min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block">
+              <p id="filter-sort-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 2xl:mb-1.5">Sortierung</p>
+              <div className="grid grid-cols-3 gap-1.5 min-[880px]:flex-1">
                 {SORTS.map((option) => (
                   <Link key={option.value} href={makeHref(basePath, query, { sort: option.value, page: undefined })}
                     aria-current={sort === option.value ? "page" : undefined}
@@ -145,16 +145,16 @@ export async function LiveModCatalog({
               </div>
             </div>
 
-            <div className="flex flex-col gap-row-sm">
+            <div className="flex flex-col gap-row-sm min-[880px]:col-span-2 min-[880px]:order-5 min-[880px]:flex-row min-[880px]:flex-wrap min-[880px]:items-baseline min-[880px]:gap-x-3 2xl:col-span-1 2xl:order-none 2xl:flex-col">
               <p className="text-fluid-xs text-ink-muted">{isModpackCatalog ? "Vintage ModDB · offizieller Modpack-Tag · read-only" : "Offizieller Read-only-Katalog · keine erfundenen Community-Wertungen"}</p>
               <Link href={isModpackCatalog ? "/modpacks" : "/player-choice"} className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">
                 {isModpackCatalog ? "Bismut-Modpacks ansehen" : "Player Choice ansehen"}
               </Link>
             </div>
 
-            <div role="group" aria-labelledby="filter-view-label" className="border-t border-border pt-row-md">
-              <p id="filter-view-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Ansicht</p>
-              <div className="inline-flex w-full rounded-md border border-border-strong p-0.5">
+            <div role="group" aria-labelledby="filter-view-label" className="border-t border-border pt-row-md min-[880px]:order-4 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block 2xl:order-none">
+              <p id="filter-view-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 2xl:mb-1.5">Ansicht</p>
+              <div className="inline-flex w-full rounded-md border border-border-strong p-0.5 min-[880px]:flex-1">
                 {([["4", "4er"], ["8", "Kompakt"], ["list", "Liste"]] as const).map(([value, label]) => (
                   <Link key={value} href={makeHref(basePath, query, { view: value === "4" ? undefined : value, page: undefined })}
                     aria-current={view === value ? "page" : undefined}

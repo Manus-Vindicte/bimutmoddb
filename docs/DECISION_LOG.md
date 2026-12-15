@@ -1180,3 +1180,11 @@ Beschreibung oeffnen/schliessen: 96 -> 7180 -> 96 px (13423); 96 -> 118 -> 96 (4
 **Entscheidung:** Die Filterkarte wird ab 880 px Container-/Viewportbreite zweispaltig im Innenlayout (Suche über beide Spalten, max. 2xl breit; Bereich und Sortierung nebeneinander, Hinweis-Text und Ansicht in der zweiten Zeile), in der 2xl-Sidebar wieder einspaltig. Analog die Katalog-View-Filtergruppen (zweispaltig gestapelt). Mobile (<880 px) bleibt einspaltig unverändert.
 
 **Reversibilität:** Hoch – reine Klassen am Filter-Container.
+
+## D-079 - 2026-12-15 - Gestapelte Filterleiste noch kompakter (einzeilige Pills)
+
+**Befund (Owner-Screenshot nach D-078):** 321 px Leistenhöhe bei 1143 px war noch zu hoch; Bereich-Pills zweizeilig 2×2, Labels über den Controls.
+
+**Entscheidung:** Im gestapelten Bereich (880–1535 px) einzeilige Werkzeugleiste: Suche oben, Bereich als eine Pill-Reihe (Label inline links, Pills einzeilig Label·Zahl, Hinweis darunter einzeilig), Sortierung und Ansicht in einer Zeile (Labels inline), Info-Zeile als letzte, einzeilige Text+Link-Zeile. Ab 2xl (Sidebar) alle Layouts per `2xl:`-Reset wieder einspaltig wie bisher.
+
+**Reversibilität:** Hoch – Klassen an den Filtergruppen.
