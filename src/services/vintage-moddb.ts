@@ -384,9 +384,11 @@ export function modNameIndicatesServer(name?: string): boolean {
 }
 
 /** D-085 + D-088: one destination per listing. A tag does not identify a server owner. */
-export function catalogPlacement(mod: Pick<VintageModSummary, "tags" | "side"> & { name?: string }): CatalogPlacement {
+export function catalogPlacement(mod: Pick<VintageModSummary, "tags" | "side"> & Partial<Pick<VintageModSummary, "name" | "summary">>): CatalogPlacement {
   if (hasServerTag(mod.tags)) return "projects";
   if (modNameIndicatesServer(mod.name)) return "server";
+  // Explicit upstream declaration that the mod is needed only on this server (Polish).
+  if (/(?:^|[.!?]\s+)potrzebny tylko do gry na tym serwerze(?:[.!?]|$)/iu.test(mod.summary?.trim() ?? "")) return "server";
   return matchesSideScope(mod.side, "server-only") ? "server" : "mods";
 }
 

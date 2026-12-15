@@ -38,7 +38,14 @@ describe("Vintage ModDB read-only adapter", () => {
     expect(catalogPlacement({ name: "My Server-Side Tweaks", side: "both", tags: [] })).toBe("server");
     // No word boundary, no server word, or missing name: stays player-side.
     expect(catalogPlacement({ name: "Observer Mode", side: "both", tags: [] })).toBe("mods");
-    expect(catalogPlacement({ name: "Vintage Przygoda: Korony", side: "both", tags: [] })).toBe("mods");
+    expect(catalogPlacement({
+      name: "Vintage Przygoda: Korony", side: "both", tags: [],
+      summary: "Mod serwera Vintage Przygoda: Korony. Potrzebny tylko do gry na tym serwerze.",
+    })).toBe("server");
+    expect(catalogPlacement({
+      name: "Observer Mode", side: "both", tags: [],
+      summary: "Nie jest potrzebny tylko do gry na tym serwerze.",
+    })).toBe("mods");
     expect(catalogPlacement({ side: "both", tags: [] })).toBe("mods");
     // The exact Server-Specific tag still wins over the name rule.
     expect(catalogPlacement({ name: "Nova Server Kit", side: "both", tags: ["Server-Specific"] })).toBe("projects");

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { CatalogSearchToggle } from "@/ui/domain/catalog-search-toggle";
 import { ArrowUpRight, Download, LayoutGrid, List, Rows3, Search, Sparkles, TrendingUp, Trophy } from "lucide-react";
 import {
   catalogSelection,
@@ -12,7 +13,7 @@ import {
   type VintageModSort,
   type CatalogScope,
 } from "@/services/vintage-moddb";
-import { groupModsByPlayerRequirement, groupModsByServerRequirement } from "@/services/mod-quality";
+import { groupModsByServerRequirement } from "@/services/mod-quality";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
 import { Card, SectionHeading, cx } from "@/ui/primitives";
 import { categoryKeys, parseCategory, serverCategories } from "@/services/server-categories";
@@ -111,19 +112,21 @@ export async function LiveModCatalog({
           {/* Gestapelte Filterleiste kompakt (Befund 1143×640): ab 880 px
               zweispaltiges Innenlayout statt voller Breite je Gruppe (D-078). */}
           <Card className="mod-tools grid content-start gap-row-md p-pad-md min-[880px]:max-[1535px]:flex min-[880px]:max-[1535px]:flex-wrap min-[880px]:max-[1535px]:items-center 2xl:grid-cols-1 2xl:sticky 2xl:top-row-lg">
-            <form action={basePath} method="get" className="flex items-center gap-2 min-w-0 min-[880px]:max-w-2xl min-[880px]:max-[1535px]:flex-1">
-              <label htmlFor="live-mod-search" className="sr-only">{isModpackCatalog ? "Modpacks durchsuchen" : "Mods durchsuchen"}</label>
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-                <input id="live-mod-search" name="q" type="search" minLength={2} maxLength={100} defaultValue={search}
-                  placeholder={isModpackCatalog ? "Modpacks suchen …" : "Mods suchen …"} className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
-                <input type="hidden" name="sort" value={sort} />
-                {sideScope !== "all" && <input type="hidden" name="side" value={sideScope} />}
-                {category && <input type="hidden" name="category" value={category} />}
-                {view !== "4" && <input type="hidden" name="view" value={view} />}
-              </div>
-              <button type="submit" aria-label="Suchen" title="Suchen" className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-ink hover:brightness-105"><Search className="size-4" aria-hidden /></button>
-            </form>
+            <CatalogSearchToggle compact={mode === "mods"} active={Boolean(search)} label={"Suchen"}>
+              <form action={basePath} method="get" className="flex items-center gap-2 min-w-0 min-[880px]:max-w-2xl min-[880px]:max-[1535px]:flex-1">
+                <label htmlFor="live-mod-search" className="sr-only">{isModpackCatalog ? "Modpacks durchsuchen" : "Mods durchsuchen"}</label>
+                <div className="relative min-w-0 flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+                  <input id="live-mod-search" name="q" type="search" minLength={2} maxLength={100} defaultValue={search}
+                    placeholder={isModpackCatalog ? "Modpacks suchen …" : "Mods suchen …"} className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
+                  <input type="hidden" name="sort" value={sort} />
+                  {sideScope !== "all" && <input type="hidden" name="side" value={sideScope} />}
+                  {category && <input type="hidden" name="category" value={category} />}
+                  {view !== "4" && <input type="hidden" name="view" value={view} />}
+                </div>
+                <button type="submit" aria-label="Suchen" title="Suchen" className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-ink hover:brightness-105"><Search className="size-4" aria-hidden /></button>
+              </form>
+            </CatalogSearchToggle>
 
             {pools && search && (
               <nav aria-label="Suchbereiche" className="flex flex-wrap gap-2 text-fluid-xs min-[880px]:col-span-2 min-[880px]:max-[1535px]:basis-full 2xl:col-span-1">
@@ -285,28 +288,19 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
 
   // Server-Ansichten gruppieren pro Server-Anforderung (D-073, Owner
   // 2026-12-15): Server-only zuerst, dann Universal, dann ohne Angabe.
-  // Der Spieler-Katalog (Alle) gruppiert analog in Client-only und
-  // Universal (D-089, Owner). Gruppiert wird die aktuelle Seite; die
-  // Seitennummerierung bleibt stabil.
   const serverGrouped = !isModpackCatalog && (basePath === "/server-mods" || basePath === "/server-projects" || sideScope === "server" || sideScope === "installable");
-  const playerGrouped = !isModpackCatalog && !serverGrouped && sideScope === "all";
-  const grouped = serverGrouped || playerGrouped;
-  const groups = serverGrouped
-    ? groupModsByServerRequirement(visible)
-    : playerGrouped
-      ? groupModsByPlayerRequirement(visible)
-      : [];
+  const groups = serverGrouped ? groupModsByServerRequirement(visible) : [];
 
   return (
     <section aria-label={resultsLabel} className={view === "list" ? undefined : "catalog-scope"}>
-      {grouped ? (
+      {serverGrouped ? (
         <div className="flex flex-col gap-section">
           {groups.map((group, index) => (
-            <section key={group.key} aria-labelledby={`${serverGrouped ? "server" : "player"}-group-${group.key}`}>
+            <section key={group.key} aria-labelledby={`server-group-${group.key}`}>
               <div className="mb-gap-card flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h3 id={`${serverGrouped ? "server" : "player"}-group-${group.key}`} className="display-title text-fluid-lg font-bold leading-[var(--lh-tight)]">{group.label}</h3>
+                <h3 id={`server-group-${group.key}`} className="display-title text-fluid-lg font-bold leading-[var(--lh-tight)]">{group.label}</h3>
                 <span className="text-fluid-xs tabular-nums text-ink-muted">{group.mods.length.toLocaleString("de-DE")}</span>
-                {index === 0 && serverGrouped && <Link href="/collections" className="ml-auto text-fluid-xs font-semibold text-accent hover:underline">Kollektionen ↗</Link>}
+                {index === 0 && <Link href="/collections" className="ml-auto text-fluid-xs font-semibold text-accent hover:underline">Kollektionen ↗</Link>}
               </div>
               <ul className={gridClass}>
                 {group.mods.map((mod) => <LiveModCard serverContext={basePath === "/server-mods" || basePath === "/server-projects"} activeCategory={query.category === "content" ? undefined : parseCategory(query.category)} key={mod.id} mod={mod} variant={view === "list" ? "row" : view === "8" ? "compact" : "default"} />)}
