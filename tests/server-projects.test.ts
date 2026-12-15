@@ -37,6 +37,12 @@ describe("proposed server projects", () => {
     ])).toEqual([]);
   });
 
+  it("keeps a single stable address for an acronym matching a folded name", () => {
+    const groups = proposeProjects([mod(1, "TABOR Tools", "For the TABOR server"), mod(2, "TABOR Maps", "For the TABOR server")]);
+    expect(groups.map(group => group.slug)).toEqual(["tabor"]);
+    expect(groups[0].members).toHaveLength(2);
+  });
+
   it("discards conflicting names and recognizes named ModDB links", () => {
     const [group] = proposeProjects([
       mod(1, "WanderWorlds"), mod(2, "Sundered Isles", "Also for WanderWorlds"),

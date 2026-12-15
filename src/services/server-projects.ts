@@ -34,7 +34,7 @@ export function proposeProjects(pool: VintageModSummary[]): ProjectCandidate[] {
   // A short code needs an explicit server reference and matching title.
   for (const mod of mods) {
     const code = mod.name.match(/^([A-Z][A-Z0-9]{1,5})\s/)?.[1];
-    if (!code || /^(VS|VSS|API|JSON|UI|HUD|PVP|PVE|RPG|MOD|TEST|DEV|RPC|DLL|NPC|FPS|QoL)$/i.test(code)) continue;
+    if (!code || names.some(item => fold(item.name) === fold(code)) || /^(VS|VSS|API|JSON|UI|HUD|PVP|PVE|RPG|MOD|TEST|DEV|RPC|DLL|NPC|FPS|QoL)$/i.test(code)) continue;
     if (words(mod.summary).includes(" " + fold(code) + " server ") && !patterns.some(p => p.prefix === code)) {
       patterns.push({ name: code, prefix: code, acronym: true });
     }
@@ -83,6 +83,9 @@ export function proposeProjects(pool: VintageModSummary[]): ProjectCandidate[] {
     group.members = group.members.filter(({ mod }) => occurrences.get(mod.id) === 1)
       .sort((a, b) => Number(a.indirect) - Number(b.indirect) || a.mod.id - b.mod.id);
   }
-  return groups.filter(group => group.members.length >= 2 && group.members.some(m => !m.indirect))
+  const eligible = groups.filter(group => group.members.length >= 2 && group.members.some(m => !m.indirect));
+  const slugs = new Map<string, number>();
+  for (const { slug } of eligible) slugs.set(slug, (slugs.get(slug) ?? 0) + 1);
+  return eligible.filter(group => slugs.get(group.slug) === 1)
     .sort((a, b) => b.members.length - a.members.length || a.name.localeCompare(b.name, "de"));
 }
