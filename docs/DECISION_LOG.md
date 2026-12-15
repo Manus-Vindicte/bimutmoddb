@@ -1341,4 +1341,12 @@ anhand von Namen“; Beschreibungen zählen weiterhin nicht.
 
 **Entscheidung:** Die Bereichs-Gruppe wird im Mods-Modus nicht mehr gerendert; `side=client/universal` ist dort wirkungslos, die Seite zeigt immer den Gesamtbestand mit Client/Universal-Abschnitten (D-089). Server-Mods/Modpacks bleiben unverändert, die Server-Projekte behalten ihre Bereichs-Pills inklusive der Server-Option. Alte Links mit `side=server/installable` leiten weiterhin nach `/server-mods` um.
 
-**Reversibilität:** Hoch – Render-Bedingung und Scope-Ableitung an je einer Stelle.
+**Reversibilität:** Hoch - Render-Bedingung und Scope-Ableitung an je einer Stelle.
+
+## D-091 – 2026-12-15 – Filter-Pills inhaltsbreit statt gestreckt (Style §7)
+
+**Owner-Befund:** Die grossen, ausgeschriebenen Buttons im Flex-/Filterbereich widersprachen dem eigenen Style (`BismutStyle.md` §7: Buttons in sm/md/lg, inhaltsbezogen; `Contract/style-bmdb.md`).
+
+**Entscheidung:** In der gestapelten Filterleiste (880–1535 px) sind Sortierungs-Pills, Bereichs-Pills (Server-Projekte) und das Ansicht-Segment inhaltsbreit (`flex-wrap`, `shrink-0`, Ansicht ohne `flex-1`) statt über die volle Spaltenbreite gestreckt. Mobile (<880 px) und die 2xl-Sidebar behalten ihre gleichmässigen Raster/Segmente per `2xl:`-Reset unverändert.
+
+**Reversibilität:** Hoch – Klassen an den drei Pill-Containern.

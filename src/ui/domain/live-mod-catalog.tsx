@@ -137,7 +137,7 @@ export async function LiveModCatalog({
             {mode === "projects" && (
               <div role="group" aria-labelledby="filter-side-label" className="border-t border-border pt-row-md min-[880px]:col-span-2 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 min-[880px]:gap-y-1.5 2xl:col-span-1 2xl:block">
                 <p id="filter-side-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Bereich</p>
-                <div className={cx("grid gap-1.5 min-[880px]:flex-1", mode === "projects" ? "grid-cols-2 min-[880px]:grid-cols-4 2xl:grid-cols-2" : "grid-cols-3 2xl:grid-cols-1")}>
+                <div className={cx("grid gap-1.5 min-[880px]:flex min-[880px]:flex-wrap 2xl:grid", mode === "projects" ? "grid-cols-2 2xl:grid-cols-2" : "grid-cols-3 2xl:grid-cols-1")}>
                   {options.map(([label, value, scope, hint]) => {
                     const active = sideScope === scope;
                     const count = counts?.[scope];
@@ -145,7 +145,7 @@ export async function LiveModCatalog({
                       <Link key={value} href={makeHref(basePath, query, { side: value, page: undefined })}
                         aria-current={active ? "page" : undefined}
                         title={count === undefined ? hint : `${hint} · ${count.toLocaleString("de-DE")} Einträge`}
-                        className={cx("inline-flex flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-1.5 text-fluid-2xs font-semibold transition-colors min-[880px]:flex-row min-[880px]:gap-1.5 2xl:flex-col 2xl:gap-0.5", active ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                        className={cx("inline-flex flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-1.5 text-fluid-2xs font-semibold transition-colors min-[880px]:shrink-0 min-[880px]:flex-row min-[880px]:gap-1.5 2xl:flex-col 2xl:gap-0.5", active ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
                         <span className="min-[880px]:whitespace-nowrap 2xl:whitespace-normal">{label}</span>
                         <span className={cx("tabular-nums font-normal", active ? "text-accent-ink/80" : "text-ink-muted")}>
                           {count === undefined ? "–" : count.toLocaleString("de-DE")}
@@ -179,12 +179,12 @@ export async function LiveModCatalog({
 
             <div role="group" aria-labelledby="filter-sort-label" className="border-t border-border pt-row-md min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block">
               <p id="filter-sort-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Sortierung</p>
-              <div className="grid grid-cols-3 gap-1.5 min-[880px]:flex-1">
+              <div className="grid grid-cols-3 gap-1.5 min-[880px]:flex min-[880px]:flex-wrap 2xl:grid">
                 {SORTS.map((option) => (
                   <Link key={option.value} href={makeHref(basePath, query, { sort: option.value, page: undefined })}
                     aria-current={sort === option.value ? "page" : undefined}
                     title={option.label}
-                    className={cx("inline-flex justify-center rounded-full border px-2 py-1.5 text-fluid-2xs transition-colors", sort === option.value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                    className={cx("inline-flex justify-center rounded-full border px-2 py-1.5 text-fluid-2xs transition-colors min-[880px]:shrink-0 min-[880px]:px-3 2xl:px-2", sort === option.value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
                     {option.value === "trendingpoints" ? "Trend" : option.value === "downloads" ? "Downloads" : "Neu"}
                   </Link>
                 ))}
@@ -200,11 +200,11 @@ export async function LiveModCatalog({
 
             <div role="group" aria-labelledby="filter-view-label" className="border-t border-border pt-row-md min-[880px]:order-4 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block 2xl:order-none">
               <p id="filter-view-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Ansicht</p>
-              <div className="inline-flex w-full rounded-md border border-border-strong p-0.5 min-[880px]:flex-1">
+              <div className="inline-flex w-full rounded-md border border-border-strong p-0.5 min-[880px]:w-auto 2xl:w-full">
                 {([["4", "Raster"], ["8", "Kompakt"], ["list", "Liste"]] as const).map(([value, label]) => (
                   <Link key={value} href={makeHref(basePath, query, { view: value === "4" ? undefined : value, page: undefined })}
                     aria-current={view === value ? "page" : undefined}
-                    className={cx("flex-1 rounded py-1 text-center text-fluid-2xs transition-colors", view === value ? "bg-accent text-accent-ink" : "text-ink-secondary hover:text-ink")}>
+                    className={cx("flex-1 rounded py-1 text-center text-fluid-2xs transition-colors min-[880px]:flex-none min-[880px]:px-3 2xl:flex-1", view === value ? "bg-accent text-accent-ink" : "text-ink-secondary hover:text-ink")}>
                     {label}
                   </Link>
                 ))}
