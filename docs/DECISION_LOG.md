@@ -1334,3 +1334,11 @@ anhand von Namen“; Beschreibungen zählen weiterhin nicht.
 **Entscheidung:** Die Alle-Ansicht von `/mods` (und `/vintage-mods`) gruppiert die aktuelle Seite in „Nur Client“, „Universal“ und bei Bedarf „Ohne Angabe zur Seite“ – analog zur Server-Gruppierung (D-073), ausschließlich nach dem offiziellen `side`-Feld (`groupModsByPlayerRequirement`). Die Bereichs-Pills Alle/Client/Universal bleiben Filter für die Einzelansicht; bei gewählter Einzelseite wird flach gelistet. Server-Ansichten und Modpacks sind unverändert.
 
 **Reversibilität:** Hoch – eine Gruppierungsfunktion plus Render-Bedingung.
+
+## D-090 – 2026-12-15 – Bereichs-Pills in /mods komplett entfernt (Owner)
+
+**Owner-Vorgabe:** „Das komplett löschen“ (Preview-Annotation auf die Bereichs-Gruppe Alle/Client/Universal in `/mods`).
+
+**Entscheidung:** Die Bereichs-Gruppe wird im Mods-Modus nicht mehr gerendert; `side=client/universal` ist dort wirkungslos, die Seite zeigt immer den Gesamtbestand mit Client/Universal-Abschnitten (D-089). Server-Mods/Modpacks bleiben unverändert, die Server-Projekte behalten ihre Bereichs-Pills inklusive der Server-Option. Alte Links mit `side=server/installable` leiten weiterhin nach `/server-mods` um.
+
+**Reversibilität:** Hoch – Render-Bedingung und Scope-Ableitung an je einer Stelle.

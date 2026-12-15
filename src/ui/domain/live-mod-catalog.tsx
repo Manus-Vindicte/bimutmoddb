@@ -63,7 +63,9 @@ export async function LiveModCatalog({
   const view = query.view === "8" ? "8" : query.view === "list" ? "list" : "4";
   const server = mode === "server" || mode === "projects";
   const options = mode === "projects" ? projectOptions : globalOptions;
-  const sideScope = mode === "server" || isModpackCatalog ? "all" : options.find(option => option[1] === query.side)?.[2] ?? "all";
+  // Nur die Server-Projekte filtern nach Seite; Mods/Server/Modpacks zeigen
+  // immer den Gesamtbestand (Owner: Bereichs-Pills in /mods komplett weg, D-090).
+  const sideScope = mode === "projects" ? options.find(option => option[1] === query.side)?.[2] ?? "all" : "all";
 
   // Preserve searches from older links while moving each listing to one destination.
   if (mode === "mods" && (query.side === "server" || query.side === "installable")) {
@@ -132,7 +134,7 @@ export async function LiveModCatalog({
                 ))}
               </nav>
             )}
-            {!isModpackCatalog && mode !== "server" && (
+            {mode === "projects" && (
               <div role="group" aria-labelledby="filter-side-label" className="border-t border-border pt-row-md min-[880px]:col-span-2 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 min-[880px]:gap-y-1.5 2xl:col-span-1 2xl:block">
                 <p id="filter-side-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Bereich</p>
                 <div className={cx("grid gap-1.5 min-[880px]:flex-1", mode === "projects" ? "grid-cols-2 min-[880px]:grid-cols-4 2xl:grid-cols-2" : "grid-cols-3 2xl:grid-cols-1")}>
