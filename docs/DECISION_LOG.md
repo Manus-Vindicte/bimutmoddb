@@ -1156,3 +1156,11 @@ Beschreibung oeffnen/schliessen: 96 -> 7180 -> 96 px (13423); 96 -> 118 -> 96 (4
 **Reversibilität:** Hoch – Stufen sind Zahlen in `globals.css`/`tokens.css`; Raster-Klassen sind eine Stelle je Katalog.
 
 **Qualifikation:** siehe Commit zu MODDB-BP-FIX (Browser-Matrix 320–2560 px, Vorher/Nachher in `evidence/breakpoint-audit.json` + `evidence/screenshots/bpfix-*`).
+
+## D-076 - 2026-12-15 - Katalog-Sidebar-Schwelle 2xl + Kompakt-Raster max. 6 Spalten
+
+**Befund (Nachmessung 8er/Liste/Totzonen):** Die 4er-Ansicht fiel bei 1280 px von 4 auf 3 Spalten (Container schrumpft durch die einsetzende Sidebar von 1215 auf 928 px), die Kompakt-Ansicht von 6 auf 5. Listenansicht ist per Definition volle Containerbreite (288–1248 px, kein Defekt). 2xl/3xl/4xl sättigen nach D-075 alle bei 1200 px (gemessen 30,0/37,6/50,4 px).
+
+**Entscheidung:** Die Filter-Sidebar der beiden Kataloge (Live-Katalog + Katalog-View) setzt erst ab `2xl` (1536 px) ein — dann ist der Container mit Sidebar 1248 px, die Spaltenzahl fällt nie. Bereichs-Navigation (Shell, Home, How-it-works) bleibt bei `xl`; Breiten-Token `--sidebar-width` unverändert. Die kompakte Ansicht (`?view=8`, jetzt „Kompakt“ beschriftet) endet bei 6 Spalten; 7er/8er-Schritte entfallen, weil die Shell-Kappe mit Sidebar nur 1248 px zulässt (8 Spalten = 142 px Karten, unlesbar).
+
+**Reversibilität:** Hoch – drei Klassenstellen je Katalog plus zwei Container-Stufen.

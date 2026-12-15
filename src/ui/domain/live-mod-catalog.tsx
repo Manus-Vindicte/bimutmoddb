@@ -81,7 +81,9 @@ export async function LiveModCatalog({
         </Card>
       )}
 
-      <div className="grid items-start gap-gap-card xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
+      {/* Filter-Sidebar erst ab 2xl (D-076): Bei 1536 bleibt der Container
+          mit Sidebar 1248 px – die Spaltenzahl faellt nie durch die Sidebar. */}
+      <div className="grid items-start gap-gap-card 2xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
         <aside aria-label="Filter und Suche">
           <Card className="p-pad-md xl:sticky xl:top-row-lg">
             <form action={basePath} method="get" className="flex items-center gap-2">
@@ -151,7 +153,7 @@ export async function LiveModCatalog({
             <div role="group" aria-labelledby="filter-view-label" className="mt-row-md border-t border-border pt-row-md">
               <p id="filter-view-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Ansicht</p>
               <div className="inline-flex w-full rounded-md border border-border-strong p-0.5">
-                {([["4", "4er"], ["8", "8er"], ["list", "Liste"]] as const).map(([value, label]) => (
+                {([["4", "4er"], ["8", "Kompakt"], ["list", "Liste"]] as const).map(([value, label]) => (
                   <Link key={value} href={makeHref(basePath, query, { view: value === "4" ? undefined : value, page: undefined })}
                     aria-current={view === value ? "page" : undefined}
                     className={cx("flex-1 rounded py-1 text-center text-fluid-2xs transition-colors", view === value ? "bg-accent text-accent-ink" : "text-ink-secondary hover:text-ink")}>

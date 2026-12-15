@@ -158,9 +158,9 @@ export function CatalogView({
         </div>
       </div>
 
-      <div className="grid gap-gap-page xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
-        {/* Filter-Sidebar */}
-        <aside aria-label="Filter" className="xl:sticky xl:top-20 xl:self-start">
+      <div className="grid gap-gap-page 2xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
+        {/* Filter-Sidebar: Schwelle 2xl wie im Live-Katalog (D-076). */}
+        <aside aria-label="Filter" className="2xl:sticky 2xl:top-20 2xl:self-start">
           <FilterGroup label="Kategorien">
             {FIXTURE_CATEGORIES.filter((c) => c.state === "active").map((c) => {
               const active = catSlugs.includes(c.slug);

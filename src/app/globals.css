@@ -181,12 +181,9 @@
   @container (min-width: 1092px) {
     .catalog-grid-8 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   }
-  @container (min-width: 1280px) {
-    .catalog-grid-8 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  }
-  @container (min-width: 1468px) {
-    .catalog-grid-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  }
+  /* Bewusst kein 7/8er-Schritt (D-076): Mit Sidebar ist der Container durch
+   * die Shell-Kappe auf 1248 px begrenzt – 8 Spalten ergaben 142-px-Karten.
+   * Die kompakte Ansicht endet bei 6 Spalten (Karten 165–232 px). */
 
   /* Kopfblock: Header, Statistik und Tabs hängen enger zusammen. */
   .layout-stack-tight {
