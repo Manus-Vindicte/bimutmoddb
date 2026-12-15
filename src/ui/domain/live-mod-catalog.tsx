@@ -85,7 +85,7 @@ export async function LiveModCatalog({
           mit Sidebar 1248 px – die Spaltenzahl faellt nie durch die Sidebar. */}
       <div className="grid items-start gap-gap-card 2xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
         <aside aria-label="Filter und Suche">
-          <Card className="p-pad-md xl:sticky xl:top-row-lg">
+          <Card className="p-pad-md 2xl:sticky 2xl:top-row-lg">
             <form action={basePath} method="get" className="flex items-center gap-2">
               <label htmlFor="live-mod-search" className="sr-only">{isModpackCatalog ? "Modpacks durchsuchen" : "Mods durchsuchen"}</label>
               <div className="relative min-w-0 flex-1">

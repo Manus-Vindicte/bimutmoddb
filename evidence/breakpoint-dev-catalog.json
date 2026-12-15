@@ -1,0 +1,156 @@
+[
+  {
+    "route": "/modpacks",
+    "w": 320,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 1,
+    "cardW": 288,
+    "count": 6,
+    "mono": true
+  },
+  {
+    "route": "/modpacks",
+    "w": 768,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 2,
+    "cardW": 344,
+    "count": 6,
+    "mono": true
+  },
+  {
+    "route": "/modpacks",
+    "w": 1024,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 3,
+    "cardW": 309,
+    "count": 6,
+    "mono": true
+  },
+  {
+    "route": "/modpacks",
+    "w": 1280,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 4,
+    "cardW": 292,
+    "count": 6,
+    "mono": true
+  },
+  {
+    "route": "/modpacks",
+    "w": 1535,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 4,
+    "cardW": 356,
+    "count": 6,
+    "mono": true
+  },
+  {
+    "route": "/modpacks",
+    "w": 1536,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 4,
+    "cardW": 280,
+    "count": 6,
+    "mono": true
+  },
+  {
+    "route": "/modpacks",
+    "w": 1920,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 4,
+    "cardW": 296,
+    "count": 6,
+    "mono": true
+  },
+  {
+    "route": "/collections",
+    "w": 320,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 1,
+    "cardW": 288,
+    "count": 5,
+    "mono": true
+  },
+  {
+    "route": "/collections",
+    "w": 768,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 2,
+    "cardW": 344,
+    "count": 5,
+    "mono": true
+  },
+  {
+    "route": "/collections",
+    "w": 1024,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 3,
+    "cardW": 309,
+    "count": 5,
+    "mono": true
+  },
+  {
+    "route": "/collections",
+    "w": 1280,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 4,
+    "cardW": 292,
+    "count": 5,
+    "mono": true
+  },
+  {
+    "route": "/collections",
+    "w": 1535,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 4,
+    "cardW": 356,
+    "count": 5,
+    "mono": true
+  },
+  {
+    "route": "/collections",
+    "w": 1536,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 4,
+    "cardW": 280,
+    "count": 5,
+    "mono": true
+  },
+  {
+    "route": "/collections",
+    "w": 1920,
+    "status": 200,
+    "clip": 0,
+    "x": 0,
+    "cols": 4,
+    "cardW": 296,
+    "count": 5,
+    "mono": true
+  }
+]

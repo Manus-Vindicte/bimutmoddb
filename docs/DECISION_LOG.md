@@ -1164,3 +1164,11 @@ Beschreibung oeffnen/schliessen: 96 -> 7180 -> 96 px (13423); 96 -> 118 -> 96 (4
 **Entscheidung:** Die Filter-Sidebar der beiden Kataloge (Live-Katalog + Katalog-View) setzt erst ab `2xl` (1536 px) ein — dann ist der Container mit Sidebar 1248 px, die Spaltenzahl fällt nie. Bereichs-Navigation (Shell, Home, How-it-works) bleibt bei `xl`; Breiten-Token `--sidebar-width` unverändert. Die kompakte Ansicht (`?view=8`, jetzt „Kompakt“ beschriftet) endet bei 6 Spalten; 7er/8er-Schritte entfallen, weil die Shell-Kappe mit Sidebar nur 1248 px zulässt (8 Spalten = 142 px Karten, unlesbar).
 
 **Reversibilität:** Hoch – drei Klassenstellen je Katalog plus zwei Container-Stufen.
+
+## D-077 - 2026-12-15 - Eine Sidebar-Schwelle fuer alle Bereichsseiten (2xl)
+
+**Befund:** Nach D-076 gab es zwei Sidebar-Schwellen (Bereichs-Navigation `xl`, Kataloge `2xl`) — B wörtlich („eine Schwelle“) damit nicht erfüllt, nur dokumentiert.
+
+**Entscheidung:** Alle Bereichs-Sidebar auf die eine Schwelle `2xl` (1536 px) vereinheitlicht: SectionShell-Unternavigation, Home, How-it-works und das generische `.layout-body` folgen jetzt den Katalogen. Inhalt-Raster (`xl:grid-cols-4` u. ä.) sind keine Sidebar und bleiben. Die Mod-Detail-Sidebar schaltet weiter per Container-Query (Aufgabe C), die Kataloge nie fallen Spalten. Preis: Zwischen 1280 und 1535 px stapeln die Bereichsseiten ihre Sidebar unter den Inhalt — bei Shell-Kappen 1280/1600 vertretbar und konsistent.
+
+**Reversibilität:** Hoch – Schwellen sind Klassenwechsel an fuenf Stellen.

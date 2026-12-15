@@ -347,8 +347,8 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
             </span>
           </span>
         </div>
-        <div className="grid gap-gap-page xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
-          <aside className="min-w-0 xl:border-r xl:border-border xl:pr-pad-md">
+        <div className="grid gap-gap-page 2xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
+          <aside className="min-w-0 2xl:border-r 2xl:border-border 2xl:pr-pad-md">
             <SideNav title={title} items={items[area]} />
           </aside>
           <main id="main" className="min-w-0">{children}</main>

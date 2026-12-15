@@ -143,9 +143,10 @@
     container-type: inline-size;
   }
 
-  /* Katalog-Raster (D-075): Spaltenstufen nach tatsaechlicher Container-
-   * Breite statt auto-fill. Zielkorridor Kartenbreite ~280–380 px
-   * (balanced, Gap 16): Stufen bei 480/832/1184 px Container. In den
+  /* Katalog-Raster (D-075/D-077): Spaltenstufen nach tatsaechlicher
+   * Container-Breite statt auto-fill. Zielkorridor ~280–380 px (balanced,
+   * Gap 16): Stufen bei 480/832/1168 px Container (1168 = 4×280+3×16;
+   * exakt der Container der Katalog-View bei 1536 px mit Sidebar). In den
    * unvermeidlichen Totzonen (Container 381–479 / 777–831) weicht die
    * Breite begrenzt ab (max. 479 einspaltig, min. 232 zweispaltig an der
    * Stufe) – dokumentiert statt Schaukel-Breite 300–608 px durch auto-fill. */
@@ -163,7 +164,7 @@
   @container (min-width: 832px) {
     .catalog-grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  @container (min-width: 1184px) {
+  @container (min-width: 1168px) {
     .catalog-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   @container (min-width: 340px) {
@@ -226,9 +227,10 @@
     margin-inline: auto;
   }
 
-  /* xl = 1280 px (screens-Token, D-075): generisches Zwei-Spalten-Layout.
-   * Sidebar-Breite = einheitliches --sidebar-width (272 px). */
-  @media (min-width: 1280px) {
+  /* 2xl = 1536 px (screens-Token, D-077): generisches Zwei-Spalten-Layout.
+   * Einzige Sidebar-Schwelle fuer alle Bereichsseiten; Sidebar-Breite =
+   * einheitliches --sidebar-width (272 px). */
+  @media (min-width: 1536px) {
     .layout-body {
       grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
     }

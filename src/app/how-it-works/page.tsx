@@ -30,7 +30,7 @@ export default function HowItWorksPage() {
         <Link href="/player-choice" className="rounded-lg bg-accent px-4 py-2.5 text-center text-fluid-sm font-semibold text-accent-ink hover:brightness-105">Empfehlungen ansehen →</Link>
       </section>
 
-      <div className="grid items-start gap-gap-page xl:grid-cols-[minmax(0,1fr)_var(--sidebar-width)]">
+      <div className="grid items-start gap-gap-page 2xl:grid-cols-[minmax(0,1fr)_var(--sidebar-width)]">
         <div className="grid gap-gap-card">
           <section className="flex items-start gap-3 rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]" aria-label="Öffentliches Standard-Ranking">
             <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent"><Scale className="size-5" aria-hidden /></span>

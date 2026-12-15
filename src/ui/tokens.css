@@ -49,9 +49,9 @@
   /* Mod-Detail (PT-BMD-008): 800 Content + 24 Gap + 300 Sidebar. */
   --shell-max-detail: 1124px;
   --sidebar-detail: 300px;
-  /* Einheitliche Bereichs-Sidebar (D-075): eine Breite, eine Schwelle (xl)
-   * fuer Live-Katalog, Katalog-View, Shell-Unternavigation, Home und
-   * How-it-works. Die Detail-Sidebar (300 px) bleibt eigenstaendig. */
+  /* Einheitliche Bereichs-Sidebar (D-075/D-077): eine Breite (272 px),
+   * eine Schwelle (2xl = 1536 px) fuer alle Bereichsseiten. Die
+   * Mod-Detail-Sidebar (300 px, Container-Umschaltung) bleibt eigenstaendig. */
   --sidebar-width: 272px;
 
   /* Type scale (fluid, density-adjusted) */
