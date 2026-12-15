@@ -15,7 +15,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <PublicShell>
-      <SectionHeading title={q ? `Suche: „${q}“` : "Globale Suche"} sub="Projekte, Personen und Teams in den Demo-Daten." />
+      <SectionHeading as="h1" title={q ? `Suche: „${q}“` : "Globale Suche"} sub="Projekte, Personen und Teams in den Demo-Daten." />
       {nothing && q ? (
         <EmptyState title={`Keine Ergebnisse für „${q}“.`} hint="Probiere zum Beispiel „Lampe“, „Acker“ oder „Mara“." action={<Link href="/mods" className={buttonClass("secondary", "sm")}>Zum Katalog</Link>} />
       ) : (

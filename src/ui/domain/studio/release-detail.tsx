@@ -101,7 +101,7 @@ export function ReleaseDetailView({ releaseId }: { releaseId: string }) {
               <li key={i.code} className="rounded-md border border-border bg-surface-raised px-pad-sm py-row-md">
                 <div className="flex flex-wrap items-center gap-row-md text-fluid-sm">
                   <SeverityBadge severity={i.severity} />
-                  <span className="font-mono text-xs font-semibold">{i.code}</span>
+                  <span className="font-mono text-fluid-xs font-semibold">{i.code}</span>
                   <Badge tone="neutral">Teil: {i.part}</Badge>
                 </div>
                 <p className="mt-row-sm text-fluid-sm text-ink-secondary">{i.message}</p>

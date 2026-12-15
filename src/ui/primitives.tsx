@@ -16,11 +16,11 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 export function buttonClass(variant: ButtonVariant = "secondary", size: ButtonSize = "md", className?: string) {
   return cx(
-    "fluid-press inline-flex items-center justify-center gap-row-sm rounded-md font-medium whitespace-nowrap",
+    "fluid-press inline-flex items-center justify-center gap-row-sm rounded-md font-medium w-fit max-w-full whitespace-normal text-center break-words",
     "disabled:opacity-50 disabled:pointer-events-none",
-    size === "sm" && "text-fluid-xs px-3 py-1.5",
-    size === "md" && "text-fluid-sm px-4 py-2",
-    size === "lg" && "text-fluid-base px-5 py-2.5",
+    size === "sm" && "text-fluid-xs px-pad-sm py-row-sm",
+    size === "md" && "text-fluid-sm px-pad-md py-row-md",
+    size === "lg" && "text-fluid-base px-pad-lg py-row-lg",
     variant === "primary" && "bg-accent text-accent-ink shadow-sm hover:brightness-110 hover:shadow-md",
     variant === "secondary" && "border border-border-strong bg-surface text-ink hover:bg-surface-raised hover:border-border-glow",
     variant === "ghost" && "text-ink-secondary hover:bg-surface-raised hover:text-ink",
@@ -107,22 +107,24 @@ export function SectionHeading({
   sub,
   action,
   eyebrow,
+  as: Heading = "h2",
 }: {
   title: string;
   sub?: string;
   action?: ReactNode;
   eyebrow?: string;
+  as?: "h1" | "h2";
 }) {
   return (
     <div className="mb-gap-card flex flex-wrap items-end justify-between gap-row-md">
-      <div>
+      <div className="min-w-0 break-words">
         {eyebrow && (
           <div className="mb-1.5 inline-flex items-center gap-2 text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">
             <span aria-hidden className="inline-block h-px w-5 bg-accent" />
             {eyebrow}
           </div>
         )}
-        <h2 className="display-title text-fluid-2xl font-bold leading-[var(--lh-tight)]">{title}</h2>
+        <Heading className="display-title text-fluid-2xl font-bold leading-[var(--lh-tight)]">{title}</Heading>
         {sub && <p className="mt-1.5 max-w-prose text-fluid-sm text-ink-secondary">{sub}</p>}
       </div>
       {action}

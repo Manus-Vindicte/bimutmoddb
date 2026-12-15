@@ -26,7 +26,7 @@ export default function AccountPage() {
   if (!id.signedIn) {
     return (
       <PublicShell>
-        <SectionHeading title={t("account.title")} />
+        <SectionHeading as="h1" title={t("account.title")} />
         <EmptyState title="Nicht angemeldet" hint="Es ist kein Auth-Provider konfiguriert. Der Vintage-Story-Login ist davon getrennt und dient nur dem opt-in Publishing."
           action={<Link href="/login" className="inline-flex items-center rounded-md bg-accent px-3.5 py-2 text-fluid-sm font-medium text-accent-ink">{t("nav.login")}</Link>} />
       </PublicShell>
@@ -41,7 +41,7 @@ export default function AccountPage() {
 
   return (
     <PublicShell>
-      <SectionHeading title={t("account.title")} sub="Identitäten sind getrennt modelliert (PT Wave 3.1): Bismut, lizenzierte VS-Identität, ModDB-Autor-ID, Grants." />
+      <SectionHeading as="h1" title={t("account.title")} sub="Identitäten sind getrennt modelliert (PT Wave 3.1): Bismut, lizenzierte VS-Identität, ModDB-Autor-ID, Grants." />
 
       <div className="mb-gap-card flex flex-wrap items-center gap-row-md">
         <Badge tone={id.role === "creator" ? "ore" : "accent"}>{id.role}</Badge>

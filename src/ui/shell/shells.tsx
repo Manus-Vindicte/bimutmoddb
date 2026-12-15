@@ -8,12 +8,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
-import { useUi } from "@/ui/UiProvider";
 import { useDemoState } from "@/services/store";
 import { logout } from "@/services/account";
 import { Badge, Button, cx } from "@/ui/primitives";
 import { DemoBanner, ThemeControls } from "@/ui/interactive";
-import { FluidAurora, ScrollProgressBar } from "@/ui/motion";
+import { ScrollProgressBar } from "@/ui/motion";
 import { Avatar } from "@/ui/media";
 import { Gem, Boxes, LayoutGrid, Menu, Shield, Sparkles, User, X, PackageOpen, Bell, Upload } from "lucide-react";
 import type { StringKey } from "@/i18n/de";
@@ -237,7 +236,7 @@ interface SideItem { href: string; label: string; icon: ReactNode; badge?: numbe
 function SideNav({ title, items }: { title: string; items: SideItem[] }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={title} className="flex gap-1 overflow-x-auto pb-1 lg:sticky lg:top-20 lg:flex-col lg:overflow-visible lg:pb-0">
+    <nav aria-label={title} className="flex gap-1 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0 2xl:sticky 2xl:top-20 2xl:flex-col 2xl:flex-nowrap">
       {items.map((it) => {
         const isAreaRoot = it.href === "/workspace" || it.href === "/studio" || it.href === "/admin";
         const active = pathname === it.href || (!isAreaRoot && pathname.startsWith(it.href + "/"));
@@ -247,14 +246,14 @@ function SideNav({ title, items }: { title: string; items: SideItem[] }) {
             href={it.href}
             aria-current={active ? "page" : undefined}
             className={cx(
-              "fluid-press flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-fluid-sm whitespace-nowrap",
+              "fluid-press flex shrink-0 items-center gap-row-md rounded-md px-pad-sm py-row-md text-fluid-sm whitespace-nowrap 2xl:whitespace-normal",
               active
                 ? "bg-accent-soft font-semibold text-accent shadow-sm"
                 : "text-ink-secondary hover:bg-surface-raised hover:text-ink",
             )}
           >
-            {it.icon}
-            <span>{it.label}</span>
+            <span aria-hidden className="shrink-0">{it.icon}</span>
+            <span className="min-w-0 break-words">{it.label}</span>
             {typeof it.badge === "number" && it.badge > 0 && (
               <Badge tone="danger" className="ml-auto">{it.badge}</Badge>
             )}
@@ -267,7 +266,6 @@ function SideNav({ title, items }: { title: string; items: SideItem[] }) {
 
 export function SectionShell({ children, area, title }: { children: ReactNode; area: "workspace" | "studio" | "admin"; title: string }) {
   const { t } = useI18n();
-  const { density } = useUi();
   const state = useDemoState();
   useAreaAttribute(area);
   const unread = state.notifications.filter((n) => !n.read).length;
@@ -304,23 +302,7 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
     ],
   };
 
-  const meta: Record<typeof area, { icon: ReactNode; tagline: string; chip: string }> = {
-    workspace: {
-      icon: <PackageOpen className="size-5" aria-hidden />,
-      tagline: "Dein persönlicher Bereich: Bibliothek, Kollektionen, Modpacks.",
-      chip: "Mein Bereich",
-    },
-    studio: {
-      icon: <Sparkles className="size-5" aria-hidden />,
-      tagline: "Creator Hub: Entwürfe, Releases, Publishing, Analytics.",
-      chip: "Creator",
-    },
-    admin: {
-      icon: <Shield className="size-5" aria-hidden />,
-      tagline: "Moderation, Security und Intelligence — Rollengebunden.",
-      chip: "Verwaltung",
-    },
-  };
+  const AreaIcon = { workspace: PackageOpen, studio: Sparkles, admin: Shield }[area];
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -328,25 +310,12 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
       {process.env.NODE_ENV !== "production" && <DemoBanner />}
       <NavBar />
       <div className="page-gutter mx-auto w-full max-w-[var(--shell-max-narrow)] flex-1 py-section">
-        {/* Kontextstreifen: macht die Ansichtsfamilie sofort erkennbar (D-014/D-015) */}
-        <div className="glass-surface animate-reveal relative mb-gap-card flex flex-wrap items-center gap-row-lg overflow-hidden rounded-xl border border-border bg-surface/90 px-pad-md py-pad-sm shadow-[var(--shadow-card)] backdrop-blur-md">
-          <FluidAurora tone="area" />
-          <span className="relative grid size-11 shrink-0 place-items-center rounded-lg bg-accent text-accent-ink shadow-sm">
-            {meta[area].icon}
+        <header className="mb-gap-card flex items-center gap-row-md border-b border-border pb-pad-sm">
+          <span className="grid size-9 shrink-0 place-items-center rounded-md bg-accent-soft text-accent">
+            <AreaIcon className="size-5" aria-hidden />
           </span>
-          <div className="relative min-w-0">
-            <h1 className="display-title text-fluid-xl font-bold leading-[var(--lh-tight)]">{title}</h1>
-            <p className="mt-0.5 text-fluid-xs text-ink-secondary">{meta[area].tagline}</p>
-          </div>
-          <span className="relative ml-auto flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full border border-border px-2.5 py-1 text-fluid-2xs text-ink-muted">
-              Dichte: {density === "compact" ? "Kompakt" : density === "comfortable" ? "Lufig" : "Balanciert"}
-            </span>
-            <span className="rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-fluid-2xs font-semibold uppercase tracking-wider text-accent">
-              {meta[area].chip}
-            </span>
-          </span>
-        </div>
+          <h1 className="display-title min-w-0 break-words text-fluid-xl font-bold leading-[var(--lh-tight)]">{title}</h1>
+        </header>
         <div className="grid gap-gap-page 2xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
           <aside className="min-w-0 2xl:border-r 2xl:border-border 2xl:pr-pad-md">
             <SideNav title={title} items={items[area]} />

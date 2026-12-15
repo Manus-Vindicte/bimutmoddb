@@ -6,7 +6,7 @@ export const metadata = { title: "AGB (Demo)" };
 export default function TermsPage() {
   return (
     <PublicShell>
-      <SectionHeading title="Nutzungsbedingungen (Demo-Platzhalter)" sub="Keine realen Vertragsbedingungen — reine Struktur-Darstellung." />
+      <SectionHeading as="h1" title="Nutzungsbedingungen (Demo-Platzhalter)" sub="Keine realen Vertragsbedingungen — reine Struktur-Darstellung." />
       <Card className="max-w-2xl space-y-row-lg p-pad-lg text-fluid-sm text-ink-secondary">
         <p>1. Diese Seite ist eine Konzept-Demo; es existieren keine Nutzungsverhältnisse.</p>
         <p>2. Alle hochgeladenen (fiktiven) Inhalte bleiben bei ihren (fiktiven) Urhebern; Lizenzen werden beispielhaft dargestellt.</p>

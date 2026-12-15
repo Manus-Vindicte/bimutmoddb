@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Anmelden" };
 export default function LoginPage() {
   return (
     <PublicShell>
-      <SectionHeading
+      <SectionHeading as="h1"
         eyebrow="Bismut-Web-Konto"
         title="Anmelden"
         sub="Ein Konto für Bismut – getrennt vom Vintage-Story-Login."
