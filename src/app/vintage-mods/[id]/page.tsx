@@ -75,8 +75,9 @@ const EXPERIENCE_ASPECTS = ["Fun", "Balance", "Performance", "Mehrspieler", "Kom
  * beitrags, Community-Qualitaet und eine rein informative Zuverlaessigkeit.
  * KI-Erstellung wird nicht automatisch bewertet (D-028).
  */
-function QualityAnalysisPanel({ analysis }: { analysis: ModQualityAnalysis }) {
+function QualityAnalysisPanel({ analysis, authors }: { analysis: ModQualityAnalysis; authors: string[] }) {
   const { reliability, publicationQuality: publication, communityQuality: community } = analysis;
+  const architect = authors.length > 0 ? authors.join(", ") : "ich";
 
   return (
     <div className="flex flex-col gap-4">
@@ -84,8 +85,8 @@ function QualityAnalysisPanel({ analysis }: { analysis: ModQualityAnalysis }) {
         <Scale className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
         <span>
           <strong className="font-semibold text-ink-secondary">Neutralität:</strong>{" "}
-          Ob eine Mod mit KI-Unterstützung entwickelt wurde, wird hier nicht gewertet – weder Bonus noch Malus.
-          Gezählt werden nur die sichtbaren Artefakte und Community-Signale.
+          „Eine gute Idee überzeugt, egal wie sie entstanden ist. Und wenn sie nicht funktioniert,
+          ist die KI keine Ausrede. Sie hat mitgebaut. Der Architekt bin {architect}.“
         </span>
       </p>
       <Card className="panel-pad">
@@ -358,7 +359,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                 </Card>
               )}
 
-              {current === "intelligence" && analysis && <QualityAnalysisPanel analysis={analysis} />}
+              {current === "intelligence" && analysis && <QualityAnalysisPanel analysis={analysis} authors={result.data.authors} />}
 
               {current === "dependencies" && (
                 <Card className="panel-pad">

@@ -1366,3 +1366,11 @@ anhand von Namen“; Beschreibungen zählen weiterhin nicht.
 **Entscheidung:** Kein „KI“-Badge und kein globales KI-Filter (die Datenbasis wäre unehrlich dünn: 3 Mods in Kurzbeschreibungen; der Tag Entity Logic(AI) bedeutet Kreaturen-Logik). Stattdessen steht im Intelligence-Tab der Modseite ein Neutralitätshinweis (D-028 sichtbar gemacht): KI-gestützte Entwicklung wird nicht gewertet. Die gestapelte Filterleiste (880–1535 px) wird eine einzeilige Flex-Werkzeugzeile ohne 2-Spalten-Gaps und ohne Gruppen-Trennlinien; Suche wächst begrenzt (max-w-2xl), übrige Elemente bleiben inhaltsbreit. Sidebar/mobil unverändert.
 
 **Reversibilität:** Hoch – ein Hinweis-Absatz plus Klassen an der Filterkarte.
+
+## D-094 – 2026-12-15 – Neutralitätshinweis als Owner-Zitat mit Autor-Einsatz
+
+**Owner-Vorgabe:** Zitat für den Neutralitätshinweis: „Eine gute Idee überzeugt, egal wie sie entstanden ist. Und wenn sie nicht funktioniert, ist die KI keine Ausrede. Sie hat mitgebaut. Der Architekt bin <Autor>.“
+
+**Entscheidung:** Das Zitat ersetzt die erklärende Formulierung aus D-093 im Intelligence-Tab; `<Autor>` wird je Mod durch die echten ModDB-Autoren (`authors`, Owner plus Co-Autoren) ersetzt – die Verantwortung liegt beim Architekten, nicht beim Werkzeug. Sidebar-Kurzkarte bleibt unverändert.
+
+**Reversibilität:** Hoch – ein Absatz plus ein Prop.
