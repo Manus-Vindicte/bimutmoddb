@@ -1188,3 +1188,11 @@ Beschreibung oeffnen/schliessen: 96 -> 7180 -> 96 px (13423); 96 -> 118 -> 96 (4
 **Entscheidung:** Im gestapelten Bereich (880–1535 px) einzeilige Werkzeugleiste: Suche oben, Bereich als eine Pill-Reihe (Label inline links, Pills einzeilig Label·Zahl, Hinweis darunter einzeilig), Sortierung und Ansicht in einer Zeile (Labels inline), Info-Zeile als letzte, einzeilige Text+Link-Zeile. Ab 2xl (Sidebar) alle Layouts per `2xl:`-Reset wieder einspaltig wie bisher.
 
 **Reversibilität:** Hoch – Klassen an den Filtergruppen.
+
+## D-080 - 2026-12-15 - Hinweis-Texte in gestapelter Filterleiste entfernt
+
+**Owner-Vorgabe:** „Weg mit den Texten“ (Preview-Annotation auf die fünf `<p>` der Filterleiste).
+
+**Entscheidung:** In der gestapelten Ansicht (880–1535 px) sind die Gruppen-Labels (Bereich/Sortierung/Ansicht) nur noch `sr-only` (bleiben per `aria-labelledby` für Screenreader erhalten), die beiden Hinweiszeilen (side-Feld-Erklärung, Read-only-Notiz) sind ausgeblendet. Sidebar (ab 2xl) und Mobile (<880 px) zeigen alle Texte wie bisher (`2xl:not-sr-only`/`2xl:block`).
+
+**Reversibilität:** Hoch – Sichtbarkeitsklassen an fünf `<p>`.
