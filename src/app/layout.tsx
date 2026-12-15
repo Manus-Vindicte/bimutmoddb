@@ -6,7 +6,10 @@ import { UiProvider } from "@/ui/UiProvider";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
 export const metadata: Metadata = {
-  title: { default: "Bismut ModDB — Konzept-Demo", template: "%s · Bismut ModDB Demo" },
+  title: {
+    default: process.env.NODE_ENV === "production" ? "Bismut ModDB" : "Bismut ModDB — Konzept-Demo",
+    template: process.env.NODE_ENV === "production" ? "%s · Bismut ModDB" : "%s · Bismut ModDB Demo",
+  },
   description: "Bismut ModDB Konzept-Frontend mit echten, read-only Vintage Story ModDB-Einträgen und lokal simulierten Community-Funktionen.",
   robots: { index: false, follow: false },
 };

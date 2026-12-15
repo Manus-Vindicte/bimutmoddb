@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { homeReadModels } from "@/services/catalog";
 import { PublicShell } from "@/ui/shell/shells";
-import { WeightedDiscovery } from "@/ui/domain/weighted-discovery";
 import { Card } from "@/ui/primitives";
 import { Download, Heart, Info, Scale, Star } from "lucide-react";
 
 export const metadata: Metadata = { title: "How it works" };
 
 export default function HowItWorksPage() {
-  const { allProjects } = homeReadModels();
 
   return (
     <PublicShell wide>
@@ -44,8 +41,11 @@ export default function HowItWorksPage() {
             </div>
           </section>
 
-          <section aria-label="Deine persönliche Gewichtung">
-            <WeightedDiscovery projects={allProjects} />
+          <section aria-label="Deine persönliche Gewichtung" className="rounded-xl border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
+            <h2 className="text-fluid-base font-bold">Persönliche Gewichtung</h2>
+            <p className="mt-1 text-fluid-sm text-ink-secondary">
+              Die persönliche Gewichtung erscheint, sobald echte Bewertungen vorliegen. Bismut zeigt hier keine Beispiel-Projekte.
+            </p>
           </section>
         </div>
 
@@ -76,7 +76,7 @@ export default function HowItWorksPage() {
 
       <Card className="mt-gap-page flex items-start gap-3 p-pad-md text-fluid-sm text-ink-secondary">
         <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-        <p><strong className="text-ink">Konzept-Demo:</strong> Bewertungen und Empfehlungen sind Demo-Daten. Die Vintage ModDB Live-Suche zeigt davon getrennte, read-only Quelldaten an.</p>
+        <p><strong className="text-ink">Hinweis:</strong> Bewertungen und Empfehlungen werden erst mit echten Daten angezeigt. Die Vintage ModDB Live-Suche zeigt davon getrennte, read-only Quelldaten an.</p>
       </Card>
     </PublicShell>
   );
