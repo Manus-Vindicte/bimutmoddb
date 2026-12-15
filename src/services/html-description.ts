@@ -217,10 +217,10 @@ export function sanitizeDescriptionHtml(html: string): string {
     if (!tagName) continue;
     const closing = isClosing(token);
 
-    if (tagName === "iframe") {
+    if (tagName === "iframe" || tagName === "video" || tagName === "audio") {
       if (closing) continue;
-      const source = safeDescriptionHref(parseAttributes(token).get("src") ?? "");
-      let depth = 1;
+      let source = safeDescriptionHref(parseAttributes(token).get("src") ?? "");
+      let depth = /\/\s*>$/.test(token) ? 0 : 1;
       let guard = 0;
       while (index + 1 < tokens.length && depth > 0 && guard < MAX_SKIP_TOKENS) {
         index += 1;
@@ -228,7 +228,10 @@ export function sanitizeDescriptionHtml(html: string): string {
         const inner = tokens[index];
         if (!inner.startsWith("<")) continue;
         const innerName = tagNameOf(inner);
-        if (innerName !== "iframe") continue;
+        if (innerName === "source" && tagName !== "iframe" && !source) {
+          source = safeDescriptionHref(parseAttributes(inner).get("src") ?? "");
+        }
+        if (innerName !== tagName) continue;
         depth += isClosing(inner) ? -1 : 1;
       }
       if (source) {
