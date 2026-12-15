@@ -1,11 +1,4 @@
-/**
- * Live-Mod-Karte nach Modrinth-Referenz (Owner-Anforderung, D-045):
- * grosses Cover, darunter Logo + Titel/Autor, Kurzbeschreibung, Tag-Pillen und
- * eine Fusszeile mit Kennzahlen und letzter Aktualisierung.
- *
- * Die Karte verlinkt direkt auf die vollstaendige Detailseite; die fruehere
- * Mini-Ansicht im Modal ist entfallen (D-045).
- */
+/** Gemeinsame Projektkarte für Discovery, Raster und Liste. */
 import Link from "next/link";
 import { Clock, Download, MessageSquare, UsersRound } from "lucide-react";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
@@ -36,16 +29,16 @@ export function LiveModCard({ mod, variant = "default", className }: { mod: Vint
   const compact = variant === "compact";
   const row = variant === "row";
   const released = mod.lastReleased?.slice(0, 10) ?? "Release-Datum fehlt";
-  const tags = mod.tags.map((tag) => tag.trim()).filter(Boolean).slice(0, compact ? 2 : 3);
-  const initial = mod.name.slice(0, 1).toUpperCase();
+  const tags = mod.tags.map((tag) => tag.trim()).filter(Boolean).slice(0, compact ? 0 : 2);
+  const mineral = ["text-accent", "text-[var(--trust)]", "text-[var(--ore)]", "text-[var(--info)]"][mod.id % 4];
   const logoSrc = mod.logoUrl ? buildMediaProxyPath(mod.logoUrl) : "";
 
   return (
     <li className={cx("min-w-0 list-none", className)}>
-      <Card className="group relative flex h-full flex-col overflow-hidden rounded-xl">
+      <Card className="mod-tile group relative flex h-full flex-col overflow-hidden rounded-xl">
         <Link
           href={`/vintage-mods/${mod.id}`}
-          className={cx("flex flex-1 flex-col focus-visible:outline-none", row && "sm:flex-row sm:items-stretch")}
+          className={cx("flex min-w-0 flex-1 flex-col", row && "sm:flex-row sm:items-stretch")}
         >
           {/* Cover ohne Zuschnitt und ohne Weichzeichner (D-054): Die ModDB
               verlangt 480×320 oder 480×480 px, Legacy-Logos haben beliebige
@@ -62,56 +55,44 @@ export function LiveModCard({ mod, variant = "default", className }: { mod: Vint
                 aria-hidden
                 loading="lazy"
                 decoding="async"
-                className="fluid-media-zoom absolute inset-0 h-full w-full object-contain p-pad-sm drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+                className="absolute inset-0 h-full w-full object-contain"
               />
             ) : (
               <div aria-hidden className="absolute inset-0 grid place-items-center">
-                <span className="text-fluid-4xl font-bold text-accent/60">{initial}</span>
+                <svg viewBox="0 0 48 36" className={cx("h-full w-full", mineral)} fill="currentColor" shapeRendering="crispEdges">
+                  <path opacity=".09" d="M0 0h48v36H0z" />
+                  <path opacity=".18" d="M10 28h6v-2h17v2h5v2H10zM9 10h3v1H9zM36 17h3v1h-3z" />
+                  <path d="M16 23V12h2v-2h2V8h2V6h4v2h2v2h2v2h2v11h-2v2h-2v2h-8v-2h-2v-2z" />
+                  <path fill="var(--surface)" opacity=".55" d="M18 13h2v-2h2V9h2v5h-2v9h-2v-2h-2z" />
+                  <path fill="var(--dusk-base)" opacity=".38" d="M26 10h2v2h2v2h2v9h-2v2h-2v2h-4v-3h2z" />
+                  <path d="M11 16h1v4h-1zM10 17h3v1h-3zM36 6h1v5h-1zM34 8h5v1h-5z" />
+                </svg>
               </div>
             )}
           </div>
 
           <div className={cx("flex flex-1 flex-col", compact ? "p-pad-sm pt-2" : "p-pad-md pt-row-md")}>
-            <div className="flex items-start gap-component">
-              <span className={cx("relative grid shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-raised", compact ? "size-8" : "size-10")}>
-                {logoSrc ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={logoSrc} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-0.5" />
-                ) : (
-                  <span aria-hidden className="text-fluid-sm font-bold text-accent/60">{initial}</span>
-                )}
-              </span>
-              <div className="min-w-0 flex-1">
-                <h3 className={cx("display-title flex min-h-[2lh] items-start font-bold leading-[var(--lh-tight)] tracking-wide group-hover:text-accent", compact ? "text-fluid-sm" : "text-fluid-lg")}>
-                  <span className="line-clamp-2 min-w-0">{mod.name}</span>
-                </h3>
-                <p className="truncate text-fluid-2xs text-ink-muted">von {mod.author}</p>
-              </div>
-            </div>
-
-            <p className={cx("mt-2 leading-relaxed text-ink-secondary", compact ? "line-clamp-2 min-h-[2lh] text-fluid-2xs" : "line-clamp-3 min-h-[3lh] text-fluid-xs")}>
-              {mod.summary || "Keine Kurzbeschreibung auf der ModDB hinterlegt."}
-            </p>
-
-            <div className="mt-2 flex flex-wrap gap-1">
-              <span title={`ModDB-Feld side="${mod.side}"`} className="rounded-full border border-border bg-surface px-2 py-0.5 text-fluid-2xs text-ink-secondary">
-                {sideLabel(mod.side)}
-              </span>
-              {tags.map((tag, index) => (
-                <span key={`${tag}-${index}`} className="rounded-full border border-border bg-surface px-2 py-0.5 text-fluid-2xs text-ink-secondary">
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            <QualityBadges mod={mod} />
+            <h3 className={cx("display-title line-clamp-2 break-words font-bold leading-tight group-hover:text-accent", compact ? "text-fluid-base" : "text-fluid-lg")}>{mod.name}</h3>
+            <p className="mt-1 truncate text-fluid-xs text-ink-secondary">{mod.author}</p>
+            {!compact && (
+              <>
+                {mod.summary && <p className="mt-2 line-clamp-2 break-words text-fluid-xs text-ink-secondary">{mod.summary}</p>}
+                <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-fluid-2xs text-ink-secondary">
+                  <span className="font-semibold text-accent">{sideLabel(mod.side)}</span>
+                  {tags.map((tag, index) => <span className="max-w-full truncate" key={index}>{tag}</span>)}
+                </div>
+                <QualityBadges mod={mod} />
+              </>
+            )}
           </div>
         </Link>
 
-        <div className="mt-auto flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-surface-raised/60 px-pad-sm py-2 text-fluid-2xs text-ink-muted">
+        <div className="mt-auto flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-pad-sm py-2 text-fluid-2xs text-ink-muted">
           <span className="inline-flex items-center gap-1 tabular-nums" title="Downloads"><Download className="size-3.5" aria-hidden />{mod.downloads.toLocaleString("de-DE")}</span>
-          <span className="inline-flex items-center gap-1 tabular-nums" title="Follows"><UsersRound className="size-3.5" aria-hidden />{mod.follows.toLocaleString("de-DE")}</span>
-          <span className="inline-flex items-center gap-1 tabular-nums" title="Kommentare"><MessageSquare className="size-3.5" aria-hidden />{mod.commentCount}</span>
+          {!compact && <>
+            <span className="inline-flex items-center gap-1 tabular-nums" title="Follows"><UsersRound className="size-3.5" aria-hidden />{mod.follows.toLocaleString("de-DE")}</span>
+            <span className="inline-flex items-center gap-1 tabular-nums" title="Kommentare"><MessageSquare className="size-3.5" aria-hidden />{mod.commentCount}</span>
+          </>}
           <span className="ml-auto inline-flex items-center gap-1" title={released}><Clock className="size-3.5" aria-hidden />{relativeReleased(mod.lastReleased)}</span>
         </div>
       </Card>
@@ -139,7 +120,7 @@ function QualityBadges({ mod }: { mod: VintageModSummary }) {
   return (
     <div className="mt-2 flex min-h-6 flex-wrap items-center gap-1.5">
       {publication.lowEffort && (
-        <Badge tone="danger" title={publication.lowEffortReasons.join("; ")}>Low effort · kein Bild</Badge>
+        <Badge tone="danger" title={publication.lowEffortReasons.join("; ")}>Ohne Bild</Badge>
       )}
       <Badge tone="accent" title={publicationTitle}>Qualität {publication.score}</Badge>
       <Badge tone="info" title={communityTitle}>Community {community.score}</Badge>

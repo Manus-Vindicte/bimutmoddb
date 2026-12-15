@@ -734,3 +734,44 @@
     transform: none !important;
   }
 }
+
+/* D-081 · The landscape is decorative. Keep the search on a dark, quiet edge. */
+.dusk {
+  color: var(--dusk-ink);
+  min-height: clamp(14rem, 22vw, 22rem);
+  background: linear-gradient(90deg, var(--dusk-shade), transparent 76%),
+    url("./dusk.svg") center right / cover no-repeat, var(--dusk-base);
+}
+.dusk h1 { letter-spacing: -.05em; }
+.mineral-nav { box-shadow: var(--glass-edge); }
+.mineral-nav > div:first-child { min-height: 4rem; }
+.mod-tile {
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  border-radius: var(--radius-lg);
+}
+.mod-tile:hover, .mod-tile:focus-within {
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow-elevated);
+}
+.mod-tile:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mod-tile a > div:first-child {
+  background: radial-gradient(ellipse at center, var(--accent-soft), var(--surface-raised) 82%);
+}
+.mod-tools [role="group"] a { min-height: 2.5rem; align-items: center; display: flex; justify-content: center; }
+.mod-tools [role="group"] a[aria-current] { font-weight: 600; }
+@media (max-width: 879px) {
+  .dusk {
+    background-position: center, 82% center;
+    background-image: linear-gradient(90deg, var(--dusk-shade), transparent 100%), url("./dusk.svg");
+  }
+  .mod-tools [role="group"] a { min-height: 2.75rem; }
+}
+@media (max-width: 639px) {
+  .dusk {
+    min-height: 17rem;
+    justify-content: flex-end;
+    background-position: center, 82% top;
+    background-size: cover, auto 78%;
+    background-image: linear-gradient(0deg, var(--dusk-base) 24%, transparent 85%), url("./dusk.svg");
+  }
+}

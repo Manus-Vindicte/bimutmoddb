@@ -1196,3 +1196,12 @@ Beschreibung oeffnen/schliessen: 96 -> 7180 -> 96 px (13423); 96 -> 118 -> 96 (4
 **Entscheidung:** In der gestapelten Ansicht (880–1535 px) sind die Gruppen-Labels (Bereich/Sortierung/Ansicht) nur noch `sr-only` (bleiben per `aria-labelledby` für Screenreader erhalten), die beiden Hinweiszeilen (side-Feld-Erklärung, Read-only-Notiz) sind ausgeblendet. Sidebar (ab 2xl) und Mobile (<880 px) zeigen alle Texte wie bisher (`2xl:not-sr-only`/`2xl:block`).
 
 **Reversibilität:** Hoch – Sichtbarkeitsklassen an fünf `<p>`.
+
+## D-081 · 2026-12-15 · Entdecken mit wenig Begleittext
+
+Die öffentliche Oberfläche nutzt kühlere Mineralflächen und Malachit für Aktionen.
+Eine eigene Pixelgrafik trägt die Startseitensuche. Ihre Kontrastfarben bleiben in
+beiden Themes gleich. Die Grafik enthält keine Mod-Inhalte. Projektbilder kommen
+weiterhin unbeschnitten über /media. Kompakte Karten zeigen Bild, Titel, Autor,
+Downloads und Aktualisierung. Raster und Liste ergänzen Beschreibung und Qualität.
+Die Filter behalten zugängliche Namen und größere mobile Trefferflächen.

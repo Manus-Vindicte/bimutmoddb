@@ -9,9 +9,9 @@ import { Card, SectionHeading, buttonClass } from "@/ui/primitives";
 import { LiveModCard } from "@/ui/domain/live-mod-card";
 
 const SORT_LINKS: Record<DiscoverySection["key"], string> = {
-  rising: "/vintage-mods?sort=trendingpoints",
-  "new-releases": "/vintage-mods?sort=lastreleased",
-  updates: "/vintage-mods?sort=lastreleased",
+  rising: "/mods?sort=trendingpoints",
+  "new-releases": "/mods?sort=lastreleased",
+  updates: "/mods?sort=lastreleased",
 };
 
 export async function HomeDiscoverySections() {
@@ -33,14 +33,14 @@ export async function HomeDiscoverySections() {
             title={section.title}
             action={
               <Link href={SORT_LINKS[section.key]} className={buttonClass("quiet", "sm")}>
-                Alle ansehen →
+                Alle →
               </Link>
             }
           />
           <span id={`home-discovery-${section.key}`} className="sr-only">{section.title}</span>
           {section.items.length === 0 ? (
             <Card className="p-pad-md">
-              <p className="text-fluid-sm text-ink-muted">Derzeit keine passenden Einträge im Live-Datensatz.</p>
+              <p className="text-fluid-sm text-ink-muted">Keine Einträge.</p>
             </Card>
           ) : (
             <ul className="flex w-full max-w-full min-w-0 snap-x snap-mandatory gap-gap-card overflow-x-auto pb-1">
@@ -49,7 +49,7 @@ export async function HomeDiscoverySections() {
                   key={mod.id}
                   mod={mod}
                   variant="compact"
-                  className="w-[80%] shrink-0 snap-start sm:w-[calc((100%-var(--gap-card))/2)] xl:w-[calc((100%-2*var(--gap-card))/3)] 2xl:w-[calc((100%-3*var(--gap-card))/4)]"
+                  className="w-[80%] shrink-0 snap-start sm:w-[calc((100%-var(--gap-card))/2)] md:w-[calc((100%-2*var(--gap-card))/3)] lg:w-[calc((100%-3*var(--gap-card))/4)]"
                 />
               ))}
             </ul>

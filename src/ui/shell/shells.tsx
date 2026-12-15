@@ -15,7 +15,7 @@ import { Badge, Button, cx } from "@/ui/primitives";
 import { DemoBanner, ThemeControls } from "@/ui/interactive";
 import { FluidAurora, ScrollProgressBar } from "@/ui/motion";
 import { Avatar } from "@/ui/media";
-import { Box, Boxes, LayoutGrid, Menu, Shield, Sparkles, User, X, PackageOpen, Bell, Upload } from "lucide-react";
+import { Gem, Boxes, LayoutGrid, Menu, Shield, Sparkles, User, X, PackageOpen, Bell, Upload } from "lucide-react";
 import type { StringKey } from "@/i18n/de";
 
 const NAV_MAIN: { href: string; key: StringKey }[] = [
@@ -44,11 +44,11 @@ export function NavBar({ wide }: { wide?: boolean }) {
   const id = state.identity;
 
   return (
-    <header className="glass-edge sticky top-0 z-40 border-b border-border bg-surface-glass backdrop-blur-xl transition-colors">
+    <header className="mineral-nav sticky top-0 z-40 border-b border-border bg-surface-glass backdrop-blur-xl transition-colors">
       <div className={cx("page-gutter mx-auto flex items-center gap-inline py-row-md xl:gap-component", wide ? "max-w-[var(--shell-max)]" : "max-w-[var(--shell-max-narrow)]")}>
         <Link href="/" className="fluid-press flex shrink-0 items-center gap-2 font-bold text-fluid-base tracking-tight whitespace-nowrap">
           <span aria-hidden className="grid size-8 place-items-center rounded-md bg-gradient-to-br from-accent to-accent/80 text-accent-ink shadow-sm">
-            <Box className="size-4" />
+            <Gem className="size-4" />
           </span>
           <span>{t("nav.bismut")}</span>
         </Link>
@@ -169,7 +169,7 @@ export function Footer({ wide }: { wide?: boolean }) {
         <div className="grid gap-pad-md md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2 font-bold text-fluid-sm text-ink">
-              <span aria-hidden className="grid size-6 place-items-center rounded-sm bg-accent text-accent-ink"><Box className="size-3.5" /></span>
+              <span aria-hidden className="grid size-6 place-items-center rounded-sm bg-accent text-accent-ink"><Gem className="size-3.5" /></span>
               Bismut ModDB
             </div>
             {process.env.NODE_ENV !== "production" && <p className="mt-2 max-w-md text-fluid-xs text-ink-secondary">{t("footer.demoNote")}</p>}
@@ -194,12 +194,12 @@ export function Footer({ wide }: { wide?: boolean }) {
               <Link href="/how-it-works" className="hover:text-accent transition-colors">{t("nav.howItWorks")}</Link>
               <Link href="/about" className="hover:text-accent transition-colors">{t("nav.about")}</Link>
               <Link href="/terms" className="hover:text-accent transition-colors">AGB</Link>
-              <a href="https://github.com/Manus-Vindicte" className="hover:text-accent transition-colors" rel="noreferrer noopener">GitHub (Referenz)</a>
+              <a href="https://github.com/Manus-Vindicte" className="hover:text-accent transition-colors" rel="noreferrer noopener">GitHub</a>
             </nav>
           </div>
         </div>
         <div className="mt-pad-md flex flex-wrap items-center justify-between gap-2 border-t border-border pt-pad-sm text-fluid-2xs">
-          <span>Bismut ModDB · Mineral Motion Portfolio{process.env.NODE_ENV !== "production" ? " · Konzept-Demo" : ""}</span>
+          <span>Bismut ModDB{process.env.NODE_ENV !== "production" ? " · Konzept-Demo" : ""}</span>
           <span>{new Date().getFullYear()}</span>
         </div>
       </div>
@@ -289,7 +289,7 @@ export function SectionShell({ children, area, title }: { children: ReactNode; a
       { href: "/studio/analytics", label: t("studio.analytics"), icon: <LayoutGrid className="size-4" aria-hidden /> },
       { href: "/studio/feedback", label: t("studio.feedback"), icon: <User className="size-4" aria-hidden /> },
       { href: "/studio/teams", label: t("studio.teams"), icon: <Boxes className="size-4" aria-hidden /> },
-      { href: "/studio/integrations", label: t("studio.integrations"), icon: <Box className="size-4" aria-hidden /> },
+      { href: "/studio/integrations", label: t("studio.integrations"), icon: <Gem className="size-4" aria-hidden /> },
     ],
     admin: [
       { href: "/admin", label: t("admin.overview"), icon: <LayoutGrid className="size-4" aria-hidden /> },

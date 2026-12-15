@@ -151,10 +151,10 @@ export function CatalogView({
             </Link>
           ))}
           <span aria-hidden className="mx-1 h-5 w-px bg-border" />
-          <Link aria-pressed={view === "grid"} title="Raster" href={buildHref(basePath, query, { view: "grid" })}
-            className={cx("fluid-press rounded-md border p-1.5", view === "grid" ? "border-accent bg-accent-soft text-accent" : "border-border text-ink-muted hover:text-ink")}><LayoutGrid className="size-4" /></Link>
-          <Link aria-pressed={view === "list"} title="Liste" href={buildHref(basePath, query, { view: "list" })}
-            className={cx("fluid-press rounded-md border p-1.5", view === "list" ? "border-accent bg-accent-soft text-accent" : "border-border text-ink-muted hover:text-ink")}><List className="size-4" /></Link>
+          <Link aria-current={view === "grid" ? "page" : undefined} aria-label="Raster" title="Raster" href={buildHref(basePath, query, { view: "grid" })}
+            className={cx("fluid-press rounded-md border p-3", view === "grid" ? "border-accent bg-accent-soft text-accent" : "border-border text-ink-muted hover:text-ink")}><LayoutGrid className="size-4" /></Link>
+          <Link aria-current={view === "list" ? "page" : undefined} aria-label="Liste" title="Liste" href={buildHref(basePath, query, { view: "list" })}
+            className={cx("fluid-press rounded-md border p-3", view === "list" ? "border-accent bg-accent-soft text-accent" : "border-border text-ink-muted hover:text-ink")}><List className="size-4" /></Link>
         </div>
       </div>
 

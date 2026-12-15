@@ -66,29 +66,26 @@ export async function LiveModCatalog({
     <div>
       {showHeading && (
         <SectionHeading
-          eyebrow={isModpackCatalog ? "Vintage ModDB · Tag „Modpack“" : "Vintage Story · echte Live-Mods"}
+          eyebrow={isModpackCatalog ? "Vintage ModDB · Tag „Modpack“" : "Vintage Story"}
           title={title}
-          sub={isModpackCatalog
-            ? "Offizielle Vintage-ModDB-Projekte, die den Tag „Modpack“ tragen. Diese Einträge sind keine Bismut-Packmanifeste."
-            : "Mod-Namen, Autoren, Logos und Kennzahlen kommen direkt aus der offiziellen Vintage Story ModDB. Die Liste wird fünf Minuten zwischengespeichert."}
         />
       )}
 
       {isModpackCatalog && (
         <Card className="mb-gap-card flex flex-wrap items-center justify-between gap-row-md border-accent/30 p-pad-sm">
-          <p className="text-fluid-xs text-ink-secondary">Diese externe Tag-Liste ist eine Referenz. Bismut-Modpacks werden separat mit Versionen, Abhängigkeiten und Manifesten kuratiert.</p>
+          <p className="text-fluid-xs text-ink-secondary">Projekte mit dem Tag „Modpack“</p>
           <Link href="/modpacks" className="shrink-0 text-fluid-xs font-semibold text-accent hover:underline">Zu Bismut-Modpacks</Link>
         </Card>
       )}
 
       {/* Filter-Sidebar erst ab 2xl (D-076): Bei 1536 bleibt der Container
           mit Sidebar 1248 px – die Spaltenzahl faellt nie durch die Sidebar. */}
-      <div className="grid items-start gap-gap-card 2xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-gap-card 2xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
         <aside aria-label="Filter und Suche">
           {/* Gestapelte Filterleiste kompakt (Befund 1143×640): ab 880 px
               zweispaltiges Innenlayout statt voller Breite je Gruppe (D-078). */}
-          <Card className="grid content-start gap-row-md p-pad-md min-[880px]:grid-cols-2 2xl:grid-cols-1 2xl:sticky 2xl:top-row-lg">
-            <form action={basePath} method="get" className="flex items-center gap-2 min-[880px]:col-span-2 min-[880px]:max-w-2xl 2xl:col-span-1">
+          <Card className="mod-tools grid content-start gap-row-md p-pad-md min-[880px]:grid-cols-2 2xl:grid-cols-1 2xl:sticky 2xl:top-row-lg">
+            <form action={basePath} method="get" className="flex items-center gap-2 min-w-0">
               <label htmlFor="live-mod-search" className="sr-only">{isModpackCatalog ? "Modpacks durchsuchen" : "Mods durchsuchen"}</label>
               <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
@@ -125,9 +122,7 @@ export async function LiveModCatalog({
                     );
                   })}
                 </div>
-                <p className="mt-row-sm text-fluid-2xs leading-relaxed text-ink-muted min-[880px]:mt-0 min-[880px]:basis-full min-[880px]:hidden 2xl:block">
-                  Gezählt wird ausschließlich das offizielle ModDB-Feld <code className="font-mono">side</code> – keine Textdeutung.
-                </p>
+
               </div>
             )}
 
@@ -145,17 +140,17 @@ export async function LiveModCatalog({
               </div>
             </div>
 
-            <div className="flex flex-col gap-row-sm min-[880px]:col-span-2 min-[880px]:order-5 min-[880px]:flex-row min-[880px]:flex-wrap min-[880px]:items-baseline min-[880px]:gap-x-3 2xl:col-span-1 2xl:order-none 2xl:flex-col">
-              <p className="text-fluid-xs text-ink-muted min-[880px]:hidden 2xl:block">{isModpackCatalog ? "Vintage ModDB · offizieller Modpack-Tag · read-only" : "Offizieller Read-only-Katalog · keine erfundenen Community-Wertungen"}</p>
-              <Link href={isModpackCatalog ? "/modpacks" : "/player-choice"} className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">
-                {isModpackCatalog ? "Bismut-Modpacks ansehen" : "Player Choice ansehen"}
+            <div className="flex items-center min-[880px]:col-start-2 min-[880px]:row-start-1 min-[880px]:justify-end 2xl:col-auto 2xl:row-auto 2xl:justify-start">
+
+              <Link href={isModpackCatalog ? "/modpacks" : "/player-choice"} className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">
+                {isModpackCatalog ? "Bismut-Modpacks ansehen" : "Player Choice"} <ArrowUpRight aria-hidden className="size-4" />
               </Link>
             </div>
 
             <div role="group" aria-labelledby="filter-view-label" className="border-t border-border pt-row-md min-[880px]:order-4 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block 2xl:order-none">
               <p id="filter-view-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Ansicht</p>
               <div className="inline-flex w-full rounded-md border border-border-strong p-0.5 min-[880px]:flex-1">
-                {([["4", "4er"], ["8", "Kompakt"], ["list", "Liste"]] as const).map(([value, label]) => (
+                {([["4", "Raster"], ["8", "Kompakt"], ["list", "Liste"]] as const).map(([value, label]) => (
                   <Link key={value} href={makeHref(basePath, query, { view: value === "4" ? undefined : value, page: undefined })}
                     aria-current={view === value ? "page" : undefined}
                     className={cx("flex-1 rounded py-1 text-center text-fluid-2xs transition-colors", view === value ? "bg-accent text-accent-ink" : "text-ink-secondary hover:text-ink")}>
@@ -172,7 +167,7 @@ export async function LiveModCatalog({
             <Card className="border-warning/40 p-pad-md">
               <h2 className="text-fluid-lg font-semibold">{isModpackCatalog ? "Live-Modpacks gerade nicht erreichbar" : "Live-Mods gerade nicht erreichbar"}</h2>
               <p className="mt-row-sm text-fluid-sm text-ink-secondary">{result.error.message}</p>
-              <p className="mt-row-sm text-fluid-xs text-ink-muted">{isModpackCatalog ? "Es werden keine Bismut-Demo-Packs als Vintage-ModDB-Einträge ausgegeben." : "Wir zeigen hier absichtlich keine Demo-Projekte als echte Mods an."}</p>
+
               <a href="https://mods.vintagestory.at/mods" target="_blank" rel="noreferrer" className="mt-row-md inline-flex items-center gap-1 text-fluid-sm font-semibold text-accent hover:underline">Offizielle ModDB öffnen <ArrowUpRight className="size-4" aria-hidden /></a>
             </Card>
           ) : result.data.length === 0 ? (
@@ -236,36 +231,24 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
 
   return (
     <section aria-label={resultsLabel} className={view === "list" ? undefined : "catalog-scope"}>
-      {grouped && (
-        <Card className="mb-gap-card flex flex-wrap items-center justify-between gap-row-md border-accent/30 p-pad-sm">
-          <div className="min-w-0">
-            <h2 className="text-fluid-sm font-semibold">Server-Mods als Kollektion führen</h2>
-            <p className="mt-row-sm text-fluid-xs text-ink-secondary">
-              Die Mods sind nach Server-Anforderung gruppiert (offizielles <code className="font-mono">side</code>-Feld).
-              Passende Kollektionen bündeln Server-Stacks für den nächsten Start.
-            </p>
-          </div>
-          <Link href="/collections" className="shrink-0 rounded-full border border-accent/50 px-pad-sm py-row-sm text-fluid-xs font-semibold text-accent hover:bg-accent-soft">Kollektionen ansehen</Link>
-        </Card>
-      )}
       {grouped ? (
         <div className="flex flex-col gap-section">
-          {groups.map((group) => (
+          {groups.map((group, index) => (
             <section key={group.key} aria-labelledby={`server-group-${group.key}`}>
               <div className="mb-gap-card flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <h3 id={`server-group-${group.key}`} className="display-title text-fluid-lg font-bold leading-[var(--lh-tight)]">{group.label}</h3>
-                <span className="text-fluid-xs tabular-nums text-ink-muted">{group.mods.length.toLocaleString("de-DE")} auf dieser Seite</span>
-                <p className="w-full text-fluid-xs text-ink-secondary">{group.hint}</p>
+                <span className="text-fluid-xs tabular-nums text-ink-muted">{group.mods.length.toLocaleString("de-DE")}</span>
+                {index === 0 && <Link href="/collections" className="ml-auto text-fluid-xs font-semibold text-accent hover:underline">Kollektionen ↗</Link>}
               </div>
               <ul className={gridClass}>
-                {group.mods.map((mod) => <LiveModCard key={mod.id} mod={mod} variant={view === "list" ? "row" : "default"} />)}
+                {group.mods.map((mod) => <LiveModCard key={mod.id} mod={mod} variant={view === "list" ? "row" : view === "8" ? "compact" : "default"} />)}
               </ul>
             </section>
           ))}
         </div>
       ) : (
         <ul className={gridClass}>
-          {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} variant={view === "list" ? "row" : "default"} />)}
+          {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} variant={view === "list" ? "row" : view === "8" ? "compact" : "default"} />)}
         </ul>
       )}
 
@@ -293,4 +276,3 @@ function makeHref(basePath: string, query: { q?: string; sort?: string; page?: s
   const search = params.toString();
   return search ? `${basePath}?${search}` : basePath;
 }
-

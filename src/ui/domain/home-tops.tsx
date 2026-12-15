@@ -14,7 +14,7 @@ import { listVintageMods } from "@/services/vintage-moddb";
 import { topCreators } from "@/services/top-creators";
 import { Card, SectionHeading, buttonClass, cx } from "@/ui/primitives";
 
-const ROW = "relative flex items-center gap-3 px-pad-md py-2.5 transition-colors hover:bg-surface-raised/60 focus-within:bg-surface-raised/60";
+const ROW = "relative flex items-center gap-2 px-pad-sm py-2.5 transition-colors hover:bg-surface-raised/60 focus-within:bg-surface-raised/60";
 const RANK = "w-7 shrink-0 text-right font-mono text-fluid-xs tabular-nums text-ink-muted";
 
 /** Kompakte Zahl fuer enge Zeilen: 3.276.680 -> "3,3 Mio.". */
@@ -68,7 +68,7 @@ export async function HomeTops({ variant = "band" }: { variant?: "band" | "panel
                     <Download className="size-3.5" aria-hidden />{panel ? compact.format(mod.downloads) : mod.downloads.toLocaleString("de-DE")}
                   </span>
                   {mod.originalUrl && (
-                    <a href={mod.originalUrl} target="_blank" rel="noreferrer" title="Original bei ModDB" className="relative z-10 shrink-0 text-fluid-2xs text-ink-muted hover:text-accent">↗</a>
+                    <a href={mod.originalUrl} target="_blank" rel="noreferrer" aria-label={`${mod.name} bei ModDB öffnen`} title="Original bei ModDB" className="relative z-10 -my-2 grid size-10 shrink-0 place-items-center text-fluid-base text-ink-muted hover:text-accent">↗</a>
                   )}
                 </li>
               ))}

@@ -424,3 +424,34 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
+
+/* D-081 · Public mineral surfaces and constant contrast on the dusk illustration. */
+:root {
+  --dusk-base: #081e2b;
+  --dusk-shade: rgba(5, 23, 35, .97);
+  --dusk-ink: #fffaf0;
+}
+[data-area="public"][data-theme="light"] {
+  --bg: #f3f6f7;
+  --surface-raised: #eaf0f2;
+  --ink: #13202b;
+  --ink-secondary: #405461;
+  --ink-muted: #536672;
+  --accent: #006955;
+  --accent-soft: #d7f4e9;
+  --mesh-a: rgba(64, 170, 164, .06);
+  --mesh-b: rgba(128, 138, 220, .06);
+}
+[data-area="public"][data-theme="dark"] {
+  --bg: #0a1016;
+  --surface: #121b24;
+  --surface-raised: #192630;
+  --surface-glass: rgba(12, 20, 28, .88);
+  --ink: #f3f7fa;
+  --ink-secondary: #bdcdd6;
+  --ink-muted: #99acb9;
+  --accent: #64ebc4;
+  --accent-soft: #153b37;
+  --mesh-a: rgba(48, 166, 154, .08);
+  --mesh-b: rgba(83, 91, 174, .09);
+}
