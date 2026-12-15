@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeVintageMod, effectiveSide, inferSideFromText, matchesSideScope, type VintageModForAnalysis } from "@/services/mod-quality";
+import { analyzeVintageMod, effectiveSide, groupModsByServerRequirement, inferSideFromText, matchesSideScope, type VintageModForAnalysis } from "@/services/mod-quality";
 
 const base: VintageModForAnalysis = {
   name: "Better Example",
@@ -33,6 +33,26 @@ describe("side scope filtering", () => {
   it("server-only is exact", () => {
     expect(matchesSideScope("server", "server-only")).toBe(true);
     expect(matchesSideScope("both", "server-only")).toBe(false);
+  });
+});
+
+describe("server requirement grouping (D-073)", () => {
+  const mod = (id: number, side: string) => ({ id, side });
+  it("groups server-only first, then universal, then unknown – order preserved", () => {
+    const input = [mod(1, "both"), mod(2, "server"), mod(3, "universal"), mod(4, " SERVER "), mod(5, "unknown"), mod(6, "client")];
+    const groups = groupModsByServerRequirement(input);
+    expect(groups.map((g) => [g.key, g.mods.map((m) => m.id)]))
+      .toEqual([
+        ["server-only", [2, 4]],
+        ["server-and-client", [1, 3]],
+        ["unknown", [5, 6]],
+      ]);
+    expect(groups[0].label).toContain("Server");
+    expect(groups[0].hint.length).toBeGreaterThan(0);
+  });
+  it("omits empty groups and handles an empty list", () => {
+    expect(groupModsByServerRequirement([])).toEqual([]);
+    expect(groupModsByServerRequirement([mod(1, "server")]).map((g) => g.key)).toEqual(["server-only"]);
   });
 });
 

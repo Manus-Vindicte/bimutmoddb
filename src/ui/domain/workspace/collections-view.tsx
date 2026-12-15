@@ -70,7 +70,7 @@ export function CollectionsView() {
                   <span className={cx(
                     "inline-flex items-center rounded-full border px-2 py-0.5 text-fluid-2xs font-semibold",
                     c.visibility === "public"
-                      ? "bg-[var(--success-soft)] text-[var(--success)] border-transparent"
+                      ? "bg-success-soft text-success border-transparent"
                       : "bg-surface-raised text-ink-secondary border-border",
                   )}>
                     {c.visibility === "public" ? t("ws.col.public") : t("ws.col.private")}

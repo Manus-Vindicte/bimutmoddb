@@ -41,7 +41,7 @@ export function IntegrationsView() {
               <IntegrationStateBadge state={i.state} />
               <Badge tone="neutral">{i.kind}</Badge>
             </div>
-            <p className={cx("mt-row-md flex-1 text-fluid-sm", i.state === "error" ? "text-[var(--danger)]" : "text-ink-secondary")}>{i.detail}</p>
+            <p className={cx("mt-row-md flex-1 text-fluid-sm", i.state === "error" ? "text-danger" : "text-ink-secondary")}>{i.detail}</p>
             <p className="mt-row-sm text-fluid-2xs text-ink-muted">{KIND_HINT[i.kind]}</p>
 
             <div className="mt-row-lg flex flex-wrap gap-row-sm">

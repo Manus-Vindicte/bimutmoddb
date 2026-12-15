@@ -287,6 +287,54 @@ export function matchesSideScope(side: string, scope: SideScope): boolean {
   }
 }
 
+/** Server-Anforderung einer Mod (D-073): ausschliesslich das offizielle `side`-Feld. */
+export type ServerRequirementKey = "server-only" | "server-and-client" | "unknown";
+
+export interface ServerRequirementGroup<T> {
+  key: ServerRequirementKey;
+  label: string;
+  hint: string;
+  mods: T[];
+}
+
+const SERVER_REQUIREMENT_META: Record<ServerRequirementKey, { label: string; hint: string }> = {
+  "server-only": {
+    label: "Nur auf dem Server",
+    hint: "Nur auf dem Server installieren – Clients brauchen diese Mod nicht.",
+  },
+  "server-and-client": {
+    label: "Server + Client",
+    hint: "Universal-Mods: auf Server und Client nutzen, damit sie vollständig wirken.",
+  },
+  unknown: {
+    label: "Ohne Angabe zur Seite",
+    hint: "Die ModDB nennt keine Seite; die Moddb-Seite der Mod prüfen.",
+  },
+};
+
+/**
+ * Gruppiert Mods pro Server-Anforderung (Owner 2026-12-15, D-073):
+ * zuerst Server-only, dann Universal (Server+Client), dann Unbekannt.
+ * Leere Gruppen entfallen; die Reihenfolge innerhalb einer Gruppe bleibt.
+ */
+export function groupModsByServerRequirement<T extends { side: string }>(mods: readonly T[]): ServerRequirementGroup<T>[] {
+  const buckets = new Map<ServerRequirementKey, T[]>();
+  for (const mod of mods) {
+    const s = mod.side.trim().toLowerCase();
+    const key: ServerRequirementKey = s === "server"
+      ? "server-only"
+      : s === "both" || s === "universal"
+        ? "server-and-client"
+        : "unknown";
+    const bucket = buckets.get(key);
+    if (bucket) bucket.push(mod);
+    else buckets.set(key, [mod]);
+  }
+  return (["server-only", "server-and-client", "unknown"] as ServerRequirementKey[])
+    .filter((key) => (buckets.get(key)?.length ?? 0) > 0)
+    .map((key) => ({ key, ...SERVER_REQUIREMENT_META[key], mods: buckets.get(key) as T[] }));
+}
+
 function ageDays(lastReleased: string | null, now: Date): number | null {
   if (!lastReleased) return null;
   const t = Date.parse(lastReleased.includes("T") ? lastReleased : `${lastReleased.replace(" ", "T")}Z`);

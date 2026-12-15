@@ -3,7 +3,6 @@
  * Galerie-Vorschau der Uebersicht (D-069): ein grosses Bild mit Zaehler,
  * Pfeilen und Thumbnail-Leiste. Klick oeffnet die bestehende In-Page-Ansicht.
  */
-import Image from "next/image";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import { MediaLightbox, type LightboxImage } from "@/ui/media-lightbox";
@@ -29,7 +28,8 @@ export function ModGalleryPreview({ items }: { items: LightboxImage[] }) {
           aria-label={`Bild öffnen: ${current.caption ?? current.alt}`}
           className="group relative block aspect-[21/9] max-h-52 w-full focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <Image src={current.src} alt={current.alt} fill sizes="(min-width: 1280px) 60vw, 100vw" className="object-cover" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={current.src} alt={current.alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
           <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-overlay/70 px-2 py-0.5 text-fluid-2xs font-semibold text-ink">
             {active + 1} / {items.length}
           </span>
@@ -74,7 +74,8 @@ export function ModGalleryPreview({ items }: { items: LightboxImage[] }) {
                   position === active ? "border-accent" : "border-border hover:border-border-glow",
                 )}
               >
-                <Image src={item.src} alt="" fill sizes="15vw" className="object-cover" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.src} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
               </button>
             </li>
           ))}

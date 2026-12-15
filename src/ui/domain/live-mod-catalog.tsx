@@ -9,6 +9,7 @@ import {
   type VintageModSort,
   type VintageSideScope,
 } from "@/services/vintage-moddb";
+import { groupModsByServerRequirement } from "@/services/mod-quality";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
 import { Card, SectionHeading, cx } from "@/ui/primitives";
 import { LiveModCard } from "@/ui/domain/live-mod-card";
@@ -222,11 +223,46 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
             ? "Für Server installierbare Mods entdecken"
             : "Client- und Universal-Mods entdecken";
 
+  // Server-Ansichten gruppieren pro Server-Anforderung (D-073, Owner
+  // 2026-12-15): Server-only zuerst, dann Universal, dann ohne Angabe.
+  // Gruppiert wird die aktuelle Seite; die Seitennummerierung bleibt stabil.
+  const grouped = !isModpackCatalog && (sideScope === "server" || sideScope === "installable");
+  const groups = grouped ? groupModsByServerRequirement(visible) : [];
+
   return (
     <section aria-label={resultsLabel}>
-      <ul className={gridClass}>
-        {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} variant={view === "list" ? "row" : "default"} />)}
-      </ul>
+      {grouped && (
+        <Card className="mb-gap-card flex flex-wrap items-center justify-between gap-row-md border-accent/30 p-pad-sm">
+          <div className="min-w-0">
+            <h2 className="text-fluid-sm font-semibold">Server-Mods als Kollektion führen</h2>
+            <p className="mt-row-sm text-fluid-xs text-ink-secondary">
+              Die Mods sind nach Server-Anforderung gruppiert (offizielles <code className="font-mono">side</code>-Feld).
+              Passende Kollektionen bündeln Server-Stacks für den nächsten Start.
+            </p>
+          </div>
+          <Link href="/collections" className="shrink-0 rounded-full border border-accent/50 px-pad-sm py-row-sm text-fluid-xs font-semibold text-accent hover:bg-accent-soft">Kollektionen ansehen</Link>
+        </Card>
+      )}
+      {grouped ? (
+        <div className="flex flex-col gap-section">
+          {groups.map((group) => (
+            <section key={group.key} aria-labelledby={`server-group-${group.key}`}>
+              <div className="mb-gap-card flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 id={`server-group-${group.key}`} className="display-title text-fluid-lg font-bold leading-[var(--lh-tight)]">{group.label}</h3>
+                <span className="text-fluid-xs tabular-nums text-ink-muted">{group.mods.length.toLocaleString("de-DE")} auf dieser Seite</span>
+                <p className="w-full text-fluid-xs text-ink-secondary">{group.hint}</p>
+              </div>
+              <ul className={gridClass}>
+                {group.mods.map((mod) => <LiveModCard key={mod.id} mod={mod} variant={view === "list" ? "row" : "default"} />)}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <ul className={gridClass}>
+          {visible.map((mod) => <LiveModCard key={mod.id} mod={mod} variant={view === "list" ? "row" : "default"} />)}
+        </ul>
+      )}
 
       {pages > 1 && (
         <nav className="mt-gap-card flex flex-wrap items-center justify-center gap-row-md" aria-label="Live-Mod-Seiten">

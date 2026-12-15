@@ -143,13 +143,21 @@ function schedulePrune(): void {
 }
 
 async function writeCache(hash: string, body: Buffer, contentType: string): Promise<void> {
-  await fs.mkdir(MEDIA_CACHE_DIR, { recursive: true });
-  const binary = path.join(MEDIA_CACHE_DIR, `${hash}.bin`);
-  const temporary = path.join(MEDIA_CACHE_DIR, `${hash}.${process.pid}.${Date.now()}.tmp`);
-  await fs.writeFile(temporary, body);
-  await fs.rename(temporary, binary);
-  await fs.writeFile(path.join(MEDIA_CACHE_DIR, `${hash}.json`), JSON.stringify({ contentType, size: body.byteLength }));
-  schedulePrune();
+  // Best-effort (D-072): Auf serverlosem/readonly-Dateisystem (z. B. Vercel)
+  // schlaegt das Schreiben fehl – das bereits geladene Bild wird trotzdem
+  // ausgeliefert, nur der lokale Datei-Cache bleibt kalt. Ein Cache-Fehler
+  // darf nie ein Vorschau bild zu einem 502 machen (Live-Befund 2026-12-15).
+  try {
+    await fs.mkdir(MEDIA_CACHE_DIR, { recursive: true });
+    const binary = path.join(MEDIA_CACHE_DIR, `${hash}.bin`);
+    const temporary = path.join(MEDIA_CACHE_DIR, `${hash}.${process.pid}.${Date.now()}.tmp`);
+    await fs.writeFile(temporary, body);
+    await fs.rename(temporary, binary);
+    await fs.writeFile(path.join(MEDIA_CACHE_DIR, `${hash}.json`), JSON.stringify({ contentType, size: body.byteLength }));
+    schedulePrune();
+  } catch {
+    // Cache ist optional; Auslieferung geht weiter.
+  }
 }
 
 /** Liefert das Bild aus dem Dateisystem oder holt es einmal vom Original-Host. */

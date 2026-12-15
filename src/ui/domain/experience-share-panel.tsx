@@ -174,7 +174,7 @@ function ExperienceSharePanel({
             />
           </Field>
 
-          {error && <p role="alert" className="text-fluid-2xs text-[var(--danger)]">{error}</p>}
+          {error && <p role="alert" className="text-fluid-2xs text-danger">{error}</p>}
 
           <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
             <Button type="button" variant="ghost" onClick={close}>Abbrechen</Button>

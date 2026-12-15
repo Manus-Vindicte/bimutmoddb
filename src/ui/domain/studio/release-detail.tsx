@@ -167,7 +167,7 @@ export function ReleaseDetailView({ releaseId }: { releaseId: string }) {
                   {r.illustrative && <Badge tone="neutral">Demo-Quittung</Badge>}
                   <span className="ml-auto font-mono text-fluid-2xs text-ink-muted">{r.at}</span>
                 </div>
-                <p className={cx("mt-row-sm text-fluid-sm", r.state === "unknown" ? "text-[var(--info)]" : "text-ink-secondary")}>
+                <p className={cx("mt-row-sm text-fluid-sm", r.state === "unknown" ? "text-info" : "text-ink-secondary")}>
                   {r.detail}
                 </p>
               </li>

@@ -122,7 +122,7 @@ export function DemoBanner({ wide }: { wide?: boolean }) {
   const { t } = useI18n();
   const [confirming, setConfirming] = useState(false);
   return (
-    <div className="border-b border-border bg-[var(--warning-soft)] text-[var(--warning)]">
+    <div className="border-b border-border bg-warning-soft text-warning">
       <div className={cx("page-gutter mx-auto flex flex-wrap items-center justify-between gap-row-sm py-1.5 text-fluid-2xs", wide ? "max-w-[var(--shell-max)]" : "max-w-[var(--shell-max-narrow)]")}>
         <span className="flex items-center gap-2 font-semibold">
           <AlertTriangle className="size-3.5 shrink-0" aria-hidden />

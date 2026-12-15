@@ -95,7 +95,7 @@ export function ProjectCard({ p, variant = "standard", rank }: { p: ProjectSumma
         <ProjectCover hue={p.coverHue} label={p.name} variant="fullbleed" />
         <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5">
           {isFeatured && (
-            <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
+            <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-fluid-2xs font-semibold uppercase tracking-wider text-white backdrop-blur-md">
               Redaktionell
             </span>
           )}

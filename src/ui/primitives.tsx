@@ -41,11 +41,11 @@ export type BadgeTone = "neutral" | "accent" | "info" | "success" | "warning" | 
 const badgeTone: Record<BadgeTone, string> = {
   neutral: "bg-surface-raised text-ink-secondary border-border",
   accent: "bg-accent-soft text-accent border-transparent",
-  info: "bg-[var(--info-soft)] text-[var(--info)] border-transparent",
-  success: "bg-[var(--success-soft)] text-[var(--success)] border-transparent",
-  warning: "bg-[var(--warning-soft)] text-[var(--warning)] border-transparent",
-  danger: "bg-[var(--danger-soft)] text-[var(--danger)] border-transparent",
-  trust: "bg-[var(--trust-soft)] text-[var(--trust)] border-transparent",
+  info: "bg-info-soft text-info border-transparent",
+  success: "bg-success-soft text-success border-transparent",
+  warning: "bg-warning-soft text-warning border-transparent",
+  danger: "bg-danger-soft text-danger border-transparent",
+  trust: "bg-trust-soft text-trust border-transparent",
   ore: "bg-oresoft text-ore border-transparent",
 };
 

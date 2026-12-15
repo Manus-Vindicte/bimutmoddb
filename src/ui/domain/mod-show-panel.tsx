@@ -6,7 +6,6 @@
  * Statistik. Kommentar- und Bewertungszahlen stehen bewusst NICHT hier,
  * sondern in Tabs und Sidebar.
  */
-import Image from "next/image";
 import { Download, ThumbsUp, UsersRound } from "lucide-react";
 import type { VintageModDetail } from "@/contracts/vintage-moddb";
 import { buildMediaProxyPath } from "@/services/media-url";
@@ -24,11 +23,12 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
   const hiddenTags = mod.tags.length - visibleTags.length;
 
   return (
-    <header className="rounded-lg border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
-      <div className="flex flex-wrap items-start gap-4">
+    <header className="rounded-lg border border-border bg-surface p-pad-md shadow-[var(--shadow-card)]">
+      <div className="flex flex-wrap items-start gap-gap-card">
         <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-surface-raised">
           {logoSrc ? (
-            <Image src={logoSrc} alt="" width={56} height={56} className="size-full object-contain p-0.5" />
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoSrc} alt="" width={56} height={56} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-0.5" />
           ) : (
             <span aria-hidden className="text-fluid-2xl font-bold text-accent/60">{mod.name.slice(0, 1).toUpperCase()}</span>
           )}

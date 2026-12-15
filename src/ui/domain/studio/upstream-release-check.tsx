@@ -82,7 +82,7 @@ export function UpstreamReleaseCheck({ defaultVersion, defaultModId = "" }: { de
         )}
       </div>
 
-      {error && <p role="alert" className="text-fluid-2xs text-[var(--danger)]">{error}</p>}
+      {error && <p role="alert" className="text-fluid-2xs text-danger">{error}</p>}
 
       {check && (
         <div className="rounded-md border border-border bg-surface-raised/40 p-3">

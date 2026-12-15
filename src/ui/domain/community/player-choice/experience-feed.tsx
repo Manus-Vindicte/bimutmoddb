@@ -170,8 +170,8 @@ export function ExperienceFeed({
                       className={cx(
                         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-fluid-2xs font-semibold",
                         experience.sentiment === "positive"
-                          ? "bg-[var(--success-soft)] text-[var(--success)]"
-                          : "bg-[var(--warning-soft)] text-[var(--warning)]",
+                          ? "bg-success-soft text-success"
+                          : "bg-warning-soft text-warning",
                       )}
                     >
                       <SentimentIcon className="size-3" aria-hidden />

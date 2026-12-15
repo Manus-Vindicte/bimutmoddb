@@ -6,7 +6,6 @@
  * Die Karte verlinkt direkt auf die vollstaendige Detailseite; die fruehere
  * Mini-Ansicht im Modal ist entfallen (D-045).
  */
-import Image from "next/image";
 import Link from "next/link";
 import { Clock, Download, MessageSquare, UsersRound } from "lucide-react";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
@@ -54,13 +53,16 @@ export function LiveModCard({ mod, variant = "default", className }: { mod: Vint
               ruhigen Token-Fläche. */}
           <div className={cx("relative aspect-[3/2] w-full shrink-0 overflow-hidden border-b border-border bg-gradient-to-br from-surface-raised via-surface to-surface-raised", row && "sm:w-56")}>
             {logoSrc ? (
-              <Image
+              // Kein next/image ueber den /media-Proxy: Der Optimizer lehnt
+              // relative Proxy-URLs ab (Live: Vorschau fehlte, 400/502, D-072).
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
                 src={logoSrc}
                 alt=""
                 aria-hidden
-                fill
-                sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
-                className="fluid-media-zoom object-contain p-pad-sm drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+                loading="lazy"
+                decoding="async"
+                className="fluid-media-zoom absolute inset-0 h-full w-full object-contain p-pad-sm drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
               />
             ) : (
               <div aria-hidden className="absolute inset-0 grid place-items-center">
@@ -70,10 +72,11 @@ export function LiveModCard({ mod, variant = "default", className }: { mod: Vint
           </div>
 
           <div className={cx("flex flex-1 flex-col", compact ? "p-pad-sm pt-2" : "p-pad-md pt-row-md")}>
-            <div className="flex items-start gap-2.5">
+            <div className="flex items-start gap-component">
               <span className={cx("relative grid shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-surface-raised", compact ? "size-8" : "size-10")}>
                 {logoSrc ? (
-                  <Image src={logoSrc} alt="" fill sizes="40px" className="object-contain p-0.5" />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logoSrc} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-0.5" />
                 ) : (
                   <span aria-hidden className="text-fluid-sm font-bold text-accent/60">{initial}</span>
                 )}

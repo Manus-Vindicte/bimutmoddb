@@ -93,7 +93,7 @@ function QualityAnalysisPanel({ analysis }: { analysis: ModQualityAnalysis }) {
           <ProgressBar value={publication.score} label="Qualität des Veröffentlichungsbeitrags" />
           <p className="text-fluid-2xs text-ink-muted">25% Profilbild · 25% weitere Medien · 50% Inhalt (Beschreibung, Links, Metadaten)</p>
           {publication.lowEffort && (
-            <p className="text-fluid-2xs leading-relaxed text-[var(--danger)]">
+            <p className="text-fluid-2xs leading-relaxed text-danger">
               Ohne Bild ist der Beitrag auf 35/100 gedeckelt: {publication.lowEffortReasons.join(" · ")}.
             </p>
           )}
@@ -468,7 +468,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                       <ul className="flex flex-col gap-1.5">
                         {result.data.authors.map((author) => (
                           <li key={author} className="flex items-center gap-2 text-fluid-2xs text-ink-secondary">
-                            <span aria-hidden className="grid size-5 place-items-center rounded-full bg-accent-soft text-[0.625rem] font-semibold text-accent">{author.slice(0, 1).toUpperCase()}</span>
+                            <span aria-hidden className="grid size-5 place-items-center rounded-full bg-accent-soft text-fluid-3xs font-semibold text-accent">{author.slice(0, 1).toUpperCase()}</span>
                             <span className="truncate">{author}</span>
                           </li>
                         ))}

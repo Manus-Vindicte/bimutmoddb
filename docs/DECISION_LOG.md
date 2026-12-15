@@ -1118,3 +1118,27 @@ Beschreibung oeffnen/schliessen: 96 -> 7180 -> 96 px (13423); 96 -> 118 -> 96 (4
 **Regression:** Typecheck/Build gruen, 121/121 Tests, 50/50 Routen, 230 Screenshots/0 Findings, 17/17 Interaktionen, Keyboard PASS. Vorher/Nachher-Screenshots liegen unter `evidence/screenshots/pt-bmd-008-*` (gitignored).
 
 **Status: STOP FOR OWNER REVIEW.**
+
+## D-072 - 2026-12-15 - Mod-Vorschau-Bilder wieder sichtbar (Owner-Befund)
+
+**Befund (live, `moddb.bismutsystem.com/mods`):** Mod-Karten zeigen keine Vorschaubilder. Ursachen, beide belegt: (1) `next/image` wurde mit relativer `/media/…`-URL des lokalen Proxys gefüttert – der Next-Optimizer antwortet darauf mit HTTP 400; (2) der `/media/[key]`-Proxy selbst antwortete auf Vercel mit 502, weil das Schreiben des Datei-Caches auf dem readonly/serverlosen Dateisystem fehlschlug und die ganze Auslieferung verwarf.
+
+**Entscheidung:** Karten, Detail-Kopf und Galerien laden die Proxy-Bilder als Plain-`<img>` (lazy/async) statt verschachteltem Optimizer; das Proxy-Prinzip (D-054, lokaler Cache, kein Direkt-Hotlink im Browser) bleibt. Der Cache-Write ist best-effort: Ein Schreibfehler liefert das Bild trotzdem aus, nur der Datei-Cache bleibt kalt. Regressionstest `tests/media-cache.test.ts` erzwingt einen nicht beschreibbaren Cache-Pfad.
+
+**Reversibilität:** Hoch – Rückkehr zu `next/image` mit Original-URL (Remote-Patterns sind konfiguriert) wäre eine Zeilenänderung je Komponente.
+
+## D-073 - 2026-12-15 - Server-Mods pro Server-Anforderung gruppiert, Kollektions-Einstieg (Owner)
+
+**Owner-Vorgabe:** „Server Mods hier sollten wir Kollektionen direkt machen, Mods per Server“ – präzisiert zu: Server-Mods nach Server/Voraussetzung gruppiert anzeigen, mit direktem Einstieg in passende Kollektionen.
+
+**Entscheidung:** Die Server-Ansichten (`/mods?side=server` und `side=installable`) gruppieren die aktuelle Seite nach dem offiziellen ModDB-`side`-Feld: „Nur auf dem Server“ → „Server + Client“ (both/universal) → „Ohne Angabe zur Seite“, mit Zähler je Gruppe und Hinweistext. Ein Einstiegs-Panel „Server-Mods als Kollektion führen“ verlinkt direkt auf `/collections`. Gruppierung ist reine Funktion `groupModsByServerRequirement` in `services/mod-quality.ts` (kein neuer Endpunkt, keine erfundenen Server-Namen). Spieler-/Alle-Ansichten und die Paginierung bleiben unverändert.
+
+**Reversibilität:** Hoch – Gruppierung ist eine reine Render-Ebene über denselben Daten.
+
+## D-074 - 2026-12-15 - UI-Skalierung genormt: `text-3xs`-Stufe + semantische Statusfarben
+
+**Befund:** Die Skalierung war nicht genormt: drei Stellen nutzten harte Schriftgrößen (`text-[10px]`, `text-[11px]`, `text-[0.625rem]` – offener Punkt §4.3 im Style Contract), Statusfarben liefen als `bg-[var(--…-soft)]`/`text-[var(--…)]` an der Tailwind-Semantik vorbei, und Shell/Katalog mischten feste Tailwind-Zahlen mit dichteabhängigen Tokens.
+
+**Entscheidung:** Neue kleinste Typo-Stufe `--text-3xs` (10 px, `text-fluid-3xs`) für Mikro-Badges/Zähler; `11px` wird zu `text-fluid-2xs`. `*-soft`-Statusfarben sind jetzt semantische Tailwind-Farben (`bg-warning-soft`, `text-danger` …) statt Arbitrary-`var()`. Header, Kartenkopf, Filter und Server-Panel nutzen Token-Abstände (`gap-inline/component`, `py-row-*`, `px-pad-sm`, `p-pad-md`) statt fester Zahlen, damit die Dichte-Einstellung überall greift. Eyebrow-`tracking-[0.12em]` bleibt (Contract-Vorgabe).
+
+**Reversibilität:** Hoch – rein klassennamenbasiert, keine Werte geändert ausser den dokumentierten 10/12-px-Angleichungen in der Shell.

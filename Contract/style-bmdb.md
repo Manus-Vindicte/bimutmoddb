@@ -235,7 +235,7 @@ Die Typo-Skala steht **außerhalb des 2-px-Rasters** (§1.1): 11 px und 12.5 px 
 ### 3.5 Regeln
 
 - **F1 — Nur `text-fluid-*`.** Keine Default-Tailwind-Größen, kein `text-[Npx]`.
-  Zwei Ausnahmen bleiben: Zähler-Badge im Header (`text-[10px]`, `shells.tsx`) und „Redaktionell“-Badge (`text-[11px]`, `project-card.tsx`) — bis eine `3xs`-Stufe beschlossen ist.
+  Mit D-074 gibt es die `3xs`-Stufe (10 px, Mikro-Badges/Zähler); die früheren Ausnahmen (`text-[10px]`, `text-[11px]`, `text-[0.625rem]`) sind ersetzt.
 - **F2 — Eine Karte, max. drei Textebenen:** Titel (`sm`/`lg` semibold), Meta (`2xs` muted), optional eine `xs`-Zeile. Kein Größen-Feuerwerk.
 - **F3 — Fließtext:** `text-fluid-sm` in Karten, `text-fluid-base` für längere Prosa, immer `max-w-prose`.
 - **F4 — Meta nie unter 11 px**, Farbe `ink-muted`, nur ergänzende Information.

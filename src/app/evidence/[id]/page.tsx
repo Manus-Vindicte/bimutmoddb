@@ -21,7 +21,7 @@ export default async function EvidencePage({ params }: { params: Promise<{ id: s
       ]} />
       <Card className="mx-auto mt-gap-card max-w-2xl p-pad-lg">
         <div className="mb-row-lg flex items-center gap-2">
-          <span className="grid size-10 place-items-center rounded-md bg-[var(--trust-soft)] text-[var(--trust)]"><ShieldCheck className="size-5" /></span>
+          <span className="grid size-10 place-items-center rounded-md bg-trust-soft text-trust"><ShieldCheck className="size-5" /></span>
           <Badge tone="trust">illustrativ · Demo</Badge>
         </div>
         <h1 className="text-fluid-2xl font-bold">{e.title}</h1>

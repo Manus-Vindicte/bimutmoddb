@@ -116,7 +116,7 @@ export async function ProjectDetailView({ slug, kind, tab }: { slug: string; kin
                 <Card className="p-pad-md">
                   <h2 className="mb-row-md text-fluid-lg font-semibold">Beschreibung</h2>
                   {p.readmeState === "missing" && (
-                    <p className="mb-row-md flex items-center gap-2 rounded-md border border-warning bg-[var(--warning-soft)] p-2.5 text-fluid-sm text-[var(--warning)]">
+                    <p className="mb-row-md flex items-center gap-2 rounded-md border border-warning bg-warning-soft p-2.5 text-fluid-sm text-warning">
                       <FileWarning className="size-4 shrink-0" /> Handbuch fehlt — wird als Zustand dargestellt, nicht erfunden.
                     </p>
                   )}

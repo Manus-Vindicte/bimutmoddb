@@ -45,7 +45,7 @@ export function NavBar({ wide }: { wide?: boolean }) {
 
   return (
     <header className="glass-edge sticky top-0 z-40 border-b border-border bg-surface-glass backdrop-blur-xl transition-colors">
-      <div className={cx("page-gutter mx-auto flex items-center gap-2 py-2.5 xl:gap-2.5", wide ? "max-w-[var(--shell-max)]" : "max-w-[var(--shell-max-narrow)]")}>
+      <div className={cx("page-gutter mx-auto flex items-center gap-inline py-row-md xl:gap-component", wide ? "max-w-[var(--shell-max)]" : "max-w-[var(--shell-max-narrow)]")}>
         <Link href="/" className="fluid-press flex shrink-0 items-center gap-2 font-bold text-fluid-base tracking-tight whitespace-nowrap">
           <span aria-hidden className="grid size-8 place-items-center rounded-md bg-gradient-to-br from-accent to-accent/80 text-accent-ink shadow-sm">
             <Box className="size-4" />
@@ -60,7 +60,7 @@ export function NavBar({ wide }: { wide?: boolean }) {
               href={href}
               aria-current={isActive(pathname, href) ? "page" : undefined}
               className={cx(
-                "fluid-press rounded-full px-2.5 py-1.5 text-fluid-xs xl:text-fluid-sm whitespace-nowrap",
+                "fluid-press rounded-full px-row-md py-row-sm text-fluid-xs xl:text-fluid-sm whitespace-nowrap",
                 isActive(pathname, href)
                   ? "bg-accent-soft font-semibold text-accent shadow-sm"
                   : "text-ink-secondary hover:bg-surface-raised hover:text-ink",
@@ -84,7 +84,7 @@ export function NavBar({ wide }: { wide?: boolean }) {
             >
               <Bell className="size-4" />
               {unread > 0 && (
-                <span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-danger text-[10px] font-bold text-white shadow-sm">
+                <span className="absolute right-0 top-0 grid size-4 place-items-center rounded-full bg-danger text-fluid-3xs font-bold text-white shadow-sm">
                   {unread}
                 </span>
               )}
@@ -105,7 +105,7 @@ export function NavBar({ wide }: { wide?: boolean }) {
           ) : (
             <Link
               href="/login"
-              className="fluid-press hidden md:inline-flex items-center rounded-full border border-border-strong bg-surface px-3.5 py-1.5 text-fluid-sm font-medium whitespace-nowrap hover:bg-surface-raised hover:border-border-glow"
+              className="fluid-press hidden md:inline-flex items-center rounded-full border border-border-strong bg-surface px-pad-sm py-row-sm text-fluid-sm font-medium whitespace-nowrap hover:bg-surface-raised hover:border-border-glow"
             >
               {t("nav.login")}
             </Link>
