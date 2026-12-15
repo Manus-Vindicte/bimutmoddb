@@ -12,7 +12,7 @@ import {
   type VintageModSort,
   type CatalogScope,
 } from "@/services/vintage-moddb";
-import { groupModsByServerRequirement } from "@/services/mod-quality";
+import { groupModsByPlayerRequirement, groupModsByServerRequirement } from "@/services/mod-quality";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
 import { Card, SectionHeading, cx } from "@/ui/primitives";
 import { categoryKeys, parseCategory, serverCategories } from "@/services/server-categories";
@@ -268,20 +268,28 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
 
   // Server-Ansichten gruppieren pro Server-Anforderung (D-073, Owner
   // 2026-12-15): Server-only zuerst, dann Universal, dann ohne Angabe.
-  // Gruppiert wird die aktuelle Seite; die Seitennummerierung bleibt stabil.
-  const grouped = !isModpackCatalog && (basePath === "/server-mods" || basePath === "/server-projects" || sideScope === "server" || sideScope === "installable");
-  const groups = grouped ? groupModsByServerRequirement(visible) : [];
+  // Der Spieler-Katalog (Alle) gruppiert analog in Client-only und
+  // Universal (D-089, Owner). Gruppiert wird die aktuelle Seite; die
+  // Seitennummerierung bleibt stabil.
+  const serverGrouped = !isModpackCatalog && (basePath === "/server-mods" || basePath === "/server-projects" || sideScope === "server" || sideScope === "installable");
+  const playerGrouped = !isModpackCatalog && !serverGrouped && sideScope === "all";
+  const grouped = serverGrouped || playerGrouped;
+  const groups = serverGrouped
+    ? groupModsByServerRequirement(visible)
+    : playerGrouped
+      ? groupModsByPlayerRequirement(visible)
+      : [];
 
   return (
     <section aria-label={resultsLabel} className={view === "list" ? undefined : "catalog-scope"}>
       {grouped ? (
         <div className="flex flex-col gap-section">
           {groups.map((group, index) => (
-            <section key={group.key} aria-labelledby={`server-group-${group.key}`}>
+            <section key={group.key} aria-labelledby={`${serverGrouped ? "server" : "player"}-group-${group.key}`}>
               <div className="mb-gap-card flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h3 id={`server-group-${group.key}`} className="display-title text-fluid-lg font-bold leading-[var(--lh-tight)]">{group.label}</h3>
+                <h3 id={`${serverGrouped ? "server" : "player"}-group-${group.key}`} className="display-title text-fluid-lg font-bold leading-[var(--lh-tight)]">{group.label}</h3>
                 <span className="text-fluid-xs tabular-nums text-ink-muted">{group.mods.length.toLocaleString("de-DE")}</span>
-                {index === 0 && <Link href="/collections" className="ml-auto text-fluid-xs font-semibold text-accent hover:underline">Kollektionen ↗</Link>}
+                {index === 0 && serverGrouped && <Link href="/collections" className="ml-auto text-fluid-xs font-semibold text-accent hover:underline">Kollektionen ↗</Link>}
               </div>
               <ul className={gridClass}>
                 {group.mods.map((mod) => <LiveModCard serverContext={basePath === "/server-mods" || basePath === "/server-projects"} activeCategory={query.category === "content" ? undefined : parseCategory(query.category)} key={mod.id} mod={mod} variant={view === "list" ? "row" : view === "8" ? "compact" : "default"} />)}

@@ -320,6 +320,53 @@ const SERVER_REQUIREMENT_META: Record<ServerRequirementKey, { label: string; hin
  * zuerst Server-only, dann Universal, Client und Unbekannt.
  * Leere Gruppen entfallen; die Reihenfolge innerhalb einer Gruppe bleibt.
  */
+/** Spieler-Anforderung (D-089): Client-only zuerst, dann Universal, dann unbekannt. */
+export type PlayerRequirementKey = "client-only" | "universal" | "unknown";
+
+export interface PlayerRequirementGroup<T> {
+  key: PlayerRequirementKey;
+  label: string;
+  hint: string;
+  mods: T[];
+}
+
+const PLAYER_REQUIREMENT_META: Record<PlayerRequirementKey, { label: string; hint: string }> = {
+  "client-only": {
+    label: "Nur Client",
+    hint: "Nur auf dem Client installieren – keine Server-Komponente nötig.",
+  },
+  universal: {
+    label: "Universal",
+    hint: "Läuft auf Client und Server – Clients brauchen diese Mods mit.",
+  },
+  unknown: {
+    label: "Ohne Angabe zur Seite",
+    hint: "Die ModDB nennt keine Seite; die Moddb-Seite der Mod prüfen.",
+  },
+};
+
+/**
+ * Gruppiert den Spielerkatalog in Client-only und Universal (D-089, Owner):
+ * nur das offizielle `side`-Feld, gleiche Regeln wie bei den Server-Mods.
+ */
+export function groupModsByPlayerRequirement<T extends { side: string }>(mods: readonly T[]): PlayerRequirementGroup<T>[] {
+  const buckets = new Map<PlayerRequirementKey, T[]>();
+  for (const mod of mods) {
+    const s = mod.side.trim().toLowerCase();
+    const key: PlayerRequirementKey = s === "client"
+      ? "client-only"
+      : s === "both" || s === "universal"
+        ? "universal"
+        : "unknown";
+    const bucket = buckets.get(key);
+    if (bucket) bucket.push(mod);
+    else buckets.set(key, [mod]);
+  }
+  return (["client-only", "universal", "unknown"] as PlayerRequirementKey[])
+    .filter((key) => (buckets.get(key)?.length ?? 0) > 0)
+    .map((key) => ({ key, ...PLAYER_REQUIREMENT_META[key], mods: buckets.get(key) as T[] }));
+}
+
 export function groupModsByServerRequirement<T extends { side: string }>(mods: readonly T[]): ServerRequirementGroup<T>[] {
   const buckets = new Map<ServerRequirementKey, T[]>();
   for (const mod of mods) {

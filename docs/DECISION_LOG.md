@@ -1325,4 +1325,12 @@ Client-Tools mit „Server“ im Namen (z. B. ein Server-Mod-Downloader)
 landen im Server-Bereich. Das ersetzt die D-085-Regel „keine Zuordnung
 anhand von Namen“; Beschreibungen zählen weiterhin nicht.
 
-**Reversibilität:** Hoch – eine Funktion plus Tests.
+**Reversibilität:** Hoch - eine Funktion plus Tests.
+
+## D-089 – 2026-12-15 – Spieler-Katalog teilt Client und Universal (Owner)
+
+**Owner-Vorgabe:** „Dann brauchen wir in Mods die Teilung auf Client und Universal.“
+
+**Entscheidung:** Die Alle-Ansicht von `/mods` (und `/vintage-mods`) gruppiert die aktuelle Seite in „Nur Client“, „Universal“ und bei Bedarf „Ohne Angabe zur Seite“ – analog zur Server-Gruppierung (D-073), ausschließlich nach dem offiziellen `side`-Feld (`groupModsByPlayerRequirement`). Die Bereichs-Pills Alle/Client/Universal bleiben Filter für die Einzelansicht; bei gewählter Einzelseite wird flach gelistet. Server-Ansichten und Modpacks sind unverändert.
+
+**Reversibilität:** Hoch – eine Gruppierungsfunktion plus Render-Bedingung.

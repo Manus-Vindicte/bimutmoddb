@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeVintageMod, effectiveSide, groupModsByServerRequirement, inferSideFromText, matchesSideScope, type VintageModForAnalysis } from "@/services/mod-quality";
+import { analyzeVintageMod, effectiveSide, groupModsByPlayerRequirement, groupModsByServerRequirement, inferSideFromText, matchesSideScope, type VintageModForAnalysis } from "@/services/mod-quality";
 
 const base: VintageModForAnalysis = {
   name: "Better Example",
@@ -54,6 +54,26 @@ describe("server requirement grouping (D-073)", () => {
   it("omits empty groups and handles an empty list", () => {
     expect(groupModsByServerRequirement([])).toEqual([]);
     expect(groupModsByServerRequirement([mod(1, "server")]).map((g) => g.key)).toEqual(["server-only"]);
+  });
+});
+
+describe("player requirement grouping (D-089)", () => {
+  const mod = (id: number, side: string) => ({ id, side });
+  it("groups client-only first, then universal, then unknown – order preserved", () => {
+    const input = [mod(1, "both"), mod(2, "client"), mod(3, "universal"), mod(4, " CLIENT "), mod(5, "unknown")];
+    const groups = groupModsByPlayerRequirement(input);
+    expect(groups.map((g) => [g.key, g.mods.map((m) => m.id)]))
+      .toEqual([
+        ["client-only", [2, 4]],
+        ["universal", [1, 3]],
+        ["unknown", [5]],
+      ]);
+    expect(groups[0].label).toBe("Nur Client");
+    expect(groups[1].label).toBe("Universal");
+  });
+  it("omits empty groups and handles an empty list", () => {
+    expect(groupModsByPlayerRequirement([])).toEqual([]);
+    expect(groupModsByPlayerRequirement([mod(1, "both")]).map((g) => g.key)).toEqual(["universal"]);
   });
 });
 
