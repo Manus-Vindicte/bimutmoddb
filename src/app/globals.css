@@ -134,9 +134,58 @@
     gap: var(--gap-layout);
   }
 
-  /* Mod-Detail: dichterer Rhythmus, damit bei 1920x1080 mehr in den ersten Screen passt (D-070). */
+  /* Mod-Detail: dichterer Rhythmus, damit bei 1920x1080 mehr in den ersten Screen passt (D-070).
+   * Container (D-075): Die zweispaltige Anordnung richtet sich nach der
+   * Wrapper-Breite (1124 px), nicht nach dem Viewport – Umschaltung damit
+   * exakt bei 1188 px Viewport-Breite statt pauschal bei xl/1280. */
   .layout-stack-detail {
     gap: var(--space-4);
+    container-type: inline-size;
+  }
+
+  /* Katalog-Raster (D-075): Spaltenstufen nach tatsaechlicher Container-
+   * Breite statt auto-fill. Zielkorridor Kartenbreite ~280–380 px
+   * (balanced, Gap 16): Stufen bei 480/832/1184 px Container. In den
+   * unvermeidlichen Totzonen (Container 381–479 / 777–831) weicht die
+   * Breite begrenzt ab (max. 479 einspaltig, min. 232 zweispaltig an der
+   * Stufe) – dokumentiert statt Schaukel-Breite 300–608 px durch auto-fill. */
+  .catalog-scope {
+    container-type: inline-size;
+  }
+  .catalog-grid {
+    display: grid;
+    gap: var(--gap-card);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @container (min-width: 480px) {
+    .catalog-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 832px) {
+    .catalog-grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @container (min-width: 1184px) {
+    .catalog-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @container (min-width: 340px) {
+    .catalog-grid-8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 528px) {
+    .catalog-grid-8 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @container (min-width: 716px) {
+    .catalog-grid-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @container (min-width: 904px) {
+    .catalog-grid-8 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  @container (min-width: 1092px) {
+    .catalog-grid-8 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
+  @container (min-width: 1280px) {
+    .catalog-grid-8 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  }
+  @container (min-width: 1468px) {
+    .catalog-grid-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   }
 
   /* Kopfblock: Header, Statistik und Tabs hängen enger zusammen. */
@@ -180,16 +229,24 @@
     margin-inline: auto;
   }
 
+  /* xl = 1280 px (screens-Token, D-075): generisches Zwei-Spalten-Layout.
+   * Sidebar-Breite = einheitliches --sidebar-width (272 px). */
   @media (min-width: 1280px) {
     .layout-body {
-      grid-template-columns: minmax(0, 1fr) 20rem;
+      grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
     }
-    /* Mod-Detail: Sidebar 300 px, Content erhält den Rest (800 px bei 1124). */
+  }
+
+  /* Mod-Detail (D-075): zweispaltig, sobald der 1124-px-Wrapper greift
+   * (800 Content + 24 Gap + 300 Sidebar) – Container-Query statt Viewport. */
+  @container (min-width: 1124px) {
     .layout-body.mod-detail-layout {
       grid-template-columns: minmax(0, 1fr) var(--sidebar-detail);
     }
   }
 
+  /* Ausnahme zu den screens-Tokens (D-075): 640 px = sm-Grenze, hier als
+   * max-width fuer kompakte Panel-Paddings reserviert. */
   @media (max-width: 640px) {
     .panel-pad {
       padding: var(--space-4);

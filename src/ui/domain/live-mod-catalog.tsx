@@ -81,7 +81,7 @@ export async function LiveModCatalog({
         </Card>
       )}
 
-      <div className="grid items-start gap-gap-card xl:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid items-start gap-gap-card xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
         <aside aria-label="Filter und Suche">
           <Card className="p-pad-md xl:sticky xl:top-row-lg">
             <form action={basePath} method="get" className="flex items-center gap-2">
@@ -206,11 +206,12 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
   const pages = Math.max(1, Math.ceil(mods.length / PAGE_SIZE));
   const safePage = Math.min(page, pages);
   const visible = mods.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  // Raster mit Container-Stufen statt auto-fill (D-075, siehe globals.css).
   const gridClass = view === "list"
     ? "grid grid-cols-1 gap-gap-card"
     : view === "8"
-      ? "grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(170px,1fr))] 2xl:grid-cols-8"
-      : "grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(300px,1fr))]";
+      ? "catalog-grid catalog-grid-8"
+      : "catalog-grid catalog-grid-4";
   const resultsLabel = search
     ? `Treffer für „${search}“`
     : isModpackCatalog
@@ -230,7 +231,7 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
   const groups = grouped ? groupModsByServerRequirement(visible) : [];
 
   return (
-    <section aria-label={resultsLabel}>
+    <section aria-label={resultsLabel} className={view === "list" ? undefined : "catalog-scope"}>
       {grouped && (
         <Card className="mb-gap-card flex flex-wrap items-center justify-between gap-row-md border-accent/30 p-pad-sm">
           <div className="min-w-0">

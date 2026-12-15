@@ -1142,3 +1142,17 @@ Beschreibung oeffnen/schliessen: 96 -> 7180 -> 96 px (13423); 96 -> 118 -> 96 (4
 **Entscheidung:** Neue kleinste Typo-Stufe `--text-3xs` (10 px, `text-fluid-3xs`) für Mikro-Badges/Zähler; `11px` wird zu `text-fluid-2xs`. `*-soft`-Statusfarben sind jetzt semantische Tailwind-Farben (`bg-warning-soft`, `text-danger` …) statt Arbitrary-`var()`. Header, Kartenkopf, Filter und Server-Panel nutzen Token-Abstände (`gap-inline/component`, `py-row-*`, `px-pad-sm`, `p-pad-md`) statt fester Zahlen, damit die Dichte-Einstellung überall greift. Eyebrow-`tracking-[0.12em]` bleibt (Contract-Vorgabe).
 
 **Reversibilität:** Hoch – rein klassennamenbasiert, keine Werte geändert ausser den dokumentierten 10/12-px-Angleichungen in der Shell.
+
+## D-075 - 2026-12-15 - Breakpoint-/Skalierungs-Normierung (MODDB-BP-FIX)
+
+**Befund (Audit MODDB-BP, gemessen 320–2560 px):** Katalog-Karten oszillierten per `auto-fill,minmax(300px,1fr)` zwischen 300 und 608 px; Bereichs-Sidebar hatten je Seite andere Breite (228/252/272/320/352/416 px) und Schwelle (`lg` vs. `xl`); Mod-Detail schaltete erst bei 1280 px Viewport zweispaltig, obwohl der 1124-px-Wrapper ab 1188 px passt; Display-Clamps sättigten je Stufe bei anderen Viewportbreiten (914/1091/1120 px); Breakpoints waren undokumentierte Tailwind-Defaults.
+
+**Entscheidung:**
+- **Katalog-Raster:** Container-Queries (`.catalog-scope` + `.catalog-grid-4/-8` in `globals.css`) mit Spaltenstufen 480/832/1184 px (4er) bzw. 340er-Schritten (8er). Zielkorridor ~280–380 px; in den mathematisch unvermeidlichen Totzonen (Container 381–479 / 777–831) begrenzte Abweichung (max. 479 px einspaltig, min. 232 px zweispaltig an der Stufe) — explizit dokumentiert statt 300–608-px-Schaukel.
+- **Sidebar-Standard:** `--sidebar-width: 272px`, Schwelle `xl` (1280 px) für Live-Katalog, Katalog-View, Shell-Unternavigation, Home und How-it-works. Detail-Sidebar bleibt 300 px.
+- **Mod-Detail:** Umschaltung per Container-Query am 1124-px-Wrapper (`.layout-stack-detail` als Container) — exakt bei 1188 px Viewport.
+- **Typografie:** Display-Clamps (2xl–4xl, balanced + comfortable) auf gemeinsames Fenster 320–1200 px harmonisiert (Minimum bei 320, Maximum bei 1200). Min/Max je Stufe unverändert; das wachsende 4xl/2xl-Verhältnis (1,43→1,68) ist damit bewusste Fluid-Hierarchie. **Kleintext (2xs–sm) bleibt bewusst in allen Dichten fix** (Kontrolle der Meta-Ebene; Dichte steuert Abstände und Basis+).
+
+**Reversibilität:** Hoch – Stufen sind Zahlen in `globals.css`/`tokens.css`; Raster-Klassen sind eine Stelle je Katalog.
+
+**Qualifikation:** siehe Commit zu MODDB-BP-FIX (Browser-Matrix 320–2560 px, Vorher/Nachher in `evidence/breakpoint-audit.json` + `evidence/screenshots/bpfix-*`).

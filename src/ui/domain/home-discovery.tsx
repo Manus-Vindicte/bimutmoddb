@@ -26,9 +26,9 @@ export async function HomeDiscoverySections() {
   }
 
   return (
-    <div className="space-y-gap-page">
+    <div className="min-w-0 space-y-gap-page">
       {result.data.sections.map((section) => (
-        <section key={section.key} aria-labelledby={`home-discovery-${section.key}`}>
+        <section key={section.key} aria-labelledby={`home-discovery-${section.key}`} className="min-w-0">
           <SectionHeading
             title={section.title}
             action={
@@ -43,7 +43,7 @@ export async function HomeDiscoverySections() {
               <p className="text-fluid-sm text-ink-muted">Derzeit keine passenden Einträge im Live-Datensatz.</p>
             </Card>
           ) : (
-            <ul className="flex snap-x snap-mandatory gap-gap-card overflow-x-auto pb-1">
+            <ul className="flex w-full max-w-full min-w-0 snap-x snap-mandatory gap-gap-card overflow-x-auto pb-1">
               {section.items.map((mod) => (
                 <LiveModCard
                   key={mod.id}

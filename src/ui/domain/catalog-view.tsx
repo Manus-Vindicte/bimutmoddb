@@ -158,9 +158,9 @@ export function CatalogView({
         </div>
       </div>
 
-      <div className="grid gap-gap-page lg:grid-cols-[252px_1fr]">
+      <div className="grid gap-gap-page xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
         {/* Filter-Sidebar */}
-        <aside aria-label="Filter" className="lg:sticky lg:top-20 lg:self-start">
+        <aside aria-label="Filter" className="xl:sticky xl:top-20 xl:self-start">
           <FilterGroup label="Kategorien">
             {FIXTURE_CATEGORIES.filter((c) => c.state === "active").map((c) => {
               const active = catSlugs.includes(c.slug);
@@ -238,7 +238,7 @@ export function CatalogView({
         </aside>
 
         {/* Ergebnisbereich */}
-        <div>
+        <div className="catalog-scope">
           {items.length === 0 ? (
             <EmptyState
               title="Keine Treffer"
@@ -247,7 +247,7 @@ export function CatalogView({
             />
           ) : view === "grid" ? (
             <FluidReveal immediate>
-              <ul className="grid gap-gap-card grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
+              <ul className="catalog-grid catalog-grid-4">
                 {items.map((p) => <ProjectCard key={p.id} p={p} />)}
               </ul>
             </FluidReveal>

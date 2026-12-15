@@ -9,6 +9,16 @@ const config: Config = {
   darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
+    // Breakpoints (D-075): explizit dokumentierte Stufen statt Tailwind-
+    // Defaults. Entspricht dem bisherigen Verhalten; Custom-Media-Queries
+    // in globals.css referenzieren dieselben Werte (640 = sm, 1280 = xl).
+    screens: {
+      sm: "640px",
+      md: "768px",
+      lg: "1024px",
+      xl: "1280px",
+      "2xl": "1536px",
+    },
     extend: {
       colors: {
         bg: "var(--bg)",
