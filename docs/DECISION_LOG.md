@@ -1270,3 +1270,22 @@ Alte /mods-Links mit side=server oder installable gehen zu /server-mods.
 filter=specific und category=content dort führen zu /server-projects.
 player und all führen zum Spielerkatalog. discover, compatible und server-only
 öffnen allgemeine Server-Mods. Die überlappende Kompatibilitätsansicht entfällt.
+
+## D-086 – 2026-12-15 – Unbestätigte Projektgruppen
+
+Nur der Server-Specific-Bestand aus D-085 liefert Kandidaten. Auf der ersten
+ungefilterten Seite erscheinen zusätzlich Projektvorschläge, ab zwei Mods.
+Die Detailroute /server-projects/[slug] wird aus derselben Live-Liste abgeleitet.
+Einzelmods, Filter und Paginierung bleiben unabhängig. Kein Betreiberstatus,
+keine bestätigte Kollektion, kein Persistieren von Zuordnungen.
+
+Für den Einstieg dienen sechs öffentlich beobachtete Namen und Kürzel als
+Suchmuster. Neue mehrteilige Namen und Akronyme können aus ausdrücklichen
+Servernennungen entstehen. Titel, Kurzbeschreibung und ModDB-Alias liefern
+Namenshinweise. Ein Präfix ohne Namensfund braucht denselben bekannten Autor
+wie eine direkt passende Mod mit diesem Präfix. Mehrdeutige Zuordnungen
+entfallen. Sprachvarianten und fehlende Tags begrenzen die Abdeckung.
+Bei geänderten Metadaten können Vorschläge und ihre URLs entfallen.
+
+Prüfung mit node tools/qualify-server-projects.mjs und
+node tools/qualify-catalog-scopes.mjs gegen den lokalen Produktionsbuild.

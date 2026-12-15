@@ -16,6 +16,7 @@ import { groupModsByServerRequirement } from "@/services/mod-quality";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
 import { Card, SectionHeading, cx } from "@/ui/primitives";
 import { categoryKeys, parseCategory, serverCategories } from "@/services/server-categories";
+import { ServerProjects } from "@/ui/domain/server-projects";
 import { LiveModCard } from "@/ui/domain/live-mod-card";
 
 const SORTS: { value: VintageModSort; label: string }[] = [
@@ -95,6 +96,11 @@ export async function LiveModCatalog({
           <Link href="/modpacks" className="shrink-0 text-fluid-xs font-semibold text-accent hover:underline">Zu Bismut-Modpacks</Link>
         </Card>
       )}
+
+      {mode === "projects" && pools && !search && !category && sideScope === "all" && page === 1 && (
+        <ServerProjects mods={pools.projects} />
+      )}
+      {mode === "projects" && <h2 id="einzelmods" className="mb-row-md scroll-mt-24 text-fluid-lg font-bold">Einzelmods</h2>}
 
       {/* Filter-Sidebar erst ab 2xl (D-076): Bei 1536 bleibt der Container
           mit Sidebar 1248 px – die Spaltenzahl faellt nie durch die Sidebar. */}
