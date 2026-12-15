@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MessageSquare, Star, ThumbsUp, UsersRound } from "lucide-react";
+import { MessageSquare, Scale, Star, ThumbsUp, UsersRound } from "lucide-react";
 import { Badge, Breadcrumbs, Card, Disclosure, ProgressBar, StatusDot, buttonClass } from "@/ui/primitives";
 import { Tabs } from "@/ui/interactive";
 import { PublicShell } from "@/ui/shell/shells";
@@ -80,6 +80,14 @@ function QualityAnalysisPanel({ analysis }: { analysis: ModQualityAnalysis }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <p className="flex items-start gap-2 text-fluid-xs leading-relaxed text-ink-muted">
+        <Scale className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+        <span>
+          <strong className="font-semibold text-ink-secondary">Neutralität:</strong>{" "}
+          Ob eine Mod mit KI-Unterstützung entwickelt wurde, wird hier nicht gewertet – weder Bonus noch Malus.
+          Gezählt werden nur die sichtbaren Artefakte und Community-Signale.
+        </span>
+      </p>
       <Card className="panel-pad">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">

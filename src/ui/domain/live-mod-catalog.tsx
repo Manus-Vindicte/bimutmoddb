@@ -110,8 +110,8 @@ export async function LiveModCatalog({
         <aside aria-label="Filter und Suche">
           {/* Gestapelte Filterleiste kompakt (Befund 1143×640): ab 880 px
               zweispaltiges Innenlayout statt voller Breite je Gruppe (D-078). */}
-          <Card className="mod-tools grid content-start gap-row-md p-pad-md min-[880px]:grid-cols-2 2xl:grid-cols-1 2xl:sticky 2xl:top-row-lg">
-            <form action={basePath} method="get" className="flex items-center gap-2 min-w-0">
+          <Card className="mod-tools grid content-start gap-row-md p-pad-md min-[880px]:max-[1535px]:flex min-[880px]:max-[1535px]:flex-wrap min-[880px]:max-[1535px]:items-center 2xl:grid-cols-1 2xl:sticky 2xl:top-row-lg">
+            <form action={basePath} method="get" className="flex items-center gap-2 min-w-0 min-[880px]:max-w-2xl min-[880px]:max-[1535px]:flex-1">
               <label htmlFor="live-mod-search" className="sr-only">{isModpackCatalog ? "Modpacks durchsuchen" : "Mods durchsuchen"}</label>
               <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
@@ -126,7 +126,7 @@ export async function LiveModCatalog({
             </form>
 
             {pools && search && (
-              <nav aria-label="Suchbereiche" className="flex flex-wrap gap-2 text-fluid-xs min-[880px]:col-span-2 2xl:col-span-1">
+              <nav aria-label="Suchbereiche" className="flex flex-wrap gap-2 text-fluid-xs min-[880px]:col-span-2 min-[880px]:max-[1535px]:basis-full 2xl:col-span-1">
                 {destinations.map(([key, path, label]) => (
                   <Link key={key} href={makeHref(path, { q: search, sort, view }, {})}
                     className={key === mode ? "font-bold text-accent" : "text-ink-secondary hover:underline"}
@@ -135,7 +135,7 @@ export async function LiveModCatalog({
               </nav>
             )}
             {mode === "projects" && (
-              <div role="group" aria-labelledby="filter-side-label" className="border-t border-border pt-row-md min-[880px]:col-span-2 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 min-[880px]:gap-y-1.5 2xl:col-span-1 2xl:block">
+              <div role="group" aria-labelledby="filter-side-label" className="border-t border-border pt-row-md min-[880px]:max-[1535px]:border-t-0 min-[880px]:max-[1535px]:pt-0 min-[880px]:col-span-2 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 min-[880px]:gap-y-1.5 2xl:col-span-1 2xl:block">
                 <p id="filter-side-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Bereich</p>
                 <div className={cx("grid gap-1.5 min-[880px]:flex min-[880px]:flex-wrap 2xl:grid", mode === "projects" ? "grid-cols-2 2xl:grid-cols-2" : "grid-cols-3 2xl:grid-cols-1")}>
                   {options.map(([label, value, scope, hint]) => {
@@ -159,7 +159,7 @@ export async function LiveModCatalog({
             )}
 
             {facets && (
-              <details className="min-w-0 border-t border-border pt-row-md min-[880px]:col-span-2 2xl:col-span-1">
+              <details className="min-w-0 border-t border-border pt-row-md min-[880px]:max-[1535px]:border-t-0 min-[880px]:max-[1535px]:pt-0 min-[880px]:col-span-2 min-[880px]:max-[1535px]:basis-full 2xl:col-span-1">
                 <summary className="cursor-pointer text-fluid-sm font-semibold text-accent">
                   {category ? serverCategories[category] : "Kategorien"} · {facets.items.length.toLocaleString("de-DE")}
                 </summary>
@@ -177,7 +177,7 @@ export async function LiveModCatalog({
               </details>
             )}
 
-            <div role="group" aria-labelledby="filter-sort-label" className="border-t border-border pt-row-md min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block">
+            <div role="group" aria-labelledby="filter-sort-label" className="border-t border-border pt-row-md min-[880px]:max-[1535px]:border-t-0 min-[880px]:max-[1535px]:pt-0 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block">
               <p id="filter-sort-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Sortierung</p>
               <div className="grid grid-cols-3 gap-1.5 min-[880px]:flex min-[880px]:flex-wrap 2xl:grid">
                 {SORTS.map((option) => {
@@ -210,7 +210,7 @@ export async function LiveModCatalog({
               )}
             </div>
 
-            <div role="group" aria-labelledby="filter-view-label" className="border-t border-border pt-row-md min-[880px]:order-4 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block 2xl:order-none">
+            <div role="group" aria-labelledby="filter-view-label" className="border-t border-border pt-row-md min-[880px]:max-[1535px]:border-t-0 min-[880px]:max-[1535px]:pt-0 min-[880px]:order-4 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block 2xl:order-none">
               <p id="filter-view-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Ansicht</p>
               <div className="inline-flex w-full rounded-md border border-border-strong p-0.5 min-[880px]:w-auto 2xl:w-full">
                 {([["4", "Raster", LayoutGrid, "Rasteransicht"], ["8", "Kompakt", Rows3, "Kompakte Ansicht"], ["list", "Liste", List, "Listenansicht"]] as const).map(([value, label, Icon, fullLabel]) => (

@@ -1357,4 +1357,12 @@ anhand von Namen“; Beschreibungen zählen weiterhin nicht.
 
 **Entscheidung:** Suchen-Button, Sortierung (Trend/Downloads/Neu) und Ansicht (Raster/Kompakt/Liste) sind Icon-Buttons mit `title`-Tooltip und vollem `aria-label`; die Textnamen bleiben als `sr-only`-Span im Link. Player-Choice wird ein Trophy-Icon-Link (Tooltip „Player Choice“). Bereichs- und Kategorie-Pills mit Zahlen/Bezeichnungen bleiben Text (Aussagekraft). Gilt in allen Layouts der Kataloge (Sidebar, gestapelt, mobil), Touch-Ziele bleiben ≥36 px hoch.
 
-**Reversibilität:** Hoch – Icon-Ersetzungen an vier Stellen.
+**Reversibilität:** Hoch - Icon-Ersetzungen an vier Stellen.
+
+## D-093 – 2026-12-15 – Kein KI-Badge/Filter; Neutralitätshinweis in Intelligence + einzeilige Toolbar
+
+**Owner-Vorgabe:** „Wir machen kein Badge global, stattdessen packen wir Neutralitätshinweis in Intelligence“ – plus Preview-Befund „viele Gaps, gestreckte Flächen“ in der Filterkarte.
+
+**Entscheidung:** Kein „KI“-Badge und kein globales KI-Filter (die Datenbasis wäre unehrlich dünn: 3 Mods in Kurzbeschreibungen; der Tag Entity Logic(AI) bedeutet Kreaturen-Logik). Stattdessen steht im Intelligence-Tab der Modseite ein Neutralitätshinweis (D-028 sichtbar gemacht): KI-gestützte Entwicklung wird nicht gewertet. Die gestapelte Filterleiste (880–1535 px) wird eine einzeilige Flex-Werkzeugzeile ohne 2-Spalten-Gaps und ohne Gruppen-Trennlinien; Suche wächst begrenzt (max-w-2xl), übrige Elemente bleiben inhaltsbreit. Sidebar/mobil unverändert.
+
+**Reversibilität:** Hoch – ein Hinweis-Absatz plus Klassen an der Filterkarte.
