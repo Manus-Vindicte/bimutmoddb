@@ -160,7 +160,7 @@ export function CatalogView({
 
       <div className="grid gap-gap-page 2xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
         {/* Filter-Sidebar: Schwelle 2xl wie im Live-Katalog (D-076). */}
-        <aside aria-label="Filter" className="2xl:sticky 2xl:top-20 2xl:self-start">
+        <aside aria-label="Filter" className="grid content-start gap-row-lg min-[880px]:grid-cols-2 2xl:grid-cols-1 2xl:sticky 2xl:top-20 2xl:self-start">
           <FilterGroup label="Kategorien">
             {FIXTURE_CATEGORIES.filter((c) => c.state === "active").map((c) => {
               const active = catSlugs.includes(c.slug);
@@ -272,7 +272,7 @@ export function CatalogView({
 
 function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <Card className="mb-row-lg p-pad-sm">
+    <Card className="p-pad-sm">
       <h2 className="mb-row-md text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">{label}</h2>
       {children}
     </Card>

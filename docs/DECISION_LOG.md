@@ -1172,3 +1172,11 @@ Beschreibung oeffnen/schliessen: 96 -> 7180 -> 96 px (13423); 96 -> 118 -> 96 (4
 **Entscheidung:** Alle Bereichs-Sidebar auf die eine Schwelle `2xl` (1536 px) vereinheitlicht: SectionShell-Unternavigation, Home, How-it-works und das generische `.layout-body` folgen jetzt den Katalogen. Inhalt-Raster (`xl:grid-cols-4` u. ä.) sind keine Sidebar und bleiben. Die Mod-Detail-Sidebar schaltet weiter per Container-Query (Aufgabe C), die Kataloge nie fallen Spalten. Preis: Zwischen 1280 und 1535 px stapeln die Bereichsseiten ihre Sidebar unter den Inhalt — bei Shell-Kappen 1280/1600 vertretbar und konsistent.
 
 **Reversibilität:** Hoch – Schwellen sind Klassenwechsel an fuenf Stellen.
+
+## D-078 - 2026-12-15 - Gestapelte Filterleiste kompakt (Owner-Befund 1143×640)
+
+**Befund (Owner-Screenshot + Messung):** Bei 1143×640 war die gestapelte Katalog-Filterleiste 440 px hoch und 1079 px breit; die erste Mod-Karte begann bei 687 px — im Viewport keine Mod sichtbar. Die Pills spannten die volle Breite.
+
+**Entscheidung:** Die Filterkarte wird ab 880 px Container-/Viewportbreite zweispaltig im Innenlayout (Suche über beide Spalten, max. 2xl breit; Bereich und Sortierung nebeneinander, Hinweis-Text und Ansicht in der zweiten Zeile), in der 2xl-Sidebar wieder einspaltig. Analog die Katalog-View-Filtergruppen (zweispaltig gestapelt). Mobile (<880 px) bleibt einspaltig unverändert.
+
+**Reversibilität:** Hoch – reine Klassen am Filter-Container.

@@ -85,8 +85,10 @@ export async function LiveModCatalog({
           mit Sidebar 1248 px – die Spaltenzahl faellt nie durch die Sidebar. */}
       <div className="grid items-start gap-gap-card 2xl:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]">
         <aside aria-label="Filter und Suche">
-          <Card className="p-pad-md 2xl:sticky 2xl:top-row-lg">
-            <form action={basePath} method="get" className="flex items-center gap-2">
+          {/* Gestapelte Filterleiste kompakt (Befund 1143×640): ab 880 px
+              zweispaltiges Innenlayout statt voller Breite je Gruppe (D-078). */}
+          <Card className="grid content-start gap-row-md p-pad-md min-[880px]:grid-cols-2 2xl:grid-cols-1 2xl:sticky 2xl:top-row-lg">
+            <form action={basePath} method="get" className="flex items-center gap-2 min-[880px]:col-span-2 min-[880px]:max-w-2xl 2xl:col-span-1">
               <label htmlFor="live-mod-search" className="sr-only">{isModpackCatalog ? "Modpacks durchsuchen" : "Mods durchsuchen"}</label>
               <div className="relative min-w-0 flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
@@ -99,7 +101,7 @@ export async function LiveModCatalog({
             </form>
 
             {!isModpackCatalog && (
-              <div role="group" aria-labelledby="filter-side-label" className="mt-row-md border-t border-border pt-row-md">
+              <div role="group" aria-labelledby="filter-side-label" className="border-t border-border pt-row-md">
                 <p id="filter-side-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Bereich</p>
                 <div className="grid grid-cols-2 gap-1.5">
                   {([
@@ -129,7 +131,7 @@ export async function LiveModCatalog({
               </div>
             )}
 
-            <div role="group" aria-labelledby="filter-sort-label" className="mt-row-md border-t border-border pt-row-md">
+            <div role="group" aria-labelledby="filter-sort-label" className="border-t border-border pt-row-md">
               <p id="filter-sort-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Sortierung</p>
               <div className="grid grid-cols-3 gap-1.5">
                 {SORTS.map((option) => (
@@ -143,14 +145,14 @@ export async function LiveModCatalog({
               </div>
             </div>
 
-            <div className="mt-row-sm flex flex-col gap-row-sm">
+            <div className="flex flex-col gap-row-sm">
               <p className="text-fluid-xs text-ink-muted">{isModpackCatalog ? "Vintage ModDB · offizieller Modpack-Tag · read-only" : "Offizieller Read-only-Katalog · keine erfundenen Community-Wertungen"}</p>
               <Link href={isModpackCatalog ? "/modpacks" : "/player-choice"} className="text-fluid-xs text-ink-muted underline-offset-2 hover:text-accent hover:underline">
                 {isModpackCatalog ? "Bismut-Modpacks ansehen" : "Player Choice ansehen"}
               </Link>
             </div>
 
-            <div role="group" aria-labelledby="filter-view-label" className="mt-row-md border-t border-border pt-row-md">
+            <div role="group" aria-labelledby="filter-view-label" className="border-t border-border pt-row-md">
               <p id="filter-view-label" className="mb-1.5 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted">Ansicht</p>
               <div className="inline-flex w-full rounded-md border border-border-strong p-0.5">
                 {([["4", "4er"], ["8", "Kompakt"], ["list", "Liste"]] as const).map(([value, label]) => (
