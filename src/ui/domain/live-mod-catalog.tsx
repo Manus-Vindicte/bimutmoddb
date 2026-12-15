@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, Download, LayoutGrid, List, Rows3, Search, Sparkles, TrendingUp, Trophy } from "lucide-react";
 import {
   catalogSelection,
   partitionCatalog,
@@ -122,7 +122,7 @@ export async function LiveModCatalog({
                 {category && <input type="hidden" name="category" value={category} />}
                 {view !== "4" && <input type="hidden" name="view" value={view} />}
               </div>
-              <button type="submit" className="shrink-0 rounded-lg bg-accent px-3 py-2.5 text-fluid-2xs font-semibold text-accent-ink hover:brightness-105">Suchen</button>
+              <button type="submit" aria-label="Suchen" title="Suchen" className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-ink hover:brightness-105"><Search className="size-4" aria-hidden /></button>
             </form>
 
             {pools && search && (
@@ -180,32 +180,47 @@ export async function LiveModCatalog({
             <div role="group" aria-labelledby="filter-sort-label" className="border-t border-border pt-row-md min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block">
               <p id="filter-sort-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Sortierung</p>
               <div className="grid grid-cols-3 gap-1.5 min-[880px]:flex min-[880px]:flex-wrap 2xl:grid">
-                {SORTS.map((option) => (
-                  <Link key={option.value} href={makeHref(basePath, query, { sort: option.value, page: undefined })}
-                    aria-current={sort === option.value ? "page" : undefined}
-                    title={option.label}
-                    className={cx("inline-flex justify-center rounded-full border px-2 py-1.5 text-fluid-2xs transition-colors min-[880px]:shrink-0 min-[880px]:px-3 2xl:px-2", sort === option.value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
-                    {option.value === "trendingpoints" ? "Trend" : option.value === "downloads" ? "Downloads" : "Neu"}
-                  </Link>
-                ))}
+                {SORTS.map((option) => {
+                  const Icon = option.value === "trendingpoints" ? TrendingUp : option.value === "downloads" ? Download : Sparkles;
+                  const short = option.value === "trendingpoints" ? "Trend" : option.value === "downloads" ? "Downloads" : "Neu";
+                  return (
+                    <Link key={option.value} href={makeHref(basePath, query, { sort: option.value, page: undefined })}
+                      aria-current={sort === option.value ? "page" : undefined}
+                      aria-label={option.label}
+                      title={option.label}
+                      className={cx("inline-flex min-h-9 items-center justify-center rounded-full border px-2.5 py-1.5 text-fluid-2xs transition-colors min-[880px]:shrink-0", sort === option.value ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
+                      <Icon className="size-4" aria-hidden />
+                      <span className="sr-only">{short}</span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
 
             <div className="flex items-center min-[880px]:col-start-2 min-[880px]:row-start-1 min-[880px]:justify-end 2xl:col-auto 2xl:row-auto 2xl:justify-start">
 
-              <Link href={isModpackCatalog ? "/modpacks" : "/player-choice"} className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">
-                {isModpackCatalog ? "Bismut-Modpacks ansehen" : "Player Choice"} <ArrowUpRight aria-hidden className="size-4" />
-              </Link>
+              {isModpackCatalog ? (
+                <Link href="/modpacks" className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">
+                  Bismut-Modpacks ansehen <ArrowUpRight aria-hidden className="size-4" />
+                </Link>
+              ) : (
+                <Link href="/player-choice" aria-label="Player Choice" title="Player Choice" className="inline-flex items-center rounded-full p-2 text-accent transition-colors hover:bg-accent-soft">
+                  <Trophy className="size-4" aria-hidden />
+                </Link>
+              )}
             </div>
 
             <div role="group" aria-labelledby="filter-view-label" className="border-t border-border pt-row-md min-[880px]:order-4 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 2xl:block 2xl:order-none">
               <p id="filter-view-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Ansicht</p>
               <div className="inline-flex w-full rounded-md border border-border-strong p-0.5 min-[880px]:w-auto 2xl:w-full">
-                {([["4", "Raster"], ["8", "Kompakt"], ["list", "Liste"]] as const).map(([value, label]) => (
+                {([["4", "Raster", LayoutGrid, "Rasteransicht"], ["8", "Kompakt", Rows3, "Kompakte Ansicht"], ["list", "Liste", List, "Listenansicht"]] as const).map(([value, label, Icon, fullLabel]) => (
                   <Link key={value} href={makeHref(basePath, query, { view: value === "4" ? undefined : value, page: undefined })}
                     aria-current={view === value ? "page" : undefined}
-                    className={cx("flex-1 rounded py-1 text-center text-fluid-2xs transition-colors min-[880px]:flex-none min-[880px]:px-3 2xl:flex-1", view === value ? "bg-accent text-accent-ink" : "text-ink-secondary hover:text-ink")}>
-                    {label}
+                    aria-label={fullLabel}
+                    title={label}
+                    className={cx("flex flex-1 items-center justify-center rounded px-2.5 py-1.5 text-fluid-2xs transition-colors min-[880px]:flex-none 2xl:flex-1", view === value ? "bg-accent text-accent-ink" : "text-ink-secondary hover:text-ink")}>
+                    <Icon className="size-4" aria-hidden />
+                    <span className="sr-only">{label}</span>
                   </Link>
                 ))}
               </div>

@@ -1349,4 +1349,12 @@ anhand von Namen“; Beschreibungen zählen weiterhin nicht.
 
 **Entscheidung:** In der gestapelten Filterleiste (880–1535 px) sind Sortierungs-Pills, Bereichs-Pills (Server-Projekte) und das Ansicht-Segment inhaltsbreit (`flex-wrap`, `shrink-0`, Ansicht ohne `flex-1`) statt über die volle Spaltenbreite gestreckt. Mobile (<880 px) und die 2xl-Sidebar behalten ihre gleichmässigen Raster/Segmente per `2xl:`-Reset unverändert.
 
-**Reversibilität:** Hoch – Klassen an den drei Pill-Containern.
+**Reversibilität:** Hoch - Klassen an den drei Pill-Containern.
+
+## D-092 – 2026-12-15 – Filterleiste icon-getrieben mit Tooltips (Owner)
+
+**Owner-Vorgabe:** „Redesigne den Bereich simpler, icon driven mit Tooltip“ (Preview-Annotation auf die ganze Katalog-Filterkarte).
+
+**Entscheidung:** Suchen-Button, Sortierung (Trend/Downloads/Neu) und Ansicht (Raster/Kompakt/Liste) sind Icon-Buttons mit `title`-Tooltip und vollem `aria-label`; die Textnamen bleiben als `sr-only`-Span im Link. Player-Choice wird ein Trophy-Icon-Link (Tooltip „Player Choice“). Bereichs- und Kategorie-Pills mit Zahlen/Bezeichnungen bleiben Text (Aussagekraft). Gilt in allen Layouts der Kataloge (Sidebar, gestapelt, mobil), Touch-Ziele bleiben ≥36 px hoch.
+
+**Reversibilität:** Hoch – Icon-Ersetzungen an vier Stellen.
