@@ -45,7 +45,8 @@ describe("server requirement grouping (D-073)", () => {
       .toEqual([
         ["server-only", [2, 4]],
         ["server-and-client", [1, 3]],
-        ["unknown", [5, 6]],
+        ["client-only", [6]],
+        ["unknown", [5]],
       ]);
     expect(groups[0].label).toContain("Server");
     expect(groups[0].hint.length).toBeGreaterThan(0);

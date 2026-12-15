@@ -20,7 +20,7 @@ import type { StringKey } from "@/i18n/de";
 
 const NAV_MAIN: { href: string; key: StringKey }[] = [
   { href: "/mods", key: "nav.mods" },
-  { href: "/mods?side=server", key: "nav.serverMods" },
+  { href: "/server-mods", key: "nav.serverMods" },
   { href: "/modpacks", key: "nav.modpacks" },
   { href: "/collections", key: "nav.collections" },
   { href: "/how-it-works", key: "nav.howItWorks" },
@@ -127,7 +127,7 @@ export function NavBar({ wide }: { wide?: boolean }) {
           <nav aria-label={t("nav.srMain")} className="grid gap-1">
             {[
               ...NAV_MAIN,
-              { href: "/mods?side=server", key: "nav.serverMods" as StringKey },
+              { href: "/server-mods", key: "nav.serverMods" as StringKey },
               { href: "/workspace", key: "nav.workspace" as StringKey },
               { href: "/studio", key: "nav.studio" as StringKey },
               { href: "/admin", key: "nav.admin" as StringKey },

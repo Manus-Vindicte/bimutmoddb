@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { ArrowUpRight, Search } from "lucide-react";
 import {
-  getVintageSideCounts,
+  catalogSelection,
   listVintageModpacks,
   listVintageMods,
   searchVintageModpacks,
   searchVintageMods,
   type VintageModSort,
-  type VintageSideScope,
+  type CatalogScope,
 } from "@/services/vintage-moddb";
 import { groupModsByServerRequirement } from "@/services/mod-quality";
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
@@ -21,6 +21,21 @@ const SORTS: { value: VintageModSort; label: string }[] = [
 ];
 const PAGE_SIZE = 12;
 
+export type LiveQuery = { q?: string; sort?: string; page?: string; side?: string; filter?: string; view?: string };
+type Option = [label: string, value: string, scope: CatalogScope, hint: string];
+const globalOptions: Option[] = [
+  ["Alle", "all", "all", "Alle Mods"],
+  ["Client", "client", "client", "Nur auf dem Client"],
+  ["Universal", "universal", "universal", "Server und Client"],
+  ["Server", "server", "server", "Nur auf dem Server"],
+];
+const serverOptions: Option[] = [
+  ["Entdecken", "discover", "discover", "Server-only und Universal mit Server-Specific-Tag"],
+  ["Server-only", "server-only", "server", "Nur auf dem Server"],
+  ["Serverspezifisch", "specific", "specific", "Mit Server-Specific-Tag, inklusive Client-Erweiterungen"],
+  ["Alle kompatiblen", "compatible", "installable", "Server und Universal laut ModDB, ohne Versionsprüfung"],
+];
+
 export async function LiveModCatalog({
   basePath = "/",
   title = "ModDB-Katalog",
@@ -30,9 +45,9 @@ export async function LiveModCatalog({
 }: {
   basePath?: string;
   title?: string;
-  mode?: "mods" | "modpacks";
+  mode?: "mods" | "modpacks" | "server";
   showHeading?: boolean;
-  query: { q?: string; sort?: string; page?: string; side?: string; view?: string };
+  query: LiveQuery;
 }) {
   const isModpackCatalog = mode === "modpacks";
   const search = (query.q ?? "").trim();
@@ -42,25 +57,19 @@ export async function LiveModCatalog({
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   // Ansicht: 4 Karten (Standard), 8 Karten oder Liste.
   const view = query.view === "8" ? "8" : query.view === "list" ? "list" : "4";
-  // Scope kommt ausschliesslich aus dem offiziellen ModDB-`side`-Feld (D-055).
-  // "player" = Client-only + Universal (bisher „Mods“), "server" = Server-only,
-  // "installable" = Server + Universal, "all" = wirklich alle Einträge.
-  const sideScope: VintageSideScope = query.side === "all"
-    ? "all"
-    : query.side === "server"
-      ? "server"
-      : query.side === "installable"
-        ? "installable"
-        : "player";
-  // Liste und Scope-Zahlen parallel laden; der Pool-Abruf wird intern geteilt
-  // (in-flight-Dedupe), es entsteht kein zweiter Request.
-  const [result, countResult] = await Promise.all([
-    isModpackCatalog
-      ? (search.length > 0 ? searchVintageModpacks(search, sort) : listVintageModpacks(sort))
-      : (search.length > 0 ? searchVintageMods(search, sort, sideScope) : listVintageMods(sort, sideScope)),
-    isModpackCatalog ? Promise.resolve(null) : getVintageSideCounts(sort),
-  ]);
-  const counts = countResult && countResult.ok ? countResult.data : null;
+  const server = mode === "server";
+  const param = server ? "filter" : "side";
+  const options = server ? serverOptions : [...globalOptions];
+  // Retain legacy shared links without adding overlapping choices to the default view.
+  if (!server && query.side === "installable") options.push(["Für Server", "installable", "installable", "Server und Universal"]);
+  if (!server && query.side === "player") options.push(["Client & Universal", "player", "player", "Ohne Server-only"]);
+  const selected = options.find(option => option[1] === query[param]) ?? options[0];
+  const sideScope = selected[2];
+  const result = isModpackCatalog
+    ? await (search ? searchVintageModpacks(search, sort) : listVintageModpacks(sort))
+    : await (search ? searchVintageMods(search, sort, "all") : listVintageMods(sort, "all"));
+  const selection = result.ok && !isModpackCatalog ? catalogSelection(result.data, sideScope) : null;
+  const counts = selection?.counts;
 
   return (
     <div>
@@ -92,7 +101,8 @@ export async function LiveModCatalog({
                 <input id="live-mod-search" name="q" type="search" minLength={2} maxLength={100} defaultValue={search}
                   placeholder={isModpackCatalog ? "Modpacks suchen …" : "Mods suchen …"} className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
                 <input type="hidden" name="sort" value={sort} />
-                {sideScope !== "player" && <input type="hidden" name="side" value={sideScope} />}
+                {!isModpackCatalog && <input type="hidden" name={param} value={selected[1]} />}
+                {view !== "4" && <input type="hidden" name="view" value={view} />}
               </div>
               <button type="submit" className="shrink-0 rounded-lg bg-accent px-3 py-2.5 text-fluid-2xs font-semibold text-accent-ink hover:brightness-105">Suchen</button>
             </form>
@@ -101,16 +111,11 @@ export async function LiveModCatalog({
               <div role="group" aria-labelledby="filter-side-label" className="border-t border-border pt-row-md min-[880px]:col-span-2 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 min-[880px]:gap-y-1.5 2xl:col-span-1 2xl:block">
                 <p id="filter-side-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Bereich</p>
                 <div className="grid grid-cols-2 gap-1.5 min-[880px]:flex-1 min-[880px]:grid-cols-4 2xl:grid-cols-2">
-                  {([
-                    ["Alle", "all", "Alle Mods aus der Live-ModDB"],
-                    ["Client & Universal", "player", "Client-only und Universal, ohne Server-only"],
-                    ["Nur Server", "server", "Nur Einträge mit dem offiziellen Feld side=\"server\""],
-                    ["Für Server", "installable", "Server-only und Universal – auf einem Server installierbar"],
-                  ] as const).map(([label, value, hint]) => {
-                    const active = sideScope === value;
-                    const count = counts?.[value];
+                  {options.map(([label, value, scope, hint]) => {
+                    const active = sideScope === scope;
+                    const count = counts?.[scope];
                     return (
-                      <Link key={value} href={makeHref(basePath, query, { side: value, page: undefined })}
+                      <Link key={value} href={makeHref(basePath, query, { [param]: value, page: undefined })}
                         aria-current={active ? "page" : undefined}
                         title={count === undefined ? hint : `${hint} · ${count.toLocaleString("de-DE")} Einträge`}
                         className={cx("inline-flex flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-1.5 text-fluid-2xs font-semibold transition-colors min-[880px]:flex-row min-[880px]:gap-1.5 2xl:flex-col 2xl:gap-0.5", active ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
@@ -170,7 +175,7 @@ export async function LiveModCatalog({
 
               <a href="https://mods.vintagestory.at/mods" target="_blank" rel="noreferrer" className="mt-row-md inline-flex items-center gap-1 text-fluid-sm font-semibold text-accent hover:underline">Offizielle ModDB öffnen <ArrowUpRight className="size-4" aria-hidden /></a>
             </Card>
-          ) : result.data.length === 0 ? (
+          ) : (selection?.items ?? result.data).length === 0 ? (
             <Card className="p-pad-md">
               <h2 className="text-fluid-lg font-semibold">Keine Live-Treffer</h2>
               <p className="mt-row-sm text-fluid-sm text-ink-secondary">
@@ -184,7 +189,7 @@ export async function LiveModCatalog({
               </p>
             </Card>
           ) : (
-            <LiveResults mods={result.data} search={search} basePath={basePath} query={query} page={page} isModpackCatalog={isModpackCatalog} sideScope={sideScope} view={view} />
+            <LiveResults mods={selection?.items ?? result.data} search={search} basePath={basePath} query={query} page={page} isModpackCatalog={isModpackCatalog} sideScope={sideScope} view={view} />
           )}
         </div>
       </div>
@@ -196,10 +201,10 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
   mods: VintageModSummary[];
   search: string;
   basePath: string;
-  query: { q?: string; sort?: string; page?: string; side?: string; view?: string };
+  query: LiveQuery;
   page: number;
   isModpackCatalog: boolean;
-  sideScope: VintageSideScope;
+  sideScope: CatalogScope;
   view: "4" | "8" | "list";
 }) {
   const pages = Math.max(1, Math.ceil(mods.length / PAGE_SIZE));
@@ -215,18 +220,12 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
     ? `Treffer für „${search}“`
     : isModpackCatalog
       ? "Echte Modpacks entdecken"
-      : sideScope === "all"
-        ? "Alle echten Mods entdecken"
-        : sideScope === "server"
-          ? "Echte Server-only-Mods entdecken"
-          : sideScope === "installable"
-            ? "Für Server installierbare Mods entdecken"
-            : "Client- und Universal-Mods entdecken";
+      : "Mods entdecken";
 
   // Server-Ansichten gruppieren pro Server-Anforderung (D-073, Owner
   // 2026-12-15): Server-only zuerst, dann Universal, dann ohne Angabe.
   // Gruppiert wird die aktuelle Seite; die Seitennummerierung bleibt stabil.
-  const grouped = !isModpackCatalog && (sideScope === "server" || sideScope === "installable");
+  const grouped = !isModpackCatalog && (basePath === "/server-mods" || sideScope === "server" || sideScope === "installable");
   const groups = grouped ? groupModsByServerRequirement(visible) : [];
 
   return (
@@ -265,13 +264,17 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
   );
 }
 
-function makeHref(basePath: string, query: { q?: string; sort?: string; page?: string; side?: string; view?: string }, patch: { q?: string; sort?: string; page?: string | undefined; side?: string | undefined; view?: string | undefined }) {
+function makeHref(basePath: string, query: LiveQuery, patch: LiveQuery) {
   const values = { ...query, ...patch };
   const params = new URLSearchParams();
   if (values.q) params.set("q", values.q);
   if (values.sort) params.set("sort", values.sort);
   if (values.page && values.page !== "1") params.set("page", values.page);
-  if (values.side === "all" || values.side === "server" || values.side === "installable") params.set("side", values.side);
+  if (basePath === "/server-mods") {
+    if (serverOptions.some(option => option[1] === values.filter) && values.filter) params.set("filter", values.filter);
+  } else if (values.side && ["all", "client", "universal", "server", "installable", "player"].includes(values.side)) {
+    params.set("side", values.side);
+  }
   if (values.view === "8" || values.view === "list") params.set("view", values.view);
   const search = params.toString();
   return search ? `${basePath}?${search}` : basePath;

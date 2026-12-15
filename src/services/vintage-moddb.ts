@@ -1,5 +1,5 @@
 import { err, ok, type Result } from "@/contracts/common";
-import { matchesSideScope } from "@/services/mod-quality";
+import { hasServerTag, matchesSideScope } from "@/services/mod-quality";
 import { sanitizeDescriptionHtml } from "@/services/html-description";
 import {
   VintageModDetailResponseSchema,
@@ -373,16 +373,35 @@ export async function listVintageDiscoveryPool(sort: VintageModSort = "trendingp
   return normalizeListResponse(response, Number.MAX_SAFE_INTEGER);
 }
 
-/**
- * Filtert ausschliesslich nach dem offiziellen `side`-Feld (D-055). Die
- * frueheren Text-Heuristiken (D-032) wanderten Mods zwischen Scopes, obwohl
- * Karte und ModDB etwas anderes anzeigten ("Flawless Server Mod Downloader"
- * ist ein Client-Tool, nennt aber im Text "server-only"). Die Heuristik bleibt
- * nur als Hinweis auf der Detailseite erhalten, nie als Filterkriterium.
- */
-function filterBySideScope(mods: VintageModSummary[], scope: VintageSideScope): VintageModSummary[] {
-  const target = scope === "server" ? "server-only" : scope === "installable" ? "server-installable" : scope;
-  return mods.filter((mod) => matchesSideScope(mod.side, target));
+/** D-083: installation uses side only. Discovery also uses the explicit tag, never text inference. */
+export type CatalogScope = VintageSideScope | "client" | "universal" | "discover" | "specific";
+
+function matchesCatalog(mod: VintageModSummary, scope: CatalogScope) {
+  const side = mod.side.trim().toLowerCase();
+  const universal = side === "both" || side === "universal";
+  switch (scope) {
+    case "client": return side === "client";
+    case "universal": return universal;
+    case "discover": return side === "server" || (universal && hasServerTag(mod.tags));
+    case "specific": return hasServerTag(mod.tags);
+    case "server": return matchesSideScope(side, "server-only");
+    case "installable": return matchesSideScope(side, "server-installable");
+    default: return matchesSideScope(side, scope);
+  }
+}
+
+function filterBySideScope(mods: VintageModSummary[], scope: CatalogScope): VintageModSummary[] {
+  return scope === "all" ? mods : mods.filter(mod => matchesCatalog(mod, scope));
+}
+
+/** One normalized response for search, counts and pagination (D-083). */
+export function catalogSelection(mods: VintageModSummary[], scope: CatalogScope) {
+  const counts = { all: 0, player: 0, client: 0, universal: 0, server: 0, discover: 0, specific: 0, installable: 0 };
+  const keys = Object.keys(counts) as CatalogScope[];
+  for (const mod of mods) {
+    for (const key of keys) if (matchesCatalog(mod, key)) counts[key]++;
+  }
+  return { items: filterBySideScope(mods, scope), counts };
 }
 
 export interface VintageSideCounts {
@@ -405,13 +424,8 @@ export interface VintageSideCounts {
 export async function getVintageSideCounts(sort: VintageModSort = "trendingpoints"): Promise<Result<VintageSideCounts>> {
   const pool = await listVintageDiscoveryPool(sort);
   if (!pool.ok) return pool;
-  const counts: VintageSideCounts = { all: pool.data.length, player: 0, server: 0, installable: 0 };
-  for (const mod of pool.data) {
-    if (matchesSideScope(mod.side, "player")) counts.player += 1;
-    if (matchesSideScope(mod.side, "server-only")) counts.server += 1;
-    if (matchesSideScope(mod.side, "server-installable")) counts.installable += 1;
-  }
-  return ok(counts);
+  const { all, player, server, installable } = catalogSelection(pool.data, "all").counts;
+  return ok({ all, player, server, installable });
 }
 
 /** Live-Moddetails; Beschreibung bleibt auf der Originalseite, Releases werden normalisiert. */

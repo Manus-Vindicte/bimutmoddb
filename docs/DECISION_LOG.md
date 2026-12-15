@@ -1214,3 +1214,22 @@ Sie bleiben von Spielerbewertungen getrennt. Es werden keine Stimmen simuliert.
 Nur die Startseite nutzt ab 1024 px eine kompakte Fußzeile und passt Bildhöhen
 und Abstände fließend an die Fensterhöhe an. Inhalte dürfen bei Platzmangel
 weiter wachsen. Zielgrößen sind 1280 × 720 und 1920 × 1080 in allen Dichten.
+
+## D-083 – 2026-12-15 – Globaler Katalog und Server-Mods, Phase 1
+
+`/mods` zeigt alle Einträge. Client, Universal (both/universal) und Server
+filtern ausschließlich nach der offiziellen Installationsseite. Unbekannte
+Seiten bleiben in „Alle“. Alte Links mit side=player oder side=installable
+behalten ihre Bedeutung. Die Standardwerte der Service-API bleiben erhalten.
+
+`/server-mods` zeigt unter „Entdecken“ reine Server-Mods sowie Universal-Mods
+mit dem exakten Tag Server-Specific (Großschreibung und Randabstände egal).
+„Serverspezifisch“ berücksichtigt alle Seiten mit diesem Tag, einschließlich
+separat gruppierter Client-Erweiterungen. „Alle kompatiblen“ umfasst Server
+und Universal laut Metadaten und ist keine Prüfung einer Spielversion.
+D-055 gilt weiterhin für die Installationsseite. D-073 gruppiert je Seite.
+Beschreibungen verändern die Auswahl nicht.
+
+Die Zähler verwenden denselben normalisierten Suchbestand wie die Treffer,
+vor Bereichsfilter und Seitenteilung. Browserabgleich mit der Live-API über
+`node tools/qualify-catalog-scopes.mjs http://127.0.0.1:20020`.

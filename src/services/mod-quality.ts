@@ -142,7 +142,9 @@ export interface ModQualityAnalysis {
   communityQuality: CommunityQuality;
 }
 
-const SERVER_TAG = "server-specific";
+export function hasServerTag(tags: readonly string[]) {
+  return tags.some(tag => tag.trim().toLowerCase() === "server-specific");
+}
 
 export type InferredSide = "server" | "client" | "both" | null;
 
@@ -288,7 +290,7 @@ export function matchesSideScope(side: string, scope: SideScope): boolean {
 }
 
 /** Server-Anforderung einer Mod (D-073): ausschliesslich das offizielle `side`-Feld. */
-export type ServerRequirementKey = "server-only" | "server-and-client" | "unknown";
+export type ServerRequirementKey = "server-only" | "server-and-client" | "client-only" | "unknown";
 
 export interface ServerRequirementGroup<T> {
   key: ServerRequirementKey;
@@ -306,6 +308,7 @@ const SERVER_REQUIREMENT_META: Record<ServerRequirementKey, { label: string; hin
     label: "Server + Client",
     hint: "Universal-Mods: auf Server und Client nutzen, damit sie vollständig wirken.",
   },
+  "client-only": { label: "Nur auf dem Client", hint: "Client-Erweiterung für einen Server." },
   unknown: {
     label: "Ohne Angabe zur Seite",
     hint: "Die ModDB nennt keine Seite; die Moddb-Seite der Mod prüfen.",
@@ -314,7 +317,7 @@ const SERVER_REQUIREMENT_META: Record<ServerRequirementKey, { label: string; hin
 
 /**
  * Gruppiert Mods pro Server-Anforderung (Owner 2026-12-15, D-073):
- * zuerst Server-only, dann Universal (Server+Client), dann Unbekannt.
+ * zuerst Server-only, dann Universal, Client und Unbekannt.
  * Leere Gruppen entfallen; die Reihenfolge innerhalb einer Gruppe bleibt.
  */
 export function groupModsByServerRequirement<T extends { side: string }>(mods: readonly T[]): ServerRequirementGroup<T>[] {
@@ -325,12 +328,12 @@ export function groupModsByServerRequirement<T extends { side: string }>(mods: r
       ? "server-only"
       : s === "both" || s === "universal"
         ? "server-and-client"
-        : "unknown";
+        : s === "client" ? "client-only" : "unknown";
     const bucket = buckets.get(key);
     if (bucket) bucket.push(mod);
     else buckets.set(key, [mod]);
   }
-  return (["server-only", "server-and-client", "unknown"] as ServerRequirementKey[])
+  return (["server-only", "server-and-client", "client-only", "unknown"] as ServerRequirementKey[])
     .filter((key) => (buckets.get(key)?.length ?? 0) > 0)
     .map((key) => ({ key, ...SERVER_REQUIREMENT_META[key], mods: buckets.get(key) as T[] }));
 }
@@ -523,7 +526,7 @@ export function analyzeVintageMod(
   const declared = sideInfo.declared;
   const isServerOnly = sideInfo.effective === "server";
   const isClientOnly = sideInfo.effective === "client";
-  const serverSpecificTag = mod.tags.some((t) => t.trim().toLowerCase() === SERVER_TAG);
+  const serverSpecificTag = hasServerTag(mod.tags);
 
   return {
     effortRisk,
