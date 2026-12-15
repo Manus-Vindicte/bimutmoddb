@@ -164,29 +164,29 @@ export function ThemeControls({ dense }: { dense?: boolean }) {
   ];
 
   return (
-    <div className={cx("flex items-center gap-1.5", dense ? "flex-nowrap text-fluid-xs" : "flex-wrap text-fluid-sm")}>
-      <div role="group" aria-label={t("settings.theme")} className="flex items-center gap-0.5 rounded-full border border-border bg-surface-raised/80 p-0.5">
+    <div className={cx("flex items-center gap-space-15", dense ? "flex-nowrap text-fluid-xs" : "flex-wrap text-fluid-sm")}>
+      <div role="group" aria-label={t("settings.theme")} className="flex items-center gap-row-xs rounded-full border border-border bg-surface-raised/80 p-row-xs">
         {themeOpts.map(({ key, icon: Icon, label }) => (
           <button
             key={key}
             onClick={() => setTheme(key)}
             aria-pressed={theme === key}
             title={t(label)}
-            className={cx("fluid-press rounded-full p-1.5", theme === key ? "bg-accent-soft text-accent shadow-sm" : "text-ink-muted hover:text-ink")}
+            className={cx("fluid-press rounded-full p-space-15", theme === key ? "bg-accent-soft text-accent shadow-sm" : "text-ink-muted hover:text-ink")}
           >
             <Icon className="size-3.5" />
           </button>
         ))}
         <span className="sr-only">Aktiv: {resolvedTheme}</span>
       </div>
-      <div role="group" aria-label={t("settings.density")} className="flex items-center gap-0.5 rounded-full border border-border bg-surface-raised/80 p-0.5">
+      <div role="group" aria-label={t("settings.density")} className="flex items-center gap-row-xs rounded-full border border-border bg-surface-raised/80 p-row-xs">
         {densityOpts.map(({ key, icon: Icon, label }) => (
           <button
             key={key}
             onClick={() => setDensity(key)}
             aria-pressed={density === key}
             title={t(label)}
-            className={cx("fluid-press rounded-full p-1.5", density === key ? "bg-accent-soft text-accent shadow-sm" : "text-ink-muted hover:text-ink")}
+            className={cx("fluid-press rounded-full p-space-15", density === key ? "bg-accent-soft text-accent shadow-sm" : "text-ink-muted hover:text-ink")}
           >
             <Icon className="size-3.5" />
           </button>

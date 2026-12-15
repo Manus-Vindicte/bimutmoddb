@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { catalogPlacement, modNameIndicatesServer, partitionCatalog, serverSelection, catalogSelection, getVintageMod, getVintageSideCounts, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
+import { catalogPlacement, modNameIndicatesServer, partitionCatalog, serverSelection, catalogSelection, getVintageMod, getVintageSideCounts, listVintageGameVersions, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
 
 const summary = {
   modid: 42,
@@ -477,5 +477,42 @@ describe("canonical original URL (D-043)", () => {
       expect(result.data[0].originalUrl).toBe("https://mods.vintagestory.at/test-mod");
       expect(result.data[1].originalUrl).toBeNull();
     }
+  });
+});
+
+describe("launcher catalog gameversions and refresh", () => {
+  it("lists gameversions newest-first including negative signed tag IDs", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/gameversions")) {
+        return new Response(JSON.stringify({
+          statuscode: 200,
+          gameversions: [
+            { tagid: -281569466187775, name: "1.22.2" },
+            { tagid: -281569466515455, name: "1.22.7" },
+          ],
+        }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      return new Response(JSON.stringify({ statuscode: 200, mods: [summary] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const versions = await listVintageGameVersions();
+    expect(versions.ok).toBe(true);
+    if (versions.ok) {
+      expect(versions.data).toEqual([
+        { id: -281569466515455, name: "1.22.7" },
+        { id: -281569466187775, name: "1.22.2" },
+      ]);
+    }
+
+    await listVintageMods("trendingpoints", "all", { gameVersionTagId: -281569466515455 });
+    await listVintageMods("trendingpoints", "all", { gameVersionTagId: -281569466515455, refresh: true });
+    const modCalls = fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => u.includes("/api/mods"));
+    expect(modCalls).toHaveLength(2);
+    expect(modCalls[0]).toContain("gameversions%5B%5D=-281569466515455");
   });
 });

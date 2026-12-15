@@ -38,11 +38,12 @@
 
 Alles ab 8 px ist strukturell und gehört auf die Token-Ebene.
 
-### 1.3 Die sieben Rhythmus-Tokens
+### 1.3 Die acht Rhythmus-Tokens (Minimum 2 px)
 
 | Token | balanced | compact | comfortable | Einsatz |
 | --- | --- | --- | --- | --- |
-| `--row-sm` | 4 px | 2 px | 6 px | Icon ↔ Text, Badge-intern, feinste Stapel |
+| `--row-xs` | 2 px | 2 px | 4 px | feinste Gruppen, Segmented-Inset, Mikro-Abstände (Minimum 2 px) |
+| `--row-sm` | 4 px | 2 px | 6 px | Icon ↔ Text, Badge-intern, feine Stapel |
 | `--row-md` | 8 px | 6 px | 12 px | Standard-Zeile/Stack in Karten, Label ↔ Wert |
 | `--row-lg` | 14 px | 10 px | 18 px | Absätze innerhalb einer Karte, größere Blöcke |
 | `--pad-sm` | 12 px | 8 px | 16 px | kompakte Karte, Input, dichte Zeile |
@@ -59,7 +60,9 @@ Dieselbe Leiter für alle strukturellen Abstände, unabhängig von der Dichte:
 
 | Token | Wert | Rolle |
 | --- | --- | --- |
+| `--space-05` | 2 px | Minimum-Token (Segmented Inset, Mikro-Offset) |
 | `--space-1` | 4 px | Mikro |
+| `--space-15` | 6 px | Kompakt-Chip, feiner Schritt |
 | `--space-2` | 8 px | Inline-Gap |
 | `--space-3` | 12 px | Komponenten-Gap |
 | `--space-4` | 16 px | Karten-Gap, Karten-Padding, Sidebar-Stack |

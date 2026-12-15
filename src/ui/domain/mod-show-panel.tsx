@@ -10,6 +10,7 @@ import { Download, ThumbsUp, UsersRound } from "lucide-react";
 import type { VintageModDetail } from "@/contracts/vintage-moddb";
 import { buildMediaProxyPath } from "@/services/media-url";
 import { InstallDemoButton } from "@/ui/domain/install-demo";
+import { ModFallbackCover } from "@/ui/domain/mod-fallback-cover";
 import { sideLabel } from "@/ui/domain/mod-side-label";
 import { Badge, buttonClass, cx } from "@/ui/primitives";
 
@@ -28,14 +29,14 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
         <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-surface-raised">
           {logoSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoSrc} alt="" width={56} height={56} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-0.5" />
+            <img src={logoSrc} alt="" width={56} height={56} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-row-xs" />
           ) : (
-            <span aria-hidden className="text-fluid-2xl font-bold text-accent/60">{mod.name.slice(0, 1).toUpperCase()}</span>
+            <ModFallbackCover mod={mod} variant="icon" />
           )}
         </span>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-space-15">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-row-md gap-y-row-xs">
             <h1 className="display-title min-w-0 truncate text-fluid-xl font-bold leading-tight">{mod.name}</h1>
             <span className="text-fluid-2xs text-ink-muted">
               von {mod.authors.join(", ")}
@@ -45,14 +46,14 @@ export function ModShowPanel({ mod }: { mod: VintageModDetail }) {
             </span>
           </div>
           <p className="line-clamp-3 text-fluid-xs leading-relaxed text-ink-secondary">{mod.summary || "Keine Kurzbeschreibung hinterlegt."}</p>
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex flex-wrap items-center gap-row-sm">
             <Badge tone="neutral" title={`ModDB-Feld side="${mod.side}"`}>{sideLabel(mod.side)}</Badge>
             {visibleTags.map((tag) => <Badge key={tag} tone="neutral">{tag}</Badge>)}
             {hiddenTags > 0 && <Badge tone="neutral" title={mod.tags.slice(MAX_TAGS).join(", ")}>+{hiddenTags}</Badge>}
           </div>
         </div>
 
-        <div className="flex w-full flex-row gap-2 sm:w-auto sm:flex-col">
+        <div className="flex w-full flex-row gap-row-md sm:w-auto sm:flex-col">
           {downloadHref && (
             <a
               href={downloadHref}

@@ -14,11 +14,13 @@
   --radius-lg: 20px;
   --radius-xl: 28px;
 
-  /* ---------- Spacing-Skala (PT-BMD-005) ----------
-   * Eine kanonische Leiter für alle strukturellen Abstände: 4, 8, 12, 16,
-   * 20, 24, 32, 48 px. Layout nutzt diese Skala fest (dichteunabhängig),
-   * Inhalts-Rhythmus (--row-*) bleibt dichteabhängig darunter. */
+  /* ---------- Spacing-Skala (PT-BMD-005, Minimum 2 px) ----------
+   * Eine kanonische Leiter für alle strukturellen Abstände: 2, 4, 6, 8, 12,
+   * 16, 20, 24, 32, 48 px. Layout nutzt diese Skala fest (dichteunabhängig),
+   * Inhalts-Rhythmus (--row-*) bleibt dichteabhängig gestaffelt darunter. */
+  --space-05: 2px;
   --space-1: 4px;
+  --space-15: 6px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
@@ -93,6 +95,7 @@
 /* ---------- Density ---------- */
 :root,
 [data-density="balanced"] {
+  --row-xs: 2px;
   --row-sm: 4px;
   --row-md: 8px;
   --row-lg: 14px;
@@ -104,6 +107,7 @@
 }
 
 [data-density="compact"] {
+  --row-xs: 2px;
   --row-sm: 2px;
   --row-md: 6px;
   --row-lg: 10px;
@@ -121,6 +125,7 @@
 }
 
 [data-density="comfortable"] {
+  --row-xs: 4px;
   --row-sm: 6px;
   --row-md: 12px;
   --row-lg: 18px;

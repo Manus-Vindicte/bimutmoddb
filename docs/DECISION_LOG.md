@@ -1374,3 +1374,19 @@ anhand von Namen“; Beschreibungen zählen weiterhin nicht.
 **Entscheidung:** Das Zitat ersetzt die erklärende Formulierung aus D-093 im Intelligence-Tab; `<Autor>` wird je Mod durch die echten ModDB-Autoren (`authors`, Owner plus Co-Autoren) ersetzt – die Verantwortung liegt beim Architekten, nicht beim Werkzeug. Sidebar-Kurzkarte bleibt unverändert.
 
 **Reversibilität:** Hoch – ein Absatz plus ein Prop.
+
+## D-095 – 2026-12-16 – Launcher-Katalog-Toolbar, Live-Server-Namen-Filter, 2-px-Spacing-Leiter und Tag-Kristall-Fallbacks (Owner)
+
+**Owner-Vorgaben:**
+1. Katalog-Funktionalität analog Bismut Launcher („Mods suchen …“, Spielversion, Kompatibilität, Aktualisieren, Mehrfachauswahl `Auswählen`, ausklappbarer `Filter`-Bereich, Sortierung, `Meta | Autor | Tags`-Kartenebenen, `Liste | Grid`, Seitengröße `Seite 24`).
+2. Einzeilige, wrapper-freie Desktop-Toolbar ab `1024 px` ohne Zeilenbruch; responsive Umbruch-Leiste ohne Clipping bis `320 px`.
+3. Server-Namen aus der öffentlichen Vintage-Story-Serverliste abrufen und im Server-Bereich nach Server-Namen filtern.
+4. Überall gestaffelte Spacing-Tokens mit Minimum `2 px` sowie tag- und farbunterscheidende Bismut-Kristall-Fallbacks für Mods ohne Bild (z. B. gekreuzte Schwerter bei Combat).
+
+**Entscheidung:**
+- **Launcher-Katalog-Browser (`src/ui/domain/launcher-mod-browser.tsx`, `src/ui/domain/live-mod-catalog.tsx`):** Wrapper-freie Toolbar direkt auf `--bg` (`lg:flex-nowrap`, `h-8`, `rounded-md`). Spielversionen werden über `listVintageGameVersions` (`mods.vintagestory.at/api/gameversions`, inkl. negativer signierter `tagid`s) geladen und serverseitig via `gameversions[]` gefiltert; Mehrfachauswahl bietet Merkliste (`localStorage`), Mod-ID-Kopie und `bismut-modlist.json`-Export.
+- **Server-Namen-Filter (`src/services/vintage-servers.ts`):** Read-only-Adapter gegen `masterserver.vintagestory.at/api/v1/servers/list` (gecacht, ohne IP-/Zugangsdaten), kombiniert mit `proposeProjects` über `buildServerDirectory` und filtert auf `/server-mods` sowie `/server-projects` per `?server=<slug>`.
+- **2-px-Spacing-Leiter (`src/ui/tokens.css`, `tailwind.config.ts`, `Contract/style-bmdb.md`):** Ergänzung um `--space-05: 2px`, `--space-15: 6px` und `--row-xs` (`2 / 2 / 4 px` über `compact / balanced / comfortable`); Adoption in Basiskomponenten, Cards und Toolbar.
+- **Tag-Kristall-Fallbacks (`src/ui/domain/mod-fallback-cover.tsx`, `src/ui/domain/live-mod-card.tsx`, `src/ui/domain/mod-show-panel.tsx`):** Deterministische, farblich gestaffelte Mineral-Paletten mit Tag-Emblemen rund um den Bismut-Hopper-Kristall für `combat` (gekreuzte Schwerter), `crafting`, `worldgen`, `farming`, `magic`, `creatures`, `server`, `audio`, `transport`, `cosmetics`, `utility` und Standard-Prismen.
+
+**Reversibilität:** Hoch – isolierte UI- und Read-only-Adapter-Erweiterung auf Token-Basis.
