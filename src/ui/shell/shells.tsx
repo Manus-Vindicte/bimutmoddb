@@ -172,7 +172,7 @@ export function Footer({ wide }: { wide?: boolean }) {
               <span aria-hidden className="grid size-6 place-items-center rounded-sm bg-accent text-accent-ink"><Box className="size-3.5" /></span>
               Bismut ModDB
             </div>
-            <p className="mt-2 max-w-md text-fluid-xs text-ink-secondary">{t("footer.demoNote")}</p>
+            {process.env.NODE_ENV !== "production" && <p className="mt-2 max-w-md text-fluid-xs text-ink-secondary">{t("footer.demoNote")}</p>}
           </div>
           <div>
             <div className="mb-2 text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Bereiche</div>
@@ -186,7 +186,7 @@ export function Footer({ wide }: { wide?: boolean }) {
             </nav>
           </div>
           <div>
-            <div className="mb-2 text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Konzept & Info</div>
+            <div className="mb-2 text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">{process.env.NODE_ENV === "production" ? "Informationen" : "Konzept & Info"}</div>
             <nav aria-label="Fußzeile" className="grid gap-1.5">
               {process.env.NODE_ENV !== "production" && (
                 <Link href="/demo" className="hover:text-accent transition-colors">{t("nav.demo")}</Link>
