@@ -14,7 +14,7 @@
  */
 import type { VintageModSummary } from "@/contracts/vintage-moddb";
 import { ok, type Result } from "@/contracts/common";
-import { listVintageDiscoveryPool } from "./vintage-moddb";
+import { catalogPlacement, listVintageDiscoveryPool } from "./vintage-moddb";
 
 export interface DiscoverySection {
   key: "rising" | "new-releases" | "updates";
@@ -44,7 +44,7 @@ export async function homeDiscovery(limit = 4): Promise<Result<HomeDiscovery>> {
   const pool = await listVintageDiscoveryPool();
   if (!pool.ok) return pool;
 
-  const all = pool.data;
+  const all = pool.data.filter(mod => catalogPlacement(mod) === "mods");
   if (all.length === 0) {
     return ok({
       poolSize: 0,

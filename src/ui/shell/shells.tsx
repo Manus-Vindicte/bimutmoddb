@@ -21,6 +21,7 @@ import type { StringKey } from "@/i18n/de";
 const NAV_MAIN: { href: string; key: StringKey }[] = [
   { href: "/mods", key: "nav.mods" },
   { href: "/server-mods", key: "nav.serverMods" },
+  { href: "/server-projects", key: "nav.serverProjects" },
   { href: "/modpacks", key: "nav.modpacks" },
   { href: "/collections", key: "nav.collections" },
   { href: "/how-it-works", key: "nav.howItWorks" },
@@ -53,7 +54,7 @@ export function NavBar({ wide }: { wide?: boolean }) {
           <span>{t("nav.bismut")}</span>
         </Link>
 
-        <nav aria-label={t("nav.srMain")} className="hidden items-center gap-0.5 md:flex">
+        <nav aria-label={t("nav.srMain")} className="hidden items-center gap-0.5 lg:flex">
           {NAV_MAIN.map(({ href, key }) => (
             <Link
               key={href}
@@ -111,7 +112,7 @@ export function NavBar({ wide }: { wide?: boolean }) {
             </Link>
           )}
           <button
-            className="fluid-press rounded-md p-2 text-ink-secondary hover:bg-surface-raised md:hidden"
+            className="fluid-press rounded-md p-2 text-ink-secondary hover:bg-surface-raised lg:hidden"
             aria-expanded={open}
             aria-label={t("nav.menu")}
             onClick={() => setOpen(!open)}
@@ -122,12 +123,11 @@ export function NavBar({ wide }: { wide?: boolean }) {
       </div>
 
       {open && (
-        <div className="animate-reveal border-t border-border bg-surface px-page py-row-lg md:hidden">
+        <div className="animate-reveal border-t border-border bg-surface px-page py-row-lg lg:hidden">
           <div className="mb-row-md"><ThemeControls /></div>
           <nav aria-label={t("nav.srMain")} className="grid gap-1">
             {[
               ...NAV_MAIN,
-              { href: "/server-mods", key: "nav.serverMods" as StringKey },
               { href: "/workspace", key: "nav.workspace" as StringKey },
               { href: "/studio", key: "nav.studio" as StringKey },
               { href: "/admin", key: "nav.admin" as StringKey },

@@ -3,6 +3,7 @@ import type { de, Dictionary } from "./de";
 /** EN-Spiegel (Seed) — gleiche Keys, englische Texte. */
 export const en: Dictionary = {
   "nav.mods": "Mods",
+  "nav.serverProjects": "Server Projects",
   "nav.serverMods": "Server Mods",
   "nav.modpacks": "Modpacks",
   "nav.collections": "Collections",

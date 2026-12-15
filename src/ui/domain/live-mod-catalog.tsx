@@ -1,7 +1,9 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowUpRight, Search } from "lucide-react";
 import {
   catalogSelection,
+  partitionCatalog,
   serverSelection,
   listVintageModpacks,
   listVintageMods,
@@ -29,14 +31,13 @@ const globalOptions: Option[] = [
   ["Alle", "all", "all", "Alle Mods"],
   ["Client", "client", "client", "Nur auf dem Client"],
   ["Universal", "universal", "universal", "Server und Client"],
-  ["Server", "server", "server", "Nur auf dem Server"],
 ];
-const serverOptions: Option[] = [
-  ["Entdecken", "discover", "discover", "Server-only und Universal mit Server-Specific-Tag"],
-  ["Server-only", "server-only", "server", "Nur auf dem Server"],
-  ["Serverspezifisch", "specific", "specific", "Mit Server-Specific-Tag, inklusive Client-Erweiterungen"],
-  ["Alle kompatiblen", "compatible", "installable", "Server und Universal laut ModDB, ohne Versionsprüfung"],
-];
+const projectOptions: Option[] = [...globalOptions, ["Server", "server", "server", "Nur auf dem Server"]];
+const destinations = [
+  ["mods", "/mods", "Mods"],
+  ["server", "/server-mods", "Server-Mods"],
+  ["projects", "/server-projects", "Server-Projekte"],
+] as const;
 
 export async function LiveModCatalog({
   basePath = "/",
@@ -47,7 +48,7 @@ export async function LiveModCatalog({
 }: {
   basePath?: string;
   title?: string;
-  mode?: "mods" | "modpacks" | "server";
+  mode?: "mods" | "modpacks" | "server" | "projects";
   showHeading?: boolean;
   query: LiveQuery;
 }) {
@@ -59,20 +60,24 @@ export async function LiveModCatalog({
   const page = Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1);
   // Ansicht: 4 Karten (Standard), 8 Karten oder Liste.
   const view = query.view === "8" ? "8" : query.view === "list" ? "list" : "4";
-  const server = mode === "server";
-  const param = server ? "filter" : "side";
-  const options = server ? serverOptions : [...globalOptions];
-  // Retain legacy shared links without adding overlapping choices to the default view.
-  if (!server && query.side === "installable") options.push(["Für Server", "installable", "installable", "Server und Universal"]);
-  if (!server && query.side === "player") options.push(["Client & Universal", "player", "player", "Ohne Server-only"]);
-  const selected = options.find(option => option[1] === query[param]) ?? options[0];
-  const sideScope = selected[2];
+  const server = mode === "server" || mode === "projects";
+  const options = mode === "projects" ? projectOptions : globalOptions;
+  const sideScope = mode === "server" || isModpackCatalog ? "all" : options.find(option => option[1] === query.side)?.[2] ?? "all";
+
+  // Preserve searches from older links while moving each listing to one destination.
+  if (mode === "mods" && (query.side === "server" || query.side === "installable")) {
+    redirect(makeHref("/server-mods", query, { side: undefined, page: undefined }));
+  }
+  if (mode === "server" && (query.filter === "specific" || query.category === "content")) {
+    redirect(makeHref("/server-projects", query, { filter: undefined, category: query.category === "content" ? undefined : query.category }));
+  }
   const result = isModpackCatalog
     ? await (search ? searchVintageModpacks(search, sort) : listVintageModpacks(sort))
     : await (search ? searchVintageMods(search, sort, "all") : listVintageMods(sort, "all"));
-  const category = server ? parseCategory(query.category) : undefined;
-  const facets = server && result.ok ? serverSelection(result.data, sideScope, category) : null;
-  const selection = facets ?? (result.ok && !isModpackCatalog ? catalogSelection(result.data, sideScope) : null);
+  const category = server && query.category !== "content" ? parseCategory(query.category) : undefined;
+  const pools = result.ok && !isModpackCatalog ? partitionCatalog(result.data) : null;
+  const facets = server && pools ? serverSelection(pools[mode], sideScope, category) : null;
+  const selection = facets ?? (pools ? catalogSelection(pools.mods, sideScope) : null);
   const counts = selection?.counts;
 
   return (
@@ -105,22 +110,31 @@ export async function LiveModCatalog({
                 <input id="live-mod-search" name="q" type="search" minLength={2} maxLength={100} defaultValue={search}
                   placeholder={isModpackCatalog ? "Modpacks suchen …" : "Mods suchen …"} className="w-full rounded-lg border border-border-strong bg-surface-raised py-2.5 pl-10 pr-3 text-fluid-sm outline-none focus:border-accent" />
                 <input type="hidden" name="sort" value={sort} />
-                {!isModpackCatalog && <input type="hidden" name={param} value={selected[1]} />}
+                {sideScope !== "all" && <input type="hidden" name="side" value={sideScope} />}
                 {category && <input type="hidden" name="category" value={category} />}
                 {view !== "4" && <input type="hidden" name="view" value={view} />}
               </div>
               <button type="submit" className="shrink-0 rounded-lg bg-accent px-3 py-2.5 text-fluid-2xs font-semibold text-accent-ink hover:brightness-105">Suchen</button>
             </form>
 
-            {!isModpackCatalog && (
+            {pools && search && (
+              <nav aria-label="Suchbereiche" className="flex flex-wrap gap-2 text-fluid-xs min-[880px]:col-span-2 2xl:col-span-1">
+                {destinations.map(([key, path, label]) => (
+                  <Link key={key} href={makeHref(path, { q: search, sort, view }, {})}
+                    className={key === mode ? "font-bold text-accent" : "text-ink-secondary hover:underline"}
+                    aria-current={key === mode ? "page" : undefined}>{label} · {pools[key].length.toLocaleString("de-DE")}</Link>
+                ))}
+              </nav>
+            )}
+            {!isModpackCatalog && mode !== "server" && (
               <div role="group" aria-labelledby="filter-side-label" className="border-t border-border pt-row-md min-[880px]:col-span-2 min-[880px]:flex min-[880px]:flex-wrap min-[880px]:items-center min-[880px]:gap-x-3 min-[880px]:gap-y-1.5 2xl:col-span-1 2xl:block">
                 <p id="filter-side-label" className="mb-1.5 shrink-0 text-fluid-2xs font-semibold uppercase tracking-wide text-ink-muted min-[880px]:mb-0 min-[880px]:sr-only 2xl:not-sr-only 2xl:mb-1.5">Bereich</p>
-                <div className="grid grid-cols-2 gap-1.5 min-[880px]:flex-1 min-[880px]:grid-cols-4 2xl:grid-cols-2">
+                <div className={cx("grid gap-1.5 min-[880px]:flex-1", mode === "projects" ? "grid-cols-2 min-[880px]:grid-cols-4 2xl:grid-cols-2" : "grid-cols-3 2xl:grid-cols-1")}>
                   {options.map(([label, value, scope, hint]) => {
                     const active = sideScope === scope;
                     const count = counts?.[scope];
                     return (
-                      <Link key={value} href={makeHref(basePath, query, { [param]: value, page: undefined })}
+                      <Link key={value} href={makeHref(basePath, query, { side: value, page: undefined })}
                         aria-current={active ? "page" : undefined}
                         title={count === undefined ? hint : `${hint} · ${count.toLocaleString("de-DE")} Einträge`}
                         className={cx("inline-flex flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-1.5 text-fluid-2xs font-semibold transition-colors min-[880px]:flex-row min-[880px]:gap-1.5 2xl:flex-col 2xl:gap-0.5", active ? "border-transparent bg-accent text-accent-ink" : "border-border-strong text-ink-secondary hover:bg-surface-raised")}>
@@ -142,7 +156,7 @@ export async function LiveModCatalog({
                   {category ? serverCategories[category] : "Kategorien"} · {facets.items.length.toLocaleString("de-DE")}
                 </summary>
                 <nav aria-label="Server-Kategorien" className="mt-row-sm flex flex-wrap gap-2">
-                  {[undefined, ...categoryKeys].map(key => (
+                  {[undefined, ...categoryKeys.filter(key => key !== "content")].map(key => (
                     <Link key={key ?? "all"} href={makeHref(basePath, query, { category: key, page: undefined })}
                       prefetch={false} aria-current={key === category ? "page" : undefined}
                       className={cx("inline-flex min-w-0 items-center gap-2 rounded-full border px-3 py-2 text-fluid-xs",
@@ -249,7 +263,7 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
   // Server-Ansichten gruppieren pro Server-Anforderung (D-073, Owner
   // 2026-12-15): Server-only zuerst, dann Universal, dann ohne Angabe.
   // Gruppiert wird die aktuelle Seite; die Seitennummerierung bleibt stabil.
-  const grouped = !isModpackCatalog && (basePath === "/server-mods" || sideScope === "server" || sideScope === "installable");
+  const grouped = !isModpackCatalog && (basePath === "/server-mods" || basePath === "/server-projects" || sideScope === "server" || sideScope === "installable");
   const groups = grouped ? groupModsByServerRequirement(visible) : [];
 
   return (
@@ -264,7 +278,7 @@ function LiveResults({ mods, search, basePath, query, page, isModpackCatalog, si
                 {index === 0 && <Link href="/collections" className="ml-auto text-fluid-xs font-semibold text-accent hover:underline">Kollektionen ↗</Link>}
               </div>
               <ul className={gridClass}>
-                {group.mods.map((mod) => <LiveModCard serverContext={basePath === "/server-mods"} activeCategory={parseCategory(query.category)} key={mod.id} mod={mod} variant={view === "list" ? "row" : view === "8" ? "compact" : "default"} />)}
+                {group.mods.map((mod) => <LiveModCard serverContext={basePath === "/server-mods" || basePath === "/server-projects"} activeCategory={query.category === "content" ? undefined : parseCategory(query.category)} key={mod.id} mod={mod} variant={view === "list" ? "row" : view === "8" ? "compact" : "default"} />)}
               </ul>
             </section>
           ))}
@@ -294,11 +308,11 @@ function makeHref(basePath: string, query: LiveQuery, patch: LiveQuery) {
   if (values.q) params.set("q", values.q);
   if (values.sort) params.set("sort", values.sort);
   if (values.page && values.page !== "1") params.set("page", values.page);
-  if (basePath === "/server-mods") {
+  if (basePath === "/server-mods" || basePath === "/server-projects") {
     const category = parseCategory(values.category);
-    if (category) params.set("category", category);
-    if (serverOptions.some(option => option[1] === values.filter) && values.filter) params.set("filter", values.filter);
-  } else if (values.side && ["all", "client", "universal", "server", "installable", "player"].includes(values.side)) {
+    if (category && category !== "content") params.set("category", category);
+  }
+  if (basePath !== "/server-mods" && values.side && projectOptions.some(option => option[1] === values.side)) {
     params.set("side", values.side);
   }
   if (values.view === "8" || values.view === "list") params.set("view", values.view);

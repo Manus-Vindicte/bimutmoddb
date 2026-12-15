@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { serverSelection, catalogSelection, getVintageMod, getVintageSideCounts, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
+import { catalogPlacement, partitionCatalog, serverSelection, catalogSelection, getVintageMod, getVintageSideCounts, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
 
 const summary = {
   modid: 42,
@@ -24,6 +24,12 @@ beforeEach(() => resetVintageModdbCachesForTests());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Vintage ModDB read-only adapter", () => {
+  it.each(["client", "both", "universal", "unknown", "", " SERVER "])("places %s by exact tag before side", side => {
+    expect(catalogPlacement({ side, tags: [" Server-Specific ", "SERVER-SPECIFIC"] })).toBe("projects");
+    expect(catalogPlacement({ side, tags: ["server_specific", "server specific"] }))
+      .toBe(side.trim().toLowerCase() === "server" ? "server" : "mods");
+  });
+
   it("counts and filters the same search response without guessing from descriptions", async () => {
     const mods = ["server", "both", "client", "both", "universal", "unknown"].map((side, index) => ({
       ...summary, side, modid: index + 1, summary: "server only",
@@ -33,6 +39,12 @@ describe("Vintage ModDB read-only adapter", () => {
     vi.stubGlobal("fetch", fetchMock);
     const pool = await searchVintageMods("map", "downloads", "all");
     if (!pool.ok) throw new Error(pool.error.message);
+    const input = [...pool.data, { ...pool.data[0], id: 7, tags: [], side: " SERVER " }];
+    const partition = partitionCatalog(input);
+    expect(partition.projects.map(m => m.id)).toEqual([1, 2, 3, 5]);
+    expect(partition.mods.map(m => m.id)).toEqual([4, 6]);
+    expect(partition.server.map(m => m.id)).toEqual([7]);
+    expect(Object.values(partition).flat()).toHaveLength(input.length);
     const { counts } = catalogSelection(pool.data, "all");
     const plain = serverSelection(pool.data, "discover");
     expect(plain.items).toEqual(catalogSelection(pool.data, "discover").items);

@@ -395,6 +395,20 @@ function filterBySideScope(mods: VintageModSummary[], scope: CatalogScope): Vint
   return scope === "all" ? mods : mods.filter(mod => matchesCatalog(mod, scope));
 }
 
+export type CatalogPlacement = "mods" | "server" | "projects";
+
+/** D-085: one destination per listing. A tag does not identify a server owner. */
+export function catalogPlacement(mod: Pick<VintageModSummary, "tags" | "side">): CatalogPlacement {
+  if (hasServerTag(mod.tags)) return "projects";
+  return matchesSideScope(mod.side, "server-only") ? "server" : "mods";
+}
+
+export function partitionCatalog(mods: VintageModSummary[]) {
+  const pools: Record<CatalogPlacement, VintageModSummary[]> = { mods: [], server: [], projects: [] };
+  for (const mod of mods) pools[catalogPlacement(mod)].push(mod);
+  return pools;
+}
+
 /** One normalized response for search, counts and pagination (D-083). */
 export function catalogSelection(mods: VintageModSummary[], scope: CatalogScope) {
   const counts = { all: 0, player: 0, client: 0, universal: 0, server: 0, discover: 0, specific: 0, installable: 0 };

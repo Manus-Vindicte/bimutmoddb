@@ -10,7 +10,7 @@
  */
 import Link from "next/link";
 import { Download } from "lucide-react";
-import { listVintageMods } from "@/services/vintage-moddb";
+import { catalogPlacement, listVintageMods } from "@/services/vintage-moddb";
 import { topCreators } from "@/services/top-creators";
 import { Card, SectionHeading, buttonClass, cx } from "@/ui/primitives";
 
@@ -35,7 +35,7 @@ function PanelHeading({ id, title, href, linkLabel }: { id: string; title: strin
 export async function HomeTops({ variant = "band" }: { variant?: "band" | "panel" }) {
   const panel = variant === "panel";
   const result = await listVintageMods("downloads");
-  const mods = result.ok ? result.data.slice(0, 8) : [];
+  const mods = result.ok ? result.data.filter(mod => catalogPlacement(mod) === "mods").slice(0, 8) : [];
   const creators = topCreators(8);
 
   return (

@@ -1249,3 +1249,24 @@ des Bereichs, Bereiche innerhalb des gewählten Themas, jeweils nach der Suche
 und vor der Paginierung. Die Summe der Themen ist daher keine Gesamtzahl.
 Die deutsch- und englischsprachigen Regeln sind konservativ und unvollständig.
 Weitere Begriffe nur mit Gegenbeispielen in tests/server-categories.test.ts.
+
+## D-085 – 2026-12-15 – Getrennte Kataloge für Spieler, Server und Server-Projekte
+
+Variante C ersetzt die überlappenden öffentlichen Einstiege aus D-083.
+Der exakte ModDB-Tag Server-Specific hat Vorrang auf allen Installationsseiten
+(/server-projects). Übrige reine Server-Mods landen in /server-mods, alle
+anderen einschließlich unbekannter Seiten in /mods und der Mod-Auswahl
+der Startseite. Die Zuordnung belegt weder einen Betreiber noch einen
+Entwicklungsstatus. Keine Zuordnung anhand von Namen oder Beschreibung.
+Modpack-Ansichten und direkte Projektlinks bleiben eigenständig.
+
+Suche wird vor der Aufteilung angewendet. Suchbereiche zeigen Gesamtzahlen
+vor Seiten- und Themenfiltern. Der Wechsel erhält Suche, Sortierung und
+Darstellung. Server-Projekte gruppieren nach Installationsseite. Das bisherige
+Thema Server-Specific ist jetzt ein eigener Bereich, acht weitere Themen
+aus D-084 bleiben verfügbar.
+
+Alte /mods-Links mit side=server oder installable gehen zu /server-mods.
+filter=specific und category=content dort führen zu /server-projects.
+player und all führen zum Spielerkatalog. discover, compatible und server-only
+öffnen allgemeine Server-Mods. Die überlappende Kompatibilitätsansicht entfällt.

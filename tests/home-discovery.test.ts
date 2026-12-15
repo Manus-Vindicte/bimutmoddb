@@ -32,6 +32,8 @@ beforeEach(async () => {
 describe("home discovery read models", () => {
   it("derives rising, new releases and updates from one live pool", async () => {
     const mods = [
+      mod(6, { side: "server", trendingpoints: 500 }),
+      mod(7, { tags: ["Server-Specific"], trendingpoints: 600 }),
       mod(1, { trendingpoints: 5, downloads: 5000, lastreleased: "2026-11-20 00:00:00" }),
       mod(2, { trendingpoints: 9, downloads: 1000, lastreleased: "2026-11-01 00:00:00" }),
       mod(3, { trendingpoints: 0, downloads: 9000, lastreleased: "2026-12-01 00:00:00" }),

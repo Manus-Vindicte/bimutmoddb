@@ -2,6 +2,7 @@
 export const de = {
   // Globale Navigation
   "nav.mods": "Mods",
+  "nav.serverProjects": "Server-Projekte",
   "nav.serverMods": "Server-Mods",
   "nav.modpacks": "Modpacks",
   "nav.collections": "Kollektionen",
