@@ -368,9 +368,25 @@ function filterBySideScope(mods: VintageModSummary[], scope: CatalogScope): Vint
 
 export type CatalogPlacement = "mods" | "server" | "projects";
 
-/** D-085: one destination per listing. A tag does not identify a server owner. */
-export function catalogPlacement(mod: Pick<VintageModSummary, "tags" | "side">): CatalogPlacement {
+/**
+ * Owner-Regel (D-088): "Server" als Wort im Mod-Namen → Server-Bereich,
+ * unabhängig vom deklarierten `side`. CamelCase wird vor der Prüfung
+ * getrennt ("ServerModLoader" zählt); "Observer" hat keine Wortgrenze
+ * vor "server" und bleibt unberührt. Bewusste Folge: Auch Client-Tools
+ * mit "Server" im Namen (z. B. ein Server-Mod-Downloader) landen im
+ * Server-Bereich – Owner-Entscheidung gegen die frühere D-085-Regel
+ * "keine Zuordnung anhand von Namen".
+ */
+export function modNameIndicatesServer(name?: string): boolean {
+  if (!name) return false;
+  const spaced = name.replace(/([a-zäöüß\d])([A-ZÄÖÜ])/g, "$1 $2");
+  return /\bserver/i.test(spaced);
+}
+
+/** D-085 + D-088: one destination per listing. A tag does not identify a server owner. */
+export function catalogPlacement(mod: Pick<VintageModSummary, "tags" | "side"> & { name?: string }): CatalogPlacement {
   if (hasServerTag(mod.tags)) return "projects";
+  if (modNameIndicatesServer(mod.name)) return "server";
   return matchesSideScope(mod.side, "server-only") ? "server" : "mods";
 }
 

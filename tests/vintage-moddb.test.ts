@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
-import { catalogPlacement, partitionCatalog, serverSelection, catalogSelection, getVintageMod, getVintageSideCounts, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
+import { catalogPlacement, modNameIndicatesServer, partitionCatalog, serverSelection, catalogSelection, getVintageMod, getVintageSideCounts, listVintageModpacks, listVintageMods, resetVintageModdbCachesForTests, searchVintageModpacks, searchVintageMods } from "@/services/vintage-moddb";
 
 const summary = {
   modid: 42,
@@ -28,6 +28,22 @@ describe("Vintage ModDB read-only adapter", () => {
     expect(catalogPlacement({ side, tags: [" Server-Specific ", "SERVER-SPECIFIC"] })).toBe("projects");
     expect(catalogPlacement({ side, tags: ["server_specific", "server specific"] }))
       .toBe(side.trim().toLowerCase() === "server" ? "server" : "mods");
+  });
+
+  it("moves mods with 'Server' as a word in the name to the server catalog (D-088)", () => {
+    // Live examples: declared side=both but named as server mods.
+    expect(catalogPlacement({ name: "TFK Server Mod Loader", side: "both", tags: [] })).toBe("server");
+    expect(catalogPlacement({ name: "Flawless Server Mod Downloader", side: "client", tags: [] })).toBe("server");
+    expect(catalogPlacement({ name: "ModServerLoader", side: "universal", tags: [] })).toBe("server");
+    expect(catalogPlacement({ name: "My Server-Side Tweaks", side: "both", tags: [] })).toBe("server");
+    // No word boundary, no server word, or missing name: stays player-side.
+    expect(catalogPlacement({ name: "Observer Mode", side: "both", tags: [] })).toBe("mods");
+    expect(catalogPlacement({ name: "Vintage Przygoda: Korony", side: "both", tags: [] })).toBe("mods");
+    expect(catalogPlacement({ side: "both", tags: [] })).toBe("mods");
+    // The exact Server-Specific tag still wins over the name rule.
+    expect(catalogPlacement({ name: "Nova Server Kit", side: "both", tags: ["Server-Specific"] })).toBe("projects");
+    expect(modNameIndicatesServer("Servers of the North")).toBe(true);
+    expect(modNameIndicatesServer("Preserver")).toBe(false);
   });
 
   it("counts and filters the same search response without guessing from descriptions", async () => {

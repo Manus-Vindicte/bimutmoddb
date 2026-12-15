@@ -1307,3 +1307,22 @@ Link-/Bildziele, 0 unsichere Tags) und Browser-Qualifikation
 320–2560 px, Banner-Link nicht abgefangen, Changelog-Disclosure bedienbar).
 Media-Cache verwirft leere/verstümmelte Einträge (Größenprüfung gegen die
 Meta-Datei) statt sie als Hit auszuliefern.
+
+## D-088 – 2026-12-15 – „Server“ im Mod-Namen → Server-Bereich (Owner)
+
+**Owner-Vorgabe:** Server-Mods waren im globalen Katalog (`/mods`) und im
+Aufsteigend-Band der Startseite sichtbar (Live-Beispiel „TFK Server Mod
+Loader“, deklariert `side=both`). Der Owner entschied: Alles mit „Server“
+als Wort im Namen gehört in den Server-Bereich.
+
+**Entscheidung:** `catalogPlacement` erhält nach dem Server-Specific-Tag
+(Vorrang bleibt Projekte) die Namensregel: Wort „server“ im Namen
+(CamelCase getrennt geprüft, „Observer“ ohne Wortgrenze unberührt) →
+`server`, unabhängig vom deklarierten `side`. Damit verlassen betroffene
+Mods `/mods`, die Startseiten-Auswahl (Aufsteigend/Neue Releases/Updates,
+Top Mods) und erscheinen unter `/server-mods`. Bewusste Folge: Auch
+Client-Tools mit „Server“ im Namen (z. B. ein Server-Mod-Downloader)
+landen im Server-Bereich. Das ersetzt die D-085-Regel „keine Zuordnung
+anhand von Namen“; Beschreibungen zählen weiterhin nicht.
+
+**Reversibilität:** Hoch – eine Funktion plus Tests.
