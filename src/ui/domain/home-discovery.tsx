@@ -3,9 +3,10 @@
  * echten ModDB-Pool. Server-Komponente; die Ableitung liegt in
  * services/home-discovery.ts, nicht in der UI.
  */
-import Link from "next/link";
+import { DiscoverySwitcher } from "./discovery-switcher";
+import { HomeTops } from "./home-tops";
 import { homeDiscovery, type DiscoverySection } from "@/services/home-discovery";
-import { Card, SectionHeading, buttonClass } from "@/ui/primitives";
+import { Card } from "@/ui/primitives";
 import { LiveModCard } from "@/ui/domain/live-mod-card";
 
 const SORT_LINKS: Record<DiscoverySection["key"], string> = {
@@ -25,37 +26,17 @@ export async function HomeDiscoverySections() {
     );
   }
 
+  const panels = result.data.sections.map(({ key, title, items }) => ({
+    key, title, href: SORT_LINKS[key],
+    content: items.length ? (
+      <ul className="landing-cards grid grid-cols-1 gap-gap-card sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((mod) => <LiveModCard key={mod.id} mod={mod} variant="compact" />)}
+      </ul>
+    ) : <Card className="p-pad-md">Keine Einträge.</Card>,
+  }));
   return (
-    <div className="min-w-0 space-y-gap-page">
-      {result.data.sections.map((section) => (
-        <section key={section.key} aria-labelledby={`home-discovery-${section.key}`} className="min-w-0">
-          <SectionHeading
-            title={section.title}
-            action={
-              <Link href={SORT_LINKS[section.key]} className={buttonClass("quiet", "sm")}>
-                Alle →
-              </Link>
-            }
-          />
-          <span id={`home-discovery-${section.key}`} className="sr-only">{section.title}</span>
-          {section.items.length === 0 ? (
-            <Card className="p-pad-md">
-              <p className="text-fluid-sm text-ink-muted">Keine Einträge.</p>
-            </Card>
-          ) : (
-            <ul className="flex w-full max-w-full min-w-0 snap-x snap-mandatory gap-gap-card overflow-x-auto pb-1">
-              {section.items.map((mod) => (
-                <LiveModCard
-                  key={mod.id}
-                  mod={mod}
-                  variant="compact"
-                  className="w-[80%] shrink-0 snap-start sm:w-[calc((100%-var(--gap-card))/2)] md:w-[calc((100%-2*var(--gap-card))/3)] lg:w-[calc((100%-3*var(--gap-card))/4)]"
-                />
-              ))}
-            </ul>
-          )}
-        </section>
-      ))}
-    </div>
+    <DiscoverySwitcher panels={[...panels, {
+      key: "ranks", title: "Ranglisten", href: "/mods?sort=downloads", content: <HomeTops variant="panel" />,
+    }]} />
   );
 }

@@ -775,3 +775,71 @@
     background-image: linear-gradient(0deg, var(--dusk-base) 24%, transparent 85%), url("./dusk.svg");
   }
 }
+
+/* D-082 · Only the landing page shares the viewport between feature and discovery. */
+.landing main {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--space-3), 2.4dvh, var(--space-8));
+}
+.landing-controls { margin-bottom: clamp(var(--space-2), 1.6dvh, var(--space-5)); }
+.landing .dusk { background-position: center, 72% center; }
+.landing-actions form { min-width: 0; }
+@media (max-width: 639px) {
+  .landing .dusk {
+    min-height: 23rem;
+    background-position: center, 84% top;
+    background-size: cover, auto 60%;
+    background-image: linear-gradient(0deg, var(--dusk-base) 42%, transparent 90%), url("./dusk.svg");
+  }
+  .landing-actions > * { width: 100%; max-width: none; justify-content: center; }
+  .landing-controls [role="group"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .landing-controls button { font-size: var(--text-xs); padding-inline: var(--space-2); }
+}
+@media (min-width: 1024px) {
+  .landing main { padding-block: clamp(var(--space-3), 2.2dvh, var(--space-8)); }
+  .landing .dusk {
+    flex: 1 0 auto;
+    min-height: 0;
+    padding-block: clamp(var(--space-3), 2dvh, var(--space-8));
+    padding-inline: clamp(var(--space-6), 4vw, var(--space-12));
+    background-size: cover;
+    background-position: center, 65% center;
+  }
+  .landing .dusk h1 { font-size: clamp(var(--text-3xl), 6.8dvh, calc(var(--text-4xl) * 1.45)); }
+  .landing-cards .mod-tile a > div:first-child {
+    aspect-ratio: auto;
+    height: clamp(7rem, calc(34dvh - 6.5rem), 18rem);
+  }
+  .landing-cards h3 { min-height: 2lh; }
+  .landing-cards .mod-tile a > div:last-child { padding-block: var(--space-2); }
+  .landing #discovery-results ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .landing #discovery-results ol li { min-width: 0; padding-block: clamp(var(--space-1), 3dvh - 1rem, var(--space-5)); gap: var(--space-1); }
+  .landing #discovery-results ol li > span:first-child { width: 1rem; text-align: left; }
+  .landing #discovery-results ol li > span:last-child { width: auto; }
+  .landing #discovery-results section + section { margin-top: var(--space-2); }
+  .landing #discovery-results section > div:first-child { margin-bottom: var(--space-1); }
+  /* Reserve the same height when switching between cards and rankings. */
+  .landing #discovery-results { min-height: clamp(14.5rem, 34dvh + 1.5rem, 26rem); }
+  .landing #discovery-results h2 { font-size: var(--text-base); }
+  .landing footer { margin-top: 0; }
+  .landing footer > div { padding-block: var(--space-3); }
+  .landing footer > div > div:first-child, .landing footer nav { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+  .landing footer > div > div:first-child > div:first-child { margin-right: auto; }
+  .landing footer > div > div:last-child,
+  .landing footer > div > div:first-child > div > div:not(.flex),
+  .landing footer p { display: none; }
+}
+/* Short desktop windows need less chrome while keeping the search and links accessible. */
+@media (min-width: 1024px) and (max-height: 700px) {
+  .landing main { padding-block: var(--space-2); gap: var(--space-2); }
+  .landing .dusk { padding-block: var(--space-2); }
+  .landing .dusk h1 { margin-top: 0; }
+  .landing-actions { margin-top: var(--space-2); }
+  .landing footer > div { padding-block: var(--space-2); }
+  .landing-cards .mod-tile a > div:first-child { height: 17dvh; }
+  .landing #discovery-results ol li { padding-block: var(--space-1); }
+}

@@ -215,10 +215,10 @@ function useAreaAttribute(area: "public" | "workspace" | "studio" | "admin") {
   }, [area]);
 }
 
-export function PublicShell({ children, wide }: { children: ReactNode; wide?: boolean }) {
+export function PublicShell({ children, wide, landing }: { children: ReactNode; wide?: boolean; landing?: boolean }) {
   useAreaAttribute("public");
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={cx("flex min-h-dvh flex-col", landing && "landing")}>
       <ScrollProgressBar />
       {process.env.NODE_ENV !== "production" && <DemoBanner wide={wide} />}
       <NavBar wide={wide} />

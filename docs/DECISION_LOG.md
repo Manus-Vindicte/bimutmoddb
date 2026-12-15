@@ -1205,3 +1205,12 @@ beiden Themes gleich. Die Grafik enthält keine Mod-Inhalte. Projektbilder komme
 weiterhin unbeschnitten über /media. Kompakte Karten zeigen Bild, Titel, Autor,
 Downloads und Aktualisierung. Raster und Liste ergänzen Beschreibung und Qualität.
 Die Filter behalten zugängliche Namen und größere mobile Trefferflächen.
+
+## D-082 · 2026-12-15 · Player Choice auf der Startseite
+
+Player Choice steht mit einem direkten Einstieg und der Modsuche im Titelbild.
+Die drei Live-Listen und die Ranglisten teilen sich einen umschaltbaren Bereich.
+Sie bleiben von Spielerbewertungen getrennt. Es werden keine Stimmen simuliert.
+Nur die Startseite nutzt ab 1024 px eine kompakte Fußzeile und passt Bildhöhen
+und Abstände fließend an die Fensterhöhe an. Inhalte dürfen bei Platzmangel
+weiter wachsen. Zielgrößen sind 1280 × 720 und 1920 × 1080 in allen Dichten.

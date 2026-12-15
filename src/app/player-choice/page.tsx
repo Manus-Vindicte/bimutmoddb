@@ -6,7 +6,7 @@ import { buttonClass, EmptyState } from "@/ui/primitives";
 export const metadata: Metadata = {
   title: "Player Choice",
   description:
-    "Community-Entdeckung mit strukturierten Empfehlungsaspekten und geteilten Spielerfahrungen – sichtbar getrennt von der redaktionellen Auswahl.",
+    "Vintage Story mit strukturierten Empfehlungsaspekten und geteilten Spielerfahrungen – sichtbar getrennt von der redaktionellen Auswahl.",
 };
 
 /**
@@ -24,16 +24,18 @@ export default function PlayerChoicePage() {
             <p className="eyebrow">Community-Entdeckung</p>
             <h1 className="display-title text-fluid-3xl font-bold leading-[var(--lh-tight)]">Player Choice</h1>
             <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">
-              Empfehlungen aus dem, was Spieler:innen tatsächlich erleben. Community-Rankings und
-              redaktionelle Auswahl stehen gleichberechtigt und klar getrennt nebeneinander.
+              Spieler begründen ihre Empfehlungen. Was läuft gut? Was stört im Spiel?
             </p>
           </div>
         </header>
 
         <EmptyState
-          title="Noch keine echten Erfahrungen"
-          hint="Bismut zeigt hier keine Demo-Bewertungen, erfundenen Rankings oder Beispiel-Projekte. Sobald Spieler:innen Mods begründet bewerten, erscheinen Aspekte, Trade-offs und Rankings aus echten Daten."
-          action={<Link href="/how-it-works" className={buttonClass("secondary", "sm")}>Wie das Ranking entsteht</Link>}
+          title="Noch keine Spielerbewertungen"
+          hint="Mit den ersten Bewertungen entsteht hier die Community-Rangliste."
+          action={<div className="flex flex-wrap justify-center gap-2">
+            <Link href="/how-it-works" className={buttonClass("secondary", "sm")}>Ranking verstehen</Link>
+            <Link href="/mods" className={buttonClass("primary", "sm")}>Mods entdecken</Link>
+          </div>}
         />
       </div>
     </PublicShell>
