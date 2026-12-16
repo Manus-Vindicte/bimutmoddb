@@ -3,9 +3,10 @@
  * Fixtures und KI-Stub — keine echten Modellcalls, kein Massenlauf).
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { VintageModSummary } from "@/contracts/vintage-moddb";
+import type { VintageModDetail, VintageModSummary } from "@/contracts/vintage-moddb";
 import {
   analyzePublicModEntry,
+  analyzeVintageModDependencies,
   normalizeCatalogTags,
   resetDbAnalystCacheForTests,
 } from "@/services/db-analyst";
@@ -207,5 +208,33 @@ describe("DB Analyst (Read-Only Kataloganalyse)", () => {
     );
     expect(schemaBypass.analysisStatus).toBe("failed_closed");
     expect(schemaBypass.failureReason).toBe("schema_violation");
+  });
+
+  it("analysiert VintageModDetail mit dem deterministischen lokalen Stub ohne Netzwerk oder echte Modellcalls", async () => {
+    const detail: VintageModDetail = {
+      ...PUBLIC_CATALOG[0],
+      authors: ["PublicAuthor"],
+      screenshotCount: 0,
+      screenshots: [],
+      descriptionText: "Requires ArcanumLib 1.0.0 or newer. Optionally compatible with UnknownExtra.",
+      descriptionHtml: "<p>Requires ArcanumLib 1.0.0 or newer.</p>",
+      releases: [{
+        id: 69977,
+        version: "2.1.0",
+        compatibleVersions: ["1.22.1"],
+        createdAt: "2026-12-07 14:27:08",
+        fileUrl: "https://moddbcdn.vintagestory.at/test.zip",
+        fileName: "test.zip",
+        changelog: null,
+      }],
+      links: [],
+      originalDescriptionAvailable: true,
+    };
+
+    const report = await analyzeVintageModDependencies(detail, PUBLIC_CATALOG);
+    expect(report.analysisStatus).toBe("ok");
+    expect(report.declaredDependencies).toEqual([]);
+    expect(report.extractedHints.some((h) => h.targetName === "ArcanumLib" && h.resolution === "exact" && h.matchedModId === 9001)).toBe(true);
+    expect(report.extractedHints.some((h) => h.targetName === "UnknownExtra" && h.resolution === "unresolved" && h.matchedModId === null)).toBe(true);
   });
 });

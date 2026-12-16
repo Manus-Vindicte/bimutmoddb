@@ -9,7 +9,7 @@
  * - Schlägt bei Bad JSON, erfundenen Belegen oder Prompt-Injection fail-closed
  *   fehl, während Originaldaten und normale Katalogsuche nutzbar bleiben.
  */
-import type { VintageModSummary } from "@/contracts/vintage-moddb";
+import type { VintageModDetail, VintageModSummary } from "@/contracts/vintage-moddb";
 import {
   AiRawExtractionResponseSchema,
   computeAnalystSourceHash,
@@ -237,4 +237,74 @@ export async function analyzePublicModEntry<TMod extends VintageModSummary>(
   };
   analysisCache.set(sourceHash, report);
   return report;
+}
+
+const DEPENDENCY_LINE_PATTERN = /\b(requires?|depends\s+on|needs|optional(?:ly)?\s+(?:supports?|compatible\s+with))\s+([A-Z][A-Za-z0-9_.-]*(?:\s+[A-Z][A-Za-z0-9_.-]*){0,2})/gi;
+
+/**
+ * Deterministischer lokaler Stub-Extractor (keine echten Modellcalls, kein
+ * Netzwerk, kein Toolzugriff). Extrahiert ausschließlich explizite Phrasen mit
+ * exaktem Originalzitat aus dem untrusted Quelltext.
+ */
+export function deterministicDependencyStubExtractor(input: DbAnalystExtractorInput): string {
+  const hints: {
+    targetName: string;
+    candidateModIdStr: string | null;
+    relation: "required" | "optional" | "mentioned" | "unclear";
+    sourceKind: "description" | "changelog";
+    releaseId: number | null;
+    evidenceQuote: string;
+  }[] = [];
+
+  const scan = (text: string, sourceKind: "description" | "changelog") => {
+    const seenTargets = new Set<string>();
+    for (const match of text.matchAll(DEPENDENCY_LINE_PATTERN)) {
+      const verb = match[1].toLowerCase();
+      const targetName = match[2].trim().replace(/[.,;:!?]+$/, "");
+      const quote = match[0].trim();
+      if (!targetName || quote.length < 4 || seenTargets.has(targetName.toLowerCase())) continue;
+      seenTargets.add(targetName.toLowerCase());
+      const relation = verb.startsWith("optional") ? "optional" : "required";
+      const candidateModIdStr = targetName.toLowerCase().replace(/[^a-z0-9]/g, "") || null;
+      hints.push({
+        targetName,
+        candidateModIdStr,
+        relation,
+        sourceKind,
+        releaseId: sourceKind === "changelog" ? input.releaseId : null,
+        evidenceQuote: quote,
+      });
+      if (hints.length >= 10) break;
+    }
+  };
+
+  scan(input.untrustedDescription, "description");
+  if (hints.length < 10 && input.untrustedChangelog) {
+    scan(input.untrustedChangelog, "changelog");
+  }
+
+  return JSON.stringify({ hints });
+}
+
+/**
+ * Analysiert eine bereits über `getVintageMod` geladene Mod-Detailansicht
+ * gegen den bestehenden Katalog-Cache (keine zweite Datenpipeline).
+ */
+export async function analyzeVintageModDependencies(
+  detail: VintageModDetail,
+  catalog: readonly VintageModSummary[],
+  extractor: DbAnalystExtractor = deterministicDependencyStubExtractor,
+): Promise<DbAnalystReport<VintageModDetail>> {
+  const latest = detail.releases[0] ?? null;
+  return analyzePublicModEntry(
+    {
+      mod: detail,
+      descriptionText: detail.descriptionText,
+      changelogText: latest?.changelog ?? "",
+      releaseId: latest?.id ?? null,
+      version: latest?.version ?? null,
+    },
+    catalog,
+    extractor,
+  );
 }

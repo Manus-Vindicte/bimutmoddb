@@ -27,3 +27,18 @@
 - **Ausgangsversion:** Nach Schritt 1 + freigegebenem Adapter-Vertrag aus Launcher-T3-Run 366.
 - **Ziel:** `DbAnalystExtractor`-Interface an den gemeinsamen Adapter-Vertrag koppeln (weiterhin ohne Massenlauf, ohne private Daten/ZIPs, ohne automatische Aktionen).
 - **Stop-Bedingung:** Abhängig vom Abschluss von Launcher-T3-Run 366.
+
+---
+
+## Nachtziel 16./17. Dezember — Checkliste & Messbare Abnahmekriterien
+- [x] **N1 · Read-Only Dependency-Modul im Mod-Detail-Tab („Abhängigkeiten“):**
+  - Nutzt bestehenden `getVintageMod()` + gecachten `listVintageDiscoveryPool()` (keine zweite Datenpipeline).
+  - Strikte Trennung in **„Offiziell deklariert“** vs. **„Texthinweis mit Originalbeleg“** (`exact` / `ambiguous` / `unresolved`, Quelle/Version, Originalzitat, Dedup-Hash).
+  - Kein Gemma/ModelScope/Live-API-Call (deterministischer lokaler Stub), keine Demo-Karten; bei fehlender/fehlgeschlagener Analyse nur Originaldaten und normale Suche.
+  - **Messbares Kriterium:** `pnpm typecheck`, `vitest run`, `next build` grün + isolierter Playwright-Check auf `/vintage-mods/13423?tab=dependencies` (`overflowX === 0`, beide Abschnitte sichtbar, kein Console-Error).
+- [x] **N2 · Schnittstellenabgleich mit Launcher (read-only dokumentiert):**
+  - Launcher bleibt Owner der Publish-/KI-Vorschlagsseite; fremde Worktrees bleiben unangetastet.
+  - Gemeinsamer Vertrag: `DbAnalystReport` (`declaredDependencies`, `extractedHints` mit `autoActionAllowed: false`, `sourceHash`).
+- [x] **N3 · Qualifikation private Release-Draft-Grenze (im separaten Worktree `bismut-moddb-web-manifests`):**
+  - Auth-/Owner-/Search-/Readback-Fail-Closed-Fixtures in `tests/release-draft.test.ts` (kein privater Entwurf in `/api/mods`, `401` ohne Session, `404` für fremden Owner, kein Publish durch Sync, `503` ohne lokales PG).
+  - Keine DB-Installation/Provisionierung, kein echter Anego-Write, kein Push/Merge/Deploy.

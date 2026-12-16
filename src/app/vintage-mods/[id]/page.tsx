@@ -10,11 +10,13 @@ import { ModDescription, ReleaseNotes } from "@/ui/domain/mod-description";
 import { compileContent } from "@/services/content-engine";
 import { ExperienceShareButton } from "@/ui/domain/experience-share-panel";
 import { ModShowPanel } from "@/ui/domain/mod-show-panel";
+import { ModDependenciesPanel } from "@/ui/domain/mod-dependencies-panel";
 import { ModGalleryPreview } from "@/ui/domain/mod-gallery-preview";
 import { MediaGallery } from "@/ui/domain/media-gallery";
 import { sideLabel } from "@/ui/domain/mod-side-label";
 import { buildMediaProxyPath } from "@/services/media-url";
-import { getVintageMod, getVintageModComments } from "@/services/vintage-moddb";
+import { getVintageMod, getVintageModComments, listVintageDiscoveryPool } from "@/services/vintage-moddb";
+import { analyzeVintageModDependencies } from "@/services/db-analyst";
 import { analyzeVintageMod, declaresAiSupportedDevelopment, effectiveSide, type ModQualityAnalysis } from "@/services/mod-quality";
 import { gitPreflight } from "@/services/git-preflight";
 import type { VintageComment, VintageModScreenshot } from "@/contracts/vintage-moddb";
@@ -244,6 +246,12 @@ export default async function VintageModDetailPage({ params, searchParams }: {
     : null;
   const compatibleVersions = result.ok ? result.data.releases[0]?.compatibleVersions ?? [] : [];
   const gallery = result.ok ? galleryImages(result.data.screenshots) : [];
+  const dependencyReport = result.ok && current === "dependencies"
+    ? await (async () => {
+        const pool = await listVintageDiscoveryPool().catch(() => null);
+        return analyzeVintageModDependencies(result.data, pool?.ok ? pool.data : []);
+      })()
+    : null;
 
   return (
     <PublicShell wide>
@@ -441,24 +449,8 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                 />
               )}
 
-              {current === "dependencies" && (
-                <Card className="panel-pad">
-                  <div className="flex flex-col gap-4">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                      <h2 className="text-fluid-base font-semibold">Abhängigkeiten</h2>
-                      <Badge tone="neutral">keine Daten in der ModDB-API</Badge>
-                    </div>
-                    <p className="text-fluid-sm text-ink-secondary">
-                      Die offizielle ModDB liefert zu diesem Eintrag keine maschinenlesbare Abhängigkeitsliste.
-                      Was in der Beschreibung steht (z. B. „Requires CommonLib“), ist redaktioneller Text und
-                      keine geprüfte Anforderung – Bismut rät hier deshalb nichts hinzu.
-                    </p>
-                    <p className="text-fluid-2xs leading-relaxed text-ink-muted">
-                      Sobald ein Mod mit Bismut-Manifest vorliegt, zeigt dieser Tab echte Anforderungen,
-                      Versionsbereiche und Konflikte statt Vermutungen.
-                    </p>
-                  </div>
-                </Card>
+              {current === "dependencies" && dependencyReport && (
+                <ModDependenciesPanel report={dependencyReport} />
               )}
             </div>
 
