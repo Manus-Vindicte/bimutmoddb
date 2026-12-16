@@ -13,6 +13,10 @@
  * docs/VINTAGE_MODDB_GLOBAL_ANALYSIS.md
  */
 
+import type { Locale } from "@/contracts/common";
+import { translate } from "@/i18n/dictionary";
+import type { StringKey } from "@/i18n/de";
+
 export type SideScope = "all" | "player" | "server-only" | "server-installable";
 
 export interface VintageModForAnalysis {
@@ -279,6 +283,34 @@ export function effectiveSide(declaredRaw: string, summary: string, description?
   };
 }
 
+/**
+ * Explizite Deklaration KI-gestützter Entwicklung (D-095): starke
+ * Formulierungen in Kurzbeschreibung/Langtext, Negationen ausgeschlossen.
+ * Kein Score-Feld und kein Ranking-Signal (D-028 bleibt) – die Erkennung
+ * steuert nur, ob der Neutralitäts-Hinweis (Owner-Zitat) angezeigt wird.
+ * Der Tag "Entity Logic(AI)" zählt nicht (Kreaturen-Logik, D-028).
+ */
+const AI_SUPPORT_PATTERNS: RegExp[] = [
+  /\bAI[- ]generated\b/gi,
+  /\bAI[- ]assisted\b/gi,
+  /\b(created|made|built|developed|written|coded|generated) with (the help of )?(AI|ChatGPT|Claude|GPT(?:[- ]?\d+)?)\b/gi,
+  /\bwith the help of (AI|ChatGPT|Claude)\b/gi,
+  /\bKI[- ]?(generiert|gestützt(?:e[nrms]?)?|gestuetzt(?:e[nrms]?)?|erstellt|unterstützt|unterstuetzt|assistiert)\b/gi,
+  /\bmit KI (erstellt|entwickelt|gebaut|gemacht|erzeugt)\b/gi,
+  /\b(durch|mithilfe von|mit Unterstützung von) KI\b/gi,
+];
+const AI_NEGATION_BEFORE = /(?:^|[\s,;:])((?:not|no|never|without|kein(?:e|en|er|em)?|ohne|nicht)\b[^.!?\n]{0,24})$/i;
+
+export function declaresAiSupportedDevelopment(text: string): boolean {
+  for (const pattern of AI_SUPPORT_PATTERNS) {
+    for (const match of text.matchAll(pattern)) {
+      const before = text.slice(Math.max(0, match.index - 40), match.index);
+      if (!AI_NEGATION_BEFORE.test(before)) return true;
+    }
+  }
+  return false;
+}
+
 export function matchesSideScope(side: string, scope: SideScope): boolean {
   const s = side.trim().toLowerCase();
   switch (scope) {
@@ -299,20 +331,11 @@ export interface ServerRequirementGroup<T> {
   mods: T[];
 }
 
-const SERVER_REQUIREMENT_META: Record<ServerRequirementKey, { label: string; hint: string }> = {
-  "server-only": {
-    label: "Nur auf dem Server",
-    hint: "Nur auf dem Server installieren – Clients brauchen diese Mod nicht.",
-  },
-  "server-and-client": {
-    label: "Server + Client",
-    hint: "Universal-Mods: auf Server und Client nutzen, damit sie vollständig wirken.",
-  },
-  "client-only": { label: "Nur auf dem Client", hint: "Client-Erweiterung für einen Server." },
-  unknown: {
-    label: "Ohne Angabe zur Seite",
-    hint: "Die ModDB nennt keine Seite; die Moddb-Seite der Mod prüfen.",
-  },
+const SERVER_REQUIREMENT_KEYS: Record<ServerRequirementKey, [StringKey, StringKey]> = {
+  "server-only": ["group.serverOnly.label", "group.serverOnly.hint"],
+  "server-and-client": ["group.serverAndClient.label", "group.serverAndClient.hint"],
+  "client-only": ["group.serverClientOnly.label", "group.serverClientOnly.hint"],
+  unknown: ["group.unknown.label", "group.unknown.hint"],
 };
 
 /**
@@ -330,26 +353,17 @@ export interface PlayerRequirementGroup<T> {
   mods: T[];
 }
 
-const PLAYER_REQUIREMENT_META: Record<PlayerRequirementKey, { label: string; hint: string }> = {
-  "client-only": {
-    label: "Nur Client",
-    hint: "Nur auf dem Client installieren – keine Server-Komponente nötig.",
-  },
-  universal: {
-    label: "Universal",
-    hint: "Läuft auf Client und Server – Clients brauchen diese Mods mit.",
-  },
-  unknown: {
-    label: "Ohne Angabe zur Seite",
-    hint: "Die ModDB nennt keine Seite; die Moddb-Seite der Mod prüfen.",
-  },
+const PLAYER_REQUIREMENT_KEYS: Record<PlayerRequirementKey, [StringKey, StringKey]> = {
+  "client-only": ["group.clientOnly.label", "group.clientOnly.hint"],
+  universal: ["group.universal.label", "group.universal.hint"],
+  unknown: ["group.unknown.label", "group.unknown.hint"],
 };
 
 /**
  * Gruppiert den Spielerkatalog in Client-only und Universal (D-089, Owner):
  * nur das offizielle `side`-Feld, gleiche Regeln wie bei den Server-Mods.
  */
-export function groupModsByPlayerRequirement<T extends { side: string }>(mods: readonly T[]): PlayerRequirementGroup<T>[] {
+export function groupModsByPlayerRequirement<T extends { side: string }>(mods: readonly T[], locale: Locale = "de"): PlayerRequirementGroup<T>[] {
   const buckets = new Map<PlayerRequirementKey, T[]>();
   for (const mod of mods) {
     const s = mod.side.trim().toLowerCase();
@@ -364,10 +378,15 @@ export function groupModsByPlayerRequirement<T extends { side: string }>(mods: r
   }
   return (["client-only", "universal", "unknown"] as PlayerRequirementKey[])
     .filter((key) => (buckets.get(key)?.length ?? 0) > 0)
-    .map((key) => ({ key, ...PLAYER_REQUIREMENT_META[key], mods: buckets.get(key) as T[] }));
+    .map((key) => ({
+      key,
+      label: translate(locale, PLAYER_REQUIREMENT_KEYS[key][0]),
+      hint: translate(locale, PLAYER_REQUIREMENT_KEYS[key][1]),
+      mods: buckets.get(key) as T[],
+    }));
 }
 
-export function groupModsByServerRequirement<T extends { side: string }>(mods: readonly T[]): ServerRequirementGroup<T>[] {
+export function groupModsByServerRequirement<T extends { side: string }>(mods: readonly T[], locale: Locale = "de"): ServerRequirementGroup<T>[] {
   const buckets = new Map<ServerRequirementKey, T[]>();
   for (const mod of mods) {
     const s = mod.side.trim().toLowerCase();
@@ -382,7 +401,12 @@ export function groupModsByServerRequirement<T extends { side: string }>(mods: r
   }
   return (["server-only", "server-and-client", "client-only", "unknown"] as ServerRequirementKey[])
     .filter((key) => (buckets.get(key)?.length ?? 0) > 0)
-    .map((key) => ({ key, ...SERVER_REQUIREMENT_META[key], mods: buckets.get(key) as T[] }));
+    .map((key) => ({
+      key,
+      label: translate(locale, SERVER_REQUIREMENT_KEYS[key][0]),
+      hint: translate(locale, SERVER_REQUIREMENT_KEYS[key][1]),
+      mods: buckets.get(key) as T[],
+    }));
 }
 
 function ageDays(lastReleased: string | null, now: Date): number | null {

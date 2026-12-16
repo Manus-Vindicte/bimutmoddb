@@ -72,6 +72,7 @@ export default function AdminSecurityPage() {
 function CaseTransitionButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className="inline-flex items-center rounded-md border border-border-strong bg-surface px-2.5 py-1 text-fluid-xs font-medium text-ink hover:bg-surface-raised"
     >

@@ -91,7 +91,7 @@ export function ModIntake({ backLabel }: { backLabel: string }) {
         <form className="space-y-row-lg" onSubmit={submit}>
           <div>
             <h2 className="text-fluid-lg font-semibold">Modpaket einreichen</h2>
-            <p className="mt-row-xs text-fluid-sm text-ink-secondary">Die Datei wird ausschließlich in diesem Browser gespeichert. Es findet kein Upload zu einem Server oder zur Vintage Story ModDB statt.</p>
+            <p className="mt-row-sm text-fluid-sm text-ink-secondary">Die Datei wird ausschließlich in diesem Browser gespeichert. Es findet kein Upload zu einem Server oder zur Vintage Story ModDB statt.</p>
           </div>
 
           <Field label="Modname" required>
@@ -110,7 +110,7 @@ export function ModIntake({ backLabel }: { backLabel: string }) {
               <div className="flex flex-col items-center text-center">
                 <span className="mb-row-md inline-flex size-12 items-center justify-center rounded-full bg-accent/15 text-accent"><Upload className="size-5" aria-hidden /></span>
                 <p className="font-medium">Modpaket hier ablegen</p>
-                <p className="mt-row-xs text-fluid-xs text-ink-muted">ZIP-Archiv oder DLL · bis {formatBytes(MAX_MOD_PACKAGE_BYTES)}</p>
+                <p className="mt-row-sm text-fluid-xs text-ink-muted">ZIP-Archiv oder DLL · bis {formatBytes(MAX_MOD_PACKAGE_BYTES)}</p>
                 <Button type="button" className="mt-row-md" onClick={() => fileInput.current?.click()}>Datei auswählen</Button>
               </div>
             ) : (

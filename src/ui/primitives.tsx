@@ -51,7 +51,7 @@ const badgeTone: Record<BadgeTone, string> = {
 
 export function Badge({ tone = "neutral", className, children, title }: { tone?: BadgeTone; className?: string; children: ReactNode; title?: string }) {
   return (
-    <span title={title} className={cx("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-fluid-2xs font-semibold whitespace-nowrap", badgeTone[tone], className)}>
+    <span title={title} className={cx("inline-flex items-center gap-row-sm rounded-full border px-2.5 py-row-xs text-fluid-2xs font-semibold whitespace-nowrap", badgeTone[tone], className)}>
       {children}
     </span>
   );
@@ -71,7 +71,7 @@ export function StatusDot({ state }: { state: "ok" | "warn" | "error" | "idle" }
   return (
     <span
       aria-hidden
-      className={cx("inline-block size-2 rounded-full", state === "ok" && "bg-[var(--success)]", state === "warn" && "bg-[var(--warning)]", state === "error" && "bg-[var(--danger)]", state === "idle" && "bg-ink-muted")}
+      className={cx("inline-block size-2 rounded-full", state === "ok" && "bg-success", state === "warn" && "bg-warning", state === "error" && "bg-danger", state === "idle" && "bg-ink-muted")}
     />
   );
 }
@@ -151,7 +151,7 @@ export function StatBlock({
       className={cx(
         "rounded-md border px-pad-sm py-row-md transition-colors",
         isGlass
-          ? "glass-surface border-white/15 bg-white/10 text-[#f6f3ec] backdrop-blur-md hover:bg-white/[0.14]"
+          ? "glass-surface border-white/15 bg-white/10 text-hero-ink backdrop-blur-md hover:bg-white/[0.14]"
           : "border-border bg-surface text-ink shadow-[var(--shadow-card)]",
       )}
     >
@@ -193,10 +193,11 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
   );
 }
 
-export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
+export function EmptyState({ title, hint, action, headingLevel = "p" }: { title: string; hint?: string; action?: ReactNode; headingLevel?: "h1" | "h2" | "p" }) {
+  const TitleTag = headingLevel;
   return (
     <div className="rounded-lg border border-dashed border-border-strong bg-surface-raised/80 px-pad-md py-pad-lg text-center">
-      <p className="text-fluid-base font-medium text-ink-secondary">{title}</p>
+      <TitleTag className={cx("font-medium text-ink-secondary", headingLevel === "h1" ? "display-title text-fluid-2xl font-bold text-ink" : "text-fluid-base")}>{title}</TitleTag>
       {hint && <p className="mx-auto mt-1 max-w-md text-fluid-sm text-ink-muted">{hint}</p>}
       {action && <div className="mt-row-lg">{action}</div>}
     </div>
@@ -204,7 +205,7 @@ export function EmptyState({ title, hint, action }: { title: string; hint?: stri
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cx("animate-pulse rounded-md bg-[var(--skeleton)]", className)} />;
+  return <div aria-hidden className={cx("animate-pulse rounded-md bg-skeleton", className)} />;
 }
 
 /* ---------------- Formulare ---------------- */

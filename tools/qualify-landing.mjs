@@ -42,7 +42,7 @@ try {
       }
     }
   }
-  await page.locator('main a[href="/player-choice"]').click();
+  await page.locator('.landing-actions a[href="/player-choice"]').click();
   await page.waitForURL("**/player-choice");
   await page.getByRole("heading", { name: "Player Choice", level: 1 }).waitFor();
   writeFileSync(`${output}/choice-measurements.json`, JSON.stringify({ measurements, errors }, null, 2));

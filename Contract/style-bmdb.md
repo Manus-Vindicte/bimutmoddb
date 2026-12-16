@@ -38,11 +38,12 @@
 
 Alles ab 8 px ist strukturell und gehört auf die Token-Ebene.
 
-### 1.3 Die sieben Rhythmus-Tokens
+### 1.3 Die acht Rhythmus-Tokens (Minimum 2 px)
 
 | Token | balanced | compact | comfortable | Einsatz |
 | --- | --- | --- | --- | --- |
-| `--row-sm` | 4 px | 2 px | 6 px | Icon ↔ Text, Badge-intern, feinste Stapel |
+| `--row-xs` | 2 px | 2 px | 4 px | feinste Gruppen, Segmented-Inset, Mikro-Abstände (Minimum 2 px) |
+| `--row-sm` | 4 px | 2 px | 6 px | Icon ↔ Text, Badge-intern, feine Stapel |
 | `--row-md` | 8 px | 6 px | 12 px | Standard-Zeile/Stack in Karten, Label ↔ Wert |
 | `--row-lg` | 14 px | 10 px | 18 px | Absätze innerhalb einer Karte, größere Blöcke |
 | `--pad-sm` | 12 px | 8 px | 16 px | kompakte Karte, Input, dichte Zeile |
@@ -59,7 +60,9 @@ Dieselbe Leiter für alle strukturellen Abstände, unabhängig von der Dichte:
 
 | Token | Wert | Rolle |
 | --- | --- | --- |
+| `--space-05` | 2 px | Minimum-Token (Segmented Inset, Mikro-Offset) |
 | `--space-1` | 4 px | Mikro |
+| `--space-15` | 6 px | Kompakt-Chip, feiner Schritt |
 | `--space-2` | 8 px | Inline-Gap |
 | `--space-3` | 12 px | Komponenten-Gap |
 | `--space-4` | 16 px | Karten-Gap, Karten-Padding, Sidebar-Stack |
@@ -145,7 +148,7 @@ Jede Statusfarbe hat eine `-soft`-Variante für die Fläche. Paarung ist Pflicht
 | `warning` | `#876010` / `#f6ecd2` | `#dfb85c` / `#3d311e` | prüfen, unvollständig |
 | `danger` | `#a33a2a` / `#f7ded8` | `#e48e7e` / `#43231d` | Fehler, Low effort |
 | `trust` | `#6b4b9f` / `#e9e2f6` | `#b097e0` / `#2c2440` | Vertrauen/Moderation |
-| `ore` | `#ad6522` / `#f5e5d3` | `#df9e57` / `#40301d` | Mineral/Kupfer, redaktionell |
+| `ore` | `#96551a` / `#f5e5d3` | `#df9e57` / `#40301d` | Mineral/Kupfer, redaktionell |
 
 ### 2.3 Areale (Akzent pro Ansichtsfamilie, D-014)
 
@@ -171,7 +174,7 @@ Jede Statusfarbe hat eine `-soft`-Variante für die Fläche. Paarung ist Pflicht
 | `warning` auf `warning-soft` | 4.81 | 6.73 | AA |
 | `danger` auf `danger-soft` | 5.13 | 5.66 | AA |
 | `trust` auf `trust-soft` | 5.32 | 5.82 | AA |
-| `ore` auf `ore-soft` | **3.65** | 5.53 | **Light verfehlt AA** (offener Punkt, §4) |
+| `ore` auf `ore-soft` | **4.72** | 5.53 | AA (D-097: von `#ad6522` auf `#96551a`) |
 
 ### 2.5 Regeln
 
@@ -280,11 +283,11 @@ Grundsatz: Das Roh-HTML liefert nur Struktur und Inhalt. Jede fremde Gestaltung 
 
 ## 4. Offene Punkte (dokumentierte Abweichungen)
 
-| # | Befund | Ort | Vorschlag |
+| # | Befund | Ort | Status |
 | --- | --- | --- | --- |
-| 1 | `ore` auf `ore-soft` erreicht im Light-Theme nur **3.65:1** (AA verlangt 4.5). | `tokens.css` `--ore: #ad6522` | `--ore: #96551a` → 4.72 auf `ore-soft`, 5.15 auf `bg`; Kontrast bleibt Kupfer. Entscheidung im Decision Log. |
-| 2 | Ein harter Hex-Wert außerhalb `tokens.css`. | `primitives.tsx:151` (`text-[#f6f3ec]`, Hero-Glas) | In Token überführen (`--hero-ink`), sobald der Hero wieder angefasst wird. Der frühere No-Logo-Verlauf in `live-mod-card.tsx` nutzt jetzt `from-surface-raised via-surface to-surface-raised` (D-054). |
-| 3 | Zwei Textgrößen unterhalb der Skala (`10px`, `11px`). | `shells.tsx:87`, `project-card.tsx:98` | Entweder `3xs`-Token einführen oder auf `2xs` heben. |
+| 1 | `ore` auf `ore-soft` im Light-Theme. | `tokens.css` `--ore: #96551a` | **Behoben (D-097):** 4.72:1 auf `ore-soft`, 5.15:1 auf `bg` (AA erfüllt). |
+| 2 | Harter Hex-Wert außerhalb `tokens.css`. | `tokens.css` `--hero-ink`, `primitives.tsx` `text-hero-ink` | **Behoben (D-097):** über Semantik-Token `--hero-ink` geführt. |
+| 3 | Textgrößen unterhalb der Skala. | `tokens.css` `--text-3xs` | **Behoben (D-074):** `text-fluid-3xs` (10 px) für Mikro-Badges/Zähler. |
 | 4 | `compact` friert `2xl` bei 24 px ein, während balanced/comfortable fluid sind. | `tokens.css` | Bewusst (dichte Tabellen), nur ändern wenn Dichte-Tests angepasst werden. |
 
 ---

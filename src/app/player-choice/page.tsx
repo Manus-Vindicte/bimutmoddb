@@ -21,7 +21,10 @@ export default function PlayerChoicePage() {
       <div className="space-y-gap-page">
         <header className="flex flex-wrap items-end justify-between gap-row-md">
           <div>
-            <p className="eyebrow">Community-Entdeckung</p>
+            <p className="mb-1.5 inline-flex items-center gap-2 text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">
+              <span aria-hidden className="inline-block h-px w-5 bg-accent" />
+              Community-Entdeckung
+            </p>
             <h1 className="display-title text-fluid-3xl font-bold leading-[var(--lh-tight)]">Player Choice</h1>
             <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">
               Spieler begründen ihre Empfehlungen. Was läuft gut? Was stört im Spiel?

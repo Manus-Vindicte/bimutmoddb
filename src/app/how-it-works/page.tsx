@@ -23,7 +23,10 @@ export default function HowItWorksPage() {
 
       <section className="mb-gap-page grid gap-gap-card rounded-xl border border-accent/40 bg-accent-soft/40 p-pad-md sm:grid-cols-[1fr_auto] sm:items-center" aria-labelledby="player-choice-heading">
         <div>
-          <p className="eyebrow">Community-Entdeckung</p>
+          <p className="mb-1.5 inline-flex items-center gap-2 text-fluid-2xs font-semibold uppercase tracking-[0.12em] text-accent">
+            <span aria-hidden className="inline-block h-px w-5 bg-accent" />
+            Community-Entdeckung
+          </p>
           <h2 id="player-choice-heading" className="display-title text-fluid-2xl font-bold">Player Choice</h2>
           <p className="mt-1 max-w-prose text-fluid-sm text-ink-secondary">Sieh, was Spieler empfehlen, welche Aspekte ihnen wichtig sind und welche Trade-offs sie erlebt haben. Community-Rankings bleiben von redaktionellen Empfehlungen getrennt.</p>
         </div>

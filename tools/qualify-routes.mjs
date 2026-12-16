@@ -12,14 +12,17 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const BASE = process.argv[2] ?? "http://localhost:20020";
+const MODE = process.argv[3] ?? (BASE.includes(":20019") ? "dev" : "production");
 const MANIFEST = path.resolve(".next/server/app-paths-manifest.json");
 const OUT = path.resolve("evidence/routes");
+const PROD_GATED_ROUTE = /^\/(?:admin|demo)(?:\/|$)/;
 const DYNAMIC_SAMPLES = {
   "/collections/[slug]": "/collections/beleuchtung-stimmung",
   "/creators/[handle]": "/creators/steinmetzin",
   "/evidence/[id]": "/evidence/ev5",
   "/modpacks/[slug]": "/modpacks/neuanfang-ueberlebenspaket",
   "/mods/[slug]": "/mods/grubenlampe-plus",
+  "/server-projects/[slug]": "/server-projects/cb",
   "/studio/drafts/[id]": "/studio/drafts/d1",
   "/studio/releases/[id]": "/studio/releases/r3",
   "/teams/[slug]": "/teams/grubenlicht-kollektiv",
@@ -62,8 +65,20 @@ for (const route of routes) {
   page.on("console", onConsole);
   try {
     const response = await page.goto(`${BASE}${route}`, { waitUntil: "networkidle", timeout: 30000 });
+    const status = response?.status() ?? null;
+    const expectedProdGate404 = MODE === "production" && status === 404 && PROD_GATED_ROUTE.test(route);
+    const relevantErrors = expectedProdGate404
+      ? errors.filter((e) => !/Failed to load resource: the server responded with a status of 404/i.test(e))
+      : errors;
     const hasMain = await page.locator("main").count() > 0;
-    results.push({ route, status: response?.status() ?? null, hasMain, errors, pass: response?.status() === 200 && hasMain && errors.length === 0 });
+    results.push({
+      route,
+      status,
+      ...(expectedProdGate404 ? { gated404: true } : {}),
+      hasMain,
+      errors: relevantErrors,
+      pass: (status === 200 || expectedProdGate404) && hasMain && relevantErrors.length === 0,
+    });
   } catch (error) {
     results.push({ route, status: null, hasMain: false, errors: [...errors, String(error).slice(0, 300)], pass: false });
   } finally {

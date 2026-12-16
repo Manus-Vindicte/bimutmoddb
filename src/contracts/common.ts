@@ -29,17 +29,25 @@ export interface ApiError {
     | "forbidden"
     | "validation"
     | "unavailable"
+    | "rate_limited"
     | "budget_blocked"
     | "unknown";
   message: string;
+  retryAfterSeconds?: number;
 }
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
 export const ok = <T>(data: T): Result<T> => ({ ok: true, data });
-export const err = (code: ApiError["code"], message: string): Result<never> => ({
+export const err = (
+  code: ApiError["code"],
+  message: string,
+  extra?: { retryAfterSeconds?: number },
+): Result<never> => ({
   ok: false,
-  error: { code, message },
+  error: extra?.retryAfterSeconds !== undefined
+    ? { code, message, retryAfterSeconds: extra.retryAfterSeconds }
+    : { code, message },
 });
 
 /** Feature-/Modul-Fähigkeit eines Projekts oder Systems. */

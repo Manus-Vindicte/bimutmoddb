@@ -20,7 +20,7 @@ import { Badge, Button, Card, EmptyState, type BadgeTone, cx } from "@/ui/primit
 export function RoleHint() {
   const { t } = useI18n();
   return (
-    <Card className="flex flex-wrap items-center gap-row-md border-[var(--warning)] bg-warning-soft p-pad-sm">
+    <Card className="flex flex-wrap items-center gap-row-md border-warning bg-warning-soft p-pad-sm">
       <Badge tone="warning">Demo-Rolle</Badge>
       <p className="max-w-prose text-fluid-sm text-ink-secondary">{t("admin.roleHint")}</p>
       <Link href="/login" className="ml-auto text-fluid-sm font-semibold text-warning underline underline-offset-2 hover:no-underline">
@@ -35,7 +35,7 @@ export function RoleHint() {
 export function ActionError({ error, onDismiss }: { error: string | null; onDismiss?: () => void }) {
   if (!error) return null;
   return (
-    <div role="alert" className="flex items-start justify-between gap-row-md rounded-md border border-[var(--danger-soft)] bg-danger-soft px-pad-sm py-row-md">
+    <div role="alert" className="flex items-start justify-between gap-row-md rounded-md border border-danger-soft bg-danger-soft px-pad-sm py-row-md">
       <p className="text-fluid-sm text-danger">{error}</p>
       {onDismiss && (
         <Button variant="ghost" size="sm" onClick={onDismiss} aria-label="Fehler ausblenden">×</Button>

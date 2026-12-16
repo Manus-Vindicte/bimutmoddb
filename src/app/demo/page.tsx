@@ -7,6 +7,7 @@ export default function DemoPage() {
   return (
     <PublicShell>
       <SectionHeading
+        as="h1"
         title="Was ist hier los?"
         sub="Erklärung der Demo-Umgebung, ihrer Grenzen und des Zurücksetzens."
       />

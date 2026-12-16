@@ -12,6 +12,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
     return (
       <PublicShell wide>
         <EmptyState
+          headingLevel="h1"
           title="Noch keine öffentlichen Kollektionen"
           hint="Bismut zeigt hier keine Beispiel-Sammlungen. Öffentliche Kollektionen erscheinen, sobald Creator:innen sie veröffentlichen."
         />

@@ -12,6 +12,7 @@ export default async function ModpacksPage({ searchParams }: { searchParams: Pro
     return (
       <PublicShell wide>
         <EmptyState
+          headingLevel="h1"
           title="Noch keine öffentlichen Modpacks"
           hint="Bismut zeigt hier keine Beispiel-Pakete oder erfundenen Kennzahlen. Modpacks erscheinen, sobald Creator:innen sie veröffentlichen."
         />

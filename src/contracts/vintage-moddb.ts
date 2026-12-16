@@ -40,6 +40,21 @@ export const VintageModTagsResponseSchema = z.object({
   tags: z.array(VintageModTagSchema).optional().default([]),
 }).passthrough();
 
+export const VintageGameVersionSchema = z.object({
+  tagid: z.number().int(),
+  name: z.string().trim().min(1),
+});
+
+export const VintageGameVersionsResponseSchema = z.object({
+  statuscode: z.union([z.string(), z.number()]),
+  gameversions: z.array(VintageGameVersionSchema).optional().default([]),
+}).passthrough();
+
+export type VintageGameVersion = {
+  id: number;
+  name: string;
+};
+
 export const VintageModReleaseSchema = z.object({
   releaseid: z.number().int().positive(),
   modversion: z.string().optional().default("Unbekannt"),
@@ -64,14 +79,40 @@ export const VintageModDetailSchema = VintageModSummarySchema.extend({
   sourcecodeurl: nullableText,
   issuetrackerurl: nullableText,
   wikiurl: nullableText,
+  created: nullableText,
+  lastmodified: nullableText,
   releases: z.array(VintageModReleaseSchema).optional().default([]),
   screenshots: z.array(VintageModScreenshotSchema).optional().default([]),
+  dependencies: z.array(z.unknown()).optional().default([]),
 }).passthrough();
 
 export const VintageModDetailResponseSchema = z.object({
   statuscode: z.union([z.string(), z.number()]),
   mod: VintageModDetailSchema.optional(),
 }).passthrough();
+
+export const VintageCommentSchema = z.object({
+  commentid: z.number().int().positive(),
+  assetid: z.number().int().nonnegative(),
+  userid: z.number().int().nonnegative().optional().default(0),
+  text: z.string().optional().default(""),
+  created: nullableText,
+  lastmodified: nullableText,
+}).passthrough();
+
+export const VintageCommentsResponseSchema = z.object({
+  statuscode: z.union([z.string(), z.number()]),
+  comments: z.array(VintageCommentSchema).optional().default([]),
+}).passthrough();
+
+export type VintageComment = {
+  commentid: number;
+  assetid: number;
+  userid: number;
+  text: string;
+  created: string | null;
+  lastmodified: string | null;
+};
 
 export type VintageModSummary = {
   id: number;

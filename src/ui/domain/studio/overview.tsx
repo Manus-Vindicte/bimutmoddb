@@ -30,7 +30,7 @@ export function StudioOverview() {
       <SpotlightBox className="flex flex-wrap items-center justify-between gap-row-md rounded-xl border border-accent/30 bg-accent/5 p-pad-md">
         <div>
           <h2 className="text-fluid-base font-semibold">Ein Mod beginnt mit deinem Paket</h2>
-          <p className="mt-row-xs max-w-prose text-fluid-sm text-ink-secondary">ZIP oder DLL lokal einlesen und als Entwurf für Beschreibung, Medien und Release vorbereiten.</p>
+          <p className="mt-row-sm max-w-prose text-fluid-sm text-ink-secondary">ZIP oder DLL lokal einlesen und als Entwurf für Beschreibung, Medien und Release vorbereiten.</p>
         </div>
         <Link href="/studio/ingest" className={buttonClass("primary")}>Mod einreichen <span aria-hidden>→</span></Link>
       </SpotlightBox>

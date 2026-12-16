@@ -11,7 +11,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           Der Demo-Zustand bleibt erhalten. Wenn der Fehler anhält, kann die Demo zurückgesetzt werden (Demo-Banner).
         </p>
         <p className="mt-2 font-mono text-fluid-2xs text-ink-muted">{error.message}</p>
-        <div className="mt-pad-sm"><Button onClick={reset}>Erneut versuchen</Button></div>
+        <div className="mt-pad-sm"><Button type="button" onClick={reset}>Erneut versuchen</Button></div>
       </Card>
     </PublicShell>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeVintageMod, effectiveSide, groupModsByPlayerRequirement, groupModsByServerRequirement, inferSideFromText, matchesSideScope, type VintageModForAnalysis } from "@/services/mod-quality";
+import { analyzeVintageMod, declaresAiSupportedDevelopment, effectiveSide, groupModsByPlayerRequirement, groupModsByServerRequirement, inferSideFromText, matchesSideScope, type VintageModForAnalysis } from "@/services/mod-quality";
 
 const base: VintageModForAnalysis = {
   name: "Better Example",
@@ -262,6 +262,23 @@ describe("side inference from text (D-032)", () => {
     expect(analysis.side.adjusted).toBe(true);
     expect(analysis.side.isServerOnly).toBe(true);
     expect(analysis.side.evidence.join(" ")).toContain("Server-side");
+  });
+});
+
+describe("explicit AI-support declaration detection (D-095)", () => {
+  it("detects strong self-declarations in summary or description", () => {
+    expect(declaresAiSupportedDevelopment("Experimental AI-generated harvesting compatibility workaround")).toBe(true);
+    expect(declaresAiSupportedDevelopment("An AI assisted update of this mod")).toBe(true);
+    expect(declaresAiSupportedDevelopment("Created with the help of AI")).toBe(true);
+    expect(declaresAiSupportedDevelopment("Mit KI erstellt und von Hand geprüft")).toBe(true);
+    expect(declaresAiSupportedDevelopment("KI-gestützte Entwicklung, Verantwortung bleibt beim Autor")).toBe(true);
+  });
+  it("ignores negations, gameplay AI and the Entity Logic tag meaning", () => {
+    expect(declaresAiSupportedDevelopment("Not AI-generated – 100% hand made")).toBe(false);
+    expect(declaresAiSupportedDevelopment("No AI was used for this mod")).toBe(false);
+    expect(declaresAiSupportedDevelopment("Smarter pet AI controls your animals")).toBe(false);
+    expect(declaresAiSupportedDevelopment("Adds Entity Logic(AI) creatures to the world")).toBe(false);
+    expect(declaresAiSupportedDevelopment("A plain survival expansion")).toBe(false);
   });
 });
 

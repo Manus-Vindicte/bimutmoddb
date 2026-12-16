@@ -48,7 +48,7 @@ export function ReviewThread({ project }: { project: ProjectDetail }) {
   return (
     <section aria-label={t("project.details.reviews")}>
       <div className="mb-row-lg flex items-center justify-between">
-        <h3 className="text-fluid-lg font-semibold">{t("project.details.reviews")} ({reviews.length})</h3>
+        <h2 className="text-fluid-lg font-semibold">{t("project.details.reviews")} ({reviews.length})</h2>
         <Button variant="primary" size="sm" onClick={() => setModal(true)}>
           <MessageSquarePlus className="size-4" aria-hidden /> {t("review.write")}
         </Button>
@@ -149,6 +149,7 @@ export function ReviewModal({ open, onClose, projectId }: { open: boolean; onClo
             {([1, 2, 3, 4, 5] as const).map((n) => (
               <button
                 key={n}
+                type="button"
                 onClick={() => setRating(n)}
                 aria-pressed={rating === n}
                 className={cx("size-9 rounded-md border text-fluid-sm font-semibold", rating === n ? "border-transparent bg-accent text-accent-ink" : "border-border-strong hover:bg-surface-raised")}

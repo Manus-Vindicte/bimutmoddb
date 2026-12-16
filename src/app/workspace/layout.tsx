@@ -12,6 +12,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
     return (
       <PublicShell>
         <EmptyState
+          headingLevel="h1"
           title="Anmeldung erforderlich"
           hint="Der persönliche Arbeitsbereich braucht eine Bismut-Web-Sitzung. Echte Sitzungen sind in dieser Umgebung nicht konfiguriert – Beispiel-Bibliothek und Demo-Meldungen werden nicht angezeigt."
         />

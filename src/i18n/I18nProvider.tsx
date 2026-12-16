@@ -22,12 +22,18 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const stored = window.localStorage.getItem(LOCALE_KEY);
-    if (stored === "de" || stored === "en") setLocaleState(stored);
+    if (stored === "de" || stored === "en") {
+      setLocaleState(stored);
+      // Cookie mit dem lokalen Stand abgleichen, damit Server-Komponenten
+      // dieselbe Sprache rendern (D-096).
+      document.cookie = `bismut-locale=${stored}; path=/; max-age=31536000; samesite=lax`;
+    }
   }, []);
 
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l);
     window.localStorage.setItem(LOCALE_KEY, l);
+    document.cookie = `bismut-locale=${l}; path=/; max-age=31536000; samesite=lax`;
     document.documentElement.lang = l;
   }, []);
 

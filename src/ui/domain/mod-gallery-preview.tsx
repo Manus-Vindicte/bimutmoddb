@@ -30,7 +30,7 @@ export function ModGalleryPreview({ items }: { items: LightboxImage[] }) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={current.src} alt={current.alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-overlay/70 px-2 py-0.5 text-fluid-2xs font-semibold text-ink">
+          <span className="pointer-events-none absolute right-3 top-3 rounded-full border border-border bg-surface/90 px-2 py-0.5 text-fluid-2xs font-semibold tabular-nums text-ink backdrop-blur-sm">
             {active + 1} / {items.length}
           </span>
           <span className="pointer-events-none absolute inset-0 grid place-items-center bg-overlay/30 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">

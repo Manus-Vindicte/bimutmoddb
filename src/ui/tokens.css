@@ -14,11 +14,13 @@
   --radius-lg: 20px;
   --radius-xl: 28px;
 
-  /* ---------- Spacing-Skala (PT-BMD-005) ----------
-   * Eine kanonische Leiter für alle strukturellen Abstände: 4, 8, 12, 16,
+  /* ---------- Spacing-Skala (PT-BMD-005, Minimum 2 px) ----------
+   * Eine kanonische Leiter für alle strukturellen Abstände: 2, 4, 6, 8, 12, 16,
    * 20, 24, 32, 48 px. Layout nutzt diese Skala fest (dichteunabhängig),
-   * Inhalts-Rhythmus (--row-*) bleibt dichteabhängig darunter. */
+   * Inhalts-Rhythmus (--row-*) bleibt dichteabhängig gestaffelt darunter. */
+  --space-05: 2px;
   --space-1: 4px;
+  --space-15: 6px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
@@ -81,6 +83,7 @@
   --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.24);
   /* Deckender Ersatz für Hero-Glas bei reduced-transparency / no-blur */
   --hero-solid: #172a22;
+  --hero-ink: #f6f3ec;
 
   /* Fluid Motion Curves & Durations (respektieren prefers-reduced-motion) */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -93,6 +96,7 @@
 /* ---------- Density ---------- */
 :root,
 [data-density="balanced"] {
+  --row-xs: 2px;
   --row-sm: 4px;
   --row-md: 8px;
   --row-lg: 14px;
@@ -104,6 +108,7 @@
 }
 
 [data-density="compact"] {
+  --row-xs: 2px;
   --row-sm: 2px;
   --row-md: 6px;
   --row-lg: 10px;
@@ -121,6 +126,7 @@
 }
 
 [data-density="comfortable"] {
+  --row-xs: 4px;
   --row-sm: 6px;
   --row-md: 12px;
   --row-lg: 18px;
@@ -175,7 +181,7 @@
   --danger-soft: #f7ded8;
   --trust: #6b4b9f;
   --trust-soft: #e9e2f6;
-  --ore: #ad6522;           /* Kupfer */
+  --ore: #96551a;           /* Kupfer (AA 4.72:1 auf ore-soft) */
   --ore-soft: #f5e5d3;
   --skeleton: #e6e2d9;
   --shadow-card: 0 1px 2px rgba(25, 24, 20, 0.04), 0 6px 18px -6px rgba(25, 24, 20, 0.07);

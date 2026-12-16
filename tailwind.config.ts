@@ -49,6 +49,8 @@ const config: Config = {
         "trust-soft": "var(--trust-soft)",
         ore: "var(--ore)",
         oresoft: "var(--ore-soft)",
+        "hero-ink": "var(--hero-ink)",
+        skeleton: "var(--skeleton)",
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
@@ -61,6 +63,9 @@ const config: Config = {
         xl: "var(--radius-xl)",
       },
       spacing: {
+        "space-05": "var(--space-05)",
+        "space-15": "var(--space-15)",
+        "row-xs": "var(--row-xs)",
         "row-sm": "var(--row-sm)",
         "row-md": "var(--row-md)",
         "row-lg": "var(--row-lg)",

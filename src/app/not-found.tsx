@@ -7,9 +7,15 @@ export default function NotFound() {
     <PublicShell>
       <div className="py-gap-page">
         <EmptyState
+          headingLevel="h1"
           title="Seite nicht gefunden"
-          hint="Diese Route existiert nicht in der konzeptuellen Struktur (siehe docs/ROUTE_REGISTRY.md)."
-          action={<Link href="/" className={buttonClass("secondary", "sm")}>Zur Startseite</Link>}
+          hint="Diese Adresse existiert nicht oder wurde verschoben."
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href="/" className={buttonClass("secondary", "sm")}>Zur Startseite</Link>
+              <Link href="/mods" className={buttonClass("primary", "sm")}>Mods entdecken</Link>
+            </div>
+          }
         />
       </div>
     </PublicShell>

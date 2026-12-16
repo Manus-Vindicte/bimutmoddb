@@ -50,6 +50,7 @@ export default function AdminSourcesPage() {
                   {ALL_TRUSTS.filter((x) => x !== s.trust).map((x) => (
                     <button
                       key={x}
+                      type="button"
                       onClick={() => act(s.id, x)}
                       className="inline-flex items-center rounded-md border border-border-strong bg-surface px-2.5 py-1 text-fluid-xs font-medium text-ink hover:bg-surface-raised"
                       title={`${t("admin.source.trust")} wechseln`}

@@ -132,11 +132,11 @@ export function DemoBanner({ wide }: { wide?: boolean }) {
           <Link href="/demo" className="underline underline-offset-2 hover:no-underline">{t("nav.demo")}</Link>
           {confirming ? (
             <>
-              <button className="font-semibold underline underline-offset-2" onClick={() => { resetDemoState(); setConfirming(false); }}>{t("common.confirm")}</button>
-              <button className="underline underline-offset-2" onClick={() => setConfirming(false)}>{t("common.cancel")}</button>
+              <button type="button" className="font-semibold underline underline-offset-2" onClick={() => { resetDemoState(); setConfirming(false); }}>{t("common.confirm")}</button>
+              <button type="button" className="underline underline-offset-2" onClick={() => setConfirming(false)}>{t("common.cancel")}</button>
             </>
           ) : (
-            <button className="inline-flex items-center gap-1 underline underline-offset-2 hover:no-underline" onClick={() => setConfirming(true)}>
+            <button type="button" className="inline-flex items-center gap-1 underline underline-offset-2 hover:no-underline" onClick={() => setConfirming(true)}>
               <RotateCcw className="size-3" aria-hidden /> {t("demo.reset")}
             </button>
           )}
@@ -164,35 +164,38 @@ export function ThemeControls({ dense }: { dense?: boolean }) {
   ];
 
   return (
-    <div className={cx("flex items-center gap-1.5", dense ? "flex-nowrap text-fluid-xs" : "flex-wrap text-fluid-sm")}>
-      <div role="group" aria-label={t("settings.theme")} className="flex items-center gap-0.5 rounded-full border border-border bg-surface-raised/80 p-0.5">
+    <div className={cx("flex items-center gap-space-15", dense ? "flex-nowrap text-fluid-xs" : "flex-wrap text-fluid-sm")}>
+      <div role="group" aria-label={t("settings.theme")} className="flex items-center gap-row-xs rounded-full border border-border bg-surface-raised/80 p-row-xs">
         {themeOpts.map(({ key, icon: Icon, label }) => (
           <button
             key={key}
+            type="button"
             onClick={() => setTheme(key)}
             aria-pressed={theme === key}
             title={t(label)}
-            className={cx("fluid-press rounded-full p-1.5", theme === key ? "bg-accent-soft text-accent shadow-sm" : "text-ink-muted hover:text-ink")}
+            className={cx("fluid-press rounded-full p-space-15", theme === key ? "bg-accent-soft text-accent shadow-sm" : "text-ink-muted hover:text-ink")}
           >
-            <Icon className="size-3.5" />
+            <Icon className="size-3.5" aria-hidden />
           </button>
         ))}
         <span className="sr-only">Aktiv: {resolvedTheme}</span>
       </div>
-      <div role="group" aria-label={t("settings.density")} className="flex items-center gap-0.5 rounded-full border border-border bg-surface-raised/80 p-0.5">
+      <div role="group" aria-label={t("settings.density")} className="flex items-center gap-row-xs rounded-full border border-border bg-surface-raised/80 p-row-xs">
         {densityOpts.map(({ key, icon: Icon, label }) => (
           <button
             key={key}
+            type="button"
             onClick={() => setDensity(key)}
             aria-pressed={density === key}
             title={t(label)}
-            className={cx("fluid-press rounded-full p-1.5", density === key ? "bg-accent-soft text-accent shadow-sm" : "text-ink-muted hover:text-ink")}
+            className={cx("fluid-press rounded-full p-space-15", density === key ? "bg-accent-soft text-accent shadow-sm" : "text-ink-muted hover:text-ink")}
           >
-            <Icon className="size-3.5" />
+            <Icon className="size-3.5" aria-hidden />
           </button>
         ))}
       </div>
       <button
+        type="button"
         onClick={() => setLocale(locale === "de" ? "en" : "de")}
         title={t("settings.language")}
         className="fluid-press inline-flex items-center gap-1 rounded-full border border-border bg-surface-raised/80 px-2.5 py-1 text-fluid-xs font-medium text-ink-secondary hover:text-ink whitespace-nowrap"

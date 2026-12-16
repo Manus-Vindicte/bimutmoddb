@@ -126,7 +126,7 @@ export function ModDescription({
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-2">
       <div ref={clamp} id={bodyId} data-expanded={expanded} className="mod-description-clamp">
         <div
           ref={container}
@@ -146,7 +146,7 @@ export function ModDescription({
           dangerouslySetInnerHTML={{ __html: html }}
         />
         {collapsible && !expanded && (
-          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface to-transparent" />
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface to-transparent" />
         )}
       </div>
       {collapsible && (
@@ -161,9 +161,9 @@ export function ModDescription({
           {expanded ? collapseLabel : expandLabel}
         </button>
       )}
-      {(expanded || !collapsible) && footer}
+      {(expanded || !collapsible) && footer ? <div key="desc-footer">{footer}</div> : null}
       <MediaLightbox images={images} index={index} onClose={() => setIndex(null)} onIndexChange={setIndex} />
-    </>
+    </div>
   );
 }
 

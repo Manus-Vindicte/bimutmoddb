@@ -15,21 +15,24 @@ import { MediaGallery } from "@/ui/domain/media-gallery";
 import { sideLabel } from "@/ui/domain/mod-side-label";
 import { buildMediaProxyPath } from "@/services/media-url";
 import { getVintageMod } from "@/services/vintage-moddb";
-import { analyzeVintageMod, effectiveSide, type ModQualityAnalysis } from "@/services/mod-quality";
+import { analyzeVintageMod, declaresAiSupportedDevelopment, effectiveSide, type ModQualityAnalysis } from "@/services/mod-quality";
 import { gitPreflight } from "@/services/git-preflight";
 import type { VintageModScreenshot } from "@/contracts/vintage-moddb";
+import type { Locale } from "@/contracts/common";
+import type { StringKey } from "@/i18n/de";
+import { getServerLocale, translate } from "@/i18n/translate";
 
 export const metadata: Metadata = { title: "Vintage ModDB Mod-Detail" };
 
 /** Tab-Reihenfolge nach der Owner-Referenz (D-069). */
 const TABS = [
-  { key: "overview", label: "Übersicht" },
-  { key: "versions", label: "Versionen" },
-  { key: "gallery", label: "Galerie" },
-  { key: "community", label: "Community" },
-  { key: "intelligence", label: "Intelligence" },
-  { key: "dependencies", label: "Abhängigkeiten" },
-] as const;
+  { key: "overview", labelKey: "detail.tab.overview" },
+  { key: "versions", labelKey: "detail.tab.versions" },
+  { key: "gallery", labelKey: "detail.tab.gallery" },
+  { key: "community", labelKey: "detail.tab.community" },
+  { key: "intelligence", labelKey: "detail.tab.intelligence" },
+  { key: "dependencies", labelKey: "detail.tab.dependencies" },
+] as const satisfies readonly { key: string; labelKey: StringKey }[];
 
 /** Alte Links bleiben gueltig (vor D-069: description / player-choice / releases / quality). */
 const TAB_ALIASES: Record<string, (typeof TABS)[number]["key"]> = {
@@ -75,41 +78,48 @@ const EXPERIENCE_ASPECTS = ["Fun", "Balance", "Performance", "Mehrspieler", "Kom
  * beitrags, Community-Qualitaet und eine rein informative Zuverlaessigkeit.
  * KI-Erstellung wird nicht automatisch bewertet (D-028).
  */
-function QualityAnalysisPanel({ analysis, authors }: { analysis: ModQualityAnalysis; authors: string[] }) {
+const PART_LABEL_KEYS: Record<string, StringKey> = {
+  logo: "detail.part.logo", media: "detail.part.media", description: "detail.part.description",
+  links: "detail.part.links", meta: "detail.part.meta", interactions: "detail.part.interactions",
+  follows: "detail.part.follows", downloads: "detail.part.downloads", rating: "detail.part.rating",
+};
+
+function QualityAnalysisPanel({ analysis, authors, aiDeclared, locale }: { analysis: ModQualityAnalysis; authors: string[]; aiDeclared: boolean; locale: Locale }) {
   const { reliability, publicationQuality: publication, communityQuality: community } = analysis;
   const architect = authors.length > 0 ? authors.join(", ") : "ich";
 
   return (
     <div className="flex flex-col gap-4">
+      {aiDeclared && (
       <p className="flex items-start gap-2 text-fluid-xs leading-relaxed text-ink-muted">
         <Scale className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
         <span>
-          <strong className="font-semibold text-ink-secondary">Neutralität:</strong>{" "}
-          „Eine gute Idee überzeugt, egal wie sie entstanden ist. Und wenn sie nicht funktioniert,
-          ist die KI keine Ausrede. Sie hat mitgebaut. Der Architekt bin {architect}.“
+          <strong className="font-semibold text-ink-secondary">{translate(locale, "detail.neutralityLabel")}</strong>{" "}
+          {translate(locale, "detail.quote", { architect })}
         </span>
       </p>
+      )}
       <Card className="panel-pad">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Qualität des Veröffentlichungsbeitrags</h2>
+            <h2 className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">{translate(locale, "detail.quality.title")}</h2>
             <span className="flex items-center gap-1.5">
               {publication.lowEffort && (
-                <Badge tone="danger" title={publication.lowEffortReasons.join("; ")}>Low effort · kein Bild</Badge>
+                <Badge tone="danger" title={publication.lowEffortReasons.join("; ")}>{translate(locale, "card.lowEffortNoImage")}</Badge>
               )}
               <Badge tone="accent">{publication.score}/100</Badge>
             </span>
           </div>
-          <ProgressBar value={publication.score} label="Qualität des Veröffentlichungsbeitrags" />
-          <p className="text-fluid-2xs text-ink-muted">25% Profilbild · 25% weitere Medien · 50% Inhalt (Beschreibung, Links, Metadaten)</p>
+          <ProgressBar value={publication.score} label={translate(locale, "detail.quality.title")} />
+          <p className="text-fluid-2xs text-ink-muted">{translate(locale, "detail.quality.sub")}</p>
           {publication.lowEffort && (
             <p className="text-fluid-2xs leading-relaxed text-danger">
-              Ohne Bild ist der Beitrag auf 35/100 gedeckelt: {publication.lowEffortReasons.join(" · ")}.
+              {translate(locale, "detail.lowEffortCap")} {publication.lowEffortReasons.join(" · ")}.
             </p>
           )}
           <ul className="flex flex-col gap-0.5 text-fluid-2xs text-ink-muted" aria-label="Teilwerte der Veröffentlichungsqualität">
             {publication.parts.map((part) => (
-              <li key={part.key}>· {part.label} ({part.weight}%): {part.score === null ? "keine Daten" : Math.round(part.score)}</li>
+              <li key={part.key}>· {PART_LABEL_KEYS[part.key] ? translate(locale, PART_LABEL_KEYS[part.key]) : part.label} ({part.weight}%): {part.score === null ? translate(locale, "detail.noData") : Math.round(part.score)}</li>
             ))}
           </ul>
         </div>
@@ -118,18 +128,16 @@ function QualityAnalysisPanel({ analysis, authors }: { analysis: ModQualityAnaly
       <Card className="panel-pad">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Community-Qualität</h2>
+            <h2 className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">{translate(locale, "detail.community.title")}</h2>
             <Badge tone="info">{community.score}/100</Badge>
           </div>
           <ul className="flex flex-col gap-0.5 text-fluid-2xs text-ink-muted" aria-label="Teilwerte der Community-Qualität">
             {community.parts.map((part) => (
-              <li key={part.key}>· {part.label} ({part.weight}%): {part.score === null ? "keine Bewertung in unserem System" : Math.round(part.score)}</li>
+              <li key={part.key}>· {PART_LABEL_KEYS[part.key] ? translate(locale, PART_LABEL_KEYS[part.key]) : part.label} ({part.weight}%): {part.score === null ? translate(locale, "detail.noRating") : Math.round(part.score)}</li>
             ))}
           </ul>
           <p className="text-fluid-2xs leading-relaxed text-ink-muted">
-            {community.ratingAvailable
-              ? "Bewertungen aus unserem System, negative zählen 1,5-fach; Reichweite-Signale sind an Live-Perzentilen (p50/p90) normalisiert."
-              : "Keine Bewertungen in unserem System – der 55%-Anteil entfällt, die übrigen Signale werden renormalisiert. Reichweite-Signale sind an Live-Perzentilen (p50/p90) normalisiert."}
+            {translate(locale, community.ratingAvailable ? "detail.community.noteAvailable" : "detail.community.noteUnavailable")}
           </p>
         </div>
       </Card>
@@ -137,7 +145,7 @@ function QualityAnalysisPanel({ analysis, authors }: { analysis: ModQualityAnaly
       <Card className="panel-pad">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">Zuverlässigkeit (neutral)</h2>
+            <h2 className="text-fluid-2xs font-semibold uppercase tracking-wider text-ink-muted">{translate(locale, "detail.reliability.title")}</h2>
             <Badge tone="neutral">Info</Badge>
           </div>
           {reliability.factors.length > 0 && (
@@ -183,6 +191,7 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 }) {
   const { id } = await params;
   const { tab } = await searchParams;
+  const locale = await getServerLocale();
   if (!/^\d+$/.test(id)) notFound();
   const result = await getVintageMod(Number(id));
   if (!result.ok && result.error.code === "not_found") notFound();
@@ -234,10 +243,10 @@ export default async function VintageModDetailPage({ params, searchParams }: {
           <Breadcrumbs items={[{ href: "/vintage-mods", label: "Live-Katalog" }, { label: result.data.name }]} />
 
           <div className="layout-stack-tight">
-            <ModShowPanel mod={result.data} />
+            <ModShowPanel mod={result.data} locale={locale} />
           </div>
 
-          <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: entry.label }))} current={current} baseHref={`/vintage-mods/${id}`} compact />
+          <Tabs tabs={TABS.map((entry) => ({ key: entry.key, label: translate(locale, entry.labelKey) }))} current={current} baseHref={`/vintage-mods/${id}`} compact />
 
           {current === "community" && (
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -359,7 +368,14 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                 </Card>
               )}
 
-              {current === "intelligence" && analysis && <QualityAnalysisPanel analysis={analysis} authors={result.data.authors} />}
+              {current === "intelligence" && analysis && (
+                <QualityAnalysisPanel
+                  analysis={analysis}
+                  authors={result.data.authors}
+                  aiDeclared={declaresAiSupportedDevelopment(`${result.data.summary}\n${result.data.descriptionText}`)}
+                  locale={locale}
+                />
+              )}
 
               {current === "dependencies" && (
                 <Card className="panel-pad">
@@ -444,22 +460,22 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                   <ul className="flex flex-col gap-1.5 text-fluid-2xs">
                     <li className="flex items-center gap-2">
                       <StatusDot state={analysis.publicationQuality.score >= 70 ? "ok" : analysis.publicationQuality.score >= 40 ? "warn" : "error"} />
-                      <span className="text-ink-muted">Veröffentlichungsqualität</span>
+                      <span className="text-ink-muted">{translate(locale, "detail.sidebar.quality")}</span>
                       <span className="ml-auto font-semibold tabular-nums text-ink-secondary">{analysis.publicationQuality.score}/100</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <StatusDot state={analysis.effortRisk <= 30 ? "ok" : analysis.effortRisk <= 60 ? "warn" : "error"} />
-                      <span className="text-ink-muted">Pflege-Risiko</span>
+                      <span className="text-ink-muted">{translate(locale, "detail.sidebar.risk")}</span>
                       <span className="ml-auto font-semibold tabular-nums text-ink-secondary">{analysis.effortRisk}/100</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <StatusDot state="idle" />
-                      <span className="text-ink-muted">Performance</span>
-                      <span className="ml-auto font-semibold text-ink-secondary">Keine Daten</span>
+                      <span className="text-ink-muted">{translate(locale, "detail.sidebar.performance")}</span>
+                      <span className="ml-auto font-semibold text-ink-secondary">{translate(locale, "detail.noData")}</span>
                     </li>
                   </ul>
                   <Link href={`/vintage-mods/${id}?tab=intelligence`} className="text-fluid-2xs font-semibold text-accent hover:underline">
-                    Analysebericht öffnen →
+                    {translate(locale, "detail.sidebar.openReport")} →
                   </Link>
                 </SideCard>
               )}

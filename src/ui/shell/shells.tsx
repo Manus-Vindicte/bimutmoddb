@@ -53,7 +53,7 @@ export function NavBar({ wide }: { wide?: boolean }) {
           <span>{t("nav.bismut")}</span>
         </Link>
 
-        <nav aria-label={t("nav.srMain")} className="hidden items-center gap-0.5 lg:flex">
+        <nav aria-label={t("nav.srMain")} className="hidden items-center gap-row-xs lg:flex">
           {NAV_MAIN.map(({ href, key }) => (
             <Link
               key={href}
@@ -71,15 +71,15 @@ export function NavBar({ wide }: { wide?: boolean }) {
           ))}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 lg:flex">
+        <div className="ml-auto hidden items-center gap-row-md lg:flex">
           <span className="hidden xl:inline-flex"><ThemeControls dense /></span>
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-space-15 lg:ml-0">
           {id.signedIn && (
             <Link
               href="/workspace/notifications"
-              className="fluid-press relative rounded-full p-1.5 text-ink-secondary hover:bg-surface-raised hover:text-ink"
+              className="fluid-press relative rounded-full p-space-15 text-ink-secondary hover:bg-surface-raised hover:text-ink"
               aria-label={t("ws.notifications")}
             >
               <Bell className="size-4" />
@@ -111,6 +111,7 @@ export function NavBar({ wide }: { wide?: boolean }) {
             </Link>
           )}
           <button
+            type="button"
             className="fluid-press rounded-md p-2 text-ink-secondary hover:bg-surface-raised lg:hidden"
             aria-expanded={open}
             aria-label={t("nav.menu")}
@@ -145,7 +146,7 @@ export function NavBar({ wide }: { wide?: boolean }) {
               </Link>
             ))}
             {id.signedIn ? (
-              <button onClick={() => { logout(); setOpen(false); }} className="rounded-md px-3 py-2 text-left text-fluid-sm text-ink-secondary">
+              <button type="button" onClick={() => { logout(); setOpen(false); }} className="rounded-md px-3 py-2 text-left text-fluid-sm text-ink-secondary">
                 {t("nav.logout")}
               </button>
             ) : (

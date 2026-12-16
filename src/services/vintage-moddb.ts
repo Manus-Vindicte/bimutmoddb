@@ -3,9 +3,13 @@ import { err, ok, type Result } from "@/contracts/common";
 import { hasServerTag, matchesSideScope } from "@/services/mod-quality";
 import { compileContent } from "@/services/content-engine";
 import {
+  VintageCommentsResponseSchema,
+  VintageGameVersionsResponseSchema,
   VintageModDetailResponseSchema,
   VintageModListResponseSchema,
   VintageModTagsResponseSchema,
+  type VintageComment,
+  type VintageGameVersion,
   type VintageModDetail,
   type VintageModSummary,
 } from "@/contracts/vintage-moddb";
@@ -176,9 +180,9 @@ async function getModPageAuthors(modUrl: string): Promise<string[]> {
 }
 
 
-async function getJson(url: string, maxResponseBytes = MAX_RESPONSE_BYTES): Promise<Result<unknown>> {
+async function getJson(url: string, maxResponseBytes = MAX_RESPONSE_BYTES, bypassCache = false): Promise<Result<unknown>> {
   const cached = responseCache.get(url);
-  if (cached && cached.expiresAt > Date.now()) return ok(cached.data);
+  if (!bypassCache && cached && cached.expiresAt > Date.now()) return ok(cached.data);
 
   const running = inFlight.get(url);
   if (running) return running;
@@ -214,6 +218,17 @@ async function fetchJson(
     });
 
     if (!response.ok) {
+      if (response.status === 429) {
+        const retryRaw = Number.parseInt(response.headers.get("retry-after") ?? "", 10);
+        const retryAfterSeconds = Number.isFinite(retryRaw) && retryRaw > 0
+          ? Math.min(retryRaw, 300)
+          : 60;
+        return staleFallback(
+          url,
+          cached,
+          err("rate_limited", "Die Vintage ModDB begrenzt aktuell Anfragen (HTTP 429).", { retryAfterSeconds }),
+        );
+      }
       return staleFallback(url, cached, err(response.status === 404 ? "not_found" : "unavailable", `Vintage ModDB antwortet mit HTTP ${response.status}.`));
     }
     const announcedLength = Number(response.headers.get("content-length"));
@@ -239,15 +254,102 @@ async function fetchJson(
   }
 }
 
+export type VintageListOptions = {
+  gameVersionTagId?: number;
+  refresh?: boolean;
+};
+
+/** Offizielle Vintage-Story-Spielversionen (neueste zuerst). */
+export async function listVintageGameVersions(refresh = false): Promise<Result<VintageGameVersion[]>> {
+  const response = await getJson(`${API_BASE}/gameversions`, MAX_RESPONSE_BYTES, refresh);
+  if (!response.ok) return response;
+  const parsed = VintageGameVersionsResponseSchema.safeParse(response.data);
+  if (!parsed.success) return err("unknown", "Die Gameversions-Antwort entspricht nicht dem erwarteten Format.");
+  if (String(parsed.data.statuscode) !== "200") {
+    return err("unavailable", `Die Vintage ModDB meldet Status ${parsed.data.statuscode}.`);
+  }
+  const versions = [...parsed.data.gameversions]
+    .reverse()
+    .map((v) => ({ id: v.tagid, name: v.name }));
+  return ok(versions);
+}
+
+/** Offizielle Mod-Tags (z. B. zur Auflösung von `tagids[]`). */
+export async function listVintageModTags(refresh = false): Promise<Result<{ tagid: number; name: string }[]>> {
+  const tagsResponse = await getJson(`${API_BASE}/tags`, MAX_RESPONSE_BYTES, refresh);
+  if (!tagsResponse.ok) return tagsResponse;
+  const parsed = VintageModTagsResponseSchema.safeParse(tagsResponse.data);
+  if (!parsed.success) return err("unknown", "Die ModDB-Tag-Antwort entspricht nicht dem erwarteten Format.");
+  if (String(parsed.data.statuscode) !== "200") {
+    return err("unavailable", `Die Vintage ModDB meldet Status ${parsed.data.statuscode}.`);
+  }
+  return ok(parsed.data.tags);
+}
+
+/** Öffentliche Kommentare zu einer ModDB-Asset-ID (read-only). */
+export async function listVintageComments(assetId: number, refresh = false): Promise<Result<VintageComment[]>> {
+  if (!Number.isSafeInteger(assetId) || assetId < 1) {
+    return err("validation", "Die Asset-ID muss eine positive ganze Zahl sein.");
+  }
+  const response = await getJson(`${API_BASE}/comments/${assetId}`, MAX_RESPONSE_BYTES, refresh);
+  if (!response.ok) return response;
+  const parsed = VintageCommentsResponseSchema.safeParse(response.data);
+  if (!parsed.success) return err("unknown", "Die Kommentar-Antwort entspricht nicht dem erwarteten Format.");
+  if (String(parsed.data.statuscode) !== "200") {
+    return err(
+      String(parsed.data.statuscode) === "404" ? "not_found" : "unavailable",
+      `Die Vintage ModDB meldet Status ${parsed.data.statuscode}.`,
+    );
+  }
+  return ok(
+    parsed.data.comments.map((comment) => ({
+      commentid: comment.commentid,
+      assetid: comment.assetid,
+      userid: comment.userid,
+      text: comment.text,
+      created: comment.created ?? null,
+      lastmodified: comment.lastmodified ?? null,
+    })),
+  );
+}
+
+/** Rohe ModDB-Detaildaten für abgeleitete API-Endpunkte (mit gecachtem Upstream-Abruf). */
+export async function getVintageModRaw(id: number): Promise<Result<{
+  raw: ReturnType<typeof VintageModDetailResponseSchema.parse>["mod"] & {};
+  summary: VintageModSummary;
+  authors: string[];
+}>> {
+  if (!Number.isSafeInteger(id) || id < 1) return err("validation", "Die Mod-ID muss eine positive Zahl sein.");
+
+  const response = await getJson(`${API_BASE}/mod/${id}`);
+  if (!response.ok) return response;
+
+  const parsed = VintageModDetailResponseSchema.safeParse(response.data);
+  if (!parsed.success) return err("unknown", "Die ModDB-Antwort entspricht nicht dem erwarteten Detailformat.");
+  if (String(parsed.data.statuscode) !== "200" || !parsed.data.mod) {
+    return err(String(parsed.data.statuscode) === "404" ? "not_found" : "unavailable", "Die Mod wurde in der Vintage ModDB nicht gefunden.");
+  }
+
+  const raw = parsed.data.mod;
+  const summary = normalizeSummary(raw);
+  const pageAuthors = summary.originalUrl ? await getModPageAuthors(summary.originalUrl) : [];
+  const authors = [...new Set([summary.author, ...pageAuthors].map((name) => name.trim()).filter(Boolean))];
+  return ok({ raw, summary, authors });
+}
+
 /** Live-Liste der offiziellen ModDB; Scope "player" ohne Server-only-Mods. */
 export async function listVintageMods(
   sort: VintageModSort = "trendingpoints",
   sideScope: VintageSideScope = "player",
+  options: VintageListOptions = {},
 ): Promise<Result<VintageModSummary[]>> {
   const url = new URL(`${API_BASE}/mods`);
   url.searchParams.set("orderby", sort);
   url.searchParams.set("orderdirection", "desc");
-  const response = await getJson(url.toString(), MAX_LIST_RESPONSE_BYTES);
+  if (typeof options.gameVersionTagId === "number" && Number.isSafeInteger(options.gameVersionTagId)) {
+    url.searchParams.append("gameversions[]", String(options.gameVersionTagId));
+  }
+  const response = await getJson(url.toString(), MAX_LIST_RESPONSE_BYTES, Boolean(options.refresh));
   const normalized = normalizeListResponse(response, Number.MAX_SAFE_INTEGER);
   if (!normalized.ok) return normalized;
   // Den ganzen Pool scopen (D-049) und NICHT auf 40 kürzen (D-055): Der
@@ -257,8 +359,11 @@ export async function listVintageMods(
 }
 
 /** Official ModDB records carrying its live "Modpack" tag. */
-export async function listVintageModpacks(sort: VintageModSort = "trendingpoints"): Promise<Result<VintageModSummary[]>> {
-  return getVintageModpacks(undefined, sort);
+export async function listVintageModpacks(
+  sort: VintageModSort = "trendingpoints",
+  options: VintageListOptions = {},
+): Promise<Result<VintageModSummary[]>> {
+  return getVintageModpacks(undefined, sort, options);
 }
 
 /** Live-Suche über den offiziellen, öffentlichen V1-GET-Endpunkt. */
@@ -266,6 +371,7 @@ export async function searchVintageMods(
   query: string,
   sort: VintageModSort = "trendingpoints",
   sideScope: VintageSideScope = "player",
+  options: VintageListOptions = {},
 ): Promise<Result<VintageModSummary[]>> {
   const normalizedQuery = query.trim().replace(/\s+/g, " ");
   if (!isValidSearch(normalizedQuery)) return searchValidationError();
@@ -274,17 +380,24 @@ export async function searchVintageMods(
   url.searchParams.set("text", normalizedQuery);
   url.searchParams.set("orderby", sort);
   url.searchParams.set("orderdirection", "desc");
-  const response = await getJson(url.toString());
+  if (typeof options.gameVersionTagId === "number" && Number.isSafeInteger(options.gameVersionTagId)) {
+    url.searchParams.append("gameversions[]", String(options.gameVersionTagId));
+  }
+  const response = await getJson(url.toString(), MAX_RESPONSE_BYTES, Boolean(options.refresh));
   const normalized = normalizeListResponse(response, Number.MAX_SAFE_INTEGER);
   if (!normalized.ok) return normalized;
   return ok(filterBySideScope(normalized.data, sideScope));
 }
 
 /** Search inside records that the official ModDB itself tags as modpacks. */
-export async function searchVintageModpacks(query: string, sort: VintageModSort = "trendingpoints"): Promise<Result<VintageModSummary[]>> {
+export async function searchVintageModpacks(
+  query: string,
+  sort: VintageModSort = "trendingpoints",
+  options: VintageListOptions = {},
+): Promise<Result<VintageModSummary[]>> {
   const normalizedQuery = query.trim().replace(/\s+/g, " ");
   if (!isValidSearch(normalizedQuery)) return searchValidationError();
-  return getVintageModpacks(normalizedQuery, sort);
+  return getVintageModpacks(normalizedQuery, sort, options);
 }
 
 function isValidSearch(query: string): boolean {
@@ -295,8 +408,8 @@ function searchValidationError(): Result<VintageModSummary[]> {
   return err("validation", "Gib mindestens 2 und höchstens 100 Zeichen für die Suche ein.");
 }
 
-async function getVintageModpacks(query: string | undefined, sort: VintageModSort): Promise<Result<VintageModSummary[]>> {
-  const tagsResponse = await getJson(`${API_BASE}/tags`);
+async function getVintageModpacks(query: string | undefined, sort: VintageModSort, options: VintageListOptions = {}): Promise<Result<VintageModSummary[]>> {
+  const tagsResponse = await getJson(`${API_BASE}/tags`, MAX_RESPONSE_BYTES, Boolean(options.refresh));
   if (!tagsResponse.ok) return tagsResponse;
 
   const parsedTags = VintageModTagsResponseSchema.safeParse(tagsResponse.data);
@@ -310,8 +423,11 @@ async function getVintageModpacks(query: string | undefined, sort: VintageModSor
   if (query) url.searchParams.set("text", query);
   url.searchParams.set("orderby", sort);
   url.searchParams.set("orderdirection", "desc");
+  if (typeof options.gameVersionTagId === "number" && Number.isSafeInteger(options.gameVersionTagId)) {
+    url.searchParams.append("gameversions[]", String(options.gameVersionTagId));
+  }
 
-  const response = await getJson(url.toString());
+  const response = await getJson(url.toString(), MAX_RESPONSE_BYTES, Boolean(options.refresh));
   const normalized = normalizeListResponse(response);
   if (!normalized.ok) return normalized;
   // The tag can also be attached to pack managers. Keep actual ModDB content

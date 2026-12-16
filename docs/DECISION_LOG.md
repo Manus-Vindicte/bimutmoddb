@@ -1374,3 +1374,33 @@ anhand von Namen“; Beschreibungen zählen weiterhin nicht.
 **Entscheidung:** Das Zitat ersetzt die erklärende Formulierung aus D-093 im Intelligence-Tab; `<Autor>` wird je Mod durch die echten ModDB-Autoren (`authors`, Owner plus Co-Autoren) ersetzt – die Verantwortung liegt beim Architekten, nicht beim Werkzeug. Sidebar-Kurzkarte bleibt unverändert.
 
 **Reversibilität:** Hoch – ein Absatz plus ein Prop.
+
+## D-095 – 2026-12-15 – Neutralitäts-Zitat nur bei deklarierter KI-Nutzung
+
+**Owner-Frage:** Zeigen wir das Zitat global oder nur bei Mods mit benutzter KI?
+
+**Entscheidung:** Nur bei Mods, deren Kurzbeschreibung oder Langtext KI-gestützte Entwicklung explizit deklarieren (`declaresAiSupportedDevelopment`, starke Muster, Negationen ausgeschlossen; „Entity Logic(AI)“ zählt nicht). Das Zitat („Sie hat mitgebaut“) wäre sonst falsch. Es bleibt ein Hinweis ohne Wertung – kein Badge, kein Score-Feld, kein Ranking-Signal (D-028). Reihenfolge danach: Verbindungen/Kommentare/Interaktionen über die User-Suite fertigstellen, dann Creator-Seite; Launcher-Module später übernehmen, wenn der Launcher die ModDB anzeigt.
+
+**Reversibilität:** Hoch – eine Erkennungsfunktion plus Render-Bedingung.
+
+## D-096 – 2026-12-15 – i18n in die Hauptflächen eingebaut
+
+**Owner-Vorgabe:** „Nee wir bauen ein i18n rein“ – statt den DE/EN-Umschalter zu entfernen, die Sprache wird überall wirksam.
+
+**Entscheidung:** Locale wird zusätzlich als Cookie (`bismut-locale`) gehalten und serverseitig gelesen (`getServerLocale`); die reine `translate()`-Funktion liegt ohne Next-Abhängigkeit in `i18n/dictionary.ts`, damit Server- und Client-Komponenten dieselbe Funktion nutzen. Umgestellt: Kopf-/Fusszeile (bestand), Startseite (Hero, Discovery-Titel), Live-Katalog (Suche, Filter, Sortierung/Ansicht-Icons mit lokalisierten Tooltips, Gruppenüberschriften, Karten-Badges, relative Zeiten, Zahlenformat, Leer-/Fehlerzustände, Paginierung) und Mod-Detail (Tabs, Intelligence-Panel inkl. Zitat und Teilwert-Labels, Sidebar-Kurzwerte). Deutsch bleibt Standard und unverändert im Wortlaut der umgestellten Flächen.
+
+**Rest:** Studio/Workspace/Admin/Account/Login, Fixture-Katalog (`catalog-view`), Server-Kategorie-Namen und vom Service erzeugte Begründungstexte (Low-Effort-Gründe, Zuverlässigkeits-Faktoren) sind noch nicht lokalisiert – Folgeschritt je Fläche mit denselben Schlüsseln.
+
+**Reversibilität:** Hoch – Cookie ist additiv, `de` bleibt Fallback in jedem Dictionary.
+
+## D-097 – 2026-12-15 – Seitenweite Layout-/UI-/UX-Hygiene (Audit & Bereinigung)
+
+**Anlass:** Vollständiger Seiten-Audit über alle 56 Routen (320–1920 px, Light & Dark) gegen `Contract/style-bmdb.md` und `BismutStyle.md`.
+
+**Befunde & Korrekturen:**
+- **Überschriften-Landmarks (`h1` und Hierarchie):** `/mods`, `/vintage-mods`, `/vintage-modpacks`, `/demo`, `not-found.tsx` sowie die Produktions-Leerzustände (`/modpacks`, `/collections`, `/workspace`) erhielten echte `<h1>`-Elemente (`SectionHeading as="h1"`, `EmptyState headingLevel="h1"` bzw. `sr-only`-`<h1>` bei kompaktem Katalog). Fehlende `<h2>`-Zwischenebenen in `DiscoverySwitcher`, `LiveResults` (`/mods`, `/server-mods`, `/vintage-mods`, `/vintage-modpacks`), `/server-projects/[slug]` und `ReviewThread` ergänzt bzw. von `<h3>` auf `<h2>` gehoben (`h1 -> h3`-Sprünge auf 0 reduziert).
+- **React-19-Key-Warnung in `ModDescription`:** Serverseitig übergebenes `footer`-Element in `<div key="desc-footer">{footer}</div>` gefasst — beseitigt den `Each child in a list should have a unique "key" prop`-Fehler auf `/vintage-mods/322` und `/vintage-mods/13423`.
+- **Kontrast & Style-Contract (`Contract/style-bmdb.md` §4):** Light-Theme `--ore` von `#ad6522` (`3.65:1`) auf `#96551a` (`4.72:1` auf `--ore-soft`, AA) gehoben; `--hero-ink` als Token eingeführt (letzter harter Hex-Wert `#f6f3ec` in `primitives.tsx` entfernt); `ModGalleryPreview`-Zählerpill (`1 / N`) von `bg-overlay/70 text-ink` (im Light-Theme dunkel auf dunkel) auf `bg-surface/90 text-ink border-border` umgestellt; geklappte `ModDescription`-Ausblendung von `h-24` auf `h-10` gekürzt, damit Vorschautext lesbar bleibt.
+- **Defekte Klassen & Token-Bereinigung:** Wirkungslose `.eyebrow`-Klasse in `how-it-works/page.tsx` und `player-choice/page.tsx` durch kanonische Eyebrow-Tokens ersetzt; ungültiges `mt-row-xs` in `mod-intake.tsx` und `studio/overview.tsx` zu `mt-row-sm` korrigiert; verbleibende `bg-[var(--*)]`/`text-[var(--*)]`-Klassen in `primitives.tsx`, `live-mod-card.tsx` und `admin.tsx` auf Tailwind-Semantik (`bg-success`, `text-trust`, `skeleton`, `border-warning`) umgestellt; `ModShowPanel`-Titel auf schmalen Screens von `truncate` auf `line-clamp-2 break-words` geändert; `type="button"` auf Nicht-Submit-Buttons ergänzt.
+
+**Reversibilität:** Hoch — reine Präsentations-, Token- und Semantik-Korrekturen ohne Änderung von Datenmodellen oder Routen.

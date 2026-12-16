@@ -130,14 +130,15 @@ function isClosing(token: string): boolean {
   return /^<\s*\//.test(token);
 }
 
-function sanitizeTag(tagName: string, attributes: Map<string, string>): string | null {
+function sanitizeTag(tagName: string, attributes: Map<string, string>, proxyMedia = true): string | null {
   const allowed = ALLOWED_ATTRIBUTES[tagName];
   const parts: string[] = [tagName];
 
   if (tagName === "img") {
     const source = safeDescriptionImage(attributes.get("src") ?? "");
     if (!source) return null;
-    parts.push(`src="${escapeAttribute(buildMediaProxyPath(source) || source)}"`);
+    const resolvedSrc = proxyMedia ? (buildMediaProxyPath(source) || source) : source;
+    parts.push(`src="${escapeAttribute(resolvedSrc)}"`);
     parts.push(`alt="${escapeAttribute(attributes.get("alt") ?? "")}"`);
     const width = pixelValue(attributes.get("width")) ?? styleDimension(attributes, "width");
     const height = pixelValue(attributes.get("height")) ?? styleDimension(attributes, "height");
@@ -184,8 +185,9 @@ function sanitizeTag(tagName: string, attributes: Map<string, string>): string |
  * (mit Trenner, wo Zeilen ohne Leerzeichen aneinanderstossen), leere Bloecke
  * mit `&nbsp;`/`<br>` entfallen, `<center>` wird nicht uebernommen (links).
  */
-export function sanitizeDescriptionHtml(html: string): string {
+export function sanitizeDescriptionHtml(html: string, options?: { proxyMedia?: boolean }): string {
   if (!html.trim()) return "";
+  const proxyMedia = options?.proxyMedia ?? true;
 
   const tokens = html.replace(/<!--[\s\S]*?-->/g, "").match(/<[^>]*>|[^<]+/g) ?? [];
   let output = "";
@@ -273,12 +275,12 @@ export function sanitizeDescriptionHtml(html: string): string {
     }
 
     if (tagName === "img") {
-      const image = sanitizeTag(tagName, parseAttributes(token));
+      const image = sanitizeTag(tagName, parseAttributes(token), proxyMedia);
       if (image && !append(image)) break;
       continue;
     }
 
-    const open = sanitizeTag(tagName, parseAttributes(token));
+    const open = sanitizeTag(tagName, parseAttributes(token), proxyMedia);
     if (!open) {
       // Start-Tag verworfen (z. B. <a> ohne sicheres Ziel): Inhalt bleibt,
       // das zugehoerige End-Tag wird spaeter uebersprungen.

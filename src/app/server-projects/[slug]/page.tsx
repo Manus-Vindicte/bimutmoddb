@@ -26,6 +26,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <p className="mb-gap-card text-fluid-sm text-ink-secondary">
             {group.members.length} Mods · {[...new Set(group.members.map(({ mod }) => mod.author))].join(" · ")}
           </p>
+          <h2 className="sr-only">Enthaltene Mods</h2>
           <ul className="grid gap-gap-card sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {group.members.map(({ mod, reason, indirect }) => (
               <li key={mod.id} className="flex min-w-0 flex-col gap-2">
