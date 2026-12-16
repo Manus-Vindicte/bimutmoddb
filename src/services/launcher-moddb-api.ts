@@ -17,6 +17,7 @@ import {
   listVintageGameVersions,
   listVintageModTags,
   listVintageMods,
+  safeReleaseFileUrl,
   searchVintageMods,
   type VintageModSort,
 } from "@/services/vintage-moddb";
@@ -453,6 +454,11 @@ export async function getLauncherModDetail(rawId: string): Promise<Result<{ mod:
     .sort((a, b) => b.releaseid - a.releaseid)
     .map((release) => {
       const record = release as Record<string, unknown>;
+      const fileid = typeof release.fileid === "number"
+        ? release.fileid
+        : typeof record.fileid === "number"
+          ? record.fileid
+          : null;
       return {
         releaseid: release.releaseid,
         id: release.releaseid,
@@ -461,9 +467,9 @@ export async function getLauncherModDetail(rawId: string): Promise<Result<{ mod:
         tags: release.tags,
         gameversions: release.tags,
         created: release.created ?? null,
-        mainfile: safeCdnHttpsUrl(release.mainfile ?? null),
+        mainfile: safeReleaseFileUrl(release.mainfile ?? null, fileid),
         filename: release.filename ?? null,
-        fileid: typeof record.fileid === "number" ? record.fileid : null,
+        fileid,
         downloads: typeof record.downloads === "number" ? record.downloads : 0,
         modidstr: typeof record.modidstr === "string" ? record.modidstr : null,
         changelog: release.changelog ? sanitizeDescriptionHtml(release.changelog, { proxyMedia: false }) : null,

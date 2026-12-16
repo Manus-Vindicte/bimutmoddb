@@ -105,10 +105,15 @@ function safeLogoUrl(value: string | null): string | null {
   }
 }
 
-// Release-Dateien liegen auf dem offiziellen CDN. Deep Links bleiben reine
-// Navigation: Wir hosten nichts, cachen nichts und persistieren nichts.
-function safeReleaseFileUrl(value: string | null): string | null {
-  return safeLogoUrl(value);
+// Release-Dateien liegen auf dem offiziellen CDN; relative ModDB-Pfade
+// (`/download//...`) lassen sich über `fileid` direkt auflösen.
+export function safeReleaseFileUrl(value: string | null | undefined, fileId?: number | null): string | null {
+  const direct = safeLogoUrl(value ?? null);
+  if (direct) return direct;
+  if (typeof fileId === "number" && Number.isSafeInteger(fileId) && fileId > 0) {
+    return `${OFFICIAL_BASE}/download?fileid=${fileId}`;
+  }
+  return null;
 }
 
 function addSafeLink(links: VintageModDetail["links"], label: string, value: string | null | undefined) {
@@ -312,6 +317,8 @@ export async function listVintageComments(assetId: number, refresh = false): Pro
     })),
   );
 }
+
+export const getVintageModComments = listVintageComments;
 
 /** Rohe ModDB-Detaildaten für abgeleitete API-Endpunkte (mit gecachtem Upstream-Abruf). */
 export async function getVintageModRaw(id: number): Promise<Result<{
@@ -616,7 +623,7 @@ export async function getVintageMod(id: number): Promise<Result<VintageModDetail
         version: release.modversion,
         compatibleVersions: release.tags,
         createdAt: release.created ?? null,
-        fileUrl: safeReleaseFileUrl(release.mainfile ?? null),
+        fileUrl: safeReleaseFileUrl(release.mainfile ?? null, release.fileid ?? null),
         fileName: release.filename ?? null,
         changelog: release.changelog ?? null,
       })),

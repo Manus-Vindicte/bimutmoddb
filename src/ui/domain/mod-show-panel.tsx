@@ -19,7 +19,6 @@ const MAX_TAGS = 5;
 export function ModShowPanel({ mod, locale = "de" }: { mod: VintageModDetail; locale?: import("@/contracts/common").Locale }) {
   const logoSrc = mod.logoUrl ? buildMediaProxyPath(mod.logoUrl) : "";
   const latest = mod.releases[0] ?? null;
-  const downloadHref = latest?.fileUrl ?? mod.originalUrl ?? null;
   const visibleTags = mod.tags.slice(0, MAX_TAGS);
   const hiddenTags = mod.tags.length - visibleTags.length;
 
@@ -54,17 +53,27 @@ export function ModShowPanel({ mod, locale = "de" }: { mod: VintageModDetail; lo
         </div>
 
         <div className="flex w-full flex-row gap-row-md sm:w-auto sm:flex-col">
-          {downloadHref && (
+          {latest?.fileUrl ? (
             <a
-              href={downloadHref}
-              target="_blank"
+              href={latest.fileUrl}
+              download={latest.fileName ?? undefined}
               rel="noreferrer noopener"
-              title={latest?.version ? `Neueste Version ${latest.version}` : "Offizielle ModDB-Quelle"}
+              title={latest.version ? `Direkt-Download v${latest.version}` : "Direkt-Download"}
               className={buttonClass("primary", "sm", "flex-1 sm:flex-none")}
             >
               <Download className="size-4" aria-hidden /> Download
             </a>
-          )}
+          ) : mod.originalUrl ? (
+            <a
+              href={mod.originalUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              title="Offizielle ModDB-Seite öffnen"
+              className={buttonClass("secondary", "sm", "flex-1 sm:flex-none")}
+            >
+              Zur ModDB-Seite ↗
+            </a>
+          ) : null}
           <InstallInLauncherButton
             modId={mod.id}
             modName={mod.name}

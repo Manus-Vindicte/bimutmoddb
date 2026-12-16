@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resetVintageModdbCachesForTests } from "@/services/vintage-moddb";
+import { getVintageMod, resetVintageModdbCachesForTests } from "@/services/vintage-moddb";
 import { resetLauncherRateLimitForTests } from "@/services/launcher-moddb-api";
 import { GET as getModsRoute } from "@/app/api/mods/route";
 import { GET as getModDetailRoute } from "@/app/api/mod/[id]/route";
@@ -329,5 +329,69 @@ describe("launcher read-only JSON API (/api/mods, /api/mod/[id], /api/gameversio
       body: JSON.stringify({ requestId: "req-1", status: "applied", targetProfileId: "p1", targetInstanceId: "i1" }),
     }));
     expect(ackRes.status).toBe(503);
+  });
+
+  it("resolves relative ModDB mainfile paths via fileid fallback to https://mods.vintagestory.at/download?fileid=...", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL) => {
+        const url = String(input);
+        if (url.includes("/api/mod/11626")) {
+          return new Response(
+            JSON.stringify({
+              statuscode: "200",
+              mod: {
+                modid: 11626,
+                assetid: 68031,
+                name: "NewfiesPlayerList",
+                summary: "Player list",
+                text: "<p>Player list mod</p>",
+                author: "Newfie",
+                urlalias: "newfiesplayerlist",
+                side: "client",
+                type: "mod",
+                downloads: 500,
+                follows: 10,
+                trendingpoints: 2,
+                comments: 0,
+                tags: ["Utility"],
+                releases: [
+                  {
+                    releaseid: 9001,
+                    modversion: "1.1.2",
+                    tags: ["1.21.5"],
+                    created: "2026-12-01 10:00:00",
+                    mainfile: "/download//NewfiesPlayerListV1.1.2.zip",
+                    filename: "NewfiesPlayerListV1.1.2.zip",
+                    fileid: 129140,
+                  },
+                ],
+                screenshots: [],
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response("<html></html>", { status: 200 });
+      }),
+    );
+
+    const apiRes = await getModDetailRoute(
+      new Request("https://moddb.bismutsystem.com/api/mod/11626"),
+      { params: Promise.resolve({ id: "11626" }) },
+    );
+    expect(apiRes.status).toBe(200);
+    const apiBody = await apiRes.json();
+    expect(apiBody.mod.releases[0]).toMatchObject({
+      releaseid: 9001,
+      fileid: 129140,
+      mainfile: "https://mods.vintagestory.at/download?fileid=129140",
+    });
+
+    const webDetail = await getVintageMod(11626);
+    expect(webDetail.ok).toBe(true);
+    if (webDetail.ok) {
+      expect(webDetail.data.releases[0].fileUrl).toBe("https://mods.vintagestory.at/download?fileid=129140");
+    }
   });
 });

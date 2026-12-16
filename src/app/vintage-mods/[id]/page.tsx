@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MessageSquare, Scale, Star, ThumbsUp, UsersRound } from "lucide-react";
+import { MessageSquare, Scale, Star, ThumbsUp } from "lucide-react";
 import { Badge, Breadcrumbs, Card, Disclosure, ProgressBar, StatusDot, buttonClass } from "@/ui/primitives";
 import { Tabs } from "@/ui/interactive";
 import { PublicShell } from "@/ui/shell/shells";
@@ -14,10 +14,10 @@ import { ModGalleryPreview } from "@/ui/domain/mod-gallery-preview";
 import { MediaGallery } from "@/ui/domain/media-gallery";
 import { sideLabel } from "@/ui/domain/mod-side-label";
 import { buildMediaProxyPath } from "@/services/media-url";
-import { getVintageMod } from "@/services/vintage-moddb";
+import { getVintageMod, getVintageModComments } from "@/services/vintage-moddb";
 import { analyzeVintageMod, declaresAiSupportedDevelopment, effectiveSide, type ModQualityAnalysis } from "@/services/mod-quality";
 import { gitPreflight } from "@/services/git-preflight";
-import type { VintageModScreenshot } from "@/contracts/vintage-moddb";
+import type { VintageComment, VintageModScreenshot } from "@/contracts/vintage-moddb";
 import type { Locale } from "@/contracts/common";
 import type { StringKey } from "@/i18n/de";
 import { getServerLocale, translate } from "@/i18n/translate";
@@ -198,8 +198,26 @@ export default async function VintageModDetailPage({ params, searchParams }: {
 
   // Schneller, read-only Git-Preflight nur fuer den Quellcode-Link (D-038).
   const sourceUrl = result.ok ? result.data.links.find((link) => link.label.toLowerCase() === "quellcode")?.url ?? null : null;
-  const gitResult = sourceUrl ? await gitPreflight(sourceUrl) : null;
+  const [gitResult, commentsResult] = result.ok
+    ? await Promise.all([
+        sourceUrl ? gitPreflight(sourceUrl) : Promise.resolve(null),
+        result.data.assetId > 0 ? getVintageModComments(result.data.assetId).catch(() => null) : Promise.resolve(null),
+      ])
+    : [null, null];
   const git = gitResult?.ok ? gitResult.data : null;
+  const commentsAvailable = Boolean(commentsResult?.ok);
+  const rawComments: VintageComment[] = commentsResult?.ok
+    ? [...commentsResult.data].sort((a, b) => (b.created ?? "").localeCompare(a.created ?? "") || b.commentid - a.commentid)
+    : [];
+  const totalCommentCount = commentsAvailable ? rawComments.length : (result.ok ? result.data.commentCount : 0);
+  const renderedComments = rawComments.slice(0, 60).map((comment) => {
+    const compiled = compileContent(comment.text, `comment:${comment.commentid}`);
+    return {
+      ...comment,
+      html: compiled.html,
+      excerpt: compiled.text.trim(),
+    };
+  });
 
   // Effektive Seite: deklariertes Feld, per Text korrigiert (D-032).
   const sideInfo = result.ok ? effectiveSide(result.data.side, result.data.summary, result.data.descriptionText) : null;
@@ -254,12 +272,10 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                 <Star className="size-3.5" aria-hidden /> Bewertungen (0)
               </span>
               <a
-                href={result.data.originalUrl ?? "#"}
-                target="_blank"
-                rel="noreferrer noopener"
+                href="#discussion"
                 className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-3 py-1 text-fluid-xs text-ink-secondary hover:border-border-glow hover:bg-surface-raised"
               >
-                <MessageSquare className="size-3.5" aria-hidden /> Diskussion ({result.data.commentCount})
+                <MessageSquare className="size-3.5" aria-hidden /> Diskussion ({totalCommentCount})
               </a>
             </div>
           )}
@@ -292,8 +308,9 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                   <CommunityOverview
                     modId={result.data.id}
                     modName={result.data.name}
-                    commentCount={result.data.commentCount}
-                    originalUrl={result.data.originalUrl}
+                    commentCount={totalCommentCount}
+                    commentsAvailable={commentsAvailable}
+                    previews={renderedComments.slice(0, 2)}
                   />
                 </>
               )}
@@ -322,8 +339,8 @@ export default async function VintageModDetailPage({ params, searchParams }: {
                             <div className="flex flex-wrap gap-1.5">{release.compatibleVersions.map((tag) => <Badge key={tag} tone="accent">{tag}</Badge>)}</div>
                             <div className="flex flex-col gap-2 border-t border-border pt-3">
                               {release.fileUrl ? (
-                                <a href={release.fileUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">
-                                  Direkt herunterladen ↘ <span className="font-normal text-ink-muted">({release.fileName ?? "offizielle CDN-Datei"})</span>
+                                <a href={release.fileUrl} download={release.fileName ?? undefined} rel="noreferrer noopener" className="inline-flex items-center gap-1 text-fluid-xs font-semibold text-accent hover:underline">
+                                  Direkt herunterladen ↘ <span className="font-normal text-ink-muted">({release.fileName ?? "ZIP-Archiv"})</span>
                                 </a>
                               ) : result.data.originalUrl ? (
                                 <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-xs font-semibold text-accent hover:underline">Download auf der ModDB-Seite ↗</a>
@@ -345,27 +362,74 @@ export default async function VintageModDetailPage({ params, searchParams }: {
               )}
 
               {current === "community" && (
-                <Card className="panel-pad">
-                  <div className="flex flex-col gap-4">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                      <h2 className="text-fluid-base font-semibold">Player Choice</h2>
-                      <Badge tone="warning">Konzept-Demo</Badge>
+                <>
+                  <Card className="panel-pad">
+                    <div className="flex flex-col gap-4">
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <h2 className="text-fluid-base font-semibold">Player Choice</h2>
+                        <Badge tone="warning">Konzept-Demo</Badge>
+                      </div>
+                      <p className="text-fluid-sm text-ink-secondary">
+                        Für diesen Live-Mod gibt es noch keine strukturierten Spielerfahrungen in Bismut. Hier
+                        erscheinen später begründete Empfehlungen und Trade-offs aus der Community – getrennt
+                        von Downloads und Popularität, ohne erfundene Stimmen.
+                      </p>
+                      <ul className="flex flex-col gap-2 text-fluid-xs text-ink-muted" aria-label="Geplante Player-Choice-Inhalte">
+                        <li>· Erfahrungen mit Begründung („funktioniert im Mehrspieler“, „braucht viel Speicher“)</li>
+                        <li>· Trade-offs statt Daumen-Zahlen: was der Mod gut kann, was er kostet</li>
+                        <li>· Getrennte redaktionelle Einordnung, sichtbar als solche markiert</li>
+                      </ul>
+                      <Link href="/player-choice" className="inline-flex text-fluid-sm font-semibold text-accent hover:underline">
+                        Player Choice im Community-Bereich ansehen →
+                      </Link>
                     </div>
-                    <p className="text-fluid-sm text-ink-secondary">
-                      Für diesen Live-Mod gibt es noch keine strukturierten Spielerfahrungen in Bismut. Hier
-                      erscheinen später begründete Empfehlungen und Trade-offs aus der Community – getrennt
-                      von Downloads und Popularität, ohne erfundene Stimmen.
-                    </p>
-                    <ul className="flex flex-col gap-2 text-fluid-xs text-ink-muted" aria-label="Geplante Player-Choice-Inhalte">
-                      <li>· Erfahrungen mit Begründung („funktioniert im Mehrspieler“, „braucht viel Speicher“)</li>
-                      <li>· Trade-offs statt Daumen-Zahlen: was der Mod gut kann, was er kostet</li>
-                      <li>· Getrennte redaktionelle Einordnung, sichtbar als solche markiert</li>
-                    </ul>
-                    <Link href="/player-choice" className="inline-flex text-fluid-sm font-semibold text-accent hover:underline">
-                      Player Choice im Community-Bereich ansehen →
-                    </Link>
-                  </div>
-                </Card>
+                  </Card>
+
+                  <section id="discussion" aria-labelledby="discussion-heading" className="scroll-mt-20">
+                    <Card className="panel-pad">
+                      <div className="flex flex-col gap-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h2 id="discussion-heading" className="flex items-center gap-2 text-fluid-base font-semibold">
+                            <MessageSquare className="size-4 text-accent" aria-hidden />
+                            Diskussion ({totalCommentCount.toLocaleString("de-DE")})
+                          </h2>
+                          {result.data.originalUrl && (
+                            <a href={result.data.originalUrl} target="_blank" rel="noreferrer noopener" className="text-fluid-xs text-ink-muted hover:text-accent hover:underline">
+                              Original auf ModDB ↗
+                            </a>
+                          )}
+                        </div>
+
+                        {!commentsAvailable ? (
+                          <p className="text-fluid-sm text-ink-muted">Kommentare konnten gerade nicht geladen werden.</p>
+                        ) : renderedComments.length === 0 ? (
+                          <p className="text-fluid-sm text-ink-muted">Noch keine Kommentare in der ModDB.</p>
+                        ) : (
+                          <ul className="flex flex-col gap-3">
+                            {renderedComments.map((comment) => (
+                              <li key={comment.commentid} className="rounded-md border border-border bg-surface-raised/40 p-pad-sm">
+                                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-fluid-2xs text-ink-muted">
+                                  <span className="font-semibold text-ink-secondary">
+                                    {comment.userid > 0 ? `Mitglied #${comment.userid}` : "ModDB-Mitglied"}
+                                  </span>
+                                  <span>{comment.created ?? ""}</span>
+                                </div>
+                                {comment.html ? (
+                                  <div
+                                    className="mod-description text-fluid-xs leading-relaxed text-ink-secondary"
+                                    dangerouslySetInnerHTML={{ __html: comment.html }}
+                                  />
+                                ) : (
+                                  <p className="text-fluid-xs text-ink-muted">{comment.excerpt || "Leerer Kommentar."}</p>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </Card>
+                  </section>
+                </>
               )}
 
               {current === "intelligence" && analysis && (
@@ -528,11 +592,18 @@ export default async function VintageModDetailPage({ params, searchParams }: {
  * nebeneinander. Das positive/negative Player-Choice-Modell bleibt – ohne
  * Fünf-Sterne-System und ohne erfundene Werte.
  */
-function CommunityOverview({ modId, modName, commentCount, originalUrl }: {
+function CommunityOverview({
+  modId,
+  modName,
+  commentCount,
+  commentsAvailable,
+  previews,
+}: {
   modId: number;
   modName: string;
   commentCount: number;
-  originalUrl: string | null;
+  commentsAvailable: boolean;
+  previews: { commentid: number; userid: number; created: string | null; excerpt: string }[];
 }) {
   return (
     <Card className="p-4">
@@ -568,16 +639,32 @@ function CommunityOverview({ modId, modName, commentCount, originalUrl }: {
             <MessageSquare className="size-4 text-ink-muted" aria-hidden /> Aktuelle Diskussion
           </h2>
           <p className="text-fluid-2xs text-ink-muted">{commentCount.toLocaleString("de-DE")} Kommentare in der ModDB</p>
-          <p className="text-fluid-2xs leading-relaxed text-ink-muted">
-            Die Diskussion läuft auf der offiziellen ModDB-Seite; Bismut importiert keine Kommentare.
-          </p>
-          {originalUrl ? (
-            <a href={originalUrl} target="_blank" rel="noreferrer noopener" className={buttonClass("secondary", "sm", "self-start")}>
-              Diskussion öffnen ↗
-            </a>
+          {!commentsAvailable ? (
+            <p className="text-fluid-2xs leading-relaxed text-ink-muted">
+              Kommentare sind momentan nicht abrufbar.
+            </p>
+          ) : previews.length === 0 ? (
+            <p className="text-fluid-2xs leading-relaxed text-ink-muted">
+              Noch keine Kommentare vorhanden.
+            </p>
           ) : (
-            <span className="text-fluid-2xs text-ink-muted">Keine öffentliche Seite verlinkt.</span>
+            <ul className="flex flex-col gap-2">
+              {previews.map((comment) => (
+                <li key={comment.commentid} className="rounded border border-border bg-surface-raised/40 px-2.5 py-1.5 text-fluid-2xs">
+                  <p className="flex items-center justify-between gap-2 text-ink-muted">
+                    <span className="font-semibold text-ink-secondary">
+                      {comment.userid > 0 ? `Mitglied #${comment.userid}` : "ModDB-Mitglied"}
+                    </span>
+                    <span>{comment.created?.slice(0, 10) ?? ""}</span>
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-ink-secondary">{comment.excerpt || "Kommentar ansehen"}</p>
+                </li>
+              ))}
+            </ul>
           )}
+          <Link href={`/vintage-mods/${modId}?tab=community#discussion`} className={buttonClass("secondary", "sm", "self-start")}>
+            Kommentare ansehen →
+          </Link>
         </section>
       </div>
     </Card>

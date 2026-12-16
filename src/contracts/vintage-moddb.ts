@@ -57,6 +57,7 @@ export type VintageGameVersion = {
 
 export const VintageModReleaseSchema = z.object({
   releaseid: z.number().int().positive(),
+  fileid: z.number().int().nonnegative().nullable().optional(),
   modversion: z.string().optional().default("Unbekannt"),
   tags: textList,
   created: nullableText,
