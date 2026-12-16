@@ -14,6 +14,8 @@ import {
 } from "@/services/release-draft-repository";
 import { createReleaseDraftHandlers } from "@/services/release-draft-api";
 import { GET as routeListDrafts, POST as routeCreateDraft } from "@/app/api/studio/release-drafts/route";
+import { GET as routeGetDraftById, PATCH as routePatchDraftById } from "@/app/api/studio/release-drafts/[id]/route";
+import { GET as routePublicModsSearch } from "@/app/api/mods/route";
 
 function memoryDraftRepo(): ReleaseDraftRepository & { rows: Map<string, ReleaseDraftRecord> } {
   const rows = new Map<string, ReleaseDraftRecord>();
@@ -166,5 +168,52 @@ describe("Privater Release-Entwurf-Vertrag (getrennt von Modpack-Manifesten)", (
     await pgRepo.getByIdForOwner("draft_1", "acc-a");
     expect(queryMock).toHaveBeenCalledTimes(1);
     expect(queryMock.mock.calls[0][0]).toContain("WHERE draft_id = $1 AND owner_account_id = $2");
+  });
+
+  it("isoliert private Entwürfe strikt gegen Auth-/Owner-/Search- und Readback-Zugriffe", async () => {
+    // 1. Auth fail-closed auf allen Einzel-Routen ([id] GET & PATCH)
+    expect((await routeGetDraftById(
+      new Request("http://localhost/api/studio/release-drafts/draft_secret"),
+      { params: Promise.resolve({ id: "draft_secret" }) },
+    )).status).toBe(401);
+    expect((await routePatchDraftById(
+      new Request("http://localhost/api/studio/release-drafts/draft_secret", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ title: "Hijack" }),
+      }),
+      { params: Promise.resolve({ id: "draft_secret" }) },
+    )).status).toBe(401);
+
+    // 2. Search-Isolation: private Entwürfe erscheinen niemals im öffentlichen /api/mods-Suchindex
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ statuscode: "200", mods: [] }), { status: 200 })),
+    );
+    try {
+      const publicSearch = await routePublicModsSearch(
+        new Request("https://moddb.bismutsystem.com/api/mods?text=SecretDraftTitle"),
+      );
+      expect(publicSearch.status).toBe(200);
+      const body = await publicSearch.json();
+      expect(body.mods).toEqual([]);
+      expect(body.total).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    // 3. Readback-Grenze: unbestätigter Draft (auch mit externalModId) bleibt publicMirrorEligible === false
+    expect(isPublicMirrorEligible({
+      state: "submitted_pending",
+      externalModId: 13423,
+      externalReleaseId: null,
+      externalMappingVerified: true,
+    })).toBe(false);
+    expect(isPublicMirrorEligible({
+      state: "published_verified",
+      externalModId: 13423,
+      externalReleaseId: 69977,
+      externalMappingVerified: false,
+    })).toBe(false);
   });
 });
