@@ -139,8 +139,26 @@ export function createReleaseDraftHandlers({ resolveAccountId, repository }: Rel
     }
 
     try {
+      if (parsed.data.expectedRevisionHash) {
+        const current = await repository.getByIdForOwner(draftId.trim(), auth.accountId);
+        if (!current) return NextResponse.json({ error: "Release-Entwurf nicht gefunden." }, { status: 404 });
+        if (current.revisionHash.toLowerCase() !== parsed.data.expectedRevisionHash.toLowerCase()) {
+          return NextResponse.json(
+            {
+              error: "Konkurrierende Änderung erkannt (Revision veraltet).",
+              code: "revision_conflict",
+              currentRevisionHash: current.revisionHash,
+            },
+            { status: 409, headers: { "Cache-Control": "no-store" } },
+          );
+        }
+      }
+
       const draft = await repository.syncMetadata(draftId.trim(), auth.accountId, {
-        ...parsed.data,
+        title: parsed.data.title,
+        version: parsed.data.version,
+        changelog: parsed.data.changelog,
+        gameVersions: parsed.data.gameVersions,
         packageSha256: parsed.data.packageSha256 === undefined
           ? undefined
           : parsed.data.packageSha256

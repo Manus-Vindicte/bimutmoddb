@@ -2,6 +2,7 @@
  * Privater Release-Entwurf-Vertrag für Launcher & Web (strikt getrennt von
  * Modpack-Manifesten). Keine ZIP-Speicherung, kein Publish durch Sync.
  */
+import { createHash } from "node:crypto";
 import { z } from "zod";
 
 export const ReleaseDraftStateSchema = z.enum(["draft", "submitted_pending", "published_verified"]);
@@ -29,6 +30,8 @@ export const SyncReleaseDraftSchema = z.object({
   changelog: z.string().max(12_000).optional(),
   gameVersions: z.array(z.string().trim().min(1).max(40)).max(50).optional(),
   packageSha256: Sha256Schema.nullable().optional(),
+  /** Optimistische Nebenläufigkeitsprüfung: verhindert stilles Überschreiben (409). */
+  expectedRevisionHash: Sha256Schema.optional(),
 }).strict().refine(
   (data) =>
     data.title !== undefined
@@ -53,8 +56,25 @@ export interface ReleaseDraftRecord {
   externalReleaseId: number | null;
   externalMappingVerified: boolean;
   publicMirrorEligible: boolean;
+  /** Deterministischer SHA-256-Versionshash über die Entwurfs-Metadaten. */
+  revisionHash: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Deterministischer SHA-256-Hash über die kanonischen Entwurfsfelder. */
+export function computeReleaseDraftHash(draft: Pick<
+  ReleaseDraftRecord,
+  "title" | "version" | "changelog" | "gameVersions" | "packageSha256"
+>): string {
+  const canonical = {
+    title: draft.title.trim(),
+    version: draft.version.trim(),
+    changelog: draft.changelog,
+    gameVersions: [...draft.gameVersions].map((v) => v.trim()).filter(Boolean).sort(),
+    packageSha256: draft.packageSha256 ? draft.packageSha256.toLowerCase() : null,
+  };
+  return createHash("sha256").update(JSON.stringify(canonical), "utf8").digest("hex");
 }
 
 /** Öffentliche Spiegelung ist erst bei offiziell bestätigtem Release zulässig. */

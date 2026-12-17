@@ -4,6 +4,7 @@
  */
 import type { Pool } from "pg";
 import {
+  computeReleaseDraftHash,
   isPublicMirrorEligible,
   type ReleaseDraftRecord,
   type ReleaseDraftState,
@@ -103,7 +104,11 @@ function toRecord(row: ReleaseDraftRow): ReleaseDraftRecord {
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
   };
-  return { ...base, publicMirrorEligible: isPublicMirrorEligible(base) };
+  return {
+    ...base,
+    publicMirrorEligible: isPublicMirrorEligible(base),
+    revisionHash: computeReleaseDraftHash(base),
+  };
 }
 
 export function createReleaseDraftRepository(pool: Pool | null): ReleaseDraftRepository {

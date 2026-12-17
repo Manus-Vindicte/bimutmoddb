@@ -1,0 +1,31 @@
+{
+  "contractVersion": 1,
+  "canonicalBasePath": "/api/studio/release-drafts",
+  "ownerSessionAccountId": "acc-golden-owner",
+  "foreignSessionAccountId": "acc-golden-foreign",
+  "createRequest": {
+    "title": "Golden Steamworks",
+    "version": "1.2.0",
+    "changelog": "Initial private draft",
+    "gameVersions": ["1.21.5", "1.22.1"],
+    "packageSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "clientRequestId": "launcher-create-golden-001",
+    "externalModId": 13423,
+    "externalMappingVerified": true
+  },
+  "validSyncPatch": {
+    "version": "1.2.1",
+    "changelog": "Updated private notes"
+  },
+  "concurrentStalePatch": {
+    "version": "1.2.2",
+    "changelog": "Stale overwrite attempt"
+  },
+  "forbiddenRequests": [
+    { "name": "publish_via_create", "method": "POST", "body": { "title": "Bad", "version": "1.0.0", "state": "published_verified" } },
+    { "name": "zip_upload_via_create", "method": "POST", "body": { "title": "Bad", "version": "1.0.0", "zipBase64": "UEsDB==" } },
+    { "name": "owner_spoof_via_create", "method": "POST", "body": { "title": "Bad", "version": "1.0.0", "ownerAccountId": "acc-golden-foreign" } },
+    { "name": "publish_via_sync", "method": "PATCH", "body": { "state": "published_verified", "externalReleaseId": 69977 } },
+    { "name": "empty_sync", "method": "PATCH", "body": {} }
+  ]
+}

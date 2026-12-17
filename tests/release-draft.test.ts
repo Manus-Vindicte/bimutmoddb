@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { Pool } from "pg";
-import { isPublicMirrorEligible, type ReleaseDraftRecord } from "@/contracts/release-draft";
+import { computeReleaseDraftHash, isPublicMirrorEligible, type ReleaseDraftRecord } from "@/contracts/release-draft";
 import {
   createReleaseDraftRepository,
   type ReleaseDraftRepository,
@@ -30,7 +30,7 @@ function memoryDraftRepo(): ReleaseDraftRepository & { rows: Map<string, Release
     },
     async create(input) {
       const now = new Date().toISOString();
-      const base: Omit<ReleaseDraftRecord, "publicMirrorEligible"> = {
+      const base: Omit<ReleaseDraftRecord, "publicMirrorEligible" | "revisionHash"> = {
         ...input,
         visibility: "private",
         state: "draft",
@@ -38,7 +38,11 @@ function memoryDraftRepo(): ReleaseDraftRepository & { rows: Map<string, Release
         createdAt: now,
         updatedAt: now,
       };
-      const record: ReleaseDraftRecord = { ...base, publicMirrorEligible: isPublicMirrorEligible(base) };
+      const record: ReleaseDraftRecord = {
+        ...base,
+        publicMirrorEligible: isPublicMirrorEligible(base),
+        revisionHash: computeReleaseDraftHash(base),
+      };
       rows.set(record.draftId, record);
       return record;
     },
@@ -60,7 +64,7 @@ function memoryDraftRepo(): ReleaseDraftRepository & { rows: Map<string, Release
     async confirmOfficialRelease(draftId, ownerAccountId, verified) {
       const hit = rows.get(draftId);
       if (!hit || hit.ownerAccountId !== ownerAccountId) return null;
-      const base: Omit<ReleaseDraftRecord, "publicMirrorEligible"> = {
+      const base: Omit<ReleaseDraftRecord, "publicMirrorEligible" | "revisionHash"> = {
         ...hit,
         state: "published_verified",
         externalModId: verified.externalModId,
@@ -68,7 +72,11 @@ function memoryDraftRepo(): ReleaseDraftRepository & { rows: Map<string, Release
         externalMappingVerified: true,
         updatedAt: new Date().toISOString(),
       };
-      const next: ReleaseDraftRecord = { ...base, publicMirrorEligible: isPublicMirrorEligible(base) };
+      const next: ReleaseDraftRecord = {
+        ...base,
+        publicMirrorEligible: isPublicMirrorEligible(base),
+        revisionHash: computeReleaseDraftHash(base),
+      };
       rows.set(draftId, next);
       return next;
     },

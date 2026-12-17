@@ -12,7 +12,7 @@ import {
 } from "@/contracts/modpack-manifest";
 import { createModpackManifestHandlers } from "@/services/modpack-manifest-api";
 import type { ModpackManifestRepository } from "@/services/modpack-manifest-repository";
-import { isPublicMirrorEligible, type ReleaseDraftRecord } from "@/contracts/release-draft";
+import { computeReleaseDraftHash, isPublicMirrorEligible, type ReleaseDraftRecord } from "@/contracts/release-draft";
 import { createReleaseDraftHandlers } from "@/services/release-draft-api";
 import type { ReleaseDraftRepository } from "@/services/release-draft-repository";
 
@@ -65,7 +65,11 @@ function createInMemoryDraftRepo(): ReleaseDraftRepository {
         createdAt: now,
         updatedAt: now,
       };
-      const record: ReleaseDraftRecord = { ...base, publicMirrorEligible: isPublicMirrorEligible(base) };
+      const record: ReleaseDraftRecord = {
+        ...base,
+        publicMirrorEligible: isPublicMirrorEligible(base),
+        revisionHash: computeReleaseDraftHash(base),
+      };
       rows.set(record.draftId, record);
       return record;
     },
@@ -95,7 +99,11 @@ function createInMemoryDraftRepo(): ReleaseDraftRepository {
         externalMappingVerified: true,
         updatedAt: new Date().toISOString(),
       };
-      const next: ReleaseDraftRecord = { ...base, publicMirrorEligible: isPublicMirrorEligible(base) };
+      const next: ReleaseDraftRecord = {
+        ...base,
+        publicMirrorEligible: isPublicMirrorEligible(base),
+        revisionHash: computeReleaseDraftHash(base),
+      };
       rows.set(draftId, next);
       return next;
     },
