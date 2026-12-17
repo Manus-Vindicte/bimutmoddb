@@ -16,6 +16,8 @@ import {
   type ModpackManifestRepository,
 } from "@/services/modpack-manifest-repository";
 import { createModpackManifestHandlers } from "@/services/modpack-manifest-api";
+import { createReleaseDraftHandlers } from "@/services/release-draft-api";
+import { createReleaseDraftRepository } from "@/services/release-draft-repository";
 import { GET as routeListOwn, POST as routeCreateOwn } from "@/app/api/modpacks/manifests/route";
 import { GET as routeGetShared } from "@/app/api/modpacks/shared/[slug]/route";
 
@@ -200,4 +202,145 @@ describe("Teilbare Modpack-Manifeste (pg/SQL & Fail-Closed)", () => {
       await pool.end();
     }
   });
+
+  const isolatedPgTestUrl = process.env.BISMUT_MODDB_PG_TEST_URL?.trim() || "";
+
+  it.skipIf(!isolatedPgTestUrl)(
+    "qualifiziert echte PostgreSQL-Revisionskonkurrenz (2 parallele PATCH mit gleichem Hash, Readback, Fremd-Owner 404)",
+    async () => {
+      const pool = new Pool({ connectionString: isolatedPgTestUrl, max: 4 });
+      const sqlPath = path.resolve(__dirname, "..", "db", "migrations", "0003_release_draft.sql");
+      const migrationSql = readFileSync(sqlPath, "utf8");
+      const handlers = createReleaseDraftHandlers({
+        resolveAccountId: async (req) => req.headers.get("x-bismut-test-account"),
+        repository: createReleaseDraftRepository(pool),
+      });
+
+      let createdDraftId: string | null = null;
+      const runTag = `pg-race-${Date.now()}`;
+      const ownerA = `test-owner-a-${runTag}`;
+      const ownerB = `test-owner-b-${runTag}`;
+
+      try {
+        await pool.query(migrationSql);
+
+        const createRes = await handlers.createOwn(
+          new Request("http://127.0.0.1/api/studio/release-drafts", {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              "x-bismut-test-account": ownerA,
+            },
+            body: JSON.stringify({
+              title: `PG Concurrency Draft ${runTag}`,
+              version: "1.0.0",
+              changelog: "Initial PG draft",
+              gameVersions: ["1.21.5"],
+            }),
+          }),
+        );
+        expect(createRes.status).toBe(201);
+        const createdJson = (await createRes.json()) as {
+          draft: { draftId: string; revisionHash: string };
+        };
+        createdDraftId = createdJson.draft.draftId;
+        const baseRevision = createdJson.draft.revisionHash;
+
+        const [resA, resB] = await Promise.all([
+          handlers.syncOwn(
+            new Request(`http://127.0.0.1/api/studio/release-drafts/${createdDraftId}`, {
+              method: "PATCH",
+              headers: {
+                "content-type": "application/json",
+                "x-bismut-test-account": ownerA,
+              },
+              body: JSON.stringify({
+                changelog: "PG concurrent update A",
+                expectedRevisionHash: baseRevision,
+              }),
+            }),
+            createdDraftId,
+          ),
+          handlers.syncOwn(
+            new Request(`http://127.0.0.1/api/studio/release-drafts/${createdDraftId}`, {
+              method: "PATCH",
+              headers: {
+                "content-type": "application/json",
+                "x-bismut-test-account": ownerA,
+              },
+              body: JSON.stringify({
+                changelog: "PG concurrent update B",
+                expectedRevisionHash: baseRevision,
+              }),
+            }),
+            createdDraftId,
+          ),
+        ]);
+
+        expect([resA.status, resB.status].sort((a, b) => a - b)).toEqual([200, 409]);
+
+        const winnerRes = resA.status === 200 ? resA : resB;
+        const loserRes = resA.status === 409 ? resA : resB;
+        const winnerJson = (await winnerRes.json()) as {
+          draft: { revisionHash: string; changelog: string; state: string; publicMirrorEligible: boolean };
+        };
+        const loserJson = (await loserRes.json()) as {
+          code: string;
+          currentRevisionHash: string;
+        };
+
+        expect(winnerJson.draft.revisionHash).not.toBe(baseRevision);
+        expect(winnerJson.draft.state).toBe("draft");
+        expect(winnerJson.draft.publicMirrorEligible).toBe(false);
+        expect(loserJson.code).toBe("revision_conflict");
+        expect(loserJson.currentRevisionHash).toBe(winnerJson.draft.revisionHash);
+
+        // Readback für Owner A
+        const readbackRes = await handlers.getOwnById(
+          new Request(`http://127.0.0.1/api/studio/release-drafts/${createdDraftId}`, {
+            method: "GET",
+            headers: { "x-bismut-test-account": ownerA },
+          }),
+          createdDraftId,
+        );
+        expect(readbackRes.status).toBe(200);
+        const readbackJson = (await readbackRes.json()) as {
+          draft: { revisionHash: string; changelog: string };
+        };
+        expect(readbackJson.draft.revisionHash).toBe(winnerJson.draft.revisionHash);
+        expect(readbackJson.draft.changelog).toBe(winnerJson.draft.changelog);
+
+        // Fremd-Owner B bleibt fail-closed 404 (GET & PATCH)
+        const foreignGet = await handlers.getOwnById(
+          new Request(`http://127.0.0.1/api/studio/release-drafts/${createdDraftId}`, {
+            method: "GET",
+            headers: { "x-bismut-test-account": ownerB },
+          }),
+          createdDraftId,
+        );
+        expect(foreignGet.status).toBe(404);
+
+        const foreignPatch = await handlers.syncOwn(
+          new Request(`http://127.0.0.1/api/studio/release-drafts/${createdDraftId}`, {
+            method: "PATCH",
+            headers: {
+              "content-type": "application/json",
+              "x-bismut-test-account": ownerB,
+            },
+            body: JSON.stringify({
+              changelog: "Foreign overwrite attempt",
+              expectedRevisionHash: winnerJson.draft.revisionHash,
+            }),
+          }),
+          createdDraftId,
+        );
+        expect(foreignPatch.status).toBe(404);
+      } finally {
+        if (createdDraftId) {
+          await pool.query("DELETE FROM release_draft WHERE draft_id = $1", [createdDraftId]);
+        }
+        await pool.end();
+      }
+    },
+  );
 });
