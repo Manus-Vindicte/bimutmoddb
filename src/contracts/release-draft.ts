@@ -11,10 +11,12 @@ const Sha256Schema = z.string().regex(/^[a-f0-9]{64}$/i, "SHA-256 muss 64 Hex-Ze
 
 export const CreateReleaseDraftSchema = z.object({
   title: z.string().trim().min(2).max(120),
-  version: z.string().trim().min(1).max(64),
+  version: z.string().trim().min(1).max(64).regex(/^[A-Za-z0-9][A-Za-z0-9._+-]*$/, "Ungültiges Versionsformat."),
   changelog: z.string().max(12_000).optional().default(""),
   gameVersions: z.array(z.string().trim().min(1).max(40)).max(50).optional().default([]),
   packageSha256: Sha256Schema.nullable().optional().default(null),
+  /** Optionaler Idempotenz-/Einreichungsschlüssel zur Duplikaterkennung. */
+  clientRequestId: z.string().trim().min(4).max(128).optional().nullable().default(null),
   /** Externe Mod-ID nur zulässig bei bereits verifizierter Zuordnung. */
   externalModId: z.number().int().positive().nullable().optional().default(null),
   externalMappingVerified: z.boolean().optional().default(false),
@@ -23,11 +25,19 @@ export const CreateReleaseDraftSchema = z.object({
 /** Sync darf ausschließlich Entwurfs-Metadaten aktualisieren — niemals publizieren. */
 export const SyncReleaseDraftSchema = z.object({
   title: z.string().trim().min(2).max(120).optional(),
-  version: z.string().trim().min(1).max(64).optional(),
+  version: z.string().trim().min(1).max(64).regex(/^[A-Za-z0-9][A-Za-z0-9._+-]*$/, "Ungültiges Versionsformat.").optional(),
   changelog: z.string().max(12_000).optional(),
   gameVersions: z.array(z.string().trim().min(1).max(40)).max(50).optional(),
   packageSha256: Sha256Schema.nullable().optional(),
-}).strict();
+}).strict().refine(
+  (data) =>
+    data.title !== undefined
+    || data.version !== undefined
+    || data.changelog !== undefined
+    || data.gameVersions !== undefined
+    || data.packageSha256 !== undefined,
+  { message: "Sync-Patch darf nicht leer sein." },
+);
 
 export interface ReleaseDraftRecord {
   draftId: string;

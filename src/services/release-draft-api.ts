@@ -76,6 +76,18 @@ export function createReleaseDraftHandlers({ resolveAccountId, repository }: Rel
     }
 
     try {
+      const existing = await repository.listByOwner(auth.accountId);
+      const duplicate = existing.find((item) =>
+        item.title.trim().toLowerCase() === data.title.toLowerCase()
+        && item.version.trim().toLowerCase() === data.version.toLowerCase(),
+      );
+      if (duplicate) {
+        return NextResponse.json(
+          { error: "Ein Release-Entwurf mit diesem Titel und dieser Version existiert bereits." },
+          { status: 409, headers: { "Cache-Control": "no-store" } },
+        );
+      }
+
       const draft = await repository.create({
         draftId: `draft_${randomUUID()}`,
         ownerAccountId: auth.accountId,
