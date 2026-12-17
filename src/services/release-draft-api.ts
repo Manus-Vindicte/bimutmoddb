@@ -8,6 +8,7 @@ import { CreateReleaseDraftSchema, SyncReleaseDraftSchema } from "@/contracts/re
 import { getPool } from "@/services/db";
 import {
   createReleaseDraftRepository,
+  ReleaseDraftRevisionConflictError,
   ReleaseDraftStorageUnavailableError,
   type ReleaseDraftRepository,
 } from "@/services/release-draft-repository";
@@ -139,21 +140,6 @@ export function createReleaseDraftHandlers({ resolveAccountId, repository }: Rel
     }
 
     try {
-      if (parsed.data.expectedRevisionHash) {
-        const current = await repository.getByIdForOwner(draftId.trim(), auth.accountId);
-        if (!current) return NextResponse.json({ error: "Release-Entwurf nicht gefunden." }, { status: 404 });
-        if (current.revisionHash.toLowerCase() !== parsed.data.expectedRevisionHash.toLowerCase()) {
-          return NextResponse.json(
-            {
-              error: "Konkurrierende Änderung erkannt (Revision veraltet).",
-              code: "revision_conflict",
-              currentRevisionHash: current.revisionHash,
-            },
-            { status: 409, headers: { "Cache-Control": "no-store" } },
-          );
-        }
-      }
-
       const draft = await repository.syncMetadata(draftId.trim(), auth.accountId, {
         title: parsed.data.title,
         version: parsed.data.version,
@@ -164,10 +150,21 @@ export function createReleaseDraftHandlers({ resolveAccountId, repository }: Rel
           : parsed.data.packageSha256
             ? parsed.data.packageSha256.toLowerCase()
             : null,
+        expectedRevisionHash: parsed.data.expectedRevisionHash,
       });
       if (!draft) return NextResponse.json({ error: "Release-Entwurf nicht gefunden." }, { status: 404 });
       return NextResponse.json({ draft }, { status: 200, headers: { "Cache-Control": "no-store" } });
     } catch (error) {
+      if (error instanceof ReleaseDraftRevisionConflictError) {
+        return NextResponse.json(
+          {
+            error: "Konkurrierende Änderung erkannt (Revision veraltet).",
+            code: "revision_conflict",
+            currentRevisionHash: error.currentRevisionHash,
+          },
+          { status: 409, headers: { "Cache-Control": "no-store" } },
+        );
+      }
       if (error instanceof ReleaseDraftStorageUnavailableError) return storageUnavailable();
       throw error;
     }

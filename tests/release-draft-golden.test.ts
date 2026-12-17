@@ -11,7 +11,7 @@ import {
   type ReleaseDraftRecord,
 } from "@/contracts/release-draft";
 import { createReleaseDraftHandlers } from "@/services/release-draft-api";
-import type { ReleaseDraftRepository } from "@/services/release-draft-repository";
+import { ReleaseDraftRevisionConflictError, type ReleaseDraftRepository } from "@/services/release-draft-repository";
 
 function createStubDraftRepository(): ReleaseDraftRepository & { rows: Map<string, ReleaseDraftRecord> } {
   const rows = new Map<string, ReleaseDraftRecord>();
@@ -45,6 +45,9 @@ function createStubDraftRepository(): ReleaseDraftRepository & { rows: Map<strin
     async syncMetadata(draftId, ownerAccountId, patch) {
       const hit = rows.get(draftId);
       if (!hit || hit.ownerAccountId !== ownerAccountId) return null;
+      if (patch.expectedRevisionHash && hit.revisionHash.toLowerCase() !== patch.expectedRevisionHash.toLowerCase()) {
+        throw new ReleaseDraftRevisionConflictError(hit.revisionHash);
+      }
       const nextBase = {
         ...hit,
         title: patch.title ?? hit.title,

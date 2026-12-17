@@ -17,7 +17,7 @@ import {
   type ReleaseDraftRecord,
 } from "@/contracts/release-draft";
 import { createReleaseDraftHandlers } from "@/services/release-draft-api";
-import type { ReleaseDraftRepository } from "@/services/release-draft-repository";
+import { ReleaseDraftRevisionConflictError, type ReleaseDraftRepository } from "@/services/release-draft-repository";
 
 const LAUNCHER_INTEROP_PATH = path.resolve(
   "C:/Project Development/.worktrees/pt-bl-lab-04-vs-auth-20261114/electron/publishing/bismutModDbDraftInterop.cjs",
@@ -55,6 +55,9 @@ function createMemoryDraftRepo(): ReleaseDraftRepository & { rows: Map<string, R
     async syncMetadata(draftId, ownerAccountId, patch) {
       const hit = rows.get(draftId);
       if (!hit || hit.ownerAccountId !== ownerAccountId) return null;
+      if (patch.expectedRevisionHash && hit.revisionHash.toLowerCase() !== patch.expectedRevisionHash.toLowerCase()) {
+        throw new ReleaseDraftRevisionConflictError(hit.revisionHash);
+      }
       const nextBase = {
         ...hit,
         title: patch.title ?? hit.title,

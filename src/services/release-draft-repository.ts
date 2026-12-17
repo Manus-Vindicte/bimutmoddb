@@ -17,6 +17,16 @@ export class ReleaseDraftStorageUnavailableError extends Error {
   }
 }
 
+export class ReleaseDraftRevisionConflictError extends Error {
+  readonly currentRevisionHash: string;
+
+  constructor(currentRevisionHash: string) {
+    super("Konkurrierende Änderung erkannt (Revision veraltet).");
+    this.name = "ReleaseDraftRevisionConflictError";
+    this.currentRevisionHash = currentRevisionHash;
+  }
+}
+
 export interface CreateReleaseDraftRowInput {
   draftId: string;
   ownerAccountId: string;
@@ -35,6 +45,7 @@ export interface SyncReleaseDraftRowPatch {
   changelog?: string;
   gameVersions?: string[];
   packageSha256?: string | null;
+  expectedRevisionHash?: string;
 }
 
 export interface ReleaseDraftRepository {
@@ -167,8 +178,7 @@ export function createReleaseDraftRepository(pool: Pool | null): ReleaseDraftRep
     },
 
     async syncMetadata(draftId, ownerAccountId, patch) {
-      const result = await pool.query<ReleaseDraftRow>(
-        `UPDATE release_draft
+      const updateSql = `UPDATE release_draft
          SET title = COALESCE($3, title),
              version = COALESCE($4, version),
              changelog = COALESCE($5, changelog),
@@ -176,20 +186,57 @@ export function createReleaseDraftRepository(pool: Pool | null): ReleaseDraftRep
              package_sha256 = CASE WHEN $7::boolean THEN $8 ELSE package_sha256 END,
              updated_at = now()
          WHERE draft_id = $1 AND owner_account_id = $2
-         RETURNING ${COLUMNS}`,
-        [
-          draftId,
-          ownerAccountId,
-          patch.title ?? null,
-          patch.version ?? null,
-          patch.changelog ?? null,
-          patch.gameVersions !== undefined ? JSON.stringify(patch.gameVersions) : null,
-          patch.packageSha256 !== undefined,
-          patch.packageSha256 ?? null,
-        ],
-      );
-      const row = result.rows[0];
-      return row ? toRecord(row) : null;
+         RETURNING ${COLUMNS}`;
+      const updateParams = [
+        draftId,
+        ownerAccountId,
+        patch.title ?? null,
+        patch.version ?? null,
+        patch.changelog ?? null,
+        patch.gameVersions !== undefined ? JSON.stringify(patch.gameVersions) : null,
+        patch.packageSha256 !== undefined,
+        patch.packageSha256 ?? null,
+      ];
+
+      if (!patch.expectedRevisionHash) {
+        const result = await pool.query<ReleaseDraftRow>(updateSql, updateParams);
+        const row = result.rows[0];
+        return row ? toRecord(row) : null;
+      }
+
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const locked = await client.query<ReleaseDraftRow>(
+          `SELECT ${COLUMNS} FROM release_draft WHERE draft_id = $1 AND owner_account_id = $2 FOR UPDATE`,
+          [draftId, ownerAccountId],
+        );
+        const currentRow = locked.rows[0];
+        if (!currentRow) {
+          await client.query("ROLLBACK");
+          return null;
+        }
+        const current = toRecord(currentRow);
+        if (current.revisionHash.toLowerCase() !== patch.expectedRevisionHash.toLowerCase()) {
+          await client.query("ROLLBACK");
+          throw new ReleaseDraftRevisionConflictError(current.revisionHash);
+        }
+        const updated = await client.query<ReleaseDraftRow>(updateSql, updateParams);
+        await client.query("COMMIT");
+        const row = updated.rows[0];
+        return row ? toRecord(row) : null;
+      } catch (error) {
+        if (!(error instanceof ReleaseDraftRevisionConflictError)) {
+          try {
+            await client.query("ROLLBACK");
+          } catch {
+            // ignore rollback error after original failure
+          }
+        }
+        throw error;
+      } finally {
+        client.release();
+      }
     },
 
     async confirmOfficialRelease(draftId, ownerAccountId, verified) {
